@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "aggiornato": "2026-11-21",
+ "aggiornato": "2026-11-28",
  "aree": [
   "Ginnastica delle dita",
   "Scale",
@@ -1408,6 +1408,143 @@
    "area": "Brani",
    "lezione": 5,
    "data": "2026-11-21"
+  },
+  {
+   "id": "scale-fa-si",
+   "titolo": "Scale di fa e di si: cambia una mano sola",
+   "rif": "Lezione 6 · §6.1",
+   "testo": "Fa maggiore (un bemolle, si♭): la destra sale 1-2-3-4 e passa il pollice sul do, poi 1-2-3-4; la sinistra è la solita, 5-4-3-2-1 | 3-2-1. Si maggiore (cinque diesis): la destra è la solita, 1-2-3 | 1-2-3-4-5; la sinistra parte dal quarto dito, 4-3-2-1 | 4-3-2-1. Scendendo, le stesse dita al contrario. Molto lente, senza metronomo, su due ottave: fa destra 1-2-3-4-1-2-3-1-2-3-4-1-2-3-4; si sinistra 4-3-2-1-4-3-2-1-3-2-1-4-3-2-1.",
+   "occhio": "In fa il pollice della destra non va mai sul si♭: ci va il quarto dito. In si la sinistra non parte dal mignolo. A mani unite i passaggi cadono in momenti diversi: è normale che sia più difficile delle prime cinque.",
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Fa · destra"
+    },
+    {
+     "rip": 2,
+     "nome": "Fa · sinistra"
+    },
+    {
+     "rip": 2,
+     "nome": "Fa · insieme"
+    },
+    {
+     "rip": 2,
+     "nome": "Si · destra"
+    },
+    {
+     "rip": 2,
+     "nome": "Si · sinistra"
+    },
+    {
+     "rip": 2,
+     "nome": "Si · insieme"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "scale-neri",
+   "titolo": "Scale dai tasti neri: il pollice solo sui bianchi",
+   "rif": "Lezione 6 · §6.2",
+   "testo": "Si♭, mi♭, la♭, re♭, sol♭. Regola unica: non si comincia e non si arriva mai con il pollice o con il mignolo, e il pollice suona solo tasti bianchi. Destra, salendo: si♭ 2-1-2-3-1-2-3-4 · mi♭ 2-1-2-3-4-1-2-3 · la♭ 2-3-1-2-3-1-2-3 · re♭ 2-3-1-2-3-4-1-2 · sol♭ 2-3-4-1-2-3-1-2. Sinistra, salendo: 3-2-1-4-3-2-1-3 per si♭, mi♭, la♭ e re♭; sol♭ 4-3-2-1-3-2-1-4. Una mano per volta, lentissimo, guardando la mano dall'alto.",
+   "occhio": "Se un passaggio è scomodo, quasi sempre un dito è nel posto sbagliato: la diteggiatura giusta è quella in cui la mano corre comoda. Prima di ogni scala di' i bemolle: 2, 3, 4, 5, 6.",
+   "avviso": "A lezione sono state mostrate una volta ciascuna, e il maestro manda i video. Quali studiare per la prossima volta, e se a mani unite, è tra i punti da chiarire: qui sono a mani separate.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Si♭"
+    },
+    {
+     "rip": 1,
+     "nome": "Mi♭"
+    },
+    {
+     "rip": 1,
+     "nome": "La♭"
+    },
+    {
+     "rip": 1,
+     "nome": "Re♭"
+    },
+    {
+     "rip": 1,
+     "nome": "Sol♭"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "amore-ab",
+   "titolo": "La canzone dell'amore perduto: sezioni A e B",
+   "rif": "Lezione 6 · §6.4, §6.5",
+   "testo": "Lo schema costruito a lezione, in la maggiore. Sezione A in tre blocchi: il giro armonico con la settima (la, fa♯m, si m, mi7); poi re, mi, la e l'inganno, mi che va a fa♯m invece che a la; poi si m e mi7 per tornare. Sezione B: re, mi7, la, do♯m per due volte, poi re e mi7. Prima ogni blocco da solo, poi la sezione intera. Alla prossima lezione va suonata e cantata.",
+   "occhio": "A ogni mi fermati un attimo e senti dove vuole andare. Una volta va a la, una volta ti inganna e va a fa♯ minore: due note su tre sono le stesse.",
+   "avviso": "Le durate della seconda riga di A (mi e fa♯m in mezza battuta ciascuno) sono lette dal foglio della lezione: è tra i punti da chiarire.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "amore-A",
+     "titolo": "La canzone dell'amore perduto · sezione A",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "A",
+     "accordi": [
+      "A",
+      "F#m",
+      "Bm",
+      "E7",
+      "D",
+      "E",
+      "A",
+      "E:2",
+      "F#m:2",
+      "Bm",
+      "E7"
+     ]
+    },
+    {
+     "id": "amore-B",
+     "titolo": "La canzone dell'amore perduto · sezione B",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "A",
+     "accordi": [
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Sezione A",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 2,
+     "nome": "Sezione B",
+     "giro": "amore-B"
+    }
+   ],
+   "area": "Brani",
+   "lezione": 6,
+   "data": "2026-11-28"
   }
  ]
 }

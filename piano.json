@@ -1,20 +1,20 @@
 {
  "schema": 3,
- "versione": "lezione-5-b",
- "lezione": "Dopo la lezione 5",
- "quando": "da sabato 21 nov",
- "fonte": "Compiti della lezione 5 (21 nov): cinque scale col metronomo da 60 a 80, a mani separate e poi unite; i due giri nelle cinque tonalità; la tabella da riscrivere. Prossima lezione: scale a due mani e il primo brano, in la maggiore.",
+ "versione": "lezione-6-a",
+ "lezione": "Dopo la lezione 6",
+ "quando": "da sabato 28 nov",
+ "fonte": "Compiti della lezione 6 (28 nov): scale di fa e di si, molto lente, a mani separate e poi unite; le cinque scale dai tasti neri da riprendere dai video; «La canzone dell'amore perduto» in la, sezioni A e B, da suonare e cantare alla prossima lezione.",
  "valuta": [
   {
-   "id": "perno",
-   "nome": "Terzo esercizio (perno)"
+   "id": "scale-fa-si",
+   "nome": "Scale di fa e di si"
   },
   {
-   "id": "scale-cinque-insieme",
-   "nome": "Cinque scale a mani unite"
+   "id": "amore-ab",
+   "nome": "La canzone dell'amore perduto, A e B"
   }
  ],
- "messaggio": "Alla prossima lezione: fai vedere le scale a due mani e porta la tabella dei giri riscritta.",
+ "messaggio": "Alla prossima lezione: suona e canta «La canzone dell'amore perduto» e fai vedere le scale di fa e di si.",
  "sessione": [
   {
    "da": "perno",
@@ -34,33 +34,44 @@
     }
    ]
   },
-  "armature-rigo",
-  "passaggio-neri",
-  "scale-cinque",
-  "giri-pop-5",
-  "scale-cinque-insieme",
-  "giri-armonico-5",
-  "amore-la",
   {
-   "id": "tabella",
-   "titolo": "Lontano dal piano: riscrivi la tabella",
-   "rif": "Lezione 5 · §5.4",
-   "testo": "Su un foglio pulito: cinque righe (do, sol, re, la, mi) e due tabelle, giro pop I–V–VI–IV e giro armonico I–VI–II–V, con le sigle. Scrivila senza guardare quella della lezione, poi confrontala con il §5.4 del quaderno.",
-   "occhio": "Cerca le regolarità: il V di una riga è il I della riga dopo; il II di una riga è il VI di quella prima.",
-   "avviso": "Si fa una volta sola: quando l'hai riscritta, questo blocco puoi saltarlo.",
+   "da": "scale-cinque-insieme",
+   "rif": "Ripasso · §5.3",
    "fasi": [
     {
      "rip": 1,
-     "nome": "Riscrivi"
+     "nome": "Do"
+    },
+    {
+     "rip": 1,
+     "nome": "La"
+    },
+    {
+     "rip": 1,
+     "nome": "Mi"
     }
    ]
   },
+  "scale-fa-si",
+  "scale-neri",
+  {
+   "da": "giri-armonico-5",
+   "rif": "Verso il brano · §5.4",
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "In la",
+     "giro": "arm-A"
+    }
+   ]
+  },
+  "amore-ab",
   {
    "id": "domande",
    "titolo": "Da chiarire a lezione",
-   "rif": "Dal quaderno, punti aperti al 21/11",
-   "testo": "1. Le cinque scale a casa: a un'ottava o a due? 2. Mano sinistra nelle scale: è più rigida della destra; che forma tenere? E nel passaggio che cosa sale: la mano, il polso o il gomito? Chiedi un video. 3. Il terzo esercizio, quello del perno: è giusto come l'abbiamo ricostruito? E la sinistra a specchio in che ottava? 4. Partenza dal medio: le figure ricostruite sono giuste, e com'è la sinistra dritta? 5. «13456»: quali altre varianti intendeva?",
-   "occhio": "Il maestro ha detto che per i dubbi manda i video degli esercizi: per le domande 2, 3 e 4 basta chiederglieli.",
+   "rif": "Dal quaderno, punti aperti al 28/11",
+   "testo": "1. Scale dai tasti neri: quali studiare a casa, e a mani separate o unite? Chiedi i video. 2. Schema della canzone: nella seconda riga di A quanto dura ogni accordo? E B chiude con re e mi7 e torna ad A? 3. Le scale a casa: a un'ottava o a due? 4. Mano sinistra nelle scale: che forma tenere, e nel passaggio che cosa sale (mano, polso o gomito)? 5. Il terzo esercizio, quello del perno: è giusto come l'abbiamo ricostruito? 6. Partenza dal medio: le figure ricostruite sono giuste, e com'è la sinistra dritta? 7. «13456»: quali altre varianti intendeva?",
+   "occhio": "Il maestro ha detto che per i dubbi manda i video: per le domande 1, 4, 5 e 6 basta chiederglieli.",
    "fasi": [
     {
      "rip": 1,
