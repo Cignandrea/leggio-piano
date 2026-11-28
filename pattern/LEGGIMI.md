@@ -15,10 +15,12 @@ Due regole reggono tutto:
 | `pattern.json` | i dati delle tavole: titolo, paragrafi, motore, parametri, testi. Arriva dalla rete a ogni apertura, come `piano.json` |
 | `pattern/nucleo.js` | la matematica condivisa: retta delle quinte, scale, armature, triadi, frequenze, centesimi |
 | `pattern/grafico.js` | piano cartesiano in SVG, tastiera, comandi (cursore, scelta, interruttore), suono |
+| `pattern/guida.js` | la guida passo passo di ogni tavola: scheda, riflettore sulla zona, ascolto dei comandi |
 | `pattern/motori/<nome>.js` | un **motore** per tipo di grafico: calcolo e disegno |
 | `tests/pattern/` | riferimenti indipendenti (`*.rif.py` → `*.rif.json`) e prove (`*.test.js`): `node --test tests/pattern/*.test.js` |
 | `tests/pattern_dati.py` | controlli di costruzione su `pattern.json` e sull'elenco dei file del service worker |
 | `tests/pattern_stati.py` | prova a fondo: ogni combinazione dei comandi di ogni tavola, misurata nel browser |
+| `tests/pattern_guida.py` | la guida di ogni tavola percorsa avanti e indietro nel browser, con i gesti dei passi «prova» |
 
 ## Una tavola in `pattern.json`
 
@@ -26,12 +28,38 @@ Due regole reggono tutto:
 { "id": "giri-rette", "titolo": "La tabella dei giri è fatta di rette parallele", "sotto": "una riga",
   "idea": "rette", "par": ["4.3", "5.4"], "motore": "giri-rette", "param": {},
   "guarda": ["**Parola chiave**: una frase."], "formule": ["y = x + d"], "prova": "un gesto alla tastiera",
+  "guida": { "serve": "a che cosa serve a chi suona", "passi": [ … ] },
   "corsi": [{ "corso": "Analisi matematica 1", "tema": "…" }], "calcolo": ["come è verificato"] }
 ```
 
 - `idea` è una delle voci di `idee`; `par` sono paragrafi del quaderno: da lì viene l'ordine «per capitolo».
 - Nei testi valgono solo `**grassetto**` e `` `formula` ``.
 - Una tavola nuova che riusa un motore esistente è **solo dati**: si aggiunge a `pattern.json`, senza toccare il codice né la versione dell'app.
+
+## La guida passo passo
+
+Ogni tavola ha una **guida**: chi la apre non deve capire da solo il grafico. Sulla pagina viene prima ciò che serve per capire (la frase `serve`, il pulsante «Guida», il grafico, «Alla tastiera»); il materiale tecnico (`sotto`, `guarda`, `formule`, `corsi`, `calcolo`) sta dopo, ripiegato. La guida si apre da sola la prima volta che si apre una tavola (memoria `leggio-pattern-guida`), si salta con «Salta», si riapre sempre con «Guida», che rimette la tavola com'era all'inizio, così i numeri dei passi sono quelli sullo schermo.
+
+```json
+"guida": {
+  "serve": "Una frase senza gergo: che cosa capisce o fa meglio alla tastiera chi usa la tavola (si vede anche nell'elenco).",
+  "passi": [
+    { "tipo": "guarda", "titolo": "Due chiavi, due linee", "testo": "Che cosa stai guardando, con un'immagine concreta.", "zona": "grafico" },
+    { "tipo": "leggi", "titolo": "Come si legge", "testo": "Asse orizzontale, asse verticale, punti, colori e forme.", "zona": "grafico" },
+    { "tipo": "prova", "titolo": "Muovi la posizione", "testo": "Porta «Posizione» sul secondo rigo.", "zona": "comando",
+      "prova": { "comando": "Posizione", "valore": 2 }, "fatto": "Che cosa è cambiato, da guardare.", "vedi": "grafico:2" },
+    { "tipo": "tastiera", "titolo": "Alla tastiera", "testo": "Che cosa farne suonando.", "zona": "grafico:2" }
+  ]
+}
+```
+
+- `serve` al massimo 160 caratteri. Da 4 a 6 passi; si comincia con `guarda`, tra i primi tre c'è `leggi`, poi almeno un `prova` e un `tastiera`; `ricorda` chiude, se serve, con la cosa da ricordare in una riga.
+- Un passo: titolo di 2–5 parole (al massimo 34 caratteri), testo di al massimo due frasi e 220 caratteri, con `**grassetto**` e `` `formula` `` come gli altri testi. Imperativo diretto, frasi corte; una parola tecnica (pendenza, logaritmo, centesimo, probabilità) si spiega in parole povere nello stesso passo.
+- `zona` è ciò che il riflettore illumina: `lettura` (la riga che legge il grafico), `grafico` o `grafico:2`, `grafico:3` (l'n-esimo grafico della tavola, tastiere escluse), `tastiera[:n]`, `legenda[:n]`, `comandi`, `comando` (con l'etichetta in `comando` o in `prova.comando`). La scheda si mette sempre dal lato che non copre la zona.
+- Un passo `prova` ha `prova`: `{ "comando": "etichetta sullo schermo", "valore": … }` oppure `{ "punto": true }` (un tocco su un punto del grafico). L'etichetta è quella scritta sopra il cursore o la scelta, o il testo dell'interruttore o del pulsante. `valore` è facoltativo: il numero del cursore, il testo della scelta, `true`/`false` per un interruttore; senza valore basta toccare. Con `zona: "comandi"` vale qualunque comando che porti al valore (per esempio il pulsante «70 BPM» per il cursore «Metronomo»). La guida si accorge del gesto e mostra «Fatto ✓» con `fatto` (al massimo 170 caratteri); «Avanti» resta sempre possibile. `vedi` è la zona che la pagina porta in vista sotto la scheda mentre si tocca (di norma `lettura` se il testo rimanda alla riga sopra il grafico).
+- Tra «…» vanno solo le etichette che si vedono sulla tavola: la prova al browser controlla che esistano. Un passo `prova` non deve dipendere da un comando che un passo successivo fa sparire (tornando indietro non ci sarebbe più).
+- Ogni numero scritto in un passo è quello che il motore calcola in quello stato: si controlla con `calcola` da node prima di scriverlo.
+- **Una tavola senza guida non passa i controlli** (`tests/pattern_dati.py`). Per una tavola nuova: si scrive la guida leggendo il motore (assi, etichette, valori raggiungibili), poi `python3 tests/pattern_guida.py --solo=<id>` e si guardano le foto in `/tmp/leggio-pattern-guida`.
 
 ## Un motore
 
@@ -80,7 +108,7 @@ Voce da manuale, impersonale, come il quaderno: niente «il maestro», niente no
 ## Aggiungere una tavola dopo una lezione
 
 1. Per ogni paragrafo nuovo del capitolo: c'è una regolarità che un grafico fa vedere meglio delle parole? Se no, niente tavola.
-2. Se un motore esistente basta, si aggiunge la tavola a `pattern.json` con i suoi parametri.
+2. Se un motore esistente basta, si aggiunge la tavola a `pattern.json` con i suoi parametri e la sua guida.
 3. Se serve un motore nuovo: file in `pattern/motori/`, riferimento indipendente e prova in `tests/pattern/`, riga in `sw.js`, versione alzata.
-4. `node --test tests/pattern/*.test.js`, poi `python3 tests/pattern_stati.py --tutte` (tutte le combinazioni dei comandi con i cursori agli estremi, a 390 px in chiaro e in scuro e a 360 px: nessuna scritta sovrapposta o tagliata), poi `LEGGIO_CHIAVE=… python3 tests/collaudo.py` fino a «TUTTO OK». Le foto dello stato iniziale non bastano: i difetti stanno agli estremi dei cursori.
+4. `node --test tests/pattern/*.test.js`, poi `python3 tests/pattern_dati.py`, `python3 tests/pattern_guida.py` (la guida di ogni tavola, passo per passo), poi `python3 tests/pattern_stati.py --tutte` (tutte le combinazioni dei comandi con i cursori agli estremi, a 390 px in chiaro e in scuro e a 360 px: nessuna scritta sovrapposta o tagliata), poi `LEGGIO_CHIAVE=… python3 tests/collaudo.py` fino a «TUTTO OK». Le foto dello stato iniziale non bastano: i difetti stanno agli estremi dei cursori.
 5. Chi scrive una tavola non la certifica: prima di pubblicare un motore nuovo, testi e calcoli si fanno rileggere da un verificatore che non l'ha costruito (il 28/11/2026 ha trovato due affermazioni false in tavole le cui prove passavano tutte).

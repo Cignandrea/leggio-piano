@@ -11,6 +11,8 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 opt = dict(a[2:].split("=", 1) if "=" in a else (a[2:], "1") for a in sys.argv[1:] if a.startswith("--"))
 solo = opt.get("solo", "").split(",") if opt.get("solo") else None
 foto = opt.get("foto", "anomalie")
+# La guida passo passo si apre da sola la prima volta: nelle prove dei grafici non deve partire (la prova la fa tests/pattern_guida.py)
+GUIDA_FERMA = "try { if (!localStorage.getItem('leggio-pattern-guida')) localStorage.setItem('leggio-pattern-guida', JSON.stringify({ auto: false })); } catch (e) {}"
 GRAVI = ("overlap", "fuori", "nan", "sfora", "errori")   # «bersagli» resta un'informazione: nei grafici fitti i punti da toccare sono più piccoli dei comandi
 
 MISURA = r"""
@@ -68,6 +70,7 @@ def passata(W, H, scuro):
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
             ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark" if scuro else "light", service_workers="block")
+            ctx.add_init_script(GUIDA_FERMA)   # la guida che si apre da sola coprirebbe le misure: qui si provano solo i grafici
             ctx.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
             ctx.route("https://fonts.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="font/woff2", body=b""))
             pg = ctx.new_page(); errs = []

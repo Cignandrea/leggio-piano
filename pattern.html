@@ -176,6 +176,63 @@ details ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px
 .g-segno.f-a{fill:var(--ser-a)} .g-segno.f-b{fill:var(--ser-b)} .g-segno.f-c{fill:var(--ser-c)} .g-segno.f-d{fill:var(--ser-d)} .g-segno.f-i{fill:var(--ink)}
 .g-segno-t{fill:var(--ser-ink);font:700 10px var(--f-body)}
 .g-segno.f-i + .g-segno-t{fill:var(--paper)}
+/* Che cosa serve: prima di ogni formula */
+.voce .serve-v{display:block;color:var(--ink);font-size:var(--t-s);line-height:1.4;margin-top:3px}
+.uso{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-2);padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.uso h2{font-size:var(--t-m)}
+.uso ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.uso li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:var(--t-s);line-height:1.4;color:var(--ink-2)}
+.uso li b{display:block;color:var(--ink);font-size:var(--t-m);line-height:1.3}
+.uso-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ebony);color:var(--ebony-ink);font:700 var(--t-s)/1 var(--f-body)}
+.thead .serve{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--r-1);background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--ser-c);line-height:1.4}
+.serve-l{font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.thead-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gd-apri{background:var(--ebony);color:var(--ebony-ink);border-color:var(--ebony)}
+.gd-apri-i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700}
+.tecnica{display:flex;flex-direction:column}
+details > div.piena{color:var(--ink);font-size:var(--t-m)}
+details > div.piena ul{gap:8px}
+
+/* Guida passo passo: una scheda che non copre mai la zona di cui parla, un riflettore sulla zona, il resto attenuato */
+.gd{position:fixed;inset:0;z-index:40;pointer-events:none}
+.gd{--gd-dim:rgba(8,10,12,.42)}
+.gd[data-tipo="prova"]{--gd-dim:rgba(8,10,12,.16)}
+:root[data-theme="dark"] .gd{--gd-dim:rgba(0,0,0,.6)} :root[data-theme="dark"] .gd[data-tipo="prova"]{--gd-dim:rgba(0,0,0,.3)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .gd{--gd-dim:rgba(0,0,0,.6)} :root:not([data-theme="light"]) .gd[data-tipo="prova"]{--gd-dim:rgba(0,0,0,.3)} }
+.gd-luce{position:fixed;border-radius:12px;pointer-events:none;outline:3px solid var(--focus);outline-offset:0;box-shadow:0 0 0 200vmax var(--gd-dim);transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease;animation:gd-luce 1.8s ease-in-out infinite}
+@keyframes gd-luce{50%{outline-offset:3px}}
+.gd-foglio{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));margin:0 auto;max-width:560px;max-height:calc(100svh - 20px);overflow:auto;pointer-events:auto;
+  background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:18px;padding:12px 14px 12px;box-shadow:0 14px 40px -12px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px;animation:gd-entra .22s ease-out}
+.gd-foglio[data-lato="basso"]{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.gd-foglio[data-lato="alto"]{top:calc(10px + env(safe-area-inset-top,0px))}
+@keyframes gd-entra{from{opacity:0;transform:translateY(8px)}}
+.gd-testa{display:flex;align-items:center;gap:10px;min-height:28px}
+.gd-tipo{display:inline-flex;align-items:center;gap:6px;font:700 var(--t-xs)/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.gd-tipo::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ink-2)}
+.gd-tipo[data-tipo="leggi"]::before{background:var(--ser-b)} .gd-tipo[data-tipo="prova"]::before{background:var(--ser-a)}
+.gd-tipo[data-tipo="tastiera"]::before{background:var(--ser-c)} .gd-tipo[data-tipo="ricorda"]::before{background:var(--ser-d)}
+.gd-tipo[data-tipo="prova"]{color:var(--ser-a)}
+.gd-conta{margin-left:auto;font-size:var(--t-xs);font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.gd-x{appearance:none;border:0;background:var(--wash);color:var(--ink);width:44px;height:44px;margin:-8px -8px -8px 0;border-radius:50%;font:500 24px/1 var(--f-body);cursor:pointer;touch-action:manipulation;flex:none}
+.gd-corpo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gd-titolo{font-family:var(--f-disp);font-size:var(--t-l);line-height:1.15;font-weight:700;margin:0}
+.gd-titolo:focus{outline:none}
+.gd-testo{font-size:15px;line-height:1.42;overflow-wrap:anywhere}
+.gd-testo code{white-space:normal}
+.gd-esito{font-size:var(--t-s);line-height:1.4;padding:7px 10px;border-radius:10px;background:var(--wash);color:var(--ink-2);margin-top:4px;overflow-wrap:anywhere}
+.gd-esito.attesa::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ser-a);margin-right:8px;vertical-align:1px;animation:gd-attesa 1.2s ease-in-out infinite}
+@keyframes gd-attesa{50%{opacity:.25}}
+.gd-esito.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface));color:var(--ink)}
+.gd-nav{display:flex;align-items:center;gap:8px;margin-top:2px}
+.gd-nav .btn{min-width:96px}
+.gd-av{margin-left:auto;background:var(--ebony);color:var(--ebony-ink);border-color:var(--ebony)}
+.gd-av.pronto{animation:gd-pronto 1.1s ease-in-out 3}
+@keyframes gd-pronto{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 45%,transparent)}}
+.gd-punti{flex:1;display:flex;justify-content:center;gap:6px;min-width:0}
+.gd-punti span{width:7px;height:7px;border-radius:50%;background:var(--rule);flex:none}
+.gd-punti .fatto{background:var(--ink-2)}
+.gd-punti .si{width:20px;border-radius:4px;background:var(--ink)}
+body.gd-libera .pt-comandi{position:static;box-shadow:none}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -184,9 +241,10 @@ details ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px
 
 <script src="pattern/nucleo.js"></script>
 <script src="pattern/grafico.js"></script>
+<script src="pattern/guida.js"></script>
 <script>
 /* Registro dei motori: ogni file in pattern/motori/ registra qui il proprio disegno. */
-window.Pattern = { motori: {}, motore(nome, def){ this.motori[nome] = def; } };
+window.Pattern = { motori: {}, motore(nome, def){ this.motori[nome] = def; }, ricco: null };
 </script>
 <script>
 "use strict";
@@ -196,7 +254,7 @@ const S = { ordine: "capitoli", dati: null, errore: false };
 try { const o = JSON.parse(localStorage.getItem(LS) || "null"); if (o && (o.ordine === "capitoli" || o.ordine === "idee")) S.ordine = o.ordine; } catch (e) { /* memoria non disponibile */ }
 const salva = () => { try { localStorage.setItem(LS, JSON.stringify({ ordine: S.ordine })); } catch (e) { /* memoria non disponibile */ } };
 const h = PG.h, $ = (q) => document.querySelector(q);
-let attiva = null;   // la tavola montata, per smontarla al cambio
+let attiva = null, attesaGuida = 0;   // la tavola montata, per smontarla al cambio
 
 // Testo delle tavole: **grassetto** e `formula`, nient'altro. Si costruiscono nodi, non HTML.
 function ricco(t){
@@ -205,8 +263,10 @@ function ricco(t){
   if (i < t.length) out.push(t.slice(i));
   return out;
 }
+Pattern.ricco = ricco;   // la guida scrive con le stesse regole
 const capDi = (par) => Number(String(par).split(".")[0]);
 const monta = (...nodi) => $("#view").replaceChildren(...nodi.filter((n) => n != null && n !== false));   // un pezzo che manca non si scrive
+const guidaOk = (t) => !!(window.Guida && t && t.guida && Array.isArray(t.guida.passi) && t.guida.passi.length);
 const tavole = () => (S.dati && Array.isArray(S.dati.tavole) ? S.dati.tavole : []);
 const tabsHTML = () => h("nav", { class: "tabs", "aria-label": "Sezioni dell'app" },
   h("a", { href: "./#oggi", text: "Oggi" }), h("a", { href: "./#esercizi", text: "Esercizi" }), h("a", { href: "quaderno.html", text: "Quaderno" }), h("a", { href: "pattern.html", "aria-current": "page", text: "Pattern" }));
@@ -215,10 +275,20 @@ const tabsHTML = () => h("nav", { class: "tabs", "aria-label": "Sezioni dell'app
 function voce(t, parSolo){
   const par = parSolo || t.par || [];
   return h("li", {}, h("a", { class: "voce", href: "#t-" + t.id },
-    h("span", {}, h("b", { text: t.titolo }), h("small", { text: par.map((p) => "§" + p).join(" · ") + (S.ordine === "capitoli" ? " · " + nomeIdea(t.idea) : "") + (Pattern.motori[t.motore] ? "" : " · non caricata") })),
+    h("span", {}, h("b", { text: t.titolo }), serveDi(t) ? h("span", { class: "serve-v", text: serveDi(t) }) : null, h("small", { text: par.map((p) => "§" + p).join(" · ") + (S.ordine === "capitoli" ? " · " + nomeIdea(t.idea) : "") + (Pattern.motori[t.motore] ? "" : " · non caricata") })),
     h("span", { class: "fr", "aria-hidden": "true", text: "›" })));
 }
+const serveDi = (t) => (t.guida && t.guida.serve) || "";
 const nomeIdea = (id) => { const i = (S.dati.idee || []).find((x) => x.id === id); return i ? i.titolo : ""; };
+// In cima all'elenco: che cos'è una tavola e come si usa, in tre passi (testi in pattern.json, «uso»).
+const USO = [{ titolo: "Tocca una tavola", testo: "Ogni tavola è un grafico che fa vedere un'idea del quaderno." },
+  { titolo: "Segui la guida", testo: "La prima volta parte da sola e ti dice che cosa guardare e che cosa toccare." },
+  { titolo: "Prova al piano", testo: "Ogni tavola finisce con un gesto da fare alla tastiera." }];
+function comeSiUsa(){
+  const u = Array.isArray(S.dati.uso) && S.dati.uso.length === 3 ? S.dati.uso : USO;
+  return h("section", { class: "uso", "aria-labelledby": "uso-t" }, h("h2", { id: "uso-t", text: "Come si usa" }),
+    h("ol", {}, u.map((x, i) => h("li", {}, h("span", { class: "uso-n", "aria-hidden": "true", text: String(i + 1) }), h("span", {}, h("b", { text: x.titolo }), h("span", { text: x.testo }))))));
+}
 function renderElenco(){
   smonta();
   const T = tavole(), gruppi = [];
@@ -238,6 +308,7 @@ function renderElenco(){
   const sw = PG.seg({ etichetta: "Ordine", mostraEtichetta: false, opzioni: [{ v: "capitoli", t: "Per capitolo" }, { v: "idee", t: "Per idea matematica" }], valore: S.ordine, su: (v) => { S.ordine = v; salva(); renderElenco(); } });
   monta(tabsHTML(),
     h("header", { class: "testa" }, h("h1", { tabindex: "-1", text: "Pattern" }), h("p", { class: "muted", text: S.dati.intro || "" })),
+    comeSiUsa(),
     h("div", { class: "ordine" }, h("span", { text: T.length + " tavole" }), sw),
     ...gruppi,
     S.dati.nota ? h("p", { class: "nota-piede", text: S.dati.nota }) : null);
@@ -245,7 +316,7 @@ function renderElenco(){
 }
 
 /* ---------- Tavola ---------- */
-function smonta(){ if (attiva && typeof attiva.smonta === "function"){ try { attiva.smonta(); } catch (e) { /* niente da smontare */ } } attiva = null; PG.zitto(); }
+function smonta(){ if (window.Guida) Guida.chiudi(true); clearTimeout(attesaGuida); if (attiva && typeof attiva.smonta === "function"){ try { attiva.smonta(); } catch (e) { /* niente da smontare */ } } attiva = null; PG.zitto(); }
 function renderTavola(id){
   smonta();
   const T = tavole(), i = T.findIndex((t) => t.id === id), t = T[i];
@@ -265,16 +336,21 @@ function renderTavola(id){
   const prec = T[i - 1], succ = T[i + 1];
   monta(
     h("div", { class: "topline" }, h("a", { class: "back", href: "#", text: "‹ Pattern" }), h("span", { text: (i + 1) + " di " + T.length })),
-    h("header", { class: "thead" }, h("p", { class: "eyebrow", text: nomeIdea(t.idea) }), h("h1", { tabindex: "-1", text: t.titolo }), t.sotto ? h("p", { class: "sotto" }, ricco(t.sotto)) : null,
-      h("div", { class: "refs", "aria-label": "Paragrafi del quaderno" }, (t.par || []).map((p) => h("a", { class: "ref", href: "quaderno.html#par-" + p, text: "§" + p })))),
+    h("header", { class: "thead" }, h("p", { class: "eyebrow", text: nomeIdea(t.idea) }), h("h1", { tabindex: "-1", text: t.titolo }),
+      serveDi(t) ? h("p", { class: "serve" }, h("span", { class: "serve-l", text: "A che cosa ti serve" }), serveDi(t)) : null,
+      h("div", { class: "thead-r" },
+        guidaOk(t) ? h("button", { type: "button", class: "btn s gd-apri", "aria-label": "Guida passo passo: " + t.guida.passi.length + " passi", onclick: (e) => apriGuida(t.id, e.currentTarget) },
+          h("span", { class: "gd-apri-i", "aria-hidden": "true", text: "?" }), "Guida · " + t.guida.passi.length + " passi") : null,
+        h("div", { class: "refs", "aria-label": "Paragrafi del quaderno" }, (t.par || []).map((p) => h("a", { class: "ref", href: "quaderno.html#par-" + p, text: "§" + p }))))),
     h("h2", { class: "sr", text: "Grafico" }),
     h("div", { class: "pt" }, lettura, graf, comandi),
-    t.guarda && t.guarda.length ? sez("Che cosa guardare", h("ul", {}, t.guarda.map((g) => h("li", {}, ricco(g))))) : null,
-    t.formule && t.formule.length ? sez("In formula", h("ul", { class: "formule" }, t.formule.map((f) => h("li", {}, h("code", { text: f }))))) : null,
     t.prova ? sez("Alla tastiera", h("p", {}, ricco(t.prova))) : null,
-    (t.corsi && t.corsi.length) || t.calcolo ? h("div", {},
+    // dopo ciò che serve per capire, il materiale tecnico: ripiegato, si apre a richiesta
+    h("div", { class: "tecnica" },
+      t.guarda && t.guarda.length ? h("details", {}, h("summary", { text: "Che cosa guardare, in dettaglio" }), h("div", { class: "piena" }, t.sotto ? h("p", {}, ricco(t.sotto)) : null, h("ul", {}, t.guarda.map((g) => h("li", {}, ricco(g)))))) : null,
+      t.formule && t.formule.length ? h("details", {}, h("summary", { text: "In formula" }), h("div", {}, h("ul", { class: "formule" }, t.formule.map((f) => h("li", {}, h("code", { text: f })))))) : null,
       t.corsi && t.corsi.length ? h("details", {}, h("summary", { text: "Dai corsi dell'università" }), h("div", {}, h("ul", {}, t.corsi.map((c) => h("li", {}, h("strong", { text: c.corso + ". " }), ricco(c.tema)))))) : null,
-      t.calcolo ? h("details", {}, h("summary", { text: "Come è calcolato" }), h("div", {}, [].concat(t.calcolo).map((c) => h("p", {}, ricco(c))))) : null) : null,
+      t.calcolo ? h("details", {}, h("summary", { text: "Come è calcolato" }), h("div", {}, [].concat(t.calcolo).map((c) => h("p", {}, ricco(c))))) : null),
     h("nav", { class: "nav2", "aria-label": "Altre tavole" },
       prec ? h("a", { class: "btn s grow", href: "#t-" + prec.id, text: "‹ Precedente" }) : h("span", { class: "btn s grow", "aria-disabled": "true", text: "‹ Precedente" }),
       succ ? h("a", { class: "btn s grow", href: "#t-" + succ.id, text: "Successiva ›" }) : h("span", { class: "btn s grow", "aria-disabled": "true", text: "Successiva ›" })));
@@ -285,9 +361,18 @@ function renderTavola(id){
     graf.replaceChildren(h("div", { class: "vuoto" }, h("p", { text: "Serve la rete almeno una volta per scaricarlo." }), h("button", { class: "btn s", type: "button", text: "Riprova", onclick: () => caricaMotore(t.motore).then(render) })));
     window.scrollTo(0, 0); return;
   }
+  let aperta = true;
   try { attiva = Pattern.motori[t.motore].disegna(ctx, t.param || {}) || {}; }
-  catch (e) { graf.replaceChildren(h("p", { class: "muted", text: "Questa tavola non si è aperta: " + (e && e.message ? e.message : "errore") })); console.error(e); }
+  catch (e) { aperta = false; graf.replaceChildren(h("p", { class: "muted", text: "Questa tavola non si è aperta: " + (e && e.message ? e.message : "errore") })); console.error(e); }
   window.scrollTo(0, 0);
+  // la prima volta che si apre una tavola la guida parte da sola (si può saltare); poi si riapre con «Guida»
+  if (aperta && guidaOk(t) && !Guida.vista(t.id)) attesaGuida = setTimeout(() => { if (location.hash === "#t-" + t.id && !Guida.aperta() && !Guida.vista(t.id)) Guida.apri(t, { auto: true, ritorno: document.querySelector(".gd-apri") }); }, 600);
+}
+// «Guida» rimette la tavola com'era all'inizio, così i numeri della guida sono quelli sullo schermo, e riparte dal passo 1
+function apriGuida(id, bottone){
+  renderTavola(id);
+  const t = tavole().find((x) => x.id === id);
+  requestAnimationFrame(() => Guida.apri(t, { ritorno: document.querySelector(".gd-apri") || bottone }));
 }
 
 /* ---------- Avvio ---------- */

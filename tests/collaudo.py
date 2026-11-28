@@ -30,6 +30,8 @@ def font_finti(c):
     """I caratteri di Google non fanno parte dell'app: nel collaudo si simulano, così la prova non dipende dalla rete esterna."""
     c.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
     c.route("https://fonts.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="font/woff2", body=b""))
+    # la guida di Pattern si apre da sola alla prima visita di una tavola: qui coprirebbe i comandi (la prova a parte è tests/pattern_guida.py)
+    c.add_init_script("try { if (!localStorage.getItem('leggio-pattern-guida')) localStorage.setItem('leggio-pattern-guida', JSON.stringify({ auto: false })); } catch (e) {}")
     return c
 
 sys.path.insert(0, str(REPO / "tools"))
@@ -223,6 +225,8 @@ try:
             d = copy.deepcopy(PATT); f(d); return PD.problemi(d, paragrafi=par_q)
         check(any("non esiste" in x for x in guasta(lambda d: d["tavole"][0].update(motore="inesistente"))), "spia Pattern: un motore che non esiste viene fermato")
         check(any("voce" in x for x in guasta(lambda d: d["tavole"][0]["guarda"].append("**Nota**: il maestro dice così."))), "spia Pattern: «il maestro dice» viene fermato")
+        check(any("manca «guida»" in x for x in guasta(lambda d: d["tavole"][0].pop("guida"))), "spia Pattern: una tavola senza guida passo passo viene fermata")
+        check(any("zona" in x for x in guasta(lambda d: d["tavole"][0]["guida"]["passi"][0].update(zona="ovunque"))), "spia Pattern: un passo della guida con una zona inventata viene fermato")
         swfinto = pathlib.Path(tempfile.mkdtemp(prefix="leggio-sw-")); shutil.copytree(REPO / "pattern", swfinto / "pattern"); shutil.copytree(REPO / "icons", swfinto / "icons"); shutil.copytree(REPO / "vendor", swfinto / "vendor")
         for f in REPO.glob("*.*"):
             if f.is_file(): shutil.copy(f, swfinto / f.name)
@@ -289,6 +293,8 @@ try:
         # tutte le combinazioni dei comandi, con i cursori agli estremi: scritte sovrapposte o tagliate, NaN, sforamenti
         rs = subprocess.run([sys.executable, str(ROOT / "pattern_stati.py")], cwd=str(REPO), capture_output=True, text=True)
         check(rs.returncode == 0 and "TUTTO OK" in rs.stdout, "Pattern: tutte le combinazioni dei comandi, nessuna scritta sovrapposta o fuori dal disegno " + " | ".join(l for l in rs.stdout.splitlines() if l.startswith("ERR"))[:300])
+        rg = subprocess.run([sys.executable, str(ROOT / "pattern_guida.py")], cwd=str(REPO), capture_output=True, text=True)
+        check(rg.returncode == 0 and "TUTTO OK" in rg.stdout, "Pattern: la guida di ogni tavola, passo per passo, a 390 e 360 px in chiaro e in scuro " + " | ".join(l.strip() for l in rg.stdout.splitlines() if l.startswith(("ERR", "    ")))[:300])
         chiavi = [k for k in pg.evaluate("caches.keys()") if k.startswith("leggio-")]
         check(chiavi == ["leggio-" + re.search(r"const VERSION = '([^']+)'", (REPO / "sw.js").read_text(encoding="utf-8")).group(1)], f"service worker: una sola cache, quella della versione nuova {chiavi}")
         ctx.set_offline(True); senza = []
