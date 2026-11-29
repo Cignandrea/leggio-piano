@@ -1,0 +1,775 @@
+{
+ "0": {
+  "note": [
+   "do",
+   "re",
+   "mi",
+   "fa",
+   "sol",
+   "la",
+   "si",
+   "do"
+  ],
+  "pc": [
+   0,
+   2,
+   4,
+   5,
+   7,
+   9,
+   11,
+   0
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "s": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "fa"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "la"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "mi"
+   },
+   {
+    "dito": 3,
+    "nome": "la"
+   }
+  ]
+ },
+ "1": {
+  "note": [
+   "sol",
+   "la",
+   "si",
+   "do",
+   "re",
+   "mi",
+   "fa♯",
+   "sol"
+  ],
+  "pc": [
+   7,
+   9,
+   11,
+   0,
+   2,
+   4,
+   6,
+   7
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "s": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "do"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "mi"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "si"
+   },
+   {
+    "dito": 3,
+    "nome": "mi"
+   }
+  ]
+ },
+ "2": {
+  "note": [
+   "re",
+   "mi",
+   "fa♯",
+   "sol",
+   "la",
+   "si",
+   "do♯",
+   "re"
+  ],
+  "pc": [
+   2,
+   4,
+   6,
+   7,
+   9,
+   11,
+   1,
+   2
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "s": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "sol"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "si"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "fa♯"
+   },
+   {
+    "dito": 3,
+    "nome": "si"
+   }
+  ]
+ },
+ "3": {
+  "note": [
+   "la",
+   "si",
+   "do♯",
+   "re",
+   "mi",
+   "fa♯",
+   "sol♯",
+   "la"
+  ],
+  "pc": [
+   9,
+   11,
+   1,
+   2,
+   4,
+   6,
+   8,
+   9
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "s": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "re"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "fa♯"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "do♯"
+   },
+   {
+    "dito": 3,
+    "nome": "fa♯"
+   }
+  ]
+ },
+ "4": {
+  "note": [
+   "mi",
+   "fa♯",
+   "sol♯",
+   "la",
+   "si",
+   "do♯",
+   "re♯",
+   "mi"
+  ],
+  "pc": [
+   4,
+   6,
+   8,
+   9,
+   11,
+   1,
+   3,
+   4
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "s": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "la"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "do♯"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "sol♯"
+   },
+   {
+    "dito": 3,
+    "nome": "do♯"
+   }
+  ]
+ },
+ "5": {
+  "note": [
+   "si",
+   "do♯",
+   "re♯",
+   "mi",
+   "fa♯",
+   "sol♯",
+   "la♯",
+   "si"
+  ],
+  "pc": [
+   11,
+   1,
+   3,
+   4,
+   6,
+   8,
+   10,
+   11
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "s": [
+   4,
+   3,
+   2,
+   1,
+   4,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "mi"
+  ],
+  "scavalca": [
+   {
+    "dito": 4,
+    "nome": "fa♯"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 1,
+    "nome": "mi"
+   },
+   {
+    "dito": 3,
+    "nome": "sol♯"
+   }
+  ]
+ },
+ "-1": {
+  "note": [
+   "fa",
+   "sol",
+   "la",
+   "si♭",
+   "do",
+   "re",
+   "mi",
+   "fa"
+  ],
+  "pc": [
+   5,
+   7,
+   9,
+   10,
+   0,
+   2,
+   4,
+   5
+  ],
+  "d": [
+   1,
+   2,
+   3,
+   4,
+   1,
+   2,
+   3,
+   4
+  ],
+  "s": [
+   5,
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "do"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "re"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "la"
+   },
+   {
+    "dito": 1,
+    "nome": "do"
+   }
+  ]
+ },
+ "-2": {
+  "note": [
+   "si♭",
+   "do",
+   "re",
+   "mi♭",
+   "fa",
+   "sol",
+   "la",
+   "si♭"
+  ],
+  "pc": [
+   10,
+   0,
+   2,
+   3,
+   5,
+   7,
+   9,
+   10
+  ],
+  "d": [
+   2,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4
+  ],
+  "s": [
+   3,
+   2,
+   1,
+   4,
+   3,
+   2,
+   1,
+   3
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "do",
+   "fa"
+  ],
+  "scavalca": [
+   {
+    "dito": 4,
+    "nome": "mi♭"
+   },
+   {
+    "dito": 3,
+    "nome": "si♭"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 2,
+    "nome": "sol"
+   }
+  ]
+ },
+ "-3": {
+  "note": [
+   "mi♭",
+   "fa",
+   "sol",
+   "la♭",
+   "si♭",
+   "do",
+   "re",
+   "mi♭"
+  ],
+  "pc": [
+   3,
+   5,
+   7,
+   8,
+   10,
+   0,
+   2,
+   3
+  ],
+  "d": [
+   2,
+   1,
+   2,
+   3,
+   4,
+   1,
+   2,
+   3
+  ],
+  "s": [
+   3,
+   2,
+   1,
+   4,
+   3,
+   2,
+   1,
+   3
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "fa",
+   "do"
+  ],
+  "scavalca": [
+   {
+    "dito": 4,
+    "nome": "la♭"
+   },
+   {
+    "dito": 3,
+    "nome": "mi♭"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "mi♭"
+   }
+  ]
+ },
+ "-4": {
+  "note": [
+   "la♭",
+   "si♭",
+   "do",
+   "re♭",
+   "mi♭",
+   "fa",
+   "sol",
+   "la♭"
+  ],
+  "pc": [
+   8,
+   10,
+   0,
+   1,
+   3,
+   5,
+   7,
+   8
+  ],
+  "d": [
+   2,
+   3,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3
+  ],
+  "s": [
+   3,
+   2,
+   1,
+   4,
+   3,
+   2,
+   1,
+   3
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "do",
+   "fa"
+  ],
+  "scavalca": [
+   {
+    "dito": 4,
+    "nome": "re♭"
+   },
+   {
+    "dito": 3,
+    "nome": "la♭"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 1,
+    "nome": "do"
+   },
+   {
+    "dito": 3,
+    "nome": "mi♭"
+   },
+   {
+    "dito": 3,
+    "nome": "la♭"
+   }
+  ]
+ },
+ "-5": {
+  "note": [
+   "re♭",
+   "mi♭",
+   "fa",
+   "sol♭",
+   "la♭",
+   "si♭",
+   "do",
+   "re♭"
+  ],
+  "pc": [
+   1,
+   3,
+   5,
+   6,
+   8,
+   10,
+   0,
+   1
+  ],
+  "d": [
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   1,
+   2
+  ],
+  "s": [
+   3,
+   2,
+   1,
+   4,
+   3,
+   2,
+   1,
+   3
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "fa",
+   "do"
+  ],
+  "scavalca": [
+   {
+    "dito": 4,
+    "nome": "sol♭"
+   },
+   {
+    "dito": 3,
+    "nome": "re♭"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 1,
+    "nome": "fa"
+   },
+   {
+    "dito": 3,
+    "nome": "la♭"
+   },
+   {
+    "dito": 1,
+    "nome": "do"
+   }
+  ]
+ },
+ "-6": {
+  "note": [
+   "sol♭",
+   "la♭",
+   "si♭",
+   "do♭",
+   "re♭",
+   "mi♭",
+   "fa",
+   "sol♭"
+  ],
+  "pc": [
+   6,
+   8,
+   10,
+   11,
+   1,
+   3,
+   5,
+   6
+  ],
+  "d": [
+   2,
+   3,
+   4,
+   1,
+   2,
+   3,
+   1,
+   2
+  ],
+  "s": [
+   4,
+   3,
+   2,
+   1,
+   3,
+   2,
+   1,
+   4
+  ],
+  "pollice_su_nero": [],
+  "pollice_passa": [
+   "do♭",
+   "fa"
+  ],
+  "scavalca": [
+   {
+    "dito": 3,
+    "nome": "re♭"
+   },
+   {
+    "dito": 4,
+    "nome": "sol♭"
+   }
+  ],
+  "stesso_dito": [
+   {
+    "dito": 3,
+    "nome": "la♭"
+   },
+   {
+    "dito": 1,
+    "nome": "do♭"
+   },
+   {
+    "dito": 1,
+    "nome": "fa"
+   }
+  ]
+ }
+}

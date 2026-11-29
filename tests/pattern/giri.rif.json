@@ -1,0 +1,1418 @@
+{
+ "0": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "C",
+    "note": [
+     "do",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Am",
+    "note": [
+     "la",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     9,
+     0,
+     4
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Dm",
+    "note": [
+     "re",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "G",
+    "note": [
+     "sol",
+     "si",
+     "re"
+    ],
+    "pc": [
+     7,
+     11,
+     2
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "C",
+    "note": [
+     "do",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "G",
+    "note": [
+     "sol",
+     "si",
+     "re"
+    ],
+    "pc": [
+     7,
+     11,
+     2
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Am",
+    "note": [
+     "la",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     9,
+     0,
+     4
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "F",
+    "note": [
+     "fa",
+     "la",
+     "do"
+    ],
+    "pc": [
+     5,
+     9,
+     0
+    ]
+   }
+  ]
+ },
+ "1": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "G",
+    "note": [
+     "sol",
+     "si",
+     "re"
+    ],
+    "pc": [
+     7,
+     11,
+     2
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Em",
+    "note": [
+     "mi",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Am",
+    "note": [
+     "la",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     9,
+     0,
+     4
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "D",
+    "note": [
+     "re",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     2,
+     6,
+     9
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "G",
+    "note": [
+     "sol",
+     "si",
+     "re"
+    ],
+    "pc": [
+     7,
+     11,
+     2
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "D",
+    "note": [
+     "re",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     2,
+     6,
+     9
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Em",
+    "note": [
+     "mi",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "C",
+    "note": [
+     "do",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     0,
+     4,
+     7
+    ]
+   }
+  ]
+ },
+ "2": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "D",
+    "note": [
+     "re",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     2,
+     6,
+     9
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Bm",
+    "note": [
+     "si",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     2,
+     6
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Em",
+    "note": [
+     "mi",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     4,
+     7,
+     11
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "A",
+    "note": [
+     "la",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     9,
+     1,
+     4
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "D",
+    "note": [
+     "re",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     2,
+     6,
+     9
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "A",
+    "note": [
+     "la",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     9,
+     1,
+     4
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Bm",
+    "note": [
+     "si",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     2,
+     6
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "G",
+    "note": [
+     "sol",
+     "si",
+     "re"
+    ],
+    "pc": [
+     7,
+     11,
+     2
+    ]
+   }
+  ]
+ },
+ "3": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "A",
+    "note": [
+     "la",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     9,
+     1,
+     4
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "F♯m",
+    "note": [
+     "fa♯",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     6,
+     9,
+     1
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Bm",
+    "note": [
+     "si",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     2,
+     6
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "E",
+    "note": [
+     "mi",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     4,
+     8,
+     11
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "A",
+    "note": [
+     "la",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     9,
+     1,
+     4
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "E",
+    "note": [
+     "mi",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "F♯m",
+    "note": [
+     "fa♯",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     6,
+     9,
+     1
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "D",
+    "note": [
+     "re",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     2,
+     6,
+     9
+    ]
+   }
+  ]
+ },
+ "4": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "E",
+    "note": [
+     "mi",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "C♯m",
+    "note": [
+     "do♯",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     1,
+     4,
+     8
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "F♯m",
+    "note": [
+     "fa♯",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     6,
+     9,
+     1
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "B",
+    "note": [
+     "si",
+     "re♯",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     3,
+     6
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "E",
+    "note": [
+     "mi",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     4,
+     8,
+     11
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "B",
+    "note": [
+     "si",
+     "re♯",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     3,
+     6
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "C♯m",
+    "note": [
+     "do♯",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     1,
+     4,
+     8
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "A",
+    "note": [
+     "la",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     9,
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ "5": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "B",
+    "note": [
+     "si",
+     "re♯",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     3,
+     6
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "G♯m",
+    "note": [
+     "sol♯",
+     "si",
+     "re♯"
+    ],
+    "pc": [
+     8,
+     11,
+     3
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "C♯m",
+    "note": [
+     "do♯",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     1,
+     4,
+     8
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "F♯",
+    "note": [
+     "fa♯",
+     "la♯",
+     "do♯"
+    ],
+    "pc": [
+     6,
+     10,
+     1
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "B",
+    "note": [
+     "si",
+     "re♯",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     3,
+     6
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "F♯",
+    "note": [
+     "fa♯",
+     "la♯",
+     "do♯"
+    ],
+    "pc": [
+     6,
+     10,
+     1
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "G♯m",
+    "note": [
+     "sol♯",
+     "si",
+     "re♯"
+    ],
+    "pc": [
+     8,
+     11,
+     3
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "E",
+    "note": [
+     "mi",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     4,
+     8,
+     11
+    ]
+   }
+  ]
+ },
+ "-1": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "F",
+    "note": [
+     "fa",
+     "la",
+     "do"
+    ],
+    "pc": [
+     5,
+     9,
+     0
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Dm",
+    "note": [
+     "re",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Gm",
+    "note": [
+     "sol",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     7,
+     10,
+     2
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "C",
+    "note": [
+     "do",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     0,
+     4,
+     7
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "F",
+    "note": [
+     "fa",
+     "la",
+     "do"
+    ],
+    "pc": [
+     5,
+     9,
+     0
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "C",
+    "note": [
+     "do",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     0,
+     4,
+     7
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Dm",
+    "note": [
+     "re",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     2,
+     5,
+     9
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "B♭",
+    "note": [
+     "si♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     10,
+     2,
+     5
+    ]
+   }
+  ]
+ },
+ "-2": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "B♭",
+    "note": [
+     "si♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     10,
+     2,
+     5
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Gm",
+    "note": [
+     "sol",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     7,
+     10,
+     2
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Cm",
+    "note": [
+     "do",
+     "mi♭",
+     "sol"
+    ],
+    "pc": [
+     0,
+     3,
+     7
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "F",
+    "note": [
+     "fa",
+     "la",
+     "do"
+    ],
+    "pc": [
+     5,
+     9,
+     0
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "B♭",
+    "note": [
+     "si♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     10,
+     2,
+     5
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "F",
+    "note": [
+     "fa",
+     "la",
+     "do"
+    ],
+    "pc": [
+     5,
+     9,
+     0
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Gm",
+    "note": [
+     "sol",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     7,
+     10,
+     2
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "E♭",
+    "note": [
+     "mi♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     7,
+     10
+    ]
+   }
+  ]
+ },
+ "-3": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "E♭",
+    "note": [
+     "mi♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     7,
+     10
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Cm",
+    "note": [
+     "do",
+     "mi♭",
+     "sol"
+    ],
+    "pc": [
+     0,
+     3,
+     7
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "Fm",
+    "note": [
+     "fa",
+     "la♭",
+     "do"
+    ],
+    "pc": [
+     5,
+     8,
+     0
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "B♭",
+    "note": [
+     "si♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     10,
+     2,
+     5
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "E♭",
+    "note": [
+     "mi♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     7,
+     10
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "B♭",
+    "note": [
+     "si♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     10,
+     2,
+     5
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Cm",
+    "note": [
+     "do",
+     "mi♭",
+     "sol"
+    ],
+    "pc": [
+     0,
+     3,
+     7
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "A♭",
+    "note": [
+     "la♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     0,
+     3
+    ]
+   }
+  ]
+ },
+ "-4": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "A♭",
+    "note": [
+     "la♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     0,
+     3
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Fm",
+    "note": [
+     "fa",
+     "la♭",
+     "do"
+    ],
+    "pc": [
+     5,
+     8,
+     0
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "B♭m",
+    "note": [
+     "si♭",
+     "re♭",
+     "fa"
+    ],
+    "pc": [
+     10,
+     1,
+     5
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "E♭",
+    "note": [
+     "mi♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     7,
+     10
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "A♭",
+    "note": [
+     "la♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     0,
+     3
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "E♭",
+    "note": [
+     "mi♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     7,
+     10
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "Fm",
+    "note": [
+     "fa",
+     "la♭",
+     "do"
+    ],
+    "pc": [
+     5,
+     8,
+     0
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "D♭",
+    "note": [
+     "re♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     1,
+     5,
+     8
+    ]
+   }
+  ]
+ },
+ "-5": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "D♭",
+    "note": [
+     "re♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     1,
+     5,
+     8
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "B♭m",
+    "note": [
+     "si♭",
+     "re♭",
+     "fa"
+    ],
+    "pc": [
+     10,
+     1,
+     5
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "E♭m",
+    "note": [
+     "mi♭",
+     "sol♭",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     6,
+     10
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "A♭",
+    "note": [
+     "la♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     0,
+     3
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "D♭",
+    "note": [
+     "re♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     1,
+     5,
+     8
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "A♭",
+    "note": [
+     "la♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     0,
+     3
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "B♭m",
+    "note": [
+     "si♭",
+     "re♭",
+     "fa"
+    ],
+    "pc": [
+     10,
+     1,
+     5
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "G♭",
+    "note": [
+     "sol♭",
+     "si♭",
+     "re♭"
+    ],
+    "pc": [
+     6,
+     10,
+     1
+    ]
+   }
+  ]
+ },
+ "-6": {
+  "armonico": [
+   {
+    "grado": "I",
+    "sigla": "G♭",
+    "note": [
+     "sol♭",
+     "si♭",
+     "re♭"
+    ],
+    "pc": [
+     6,
+     10,
+     1
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "E♭m",
+    "note": [
+     "mi♭",
+     "sol♭",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     6,
+     10
+    ]
+   },
+   {
+    "grado": "II",
+    "sigla": "A♭m",
+    "note": [
+     "la♭",
+     "do♭",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     11,
+     3
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "D♭",
+    "note": [
+     "re♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     1,
+     5,
+     8
+    ]
+   }
+  ],
+  "pop": [
+   {
+    "grado": "I",
+    "sigla": "G♭",
+    "note": [
+     "sol♭",
+     "si♭",
+     "re♭"
+    ],
+    "pc": [
+     6,
+     10,
+     1
+    ]
+   },
+   {
+    "grado": "V",
+    "sigla": "D♭",
+    "note": [
+     "re♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     1,
+     5,
+     8
+    ]
+   },
+   {
+    "grado": "VI",
+    "sigla": "E♭m",
+    "note": [
+     "mi♭",
+     "sol♭",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     6,
+     10
+    ]
+   },
+   {
+    "grado": "IV",
+    "sigla": "C♭",
+    "note": [
+     "do♭",
+     "mi♭",
+     "sol♭"
+    ],
+    "pc": [
+     11,
+     3,
+     6
+    ]
+   }
+  ]
+ }
+}

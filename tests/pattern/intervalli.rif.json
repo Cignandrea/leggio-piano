@@ -1,0 +1,1010 @@
+{
+ "0|2m": {
+  "da": "do",
+  "arrivo": "re♭",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   0,
+   1
+  ]
+ },
+ "0|2M": {
+  "da": "do",
+  "arrivo": "re",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   0,
+   2
+  ]
+ },
+ "0|3m": {
+  "da": "do",
+  "arrivo": "mi♭",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   0,
+   3
+  ]
+ },
+ "0|3M": {
+  "da": "do",
+  "arrivo": "mi",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   0,
+   4
+  ]
+ },
+ "0|4": {
+  "da": "do",
+  "arrivo": "fa",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   0,
+   5
+  ]
+ },
+ "0|T": {
+  "da": "do",
+  "arrivo": "fa♯",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   0,
+   6
+  ]
+ },
+ "0|5": {
+  "da": "do",
+  "arrivo": "sol",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   0,
+   7
+  ]
+ },
+ "0|6m": {
+  "da": "do",
+  "arrivo": "la♭",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   0,
+   8
+  ]
+ },
+ "0|6M": {
+  "da": "do",
+  "arrivo": "la",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   0,
+   9
+  ]
+ },
+ "0|7m": {
+  "da": "do",
+  "arrivo": "si♭",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   0,
+   10
+  ]
+ },
+ "0|7M": {
+  "da": "do",
+  "arrivo": "si",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   0,
+   11
+  ]
+ },
+ "0|8": {
+  "da": "do",
+  "arrivo": "do",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   0,
+   0
+  ]
+ },
+ "2|2m": {
+  "da": "re",
+  "arrivo": "mi♭",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   2,
+   3
+  ]
+ },
+ "2|2M": {
+  "da": "re",
+  "arrivo": "mi",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   2,
+   4
+  ]
+ },
+ "2|3m": {
+  "da": "re",
+  "arrivo": "fa",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   2,
+   5
+  ]
+ },
+ "2|3M": {
+  "da": "re",
+  "arrivo": "fa♯",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   2,
+   6
+  ]
+ },
+ "2|4": {
+  "da": "re",
+  "arrivo": "sol",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   2,
+   7
+  ]
+ },
+ "2|T": {
+  "da": "re",
+  "arrivo": "sol♯",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   2,
+   8
+  ]
+ },
+ "2|5": {
+  "da": "re",
+  "arrivo": "la",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   2,
+   9
+  ]
+ },
+ "2|6m": {
+  "da": "re",
+  "arrivo": "si♭",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   2,
+   10
+  ]
+ },
+ "2|6M": {
+  "da": "re",
+  "arrivo": "si",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   2,
+   11
+  ]
+ },
+ "2|7m": {
+  "da": "re",
+  "arrivo": "do",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   2,
+   0
+  ]
+ },
+ "2|7M": {
+  "da": "re",
+  "arrivo": "do♯",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   2,
+   1
+  ]
+ },
+ "2|8": {
+  "da": "re",
+  "arrivo": "re",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   2,
+   2
+  ]
+ },
+ "4|2m": {
+  "da": "mi",
+  "arrivo": "fa",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   4,
+   5
+  ]
+ },
+ "4|2M": {
+  "da": "mi",
+  "arrivo": "fa♯",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   4,
+   6
+  ]
+ },
+ "4|3m": {
+  "da": "mi",
+  "arrivo": "sol",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   4,
+   7
+  ]
+ },
+ "4|3M": {
+  "da": "mi",
+  "arrivo": "sol♯",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   4,
+   8
+  ]
+ },
+ "4|4": {
+  "da": "mi",
+  "arrivo": "la",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   4,
+   9
+  ]
+ },
+ "4|T": {
+  "da": "mi",
+  "arrivo": "la♯",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   4,
+   10
+  ]
+ },
+ "4|5": {
+  "da": "mi",
+  "arrivo": "si",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   4,
+   11
+  ]
+ },
+ "4|6m": {
+  "da": "mi",
+  "arrivo": "do",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   4,
+   0
+  ]
+ },
+ "4|6M": {
+  "da": "mi",
+  "arrivo": "do♯",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   4,
+   1
+  ]
+ },
+ "4|7m": {
+  "da": "mi",
+  "arrivo": "re",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   4,
+   2
+  ]
+ },
+ "4|7M": {
+  "da": "mi",
+  "arrivo": "re♯",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   4,
+   3
+  ]
+ },
+ "4|8": {
+  "da": "mi",
+  "arrivo": "mi",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   4,
+   4
+  ]
+ },
+ "-1|2m": {
+  "da": "fa",
+  "arrivo": "sol♭",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   5,
+   6
+  ]
+ },
+ "-1|2M": {
+  "da": "fa",
+  "arrivo": "sol",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   5,
+   7
+  ]
+ },
+ "-1|3m": {
+  "da": "fa",
+  "arrivo": "la♭",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   5,
+   8
+  ]
+ },
+ "-1|3M": {
+  "da": "fa",
+  "arrivo": "la",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   5,
+   9
+  ]
+ },
+ "-1|4": {
+  "da": "fa",
+  "arrivo": "si♭",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   5,
+   10
+  ]
+ },
+ "-1|T": {
+  "da": "fa",
+  "arrivo": "si",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   5,
+   11
+  ]
+ },
+ "-1|5": {
+  "da": "fa",
+  "arrivo": "do",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   5,
+   0
+  ]
+ },
+ "-1|6m": {
+  "da": "fa",
+  "arrivo": "re♭",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   5,
+   1
+  ]
+ },
+ "-1|6M": {
+  "da": "fa",
+  "arrivo": "re",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   5,
+   2
+  ]
+ },
+ "-1|7m": {
+  "da": "fa",
+  "arrivo": "mi♭",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   5,
+   3
+  ]
+ },
+ "-1|7M": {
+  "da": "fa",
+  "arrivo": "mi",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   5,
+   4
+  ]
+ },
+ "-1|8": {
+  "da": "fa",
+  "arrivo": "fa",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   5,
+   5
+  ]
+ },
+ "1|2m": {
+  "da": "sol",
+  "arrivo": "la♭",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   7,
+   8
+  ]
+ },
+ "1|2M": {
+  "da": "sol",
+  "arrivo": "la",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   7,
+   9
+  ]
+ },
+ "1|3m": {
+  "da": "sol",
+  "arrivo": "si♭",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   7,
+   10
+  ]
+ },
+ "1|3M": {
+  "da": "sol",
+  "arrivo": "si",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   7,
+   11
+  ]
+ },
+ "1|4": {
+  "da": "sol",
+  "arrivo": "do",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   7,
+   0
+  ]
+ },
+ "1|T": {
+  "da": "sol",
+  "arrivo": "do♯",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   7,
+   1
+  ]
+ },
+ "1|5": {
+  "da": "sol",
+  "arrivo": "re",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   7,
+   2
+  ]
+ },
+ "1|6m": {
+  "da": "sol",
+  "arrivo": "mi♭",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   7,
+   3
+  ]
+ },
+ "1|6M": {
+  "da": "sol",
+  "arrivo": "mi",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   7,
+   4
+  ]
+ },
+ "1|7m": {
+  "da": "sol",
+  "arrivo": "fa",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   7,
+   5
+  ]
+ },
+ "1|7M": {
+  "da": "sol",
+  "arrivo": "fa♯",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   7,
+   6
+  ]
+ },
+ "1|8": {
+  "da": "sol",
+  "arrivo": "sol",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   7,
+   7
+  ]
+ },
+ "3|2m": {
+  "da": "la",
+  "arrivo": "si♭",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   9,
+   10
+  ]
+ },
+ "3|2M": {
+  "da": "la",
+  "arrivo": "si",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   9,
+   11
+  ]
+ },
+ "3|3m": {
+  "da": "la",
+  "arrivo": "do",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   9,
+   0
+  ]
+ },
+ "3|3M": {
+  "da": "la",
+  "arrivo": "do♯",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   9,
+   1
+  ]
+ },
+ "3|4": {
+  "da": "la",
+  "arrivo": "re",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   9,
+   2
+  ]
+ },
+ "3|T": {
+  "da": "la",
+  "arrivo": "re♯",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   9,
+   3
+  ]
+ },
+ "3|5": {
+  "da": "la",
+  "arrivo": "mi",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   9,
+   4
+  ]
+ },
+ "3|6m": {
+  "da": "la",
+  "arrivo": "fa",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   9,
+   5
+  ]
+ },
+ "3|6M": {
+  "da": "la",
+  "arrivo": "fa♯",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   9,
+   6
+  ]
+ },
+ "3|7m": {
+  "da": "la",
+  "arrivo": "sol",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   9,
+   7
+  ]
+ },
+ "3|7M": {
+  "da": "la",
+  "arrivo": "sol♯",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   9,
+   8
+  ]
+ },
+ "3|8": {
+  "da": "la",
+  "arrivo": "la",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   9,
+   9
+  ]
+ },
+ "5|2m": {
+  "da": "si",
+  "arrivo": "do",
+  "nome": "seconda minore",
+  "semitoni": 1,
+  "rivolto": "settima maggiore",
+  "semitoni_rivolto": 11,
+  "pc": [
+   11,
+   0
+  ]
+ },
+ "5|2M": {
+  "da": "si",
+  "arrivo": "do♯",
+  "nome": "seconda maggiore",
+  "semitoni": 2,
+  "rivolto": "settima minore",
+  "semitoni_rivolto": 10,
+  "pc": [
+   11,
+   1
+  ]
+ },
+ "5|3m": {
+  "da": "si",
+  "arrivo": "re",
+  "nome": "terza minore",
+  "semitoni": 3,
+  "rivolto": "sesta maggiore",
+  "semitoni_rivolto": 9,
+  "pc": [
+   11,
+   2
+  ]
+ },
+ "5|3M": {
+  "da": "si",
+  "arrivo": "re♯",
+  "nome": "terza maggiore",
+  "semitoni": 4,
+  "rivolto": "sesta minore",
+  "semitoni_rivolto": 8,
+  "pc": [
+   11,
+   3
+  ]
+ },
+ "5|4": {
+  "da": "si",
+  "arrivo": "mi",
+  "nome": "quarta giusta",
+  "semitoni": 5,
+  "rivolto": "quinta giusta",
+  "semitoni_rivolto": 7,
+  "pc": [
+   11,
+   4
+  ]
+ },
+ "5|T": {
+  "da": "si",
+  "arrivo": "fa",
+  "nome": "tritono",
+  "semitoni": 6,
+  "rivolto": "tritono",
+  "semitoni_rivolto": 6,
+  "pc": [
+   11,
+   5
+  ]
+ },
+ "5|5": {
+  "da": "si",
+  "arrivo": "fa♯",
+  "nome": "quinta giusta",
+  "semitoni": 7,
+  "rivolto": "quarta giusta",
+  "semitoni_rivolto": 5,
+  "pc": [
+   11,
+   6
+  ]
+ },
+ "5|6m": {
+  "da": "si",
+  "arrivo": "sol",
+  "nome": "sesta minore",
+  "semitoni": 8,
+  "rivolto": "terza maggiore",
+  "semitoni_rivolto": 4,
+  "pc": [
+   11,
+   7
+  ]
+ },
+ "5|6M": {
+  "da": "si",
+  "arrivo": "sol♯",
+  "nome": "sesta maggiore",
+  "semitoni": 9,
+  "rivolto": "terza minore",
+  "semitoni_rivolto": 3,
+  "pc": [
+   11,
+   8
+  ]
+ },
+ "5|7m": {
+  "da": "si",
+  "arrivo": "la",
+  "nome": "settima minore",
+  "semitoni": 10,
+  "rivolto": "seconda maggiore",
+  "semitoni_rivolto": 2,
+  "pc": [
+   11,
+   9
+  ]
+ },
+ "5|7M": {
+  "da": "si",
+  "arrivo": "la♯",
+  "nome": "settima maggiore",
+  "semitoni": 11,
+  "rivolto": "seconda minore",
+  "semitoni_rivolto": 1,
+  "pc": [
+   11,
+   10
+  ]
+ },
+ "5|8": {
+  "da": "si",
+  "arrivo": "si",
+  "nome": "ottava",
+  "semitoni": 12,
+  "rivolto": "unisono",
+  "semitoni_rivolto": 0,
+  "pc": [
+   11,
+   11
+  ]
+ }
+}

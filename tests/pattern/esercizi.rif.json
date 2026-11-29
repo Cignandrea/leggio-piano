@@ -1,0 +1,3390 @@
+{
+ "casi": {
+  "cinque/0": {
+   "fase": "Destra",
+   "mano": "r",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 67,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 62,
+      "dito": 2
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "sol",
+     "dita": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      2
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "cinque/1": {
+   "fase": "Sinistra",
+   "mano": "l",
+   "note": {
+    "l": [
+     {
+      "i": 0,
+      "midi": 48,
+      "dito": 5
+     },
+     {
+      "i": 1,
+      "midi": 50,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 53,
+      "dito": 2
+     },
+     {
+      "i": 4,
+      "midi": 55,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 53,
+      "dito": 2
+     },
+     {
+      "i": 6,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 50,
+      "dito": 4
+     }
+    ]
+   },
+   "forma": {
+    "l": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 5,
+     "primo": "do",
+     "lontano": "sol",
+     "dita": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "cinque/2": {
+   "fase": "Insieme, parallelo",
+   "mano": "rl",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 67,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 62,
+      "dito": 2
+     }
+    ],
+    "l": [
+     {
+      "i": 0,
+      "midi": 48,
+      "dito": 5
+     },
+     {
+      "i": 1,
+      "midi": 50,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 53,
+      "dito": 2
+     },
+     {
+      "i": 4,
+      "midi": 55,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 53,
+      "dito": 2
+     },
+     {
+      "i": 6,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 50,
+      "dito": 4
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "sol",
+     "dita": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      2
+     ]
+    },
+    "l": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 5,
+     "primo": "do",
+     "lontano": "sol",
+     "dita": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   "relazione": {
+    "tipo": "parallelo",
+    "tasti": 7
+   }
+  },
+  "cinque/3": {
+   "fase": "Insieme, contrario",
+   "mano": "rl",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 67,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 62,
+      "dito": 2
+     }
+    ],
+    "l": [
+     {
+      "i": 0,
+      "midi": 55,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 53,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 50,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 48,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 50,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 53,
+      "dito": 2
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "sol",
+     "dita": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      2
+     ]
+    },
+    "l": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "sol",
+     "lontano": "do",
+     "dita": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      2
+     ]
+    }
+   },
+   "relazione": {
+    "tipo": "specchio"
+   }
+  },
+  "hanon/0": {
+   "fase": "Destra",
+   "mano": "r",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 69,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 8,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 9,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 10,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 11,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 12,
+      "midi": 71,
+      "dito": 5
+     },
+     {
+      "i": 13,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 14,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 16,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 17,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 18,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 20,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 21,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 22,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 23,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 24,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 25,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 26,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 27,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 28,
+      "midi": 74,
+      "dito": 5
+     },
+     {
+      "i": 29,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 30,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 31,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 32,
+      "midi": 67,
+      "dito": 1
+     },
+     {
+      "i": 33,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 34,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 35,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 36,
+      "midi": 76,
+      "dito": 5
+     },
+     {
+      "i": 37,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 38,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 39,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 40,
+      "midi": 69,
+      "dito": 1
+     },
+     {
+      "i": 41,
+      "midi": 72,
+      "dito": 2
+     },
+     {
+      "i": 42,
+      "midi": 74,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 76,
+      "dito": 4
+     },
+     {
+      "i": 44,
+      "midi": 77,
+      "dito": 5
+     },
+     {
+      "i": 45,
+      "midi": 76,
+      "dito": 4
+     },
+     {
+      "i": 46,
+      "midi": 74,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 72,
+      "dito": 2
+     },
+     {
+      "i": 48,
+      "midi": 71,
+      "dito": 1
+     },
+     {
+      "i": 49,
+      "midi": 74,
+      "dito": 2
+     },
+     {
+      "i": 50,
+      "midi": 76,
+      "dito": 3
+     },
+     {
+      "i": 51,
+      "midi": 77,
+      "dito": 4
+     },
+     {
+      "i": 52,
+      "midi": 79,
+      "dito": 5
+     },
+     {
+      "i": 53,
+      "midi": 77,
+      "dito": 4
+     },
+     {
+      "i": 54,
+      "midi": 76,
+      "dito": 3
+     },
+     {
+      "i": 55,
+      "midi": 74,
+      "dito": 2
+     },
+     {
+      "i": 56,
+      "midi": 72,
+      "dito": 1
+     },
+     {
+      "i": 57,
+      "midi": 76,
+      "dito": 2
+     },
+     {
+      "i": 58,
+      "midi": 77,
+      "dito": 3
+     },
+     {
+      "i": 59,
+      "midi": 79,
+      "dito": 4
+     },
+     {
+      "i": 60,
+      "midi": 81,
+      "dito": 5
+     },
+     {
+      "i": 61,
+      "midi": 79,
+      "dito": 4
+     },
+     {
+      "i": 62,
+      "midi": 77,
+      "dito": 3
+     },
+     {
+      "i": 63,
+      "midi": 76,
+      "dito": 2
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [
+      2
+     ],
+     "vicini": false,
+     "ripete": {
+      "volte": 8,
+      "passo": 1,
+      "esatta": true,
+      "da": "do",
+      "a": "do"
+     },
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "la",
+     "dita": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      2
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "hanon/1": {
+   "fase": "Sinistra",
+   "mano": "l",
+   "note": {
+    "l": [
+     {
+      "i": 0,
+      "midi": 48,
+      "dito": 5
+     },
+     {
+      "i": 1,
+      "midi": 52,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 53,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 55,
+      "dito": 2
+     },
+     {
+      "i": 4,
+      "midi": 57,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 55,
+      "dito": 2
+     },
+     {
+      "i": 6,
+      "midi": 53,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 52,
+      "dito": 4
+     },
+     {
+      "i": 8,
+      "midi": 50,
+      "dito": 5
+     },
+     {
+      "i": 9,
+      "midi": 53,
+      "dito": 4
+     },
+     {
+      "i": 10,
+      "midi": 55,
+      "dito": 3
+     },
+     {
+      "i": 11,
+      "midi": 57,
+      "dito": 2
+     },
+     {
+      "i": 12,
+      "midi": 59,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 57,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 55,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 53,
+      "dito": 4
+     },
+     {
+      "i": 16,
+      "midi": 52,
+      "dito": 5
+     },
+     {
+      "i": 17,
+      "midi": 55,
+      "dito": 4
+     },
+     {
+      "i": 18,
+      "midi": 57,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 20,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 21,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 22,
+      "midi": 57,
+      "dito": 3
+     },
+     {
+      "i": 23,
+      "midi": 55,
+      "dito": 4
+     },
+     {
+      "i": 24,
+      "midi": 53,
+      "dito": 5
+     },
+     {
+      "i": 25,
+      "midi": 57,
+      "dito": 4
+     },
+     {
+      "i": 26,
+      "midi": 59,
+      "dito": 3
+     },
+     {
+      "i": 27,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 28,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 29,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 30,
+      "midi": 59,
+      "dito": 3
+     },
+     {
+      "i": 31,
+      "midi": 57,
+      "dito": 4
+     },
+     {
+      "i": 32,
+      "midi": 55,
+      "dito": 5
+     },
+     {
+      "i": 33,
+      "midi": 59,
+      "dito": 4
+     },
+     {
+      "i": 34,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 35,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 36,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 37,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 38,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 39,
+      "midi": 59,
+      "dito": 4
+     },
+     {
+      "i": 40,
+      "midi": 57,
+      "dito": 5
+     },
+     {
+      "i": 41,
+      "midi": 60,
+      "dito": 4
+     },
+     {
+      "i": 42,
+      "midi": 62,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 44,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 45,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 46,
+      "midi": 62,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 60,
+      "dito": 4
+     },
+     {
+      "i": 48,
+      "midi": 59,
+      "dito": 5
+     },
+     {
+      "i": 49,
+      "midi": 62,
+      "dito": 4
+     },
+     {
+      "i": 50,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 51,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 52,
+      "midi": 67,
+      "dito": 1
+     },
+     {
+      "i": 53,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 54,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 55,
+      "midi": 62,
+      "dito": 4
+     },
+     {
+      "i": 56,
+      "midi": 60,
+      "dito": 5
+     },
+     {
+      "i": 57,
+      "midi": 64,
+      "dito": 4
+     },
+     {
+      "i": 58,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 59,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 60,
+      "midi": 69,
+      "dito": 1
+     },
+     {
+      "i": 61,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 62,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 63,
+      "midi": 64,
+      "dito": 4
+     }
+    ]
+   },
+   "forma": {
+    "l": {
+     "fermo": null,
+     "salti": [
+      4
+     ],
+     "vicini": false,
+     "ripete": {
+      "volte": 8,
+      "passo": 1,
+      "esatta": true,
+      "da": "do",
+      "a": "do"
+     },
+     "parte": 5,
+     "primo": "do",
+     "lontano": "la",
+     "dita": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "hanon/2": {
+   "fase": "Insieme",
+   "mano": "rl",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 69,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 8,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 9,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 10,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 11,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 12,
+      "midi": 71,
+      "dito": 5
+     },
+     {
+      "i": 13,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 14,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 16,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 17,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 18,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 20,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 21,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 22,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 23,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 24,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 25,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 26,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 27,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 28,
+      "midi": 74,
+      "dito": 5
+     },
+     {
+      "i": 29,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 30,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 31,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 32,
+      "midi": 67,
+      "dito": 1
+     },
+     {
+      "i": 33,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 34,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 35,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 36,
+      "midi": 76,
+      "dito": 5
+     },
+     {
+      "i": 37,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 38,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 39,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 40,
+      "midi": 69,
+      "dito": 1
+     },
+     {
+      "i": 41,
+      "midi": 72,
+      "dito": 2
+     },
+     {
+      "i": 42,
+      "midi": 74,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 76,
+      "dito": 4
+     },
+     {
+      "i": 44,
+      "midi": 77,
+      "dito": 5
+     },
+     {
+      "i": 45,
+      "midi": 76,
+      "dito": 4
+     },
+     {
+      "i": 46,
+      "midi": 74,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 72,
+      "dito": 2
+     },
+     {
+      "i": 48,
+      "midi": 71,
+      "dito": 1
+     },
+     {
+      "i": 49,
+      "midi": 74,
+      "dito": 2
+     },
+     {
+      "i": 50,
+      "midi": 76,
+      "dito": 3
+     },
+     {
+      "i": 51,
+      "midi": 77,
+      "dito": 4
+     },
+     {
+      "i": 52,
+      "midi": 79,
+      "dito": 5
+     },
+     {
+      "i": 53,
+      "midi": 77,
+      "dito": 4
+     },
+     {
+      "i": 54,
+      "midi": 76,
+      "dito": 3
+     },
+     {
+      "i": 55,
+      "midi": 74,
+      "dito": 2
+     },
+     {
+      "i": 56,
+      "midi": 72,
+      "dito": 1
+     },
+     {
+      "i": 57,
+      "midi": 76,
+      "dito": 2
+     },
+     {
+      "i": 58,
+      "midi": 77,
+      "dito": 3
+     },
+     {
+      "i": 59,
+      "midi": 79,
+      "dito": 4
+     },
+     {
+      "i": 60,
+      "midi": 81,
+      "dito": 5
+     },
+     {
+      "i": 61,
+      "midi": 79,
+      "dito": 4
+     },
+     {
+      "i": 62,
+      "midi": 77,
+      "dito": 3
+     },
+     {
+      "i": 63,
+      "midi": 76,
+      "dito": 2
+     }
+    ],
+    "l": [
+     {
+      "i": 0,
+      "midi": 48,
+      "dito": 5
+     },
+     {
+      "i": 1,
+      "midi": 52,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 53,
+      "dito": 3
+     },
+     {
+      "i": 3,
+      "midi": 55,
+      "dito": 2
+     },
+     {
+      "i": 4,
+      "midi": 57,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 55,
+      "dito": 2
+     },
+     {
+      "i": 6,
+      "midi": 53,
+      "dito": 3
+     },
+     {
+      "i": 7,
+      "midi": 52,
+      "dito": 4
+     },
+     {
+      "i": 8,
+      "midi": 50,
+      "dito": 5
+     },
+     {
+      "i": 9,
+      "midi": 53,
+      "dito": 4
+     },
+     {
+      "i": 10,
+      "midi": 55,
+      "dito": 3
+     },
+     {
+      "i": 11,
+      "midi": 57,
+      "dito": 2
+     },
+     {
+      "i": 12,
+      "midi": 59,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 57,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 55,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 53,
+      "dito": 4
+     },
+     {
+      "i": 16,
+      "midi": 52,
+      "dito": 5
+     },
+     {
+      "i": 17,
+      "midi": 55,
+      "dito": 4
+     },
+     {
+      "i": 18,
+      "midi": 57,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 20,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 21,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 22,
+      "midi": 57,
+      "dito": 3
+     },
+     {
+      "i": 23,
+      "midi": 55,
+      "dito": 4
+     },
+     {
+      "i": 24,
+      "midi": 53,
+      "dito": 5
+     },
+     {
+      "i": 25,
+      "midi": 57,
+      "dito": 4
+     },
+     {
+      "i": 26,
+      "midi": 59,
+      "dito": 3
+     },
+     {
+      "i": 27,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 28,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 29,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 30,
+      "midi": 59,
+      "dito": 3
+     },
+     {
+      "i": 31,
+      "midi": 57,
+      "dito": 4
+     },
+     {
+      "i": 32,
+      "midi": 55,
+      "dito": 5
+     },
+     {
+      "i": 33,
+      "midi": 59,
+      "dito": 4
+     },
+     {
+      "i": 34,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 35,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 36,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 37,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 38,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 39,
+      "midi": 59,
+      "dito": 4
+     },
+     {
+      "i": 40,
+      "midi": 57,
+      "dito": 5
+     },
+     {
+      "i": 41,
+      "midi": 60,
+      "dito": 4
+     },
+     {
+      "i": 42,
+      "midi": 62,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 44,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 45,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 46,
+      "midi": 62,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 60,
+      "dito": 4
+     },
+     {
+      "i": 48,
+      "midi": 59,
+      "dito": 5
+     },
+     {
+      "i": 49,
+      "midi": 62,
+      "dito": 4
+     },
+     {
+      "i": 50,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 51,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 52,
+      "midi": 67,
+      "dito": 1
+     },
+     {
+      "i": 53,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 54,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 55,
+      "midi": 62,
+      "dito": 4
+     },
+     {
+      "i": 56,
+      "midi": 60,
+      "dito": 5
+     },
+     {
+      "i": 57,
+      "midi": 64,
+      "dito": 4
+     },
+     {
+      "i": 58,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 59,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 60,
+      "midi": 69,
+      "dito": 1
+     },
+     {
+      "i": 61,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 62,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 63,
+      "midi": 64,
+      "dito": 4
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [
+      2
+     ],
+     "vicini": false,
+     "ripete": {
+      "volte": 8,
+      "passo": 1,
+      "esatta": true,
+      "da": "do",
+      "a": "do"
+     },
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "la",
+     "dita": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      4,
+      3,
+      2
+     ]
+    },
+    "l": {
+     "fermo": null,
+     "salti": [
+      4
+     ],
+     "vicini": false,
+     "ripete": {
+      "volte": 8,
+      "passo": 1,
+      "esatta": true,
+      "da": "do",
+      "a": "do"
+     },
+     "parte": 5,
+     "primo": "do",
+     "lontano": "la",
+     "dita": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   "relazione": {
+    "tipo": "parallelo",
+    "tasti": 7
+   }
+  },
+  "medio/0": {
+   "fase": "Destra, dritto",
+   "mano": "r",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 1,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 69,
+      "dito": 5
+     },
+     {
+      "i": 3,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 5,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 6,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 7,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 8,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 9,
+      "midi": 71,
+      "dito": 5
+     },
+     {
+      "i": 10,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 11,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 16,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 17,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 18,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 20,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 21,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 22,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 23,
+      "midi": 74,
+      "dito": 5
+     },
+     {
+      "i": 24,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 25,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 26,
+      "midi": 67,
+      "dito": 1
+     },
+     {
+      "i": 27,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 28,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 29,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 30,
+      "midi": 76,
+      "dito": 5
+     },
+     {
+      "i": 31,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 32,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 33,
+      "midi": 69,
+      "dito": 1
+     },
+     {
+      "i": 34,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 35,
+      "midi": 74,
+      "dito": 3
+     },
+     {
+      "i": 36,
+      "midi": 76,
+      "dito": 4
+     },
+     {
+      "i": 37,
+      "midi": 77,
+      "dito": 5
+     },
+     {
+      "i": 38,
+      "midi": 76,
+      "dito": 4
+     },
+     {
+      "i": 39,
+      "midi": 74,
+      "dito": 3
+     },
+     {
+      "i": 40,
+      "midi": 71,
+      "dito": 1
+     },
+     {
+      "i": 41,
+      "midi": 72,
+      "dito": 2
+     },
+     {
+      "i": 42,
+      "midi": 76,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 77,
+      "dito": 4
+     },
+     {
+      "i": 44,
+      "midi": 79,
+      "dito": 5
+     },
+     {
+      "i": 45,
+      "midi": 77,
+      "dito": 4
+     },
+     {
+      "i": 46,
+      "midi": 76,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 72,
+      "dito": 1
+     },
+     {
+      "i": 48,
+      "midi": 74,
+      "dito": 2
+     },
+     {
+      "i": 49,
+      "midi": 77,
+      "dito": 3
+     },
+     {
+      "i": 50,
+      "midi": 79,
+      "dito": 4
+     },
+     {
+      "i": 51,
+      "midi": 81,
+      "dito": 5
+     },
+     {
+      "i": 52,
+      "midi": 79,
+      "dito": 4
+     },
+     {
+      "i": 53,
+      "midi": 77,
+      "dito": 3
+     },
+     {
+      "i": 54,
+      "midi": 74,
+      "dito": 1
+     },
+     {
+      "i": 55,
+      "midi": 76,
+      "dito": 2
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": {
+      "volte": 8,
+      "passo": 1,
+      "esatta": true,
+      "da": "fa",
+      "a": "fa"
+     },
+     "parte": 3,
+     "primo": "fa",
+     "lontano": "la",
+     "dita": [
+      3,
+      4,
+      5,
+      4,
+      3,
+      1,
+      2
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "medio/1": {
+   "fase": "Destra, contrario",
+   "mano": "r",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 1,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 69,
+      "dito": 1
+     },
+     {
+      "i": 3,
+      "midi": 71,
+      "dito": 2
+     },
+     {
+      "i": 4,
+      "midi": 72,
+      "dito": 3
+     },
+     {
+      "i": 5,
+      "midi": 76,
+      "dito": 5
+     },
+     {
+      "i": 6,
+      "midi": 74,
+      "dito": 4
+     },
+     {
+      "i": 7,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 8,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 9,
+      "midi": 67,
+      "dito": 1
+     },
+     {
+      "i": 10,
+      "midi": 69,
+      "dito": 2
+     },
+     {
+      "i": 11,
+      "midi": 71,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 74,
+      "dito": 5
+     },
+     {
+      "i": 13,
+      "midi": 72,
+      "dito": 4
+     },
+     {
+      "i": 14,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 16,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 17,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 18,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 20,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 21,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 22,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 23,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 24,
+      "midi": 65,
+      "dito": 2
+     },
+     {
+      "i": 25,
+      "midi": 67,
+      "dito": 3
+     },
+     {
+      "i": 26,
+      "midi": 71,
+      "dito": 5
+     },
+     {
+      "i": 27,
+      "midi": 69,
+      "dito": 4
+     },
+     {
+      "i": 28,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 29,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 30,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 31,
+      "midi": 64,
+      "dito": 2
+     },
+     {
+      "i": 32,
+      "midi": 65,
+      "dito": 3
+     },
+     {
+      "i": 33,
+      "midi": 69,
+      "dito": 5
+     },
+     {
+      "i": 34,
+      "midi": 67,
+      "dito": 4
+     },
+     {
+      "i": 35,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 36,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 37,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 38,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 39,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 40,
+      "midi": 67,
+      "dito": 5
+     },
+     {
+      "i": 41,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 42,
+      "midi": 62,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 44,
+      "midi": 59,
+      "dito": 1
+     },
+     {
+      "i": 45,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 46,
+      "midi": 62,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 65,
+      "dito": 5
+     },
+     {
+      "i": 48,
+      "midi": 64,
+      "dito": 4
+     },
+     {
+      "i": 49,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 50,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 51,
+      "midi": 57,
+      "dito": 1
+     },
+     {
+      "i": 52,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 53,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 54,
+      "midi": 64,
+      "dito": 5
+     },
+     {
+      "i": 55,
+      "midi": 62,
+      "dito": 4
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": {
+      "volte": 8,
+      "passo": -1,
+      "esatta": true,
+      "da": "do",
+      "a": "do"
+     },
+     "parte": 3,
+     "primo": "do",
+     "lontano": "la",
+     "dita": [
+      3,
+      2,
+      1,
+      2,
+      3,
+      5,
+      4
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "medio/2": {
+   "fase": "Sinistra, contrario",
+   "mano": "l",
+   "note": {
+    "l": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 1,
+      "midi": 59,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 57,
+      "dito": 5
+     },
+     {
+      "i": 3,
+      "midi": 59,
+      "dito": 4
+     },
+     {
+      "i": 4,
+      "midi": 60,
+      "dito": 3
+     },
+     {
+      "i": 5,
+      "midi": 64,
+      "dito": 1
+     },
+     {
+      "i": 6,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 7,
+      "midi": 59,
+      "dito": 3
+     },
+     {
+      "i": 8,
+      "midi": 57,
+      "dito": 4
+     },
+     {
+      "i": 9,
+      "midi": 55,
+      "dito": 5
+     },
+     {
+      "i": 10,
+      "midi": 57,
+      "dito": 4
+     },
+     {
+      "i": 11,
+      "midi": 59,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 62,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 60,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 57,
+      "dito": 3
+     },
+     {
+      "i": 15,
+      "midi": 55,
+      "dito": 4
+     },
+     {
+      "i": 16,
+      "midi": 53,
+      "dito": 5
+     },
+     {
+      "i": 17,
+      "midi": 55,
+      "dito": 4
+     },
+     {
+      "i": 18,
+      "midi": 57,
+      "dito": 3
+     },
+     {
+      "i": 19,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 20,
+      "midi": 59,
+      "dito": 2
+     },
+     {
+      "i": 21,
+      "midi": 55,
+      "dito": 3
+     },
+     {
+      "i": 22,
+      "midi": 53,
+      "dito": 4
+     },
+     {
+      "i": 23,
+      "midi": 52,
+      "dito": 5
+     },
+     {
+      "i": 24,
+      "midi": 53,
+      "dito": 4
+     },
+     {
+      "i": 25,
+      "midi": 55,
+      "dito": 3
+     },
+     {
+      "i": 26,
+      "midi": 59,
+      "dito": 1
+     },
+     {
+      "i": 27,
+      "midi": 57,
+      "dito": 2
+     },
+     {
+      "i": 28,
+      "midi": 53,
+      "dito": 3
+     },
+     {
+      "i": 29,
+      "midi": 52,
+      "dito": 4
+     },
+     {
+      "i": 30,
+      "midi": 50,
+      "dito": 5
+     },
+     {
+      "i": 31,
+      "midi": 52,
+      "dito": 4
+     },
+     {
+      "i": 32,
+      "midi": 53,
+      "dito": 3
+     },
+     {
+      "i": 33,
+      "midi": 57,
+      "dito": 1
+     },
+     {
+      "i": 34,
+      "midi": 55,
+      "dito": 2
+     },
+     {
+      "i": 35,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 36,
+      "midi": 50,
+      "dito": 4
+     },
+     {
+      "i": 37,
+      "midi": 48,
+      "dito": 5
+     },
+     {
+      "i": 38,
+      "midi": 50,
+      "dito": 4
+     },
+     {
+      "i": 39,
+      "midi": 52,
+      "dito": 3
+     },
+     {
+      "i": 40,
+      "midi": 55,
+      "dito": 1
+     },
+     {
+      "i": 41,
+      "midi": 53,
+      "dito": 2
+     },
+     {
+      "i": 42,
+      "midi": 50,
+      "dito": 3
+     },
+     {
+      "i": 43,
+      "midi": 48,
+      "dito": 4
+     },
+     {
+      "i": 44,
+      "midi": 47,
+      "dito": 5
+     },
+     {
+      "i": 45,
+      "midi": 48,
+      "dito": 4
+     },
+     {
+      "i": 46,
+      "midi": 50,
+      "dito": 3
+     },
+     {
+      "i": 47,
+      "midi": 53,
+      "dito": 1
+     },
+     {
+      "i": 48,
+      "midi": 52,
+      "dito": 2
+     },
+     {
+      "i": 49,
+      "midi": 48,
+      "dito": 3
+     },
+     {
+      "i": 50,
+      "midi": 47,
+      "dito": 4
+     },
+     {
+      "i": 51,
+      "midi": 45,
+      "dito": 5
+     },
+     {
+      "i": 52,
+      "midi": 47,
+      "dito": 4
+     },
+     {
+      "i": 53,
+      "midi": 48,
+      "dito": 3
+     },
+     {
+      "i": 54,
+      "midi": 52,
+      "dito": 1
+     },
+     {
+      "i": 55,
+      "midi": 50,
+      "dito": 2
+     }
+    ]
+   },
+   "forma": {
+    "l": {
+     "fermo": null,
+     "salti": [],
+     "vicini": true,
+     "ripete": {
+      "volte": 8,
+      "passo": -1,
+      "esatta": true,
+      "da": "do",
+      "a": "do"
+     },
+     "parte": 3,
+     "primo": "do centrale",
+     "lontano": "la",
+     "dita": [
+      3,
+      4,
+      5,
+      4,
+      3,
+      1,
+      2
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "perno/0": {
+   "fase": "Destra, pollice",
+   "mano": "r",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 3,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 4,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 7,
+      "midi": 67,
+      "dito": 5
+     },
+     {
+      "i": 8,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 9,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 10,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 11,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 60,
+      "dito": 1
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": {
+      "midi": 60,
+      "nome": "do centrale",
+      "dito": 1,
+      "allontana": true,
+      "coppie": [
+       "1-2",
+       "1-3",
+       "1-4",
+       "1-5"
+      ]
+     },
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "sol",
+     "dita": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      3,
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "perno/1": {
+   "fase": "Destra, mignolo",
+   "mano": "r",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 1,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 2,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 3,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 4,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 5,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 6,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 7,
+      "midi": 65,
+      "dito": 1
+     },
+     {
+      "i": 8,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 9,
+      "midi": 67,
+      "dito": 2
+     },
+     {
+      "i": 10,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 11,
+      "midi": 69,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 72,
+      "dito": 5
+     },
+     {
+      "i": 13,
+      "midi": 71,
+      "dito": 4
+     },
+     {
+      "i": 14,
+      "midi": 72,
+      "dito": 5
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": {
+      "midi": 72,
+      "nome": "do",
+      "dito": 5,
+      "allontana": true,
+      "coppie": [
+       "5-4",
+       "5-3",
+       "5-2",
+       "5-1"
+      ]
+     },
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 5,
+     "primo": "do",
+     "lontano": "fa",
+     "dita": [
+      5,
+      4,
+      5,
+      3,
+      5,
+      2,
+      5,
+      1,
+      5,
+      2,
+      5,
+      3,
+      5,
+      4,
+      5
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "perno/2": {
+   "fase": "Sinistra",
+   "mano": "l",
+   "note": {
+    "l": [
+     {
+      "i": 0,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 47,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 3,
+      "midi": 45,
+      "dito": 3
+     },
+     {
+      "i": 4,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 43,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 7,
+      "midi": 41,
+      "dito": 5
+     },
+     {
+      "i": 8,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 9,
+      "midi": 43,
+      "dito": 4
+     },
+     {
+      "i": 10,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 11,
+      "midi": 45,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 47,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 48,
+      "dito": 1
+     }
+    ]
+   },
+   "forma": {
+    "l": {
+     "fermo": {
+      "midi": 48,
+      "nome": "do",
+      "dito": 1,
+      "allontana": true,
+      "coppie": [
+       "1-2",
+       "1-3",
+       "1-4",
+       "1-5"
+      ]
+     },
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do",
+     "lontano": "fa",
+     "dita": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      3,
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   "relazione": null
+  },
+  "perno/3": {
+   "fase": "A specchio",
+   "mano": "rl",
+   "note": {
+    "r": [
+     {
+      "i": 0,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 3,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 4,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 7,
+      "midi": 67,
+      "dito": 5
+     },
+     {
+      "i": 8,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 9,
+      "midi": 65,
+      "dito": 4
+     },
+     {
+      "i": 10,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 11,
+      "midi": 64,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 60,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 62,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 60,
+      "dito": 1
+     }
+    ],
+    "l": [
+     {
+      "i": 0,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 1,
+      "midi": 47,
+      "dito": 2
+     },
+     {
+      "i": 2,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 3,
+      "midi": 45,
+      "dito": 3
+     },
+     {
+      "i": 4,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 5,
+      "midi": 43,
+      "dito": 4
+     },
+     {
+      "i": 6,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 7,
+      "midi": 41,
+      "dito": 5
+     },
+     {
+      "i": 8,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 9,
+      "midi": 43,
+      "dito": 4
+     },
+     {
+      "i": 10,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 11,
+      "midi": 45,
+      "dito": 3
+     },
+     {
+      "i": 12,
+      "midi": 48,
+      "dito": 1
+     },
+     {
+      "i": 13,
+      "midi": 47,
+      "dito": 2
+     },
+     {
+      "i": 14,
+      "midi": 48,
+      "dito": 1
+     }
+    ]
+   },
+   "forma": {
+    "r": {
+     "fermo": {
+      "midi": 60,
+      "nome": "do centrale",
+      "dito": 1,
+      "allontana": true,
+      "coppie": [
+       "1-2",
+       "1-3",
+       "1-4",
+       "1-5"
+      ]
+     },
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do centrale",
+     "lontano": "sol",
+     "dita": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      3,
+      1,
+      2,
+      1
+     ]
+    },
+    "l": {
+     "fermo": {
+      "midi": 48,
+      "nome": "do",
+      "dito": 1,
+      "allontana": true,
+      "coppie": [
+       "1-2",
+       "1-3",
+       "1-4",
+       "1-5"
+      ]
+     },
+     "salti": [],
+     "vicini": true,
+     "ripete": null,
+     "parte": 1,
+     "primo": "do",
+     "lontano": "fa",
+     "dita": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      4,
+      1,
+      5,
+      1,
+      4,
+      1,
+      3,
+      1,
+      2,
+      1
+     ]
+    }
+   },
+   "relazione": {
+    "tipo": "specchio"
+   }
+  }
+ }
+}

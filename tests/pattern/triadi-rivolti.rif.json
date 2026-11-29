@@ -1,0 +1,3650 @@
+{
+ "0-magg": {
+  "radice": "do",
+  "note": [
+   "do",
+   "mi",
+   "sol"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "do",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     0,
+     4,
+     7
+    ],
+    "rivolto": 0,
+    "fondamentale": "do",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "mi",
+     "sol",
+     "do"
+    ],
+    "pc": [
+     4,
+     7,
+     0
+    ],
+    "rivolto": 1,
+    "fondamentale": "do",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "sol",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     7,
+     0,
+     4
+    ],
+    "rivolto": 2,
+    "fondamentale": "do",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "0-min": {
+  "radice": "do",
+  "note": [
+   "do",
+   "mi♭",
+   "sol"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "do",
+     "mi♭",
+     "sol"
+    ],
+    "pc": [
+     0,
+     3,
+     7
+    ],
+    "rivolto": 0,
+    "fondamentale": "do",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "mi♭",
+     "sol",
+     "do"
+    ],
+    "pc": [
+     3,
+     7,
+     0
+    ],
+    "rivolto": 1,
+    "fondamentale": "do",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "sol",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     7,
+     0,
+     3
+    ],
+    "rivolto": 2,
+    "fondamentale": "do",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "0-dim": {
+  "radice": "do",
+  "note": [
+   "do",
+   "mi♭",
+   "sol♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "do",
+     "mi♭",
+     "sol♭"
+    ],
+    "pc": [
+     0,
+     3,
+     6
+    ],
+    "rivolto": 0,
+    "fondamentale": "do",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "mi♭",
+     "sol♭",
+     "do"
+    ],
+    "pc": [
+     3,
+     6,
+     0
+    ],
+    "rivolto": 1,
+    "fondamentale": "do",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "sol♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     6,
+     0,
+     3
+    ],
+    "rivolto": 2,
+    "fondamentale": "do",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "0-aum": {
+  "radice": "do",
+  "note": [
+   "do",
+   "mi",
+   "sol♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "do",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     0,
+     4,
+     8
+    ],
+    "rivolto": 0,
+    "fondamentale": "do",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "mi",
+     "sol♯",
+     "do"
+    ],
+    "pc": [
+     4,
+     8,
+     0
+    ],
+    "rivolto": 1,
+    "fondamentale": "do",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "sol♯",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     8,
+     0,
+     4
+    ],
+    "rivolto": 2,
+    "fondamentale": "do",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "1-magg": {
+  "radice": "re♭",
+  "note": [
+   "re♭",
+   "fa",
+   "la♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     1,
+     5,
+     8
+    ],
+    "rivolto": 0,
+    "fondamentale": "re♭",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "fa",
+     "la♭",
+     "re♭"
+    ],
+    "pc": [
+     5,
+     8,
+     1
+    ],
+    "rivolto": 1,
+    "fondamentale": "re♭",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "la♭",
+     "re♭",
+     "fa"
+    ],
+    "pc": [
+     8,
+     1,
+     5
+    ],
+    "rivolto": 2,
+    "fondamentale": "re♭",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "1-min": {
+  "radice": "do♯",
+  "note": [
+   "do♯",
+   "mi",
+   "sol♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "do♯",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     1,
+     4,
+     8
+    ],
+    "rivolto": 0,
+    "fondamentale": "do♯",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "mi",
+     "sol♯",
+     "do♯"
+    ],
+    "pc": [
+     4,
+     8,
+     1
+    ],
+    "rivolto": 1,
+    "fondamentale": "do♯",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "sol♯",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     8,
+     1,
+     4
+    ],
+    "rivolto": 2,
+    "fondamentale": "do♯",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "1-dim": {
+  "radice": "do♯",
+  "note": [
+   "do♯",
+   "mi",
+   "sol"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "do♯",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     1,
+     4,
+     7
+    ],
+    "rivolto": 0,
+    "fondamentale": "do♯",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "mi",
+     "sol",
+     "do♯"
+    ],
+    "pc": [
+     4,
+     7,
+     1
+    ],
+    "rivolto": 1,
+    "fondamentale": "do♯",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "sol",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     7,
+     1,
+     4
+    ],
+    "rivolto": 2,
+    "fondamentale": "do♯",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "1-aum": {
+  "radice": "re♭",
+  "note": [
+   "re♭",
+   "fa",
+   "la"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re♭",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     1,
+     5,
+     9
+    ],
+    "rivolto": 0,
+    "fondamentale": "re♭",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "fa",
+     "la",
+     "re♭"
+    ],
+    "pc": [
+     5,
+     9,
+     1
+    ],
+    "rivolto": 1,
+    "fondamentale": "re♭",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "la",
+     "re♭",
+     "fa"
+    ],
+    "pc": [
+     9,
+     1,
+     5
+    ],
+    "rivolto": 2,
+    "fondamentale": "re♭",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "2-magg": {
+  "radice": "re",
+  "note": [
+   "re",
+   "fa♯",
+   "la"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     2,
+     6,
+     9
+    ],
+    "rivolto": 0,
+    "fondamentale": "re",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "fa♯",
+     "la",
+     "re"
+    ],
+    "pc": [
+     6,
+     9,
+     2
+    ],
+    "rivolto": 1,
+    "fondamentale": "re",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "la",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     9,
+     2,
+     6
+    ],
+    "rivolto": 2,
+    "fondamentale": "re",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "2-min": {
+  "radice": "re",
+  "note": [
+   "re",
+   "fa",
+   "la"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     2,
+     5,
+     9
+    ],
+    "rivolto": 0,
+    "fondamentale": "re",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "fa",
+     "la",
+     "re"
+    ],
+    "pc": [
+     5,
+     9,
+     2
+    ],
+    "rivolto": 1,
+    "fondamentale": "re",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "la",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     9,
+     2,
+     5
+    ],
+    "rivolto": 2,
+    "fondamentale": "re",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "2-dim": {
+  "radice": "re",
+  "note": [
+   "re",
+   "fa",
+   "la♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     2,
+     5,
+     8
+    ],
+    "rivolto": 0,
+    "fondamentale": "re",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "fa",
+     "la♭",
+     "re"
+    ],
+    "pc": [
+     5,
+     8,
+     2
+    ],
+    "rivolto": 1,
+    "fondamentale": "re",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "la♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     8,
+     2,
+     5
+    ],
+    "rivolto": 2,
+    "fondamentale": "re",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "2-aum": {
+  "radice": "re",
+  "note": [
+   "re",
+   "fa♯",
+   "la♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re",
+     "fa♯",
+     "la♯"
+    ],
+    "pc": [
+     2,
+     6,
+     10
+    ],
+    "rivolto": 0,
+    "fondamentale": "re",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "fa♯",
+     "la♯",
+     "re"
+    ],
+    "pc": [
+     6,
+     10,
+     2
+    ],
+    "rivolto": 1,
+    "fondamentale": "re",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "la♯",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     10,
+     2,
+     6
+    ],
+    "rivolto": 2,
+    "fondamentale": "re",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "3-magg": {
+  "radice": "mi♭",
+  "note": [
+   "mi♭",
+   "sol",
+   "si♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     7,
+     10
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi♭",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "sol",
+     "si♭",
+     "mi♭"
+    ],
+    "pc": [
+     7,
+     10,
+     3
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi♭",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "si♭",
+     "mi♭",
+     "sol"
+    ],
+    "pc": [
+     10,
+     3,
+     7
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi♭",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "3-min": {
+  "radice": "mi♭",
+  "note": [
+   "mi♭",
+   "sol♭",
+   "si♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi♭",
+     "sol♭",
+     "si♭"
+    ],
+    "pc": [
+     3,
+     6,
+     10
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi♭",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "sol♭",
+     "si♭",
+     "mi♭"
+    ],
+    "pc": [
+     6,
+     10,
+     3
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi♭",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "si♭",
+     "mi♭",
+     "sol♭"
+    ],
+    "pc": [
+     10,
+     3,
+     6
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi♭",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "3-dim": {
+  "radice": "re♯",
+  "note": [
+   "re♯",
+   "fa♯",
+   "la"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "re♯",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     3,
+     6,
+     9
+    ],
+    "rivolto": 0,
+    "fondamentale": "re♯",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "fa♯",
+     "la",
+     "re♯"
+    ],
+    "pc": [
+     6,
+     9,
+     3
+    ],
+    "rivolto": 1,
+    "fondamentale": "re♯",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "la",
+     "re♯",
+     "fa♯"
+    ],
+    "pc": [
+     9,
+     3,
+     6
+    ],
+    "rivolto": 2,
+    "fondamentale": "re♯",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "3-aum": {
+  "radice": "mi♭",
+  "note": [
+   "mi♭",
+   "sol",
+   "si"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi♭",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     3,
+     7,
+     11
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi♭",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "sol",
+     "si",
+     "mi♭"
+    ],
+    "pc": [
+     7,
+     11,
+     3
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi♭",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "si",
+     "mi♭",
+     "sol"
+    ],
+    "pc": [
+     11,
+     3,
+     7
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi♭",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "4-magg": {
+  "radice": "mi",
+  "note": [
+   "mi",
+   "sol♯",
+   "si"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     4,
+     8,
+     11
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "sol♯",
+     "si",
+     "mi"
+    ],
+    "pc": [
+     8,
+     11,
+     4
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "si",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     11,
+     4,
+     8
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "4-min": {
+  "radice": "mi",
+  "note": [
+   "mi",
+   "sol",
+   "si"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     4,
+     7,
+     11
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "sol",
+     "si",
+     "mi"
+    ],
+    "pc": [
+     7,
+     11,
+     4
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "si",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     11,
+     4,
+     7
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "4-dim": {
+  "radice": "mi",
+  "note": [
+   "mi",
+   "sol",
+   "si♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     4,
+     7,
+     10
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "sol",
+     "si♭",
+     "mi"
+    ],
+    "pc": [
+     7,
+     10,
+     4
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "si♭",
+     "mi",
+     "sol"
+    ],
+    "pc": [
+     10,
+     4,
+     7
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "4-aum": {
+  "radice": "mi",
+  "note": [
+   "mi",
+   "sol♯",
+   "si♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "mi",
+     "sol♯",
+     "si♯"
+    ],
+    "pc": [
+     4,
+     8,
+     0
+    ],
+    "rivolto": 0,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "sol♯",
+     "si♯",
+     "mi"
+    ],
+    "pc": [
+     8,
+     0,
+     4
+    ],
+    "rivolto": 1,
+    "fondamentale": "mi",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "si♯",
+     "mi",
+     "sol♯"
+    ],
+    "pc": [
+     0,
+     4,
+     8
+    ],
+    "rivolto": 2,
+    "fondamentale": "mi",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "5-magg": {
+  "radice": "fa",
+  "note": [
+   "fa",
+   "la",
+   "do"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "fa",
+     "la",
+     "do"
+    ],
+    "pc": [
+     5,
+     9,
+     0
+    ],
+    "rivolto": 0,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "la",
+     "do",
+     "fa"
+    ],
+    "pc": [
+     9,
+     0,
+     5
+    ],
+    "rivolto": 1,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "do",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     0,
+     5,
+     9
+    ],
+    "rivolto": 2,
+    "fondamentale": "fa",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "5-min": {
+  "radice": "fa",
+  "note": [
+   "fa",
+   "la♭",
+   "do"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "fa",
+     "la♭",
+     "do"
+    ],
+    "pc": [
+     5,
+     8,
+     0
+    ],
+    "rivolto": 0,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "la♭",
+     "do",
+     "fa"
+    ],
+    "pc": [
+     8,
+     0,
+     5
+    ],
+    "rivolto": 1,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "do",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     0,
+     5,
+     8
+    ],
+    "rivolto": 2,
+    "fondamentale": "fa",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "5-dim": {
+  "radice": "fa",
+  "note": [
+   "fa",
+   "la♭",
+   "do♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "fa",
+     "la♭",
+     "do♭"
+    ],
+    "pc": [
+     5,
+     8,
+     11
+    ],
+    "rivolto": 0,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "la♭",
+     "do♭",
+     "fa"
+    ],
+    "pc": [
+     8,
+     11,
+     5
+    ],
+    "rivolto": 1,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "do♭",
+     "fa",
+     "la♭"
+    ],
+    "pc": [
+     11,
+     5,
+     8
+    ],
+    "rivolto": 2,
+    "fondamentale": "fa",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "5-aum": {
+  "radice": "fa",
+  "note": [
+   "fa",
+   "la",
+   "do♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "fa",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     5,
+     9,
+     1
+    ],
+    "rivolto": 0,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "la",
+     "do♯",
+     "fa"
+    ],
+    "pc": [
+     9,
+     1,
+     5
+    ],
+    "rivolto": 1,
+    "fondamentale": "fa",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "do♯",
+     "fa",
+     "la"
+    ],
+    "pc": [
+     1,
+     5,
+     9
+    ],
+    "rivolto": 2,
+    "fondamentale": "fa",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "6-magg": {
+  "radice": "sol♭",
+  "note": [
+   "sol♭",
+   "si♭",
+   "re♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol♭",
+     "si♭",
+     "re♭"
+    ],
+    "pc": [
+     6,
+     10,
+     1
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol♭",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "si♭",
+     "re♭",
+     "sol♭"
+    ],
+    "pc": [
+     10,
+     1,
+     6
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol♭",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "re♭",
+     "sol♭",
+     "si♭"
+    ],
+    "pc": [
+     1,
+     6,
+     10
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol♭",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "6-min": {
+  "radice": "fa♯",
+  "note": [
+   "fa♯",
+   "la",
+   "do♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "fa♯",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     6,
+     9,
+     1
+    ],
+    "rivolto": 0,
+    "fondamentale": "fa♯",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "la",
+     "do♯",
+     "fa♯"
+    ],
+    "pc": [
+     9,
+     1,
+     6
+    ],
+    "rivolto": 1,
+    "fondamentale": "fa♯",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "do♯",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     1,
+     6,
+     9
+    ],
+    "rivolto": 2,
+    "fondamentale": "fa♯",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "6-dim": {
+  "radice": "fa♯",
+  "note": [
+   "fa♯",
+   "la",
+   "do"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "fa♯",
+     "la",
+     "do"
+    ],
+    "pc": [
+     6,
+     9,
+     0
+    ],
+    "rivolto": 0,
+    "fondamentale": "fa♯",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "la",
+     "do",
+     "fa♯"
+    ],
+    "pc": [
+     9,
+     0,
+     6
+    ],
+    "rivolto": 1,
+    "fondamentale": "fa♯",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "do",
+     "fa♯",
+     "la"
+    ],
+    "pc": [
+     0,
+     6,
+     9
+    ],
+    "rivolto": 2,
+    "fondamentale": "fa♯",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "6-aum": {
+  "radice": "sol♭",
+  "note": [
+   "sol♭",
+   "si♭",
+   "re"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol♭",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     6,
+     10,
+     2
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol♭",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "si♭",
+     "re",
+     "sol♭"
+    ],
+    "pc": [
+     10,
+     2,
+     6
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol♭",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "re",
+     "sol♭",
+     "si♭"
+    ],
+    "pc": [
+     2,
+     6,
+     10
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol♭",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "7-magg": {
+  "radice": "sol",
+  "note": [
+   "sol",
+   "si",
+   "re"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol",
+     "si",
+     "re"
+    ],
+    "pc": [
+     7,
+     11,
+     2
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "si",
+     "re",
+     "sol"
+    ],
+    "pc": [
+     11,
+     2,
+     7
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "re",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     2,
+     7,
+     11
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "7-min": {
+  "radice": "sol",
+  "note": [
+   "sol",
+   "si♭",
+   "re"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     7,
+     10,
+     2
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "si♭",
+     "re",
+     "sol"
+    ],
+    "pc": [
+     10,
+     2,
+     7
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "re",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     2,
+     7,
+     10
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "7-dim": {
+  "radice": "sol",
+  "note": [
+   "sol",
+   "si♭",
+   "re♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol",
+     "si♭",
+     "re♭"
+    ],
+    "pc": [
+     7,
+     10,
+     1
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "si♭",
+     "re♭",
+     "sol"
+    ],
+    "pc": [
+     10,
+     1,
+     7
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "re♭",
+     "sol",
+     "si♭"
+    ],
+    "pc": [
+     1,
+     7,
+     10
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "7-aum": {
+  "radice": "sol",
+  "note": [
+   "sol",
+   "si",
+   "re♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol",
+     "si",
+     "re♯"
+    ],
+    "pc": [
+     7,
+     11,
+     3
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "si",
+     "re♯",
+     "sol"
+    ],
+    "pc": [
+     11,
+     3,
+     7
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "re♯",
+     "sol",
+     "si"
+    ],
+    "pc": [
+     3,
+     7,
+     11
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "8-magg": {
+  "radice": "la♭",
+  "note": [
+   "la♭",
+   "do",
+   "mi♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la♭",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     8,
+     0,
+     3
+    ],
+    "rivolto": 0,
+    "fondamentale": "la♭",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "do",
+     "mi♭",
+     "la♭"
+    ],
+    "pc": [
+     0,
+     3,
+     8
+    ],
+    "rivolto": 1,
+    "fondamentale": "la♭",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "mi♭",
+     "la♭",
+     "do"
+    ],
+    "pc": [
+     3,
+     8,
+     0
+    ],
+    "rivolto": 2,
+    "fondamentale": "la♭",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "8-min": {
+  "radice": "sol♯",
+  "note": [
+   "sol♯",
+   "si",
+   "re♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol♯",
+     "si",
+     "re♯"
+    ],
+    "pc": [
+     8,
+     11,
+     3
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol♯",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "si",
+     "re♯",
+     "sol♯"
+    ],
+    "pc": [
+     11,
+     3,
+     8
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol♯",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "re♯",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     3,
+     8,
+     11
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol♯",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "8-dim": {
+  "radice": "sol♯",
+  "note": [
+   "sol♯",
+   "si",
+   "re"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "sol♯",
+     "si",
+     "re"
+    ],
+    "pc": [
+     8,
+     11,
+     2
+    ],
+    "rivolto": 0,
+    "fondamentale": "sol♯",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "si",
+     "re",
+     "sol♯"
+    ],
+    "pc": [
+     11,
+     2,
+     8
+    ],
+    "rivolto": 1,
+    "fondamentale": "sol♯",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "re",
+     "sol♯",
+     "si"
+    ],
+    "pc": [
+     2,
+     8,
+     11
+    ],
+    "rivolto": 2,
+    "fondamentale": "sol♯",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "8-aum": {
+  "radice": "la♭",
+  "note": [
+   "la♭",
+   "do",
+   "mi"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la♭",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     8,
+     0,
+     4
+    ],
+    "rivolto": 0,
+    "fondamentale": "la♭",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "do",
+     "mi",
+     "la♭"
+    ],
+    "pc": [
+     0,
+     4,
+     8
+    ],
+    "rivolto": 1,
+    "fondamentale": "la♭",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "mi",
+     "la♭",
+     "do"
+    ],
+    "pc": [
+     4,
+     8,
+     0
+    ],
+    "rivolto": 2,
+    "fondamentale": "la♭",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "9-magg": {
+  "radice": "la",
+  "note": [
+   "la",
+   "do♯",
+   "mi"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     9,
+     1,
+     4
+    ],
+    "rivolto": 0,
+    "fondamentale": "la",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "do♯",
+     "mi",
+     "la"
+    ],
+    "pc": [
+     1,
+     4,
+     9
+    ],
+    "rivolto": 1,
+    "fondamentale": "la",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "mi",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     4,
+     9,
+     1
+    ],
+    "rivolto": 2,
+    "fondamentale": "la",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "9-min": {
+  "radice": "la",
+  "note": [
+   "la",
+   "do",
+   "mi"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la",
+     "do",
+     "mi"
+    ],
+    "pc": [
+     9,
+     0,
+     4
+    ],
+    "rivolto": 0,
+    "fondamentale": "la",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "do",
+     "mi",
+     "la"
+    ],
+    "pc": [
+     0,
+     4,
+     9
+    ],
+    "rivolto": 1,
+    "fondamentale": "la",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "mi",
+     "la",
+     "do"
+    ],
+    "pc": [
+     4,
+     9,
+     0
+    ],
+    "rivolto": 2,
+    "fondamentale": "la",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "9-dim": {
+  "radice": "la",
+  "note": [
+   "la",
+   "do",
+   "mi♭"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la",
+     "do",
+     "mi♭"
+    ],
+    "pc": [
+     9,
+     0,
+     3
+    ],
+    "rivolto": 0,
+    "fondamentale": "la",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "do",
+     "mi♭",
+     "la"
+    ],
+    "pc": [
+     0,
+     3,
+     9
+    ],
+    "rivolto": 1,
+    "fondamentale": "la",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "mi♭",
+     "la",
+     "do"
+    ],
+    "pc": [
+     3,
+     9,
+     0
+    ],
+    "rivolto": 2,
+    "fondamentale": "la",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "9-aum": {
+  "radice": "la",
+  "note": [
+   "la",
+   "do♯",
+   "mi♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la",
+     "do♯",
+     "mi♯"
+    ],
+    "pc": [
+     9,
+     1,
+     5
+    ],
+    "rivolto": 0,
+    "fondamentale": "la",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "do♯",
+     "mi♯",
+     "la"
+    ],
+    "pc": [
+     1,
+     5,
+     9
+    ],
+    "rivolto": 1,
+    "fondamentale": "la",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "mi♯",
+     "la",
+     "do♯"
+    ],
+    "pc": [
+     5,
+     9,
+     1
+    ],
+    "rivolto": 2,
+    "fondamentale": "la",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "10-magg": {
+  "radice": "si♭",
+  "note": [
+   "si♭",
+   "re",
+   "fa"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si♭",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     10,
+     2,
+     5
+    ],
+    "rivolto": 0,
+    "fondamentale": "si♭",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "re",
+     "fa",
+     "si♭"
+    ],
+    "pc": [
+     2,
+     5,
+     10
+    ],
+    "rivolto": 1,
+    "fondamentale": "si♭",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "fa",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     5,
+     10,
+     2
+    ],
+    "rivolto": 2,
+    "fondamentale": "si♭",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "10-min": {
+  "radice": "si♭",
+  "note": [
+   "si♭",
+   "re♭",
+   "fa"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si♭",
+     "re♭",
+     "fa"
+    ],
+    "pc": [
+     10,
+     1,
+     5
+    ],
+    "rivolto": 0,
+    "fondamentale": "si♭",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "re♭",
+     "fa",
+     "si♭"
+    ],
+    "pc": [
+     1,
+     5,
+     10
+    ],
+    "rivolto": 1,
+    "fondamentale": "si♭",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "fa",
+     "si♭",
+     "re♭"
+    ],
+    "pc": [
+     5,
+     10,
+     1
+    ],
+    "rivolto": 2,
+    "fondamentale": "si♭",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "10-dim": {
+  "radice": "la♯",
+  "note": [
+   "la♯",
+   "do♯",
+   "mi"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "la♯",
+     "do♯",
+     "mi"
+    ],
+    "pc": [
+     10,
+     1,
+     4
+    ],
+    "rivolto": 0,
+    "fondamentale": "la♯",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "do♯",
+     "mi",
+     "la♯"
+    ],
+    "pc": [
+     1,
+     4,
+     10
+    ],
+    "rivolto": 1,
+    "fondamentale": "la♯",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "mi",
+     "la♯",
+     "do♯"
+    ],
+    "pc": [
+     4,
+     10,
+     1
+    ],
+    "rivolto": 2,
+    "fondamentale": "la♯",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "10-aum": {
+  "radice": "si♭",
+  "note": [
+   "si♭",
+   "re",
+   "fa♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si♭",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     10,
+     2,
+     6
+    ],
+    "rivolto": 0,
+    "fondamentale": "si♭",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "re",
+     "fa♯",
+     "si♭"
+    ],
+    "pc": [
+     2,
+     6,
+     10
+    ],
+    "rivolto": 1,
+    "fondamentale": "si♭",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "fa♯",
+     "si♭",
+     "re"
+    ],
+    "pc": [
+     6,
+     10,
+     2
+    ],
+    "rivolto": 2,
+    "fondamentale": "si♭",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "11-magg": {
+  "radice": "si",
+  "note": [
+   "si",
+   "re♯",
+   "fa♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si",
+     "re♯",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     3,
+     6
+    ],
+    "rivolto": 0,
+    "fondamentale": "si",
+    "salti": [
+     "3ª magg.",
+     "3ª min."
+    ],
+    "semitoni": [
+     4,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "re♯",
+     "fa♯",
+     "si"
+    ],
+    "pc": [
+     3,
+     6,
+     11
+    ],
+    "rivolto": 1,
+    "fondamentale": "si",
+    "salti": [
+     "3ª min.",
+     "4ª"
+    ],
+    "semitoni": [
+     3,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "fa♯",
+     "si",
+     "re♯"
+    ],
+    "pc": [
+     6,
+     11,
+     3
+    ],
+    "rivolto": 2,
+    "fondamentale": "si",
+    "salti": [
+     "4ª",
+     "3ª magg."
+    ],
+    "semitoni": [
+     5,
+     4
+    ]
+   }
+  }
+ },
+ "11-min": {
+  "radice": "si",
+  "note": [
+   "si",
+   "re",
+   "fa♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si",
+     "re",
+     "fa♯"
+    ],
+    "pc": [
+     11,
+     2,
+     6
+    ],
+    "rivolto": 0,
+    "fondamentale": "si",
+    "salti": [
+     "3ª min.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     3,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "re",
+     "fa♯",
+     "si"
+    ],
+    "pc": [
+     2,
+     6,
+     11
+    ],
+    "rivolto": 1,
+    "fondamentale": "si",
+    "salti": [
+     "3ª magg.",
+     "4ª"
+    ],
+    "semitoni": [
+     4,
+     5
+    ]
+   },
+   "2": {
+    "note": [
+     "fa♯",
+     "si",
+     "re"
+    ],
+    "pc": [
+     6,
+     11,
+     2
+    ],
+    "rivolto": 2,
+    "fondamentale": "si",
+    "salti": [
+     "4ª",
+     "3ª min."
+    ],
+    "semitoni": [
+     5,
+     3
+    ]
+   }
+  }
+ },
+ "11-dim": {
+  "radice": "si",
+  "note": [
+   "si",
+   "re",
+   "fa"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si",
+     "re",
+     "fa"
+    ],
+    "pc": [
+     11,
+     2,
+     5
+    ],
+    "rivolto": 0,
+    "fondamentale": "si",
+    "salti": [
+     "3ª min.",
+     "3ª min."
+    ],
+    "semitoni": [
+     3,
+     3
+    ]
+   },
+   "1": {
+    "note": [
+     "re",
+     "fa",
+     "si"
+    ],
+    "pc": [
+     2,
+     5,
+     11
+    ],
+    "rivolto": 1,
+    "fondamentale": "si",
+    "salti": [
+     "3ª min.",
+     "4ª aum."
+    ],
+    "semitoni": [
+     3,
+     6
+    ]
+   },
+   "2": {
+    "note": [
+     "fa",
+     "si",
+     "re"
+    ],
+    "pc": [
+     5,
+     11,
+     2
+    ],
+    "rivolto": 2,
+    "fondamentale": "si",
+    "salti": [
+     "4ª aum.",
+     "3ª min."
+    ],
+    "semitoni": [
+     6,
+     3
+    ]
+   }
+  }
+ },
+ "11-aum": {
+  "radice": "si",
+  "note": [
+   "si",
+   "re♯",
+   "fa♯♯"
+  ],
+  "rivolti": {
+   "0": {
+    "note": [
+     "si",
+     "re♯",
+     "fa♯♯"
+    ],
+    "pc": [
+     11,
+     3,
+     7
+    ],
+    "rivolto": 0,
+    "fondamentale": "si",
+    "salti": [
+     "3ª magg.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "1": {
+    "note": [
+     "re♯",
+     "fa♯♯",
+     "si"
+    ],
+    "pc": [
+     3,
+     7,
+     11
+    ],
+    "rivolto": 1,
+    "fondamentale": "si",
+    "salti": [
+     "3ª magg.",
+     "4ª dim."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   },
+   "2": {
+    "note": [
+     "fa♯♯",
+     "si",
+     "re♯"
+    ],
+    "pc": [
+     7,
+     11,
+     3
+    ],
+    "rivolto": 2,
+    "fondamentale": "si",
+    "salti": [
+     "4ª dim.",
+     "3ª magg."
+    ],
+    "semitoni": [
+     4,
+     4
+    ]
+   }
+  }
+ }
+}

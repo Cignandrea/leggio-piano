@@ -1,0 +1,1202 @@
+{
+ "0": [
+  {
+   "note": [
+    "do",
+    "mi",
+    "sol"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    0,
+    4,
+    7
+   ]
+  },
+  {
+   "note": [
+    "re",
+    "fa",
+    "la"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    2,
+    5,
+    9
+   ]
+  },
+  {
+   "note": [
+    "mi",
+    "sol",
+    "si"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    4,
+    7,
+    11
+   ]
+  },
+  {
+   "note": [
+    "fa",
+    "la",
+    "do"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    5,
+    9,
+    0
+   ]
+  },
+  {
+   "note": [
+    "sol",
+    "si",
+    "re"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    7,
+    11,
+    2
+   ]
+  },
+  {
+   "note": [
+    "la",
+    "do",
+    "mi"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    9,
+    0,
+    4
+   ]
+  },
+  {
+   "note": [
+    "si",
+    "re",
+    "fa"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    11,
+    2,
+    5
+   ]
+  }
+ ],
+ "1": [
+  {
+   "note": [
+    "sol",
+    "si",
+    "re"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    7,
+    11,
+    2
+   ]
+  },
+  {
+   "note": [
+    "la",
+    "do",
+    "mi"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    9,
+    0,
+    4
+   ]
+  },
+  {
+   "note": [
+    "si",
+    "re",
+    "fa♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    11,
+    2,
+    6
+   ]
+  },
+  {
+   "note": [
+    "do",
+    "mi",
+    "sol"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    0,
+    4,
+    7
+   ]
+  },
+  {
+   "note": [
+    "re",
+    "fa♯",
+    "la"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    2,
+    6,
+    9
+   ]
+  },
+  {
+   "note": [
+    "mi",
+    "sol",
+    "si"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    4,
+    7,
+    11
+   ]
+  },
+  {
+   "note": [
+    "fa♯",
+    "la",
+    "do"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    6,
+    9,
+    0
+   ]
+  }
+ ],
+ "2": [
+  {
+   "note": [
+    "re",
+    "fa♯",
+    "la"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    2,
+    6,
+    9
+   ]
+  },
+  {
+   "note": [
+    "mi",
+    "sol",
+    "si"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    4,
+    7,
+    11
+   ]
+  },
+  {
+   "note": [
+    "fa♯",
+    "la",
+    "do♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    6,
+    9,
+    1
+   ]
+  },
+  {
+   "note": [
+    "sol",
+    "si",
+    "re"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    7,
+    11,
+    2
+   ]
+  },
+  {
+   "note": [
+    "la",
+    "do♯",
+    "mi"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    9,
+    1,
+    4
+   ]
+  },
+  {
+   "note": [
+    "si",
+    "re",
+    "fa♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    11,
+    2,
+    6
+   ]
+  },
+  {
+   "note": [
+    "do♯",
+    "mi",
+    "sol"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    1,
+    4,
+    7
+   ]
+  }
+ ],
+ "3": [
+  {
+   "note": [
+    "la",
+    "do♯",
+    "mi"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    9,
+    1,
+    4
+   ]
+  },
+  {
+   "note": [
+    "si",
+    "re",
+    "fa♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    11,
+    2,
+    6
+   ]
+  },
+  {
+   "note": [
+    "do♯",
+    "mi",
+    "sol♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    1,
+    4,
+    8
+   ]
+  },
+  {
+   "note": [
+    "re",
+    "fa♯",
+    "la"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    2,
+    6,
+    9
+   ]
+  },
+  {
+   "note": [
+    "mi",
+    "sol♯",
+    "si"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    4,
+    8,
+    11
+   ]
+  },
+  {
+   "note": [
+    "fa♯",
+    "la",
+    "do♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    6,
+    9,
+    1
+   ]
+  },
+  {
+   "note": [
+    "sol♯",
+    "si",
+    "re"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    8,
+    11,
+    2
+   ]
+  }
+ ],
+ "4": [
+  {
+   "note": [
+    "mi",
+    "sol♯",
+    "si"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    4,
+    8,
+    11
+   ]
+  },
+  {
+   "note": [
+    "fa♯",
+    "la",
+    "do♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    6,
+    9,
+    1
+   ]
+  },
+  {
+   "note": [
+    "sol♯",
+    "si",
+    "re♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    8,
+    11,
+    3
+   ]
+  },
+  {
+   "note": [
+    "la",
+    "do♯",
+    "mi"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    9,
+    1,
+    4
+   ]
+  },
+  {
+   "note": [
+    "si",
+    "re♯",
+    "fa♯"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    11,
+    3,
+    6
+   ]
+  },
+  {
+   "note": [
+    "do♯",
+    "mi",
+    "sol♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    1,
+    4,
+    8
+   ]
+  },
+  {
+   "note": [
+    "re♯",
+    "fa♯",
+    "la"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    3,
+    6,
+    9
+   ]
+  }
+ ],
+ "5": [
+  {
+   "note": [
+    "si",
+    "re♯",
+    "fa♯"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    11,
+    3,
+    6
+   ]
+  },
+  {
+   "note": [
+    "do♯",
+    "mi",
+    "sol♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    1,
+    4,
+    8
+   ]
+  },
+  {
+   "note": [
+    "re♯",
+    "fa♯",
+    "la♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    3,
+    6,
+    10
+   ]
+  },
+  {
+   "note": [
+    "mi",
+    "sol♯",
+    "si"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    4,
+    8,
+    11
+   ]
+  },
+  {
+   "note": [
+    "fa♯",
+    "la♯",
+    "do♯"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    6,
+    10,
+    1
+   ]
+  },
+  {
+   "note": [
+    "sol♯",
+    "si",
+    "re♯"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    8,
+    11,
+    3
+   ]
+  },
+  {
+   "note": [
+    "la♯",
+    "do♯",
+    "mi"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    10,
+    1,
+    4
+   ]
+  }
+ ],
+ "-1": [
+  {
+   "note": [
+    "fa",
+    "la",
+    "do"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    5,
+    9,
+    0
+   ]
+  },
+  {
+   "note": [
+    "sol",
+    "si♭",
+    "re"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    7,
+    10,
+    2
+   ]
+  },
+  {
+   "note": [
+    "la",
+    "do",
+    "mi"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    9,
+    0,
+    4
+   ]
+  },
+  {
+   "note": [
+    "si♭",
+    "re",
+    "fa"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    10,
+    2,
+    5
+   ]
+  },
+  {
+   "note": [
+    "do",
+    "mi",
+    "sol"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    0,
+    4,
+    7
+   ]
+  },
+  {
+   "note": [
+    "re",
+    "fa",
+    "la"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    2,
+    5,
+    9
+   ]
+  },
+  {
+   "note": [
+    "mi",
+    "sol",
+    "si♭"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    4,
+    7,
+    10
+   ]
+  }
+ ],
+ "-2": [
+  {
+   "note": [
+    "si♭",
+    "re",
+    "fa"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    10,
+    2,
+    5
+   ]
+  },
+  {
+   "note": [
+    "do",
+    "mi♭",
+    "sol"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    0,
+    3,
+    7
+   ]
+  },
+  {
+   "note": [
+    "re",
+    "fa",
+    "la"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    2,
+    5,
+    9
+   ]
+  },
+  {
+   "note": [
+    "mi♭",
+    "sol",
+    "si♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    3,
+    7,
+    10
+   ]
+  },
+  {
+   "note": [
+    "fa",
+    "la",
+    "do"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    5,
+    9,
+    0
+   ]
+  },
+  {
+   "note": [
+    "sol",
+    "si♭",
+    "re"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    7,
+    10,
+    2
+   ]
+  },
+  {
+   "note": [
+    "la",
+    "do",
+    "mi♭"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    9,
+    0,
+    3
+   ]
+  }
+ ],
+ "-3": [
+  {
+   "note": [
+    "mi♭",
+    "sol",
+    "si♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    3,
+    7,
+    10
+   ]
+  },
+  {
+   "note": [
+    "fa",
+    "la♭",
+    "do"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    5,
+    8,
+    0
+   ]
+  },
+  {
+   "note": [
+    "sol",
+    "si♭",
+    "re"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    7,
+    10,
+    2
+   ]
+  },
+  {
+   "note": [
+    "la♭",
+    "do",
+    "mi♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    8,
+    0,
+    3
+   ]
+  },
+  {
+   "note": [
+    "si♭",
+    "re",
+    "fa"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    10,
+    2,
+    5
+   ]
+  },
+  {
+   "note": [
+    "do",
+    "mi♭",
+    "sol"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    0,
+    3,
+    7
+   ]
+  },
+  {
+   "note": [
+    "re",
+    "fa",
+    "la♭"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    2,
+    5,
+    8
+   ]
+  }
+ ],
+ "-4": [
+  {
+   "note": [
+    "la♭",
+    "do",
+    "mi♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    8,
+    0,
+    3
+   ]
+  },
+  {
+   "note": [
+    "si♭",
+    "re♭",
+    "fa"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    10,
+    1,
+    5
+   ]
+  },
+  {
+   "note": [
+    "do",
+    "mi♭",
+    "sol"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    0,
+    3,
+    7
+   ]
+  },
+  {
+   "note": [
+    "re♭",
+    "fa",
+    "la♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    1,
+    5,
+    8
+   ]
+  },
+  {
+   "note": [
+    "mi♭",
+    "sol",
+    "si♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    3,
+    7,
+    10
+   ]
+  },
+  {
+   "note": [
+    "fa",
+    "la♭",
+    "do"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    5,
+    8,
+    0
+   ]
+  },
+  {
+   "note": [
+    "sol",
+    "si♭",
+    "re♭"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    7,
+    10,
+    1
+   ]
+  }
+ ],
+ "-5": [
+  {
+   "note": [
+    "re♭",
+    "fa",
+    "la♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    1,
+    5,
+    8
+   ]
+  },
+  {
+   "note": [
+    "mi♭",
+    "sol♭",
+    "si♭"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    3,
+    6,
+    10
+   ]
+  },
+  {
+   "note": [
+    "fa",
+    "la♭",
+    "do"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    5,
+    8,
+    0
+   ]
+  },
+  {
+   "note": [
+    "sol♭",
+    "si♭",
+    "re♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    6,
+    10,
+    1
+   ]
+  },
+  {
+   "note": [
+    "la♭",
+    "do",
+    "mi♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    8,
+    0,
+    3
+   ]
+  },
+  {
+   "note": [
+    "si♭",
+    "re♭",
+    "fa"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    10,
+    1,
+    5
+   ]
+  },
+  {
+   "note": [
+    "do",
+    "mi♭",
+    "sol♭"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    0,
+    3,
+    6
+   ]
+  }
+ ],
+ "-6": [
+  {
+   "note": [
+    "sol♭",
+    "si♭",
+    "re♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "tonica",
+   "pc": [
+    6,
+    10,
+    1
+   ]
+  },
+  {
+   "note": [
+    "la♭",
+    "do♭",
+    "mi♭"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "sottodominante",
+   "pc": [
+    8,
+    11,
+    3
+   ]
+  },
+  {
+   "note": [
+    "si♭",
+    "re♭",
+    "fa"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    10,
+    1,
+    5
+   ]
+  },
+  {
+   "note": [
+    "do♭",
+    "mi♭",
+    "sol♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "sottodominante",
+   "pc": [
+    11,
+    3,
+    6
+   ]
+  },
+  {
+   "note": [
+    "re♭",
+    "fa",
+    "la♭"
+   ],
+   "nomeTipo": "maggiore",
+   "famiglia": "dominante",
+   "pc": [
+    1,
+    5,
+    8
+   ]
+  },
+  {
+   "note": [
+    "mi♭",
+    "sol♭",
+    "si♭"
+   ],
+   "nomeTipo": "minore",
+   "famiglia": "tonica",
+   "pc": [
+    3,
+    6,
+    10
+   ]
+  },
+  {
+   "note": [
+    "fa",
+    "la♭",
+    "do♭"
+   ],
+   "nomeTipo": "diminuito",
+   "famiglia": "dominante",
+   "pc": [
+    5,
+    8,
+    11
+   ]
+  }
+ ]
+}

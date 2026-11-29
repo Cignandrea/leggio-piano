@@ -1,0 +1,188 @@
+{
+ "violino": {
+  "-4": {
+   "nome": "la",
+   "ottava": 3,
+   "midi": 57
+  },
+  "-3": {
+   "nome": "si",
+   "ottava": 3,
+   "midi": 59
+  },
+  "-2": {
+   "nome": "do",
+   "ottava": 4,
+   "midi": 60
+  },
+  "-1": {
+   "nome": "re",
+   "ottava": 4,
+   "midi": 62
+  },
+  "0": {
+   "nome": "mi",
+   "ottava": 4,
+   "midi": 64
+  },
+  "1": {
+   "nome": "fa",
+   "ottava": 4,
+   "midi": 65
+  },
+  "2": {
+   "nome": "sol",
+   "ottava": 4,
+   "midi": 67
+  },
+  "3": {
+   "nome": "la",
+   "ottava": 4,
+   "midi": 69
+  },
+  "4": {
+   "nome": "si",
+   "ottava": 4,
+   "midi": 71
+  },
+  "5": {
+   "nome": "do",
+   "ottava": 5,
+   "midi": 72
+  },
+  "6": {
+   "nome": "re",
+   "ottava": 5,
+   "midi": 74
+  },
+  "7": {
+   "nome": "mi",
+   "ottava": 5,
+   "midi": 76
+  },
+  "8": {
+   "nome": "fa",
+   "ottava": 5,
+   "midi": 77
+  },
+  "9": {
+   "nome": "sol",
+   "ottava": 5,
+   "midi": 79
+  },
+  "10": {
+   "nome": "la",
+   "ottava": 5,
+   "midi": 81
+  },
+  "11": {
+   "nome": "si",
+   "ottava": 5,
+   "midi": 83
+  },
+  "12": {
+   "nome": "do",
+   "ottava": 6,
+   "midi": 84
+  }
+ },
+ "basso": {
+  "-4": {
+   "nome": "do",
+   "ottava": 2,
+   "midi": 36
+  },
+  "-3": {
+   "nome": "re",
+   "ottava": 2,
+   "midi": 38
+  },
+  "-2": {
+   "nome": "mi",
+   "ottava": 2,
+   "midi": 40
+  },
+  "-1": {
+   "nome": "fa",
+   "ottava": 2,
+   "midi": 41
+  },
+  "0": {
+   "nome": "sol",
+   "ottava": 2,
+   "midi": 43
+  },
+  "1": {
+   "nome": "la",
+   "ottava": 2,
+   "midi": 45
+  },
+  "2": {
+   "nome": "si",
+   "ottava": 2,
+   "midi": 47
+  },
+  "3": {
+   "nome": "do",
+   "ottava": 3,
+   "midi": 48
+  },
+  "4": {
+   "nome": "re",
+   "ottava": 3,
+   "midi": 50
+  },
+  "5": {
+   "nome": "mi",
+   "ottava": 3,
+   "midi": 52
+  },
+  "6": {
+   "nome": "fa",
+   "ottava": 3,
+   "midi": 53
+  },
+  "7": {
+   "nome": "sol",
+   "ottava": 3,
+   "midi": 55
+  },
+  "8": {
+   "nome": "la",
+   "ottava": 3,
+   "midi": 57
+  },
+  "9": {
+   "nome": "si",
+   "ottava": 3,
+   "midi": 59
+  },
+  "10": {
+   "nome": "do",
+   "ottava": 4,
+   "midi": 60
+  },
+  "11": {
+   "nome": "re",
+   "ottava": 4,
+   "midi": 62
+  },
+  "12": {
+   "nome": "mi",
+   "ottava": 4,
+   "midi": 64
+  }
+ },
+ "do_centrale": {
+  "violino": [
+   "-2"
+  ],
+  "basso": [
+   "10"
+  ]
+ },
+ "prima_riga": {
+  "violino": "mi4",
+  "basso": "sol2"
+ }
+}

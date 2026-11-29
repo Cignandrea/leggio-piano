@@ -1,86 +1,167 @@
-/* Motore «tempo»: battiti al minuto e secondi per battito sono inversi, T = 60 / BPM; una curva (iperbole), non una retta.
-   Parametri della tavola: { bpm: valore iniziale (default 60), divisione: "pari" | "shuffle" } */
+/* Motore «tempo»: una battuta di quattro battiti come striscia, con dentro le note della divisione scelta e le sillabe per contare.
+   Comando principale: la divisione (semiminime, crome, terzine, semicrome). Secondo comando: i battiti al minuto.
+   «▶ Ascolta il metronomo» lo fa partire: clic sul battito (più forte sull'1), un clic leggero su ogni nota dentro il battito,
+   e un segno che scorre sulla striscia (con «riduci movimento» si accende solo il battito che suona).
+   Sillabe: solo ciò che è sicuro. Il numero sul battito, «e» sul mezzo battito, un puntino «·» sulle altre note:
+   semiminime «1» · crome «1 e» · terzine «1 · ·» · semicrome «1 · e ·» (la «e» delle semicrome cade dove cade quella delle crome).
+   Parametri della tavola: { bpm: 60 | 70 | 80 | 100 | 120, divisione: "semiminime" | "crome" | "terzine" | "semicrome" } */
 (function (root) {
   "use strict";
-  const PN = root.PN || require("../nucleo.js");
 
-  const MIN = 40, MAX = 180, GRADINI = [60, 70, 80], ALTRI = [90, 120];
+  const DIVISIONI = [
+    { v: "semiminime", t: "semiminime", n: 1, sillabe: [], nome: "semiminima" },
+    { v: "crome", t: "crome", n: 2, sillabe: ["e"], nome: "croma" },
+    { v: "terzine", t: "terzine", n: 3, sillabe: ["·", "·"], nome: "nota di terzina" },
+    { v: "semicrome", t: "semicrome", n: 4, sillabe: ["·", "e", "·"], nome: "semicroma" },
+  ];
+  const VELOCITA = [60, 70, 80, 100, 120];
+  const BATTITI = 4;
+  const due = (x) => Math.round(x * 100) / 100;                       // al centesimo di secondo
+  const virgola = (x) => String(due(x)).replace(".", ",");
+
   const calcola = {
-    MIN, MAX, GRADINI, ALTRI,
-    durata: (bpm) => 60 / bpm,                                                     // secondi per un tempo (una semiminima in 4/4)
-    valori: (bpm) => ({ semiminima: 60 / bpm, minima: 2 * 60 / bpm, semibreve: 4 * 60 / bpm }),
-    // Quanto tempo perde ogni nota se il metronomo sale di «delta» battiti: in secondi e in percentuale della durata di partenza.
-    guadagno(bpm, delta) {
-      const a = calcola.durata(bpm), b = calcola.durata(bpm + delta);
-      return { secondi: a - b, percento: 100 * (a - b) / a };
-    },
-    pendenza: (bpm) => -60 / (bpm * bpm),                                          // derivata di 60/x: secondi per ogni BPM in più
-    // Un tempo diviso in due: pari = metà e metà; shuffle = prima e terza nota di una terzina, 2/3 e 1/3 (il rapporto vero varia).
-    divisione(bpm, tipo) {
-      const T = calcola.durata(bpm);
-      return tipo === "shuffle" ? [2 * T / 3, T / 3] : [T / 2, T / 2];
+    DIVISIONI, VELOCITA, BATTITI,
+    divisione: (v) => DIVISIONI.find((d) => d.v === v) || DIVISIONI[1],
+    battito: (bpm) => 60 / bpm,                                         // secondi per battito
+    nota: (bpm, v) => 60 / bpm / calcola.divisione(v).n,                // secondi per nota
+    perBattuta: (v) => BATTITI * calcola.divisione(v).n,
+    // Le sillabe di ogni battito: il numero del battito, poi le sillabe della divisione
+    sillabe: (v) => Array.from({ length: BATTITI }, (_, b) => [String(b + 1)].concat(calcola.divisione(v).sillabe)),
+    secondi: (x) => (due(x) === 1 ? "1 secondo" : virgola(x) + " s"),
+    // «a 60 un battito dura 1 secondo · in crome: 2 note per battito, 0,5 s l'una · 8 in una battuta»
+    lettura(bpm, v) {
+      const d = calcola.divisione(v);
+      const dentro = d.n === 1 ? "1 nota per battito, lunga quanto il battito" : `${d.n} note per battito, ${calcola.secondi(calcola.nota(bpm, v))} l'una`;
+      return `a **${bpm}** un battito dura ${calcola.secondi(calcola.battito(bpm))} · in ${d.t}: ${dentro} · ${calcola.perBattuta(v)}\u00a0in una battuta`;
     },
   };
 
+  /* ---------- Clic del metronomo: un suono breve, programmato sull'orologio dell'audio ---------- */
+  let ac = null;
+  function audio() {
+    const C = root.AudioContext || root.webkitAudioContext; if (!C) return null;
+    if (!ac) ac = new C();
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  function clic(t, tipo) {
+    const f = tipo === "uno" ? 1760 : tipo === "battito" ? 1175 : 880, v = tipo === "uno" ? 0.5 : tipo === "battito" ? 0.3 : 0.1;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.08);
+    return o;
+  }
+
+  /* ---------- Disegno della battuta ---------- */
+  const W = 360, X0 = 4, GAP = 6, BW = (W - 2 * X0 - 3 * GAP) / 4, YB = 34, HB = 96, YS = 154, H = 166;
+  const bx = (b) => X0 + b * (BW + GAP);
+  const nx = (b, j, n) => bx(b) + BW * (j + 0.5) / n - 3;               // la testa della nota, un po' a sinistra: il gambo sta a destra
+  const r1 = (v) => Math.round(v * 10) / 10;
+
+  const STILE = `
+.tm-num{fill:var(--ink);font:700 20px var(--f-disp)} .tm-num.uno{font-weight:800}
+.tm-blocco{fill:var(--wash);stroke:var(--rule);stroke-width:1;transition:fill .12s ease}
+.tm-blocco.ora{fill:color-mix(in srgb,var(--mk-r) 14%,var(--surface));stroke:var(--mk-r)}
+.tm-gambo{stroke:var(--ink);stroke-width:1.8} .tm-testa{fill:var(--ink)} .tm-testa.ora{fill:var(--mk-r)} .tm-trave{fill:var(--ink)}
+.tm-tre{fill:var(--ink-2);font:italic 700 14px var(--f-body)}
+.tm-sil{fill:var(--ink-2);font:600 16px var(--f-body)} .tm-sil.uno{fill:var(--ink);font-weight:700}
+.tm-segno{stroke:var(--mk-r);stroke-width:3;stroke-linecap:round;opacity:0} .tm-segno.vede{opacity:1}
+@media (prefers-reduced-motion: reduce){.tm-blocco{transition:none}}`;
+
+  function striscia(PG, v) {
+    const d = calcola.divisione(v), S = calcola.sillabe(v), s = PG.s;
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "g-svg tm-svg", role: "img",
+      "aria-label": `Una battuta di 4 battiti in ${d.t}: ${S.map((x) => x.join(" ")).join(", ")}` });
+    const blocchi = [], teste = [];
+    for (let b = 0; b < BATTITI; b++) {
+      svg.append(s("text", { x: r1(bx(b) + BW / 2), y: 24, "text-anchor": "middle", class: "tm-num" + (b === 0 ? " uno" : ""), text: String(b + 1) }));
+      const r = s("rect", { class: "tm-blocco", x: r1(bx(b)), y: YB, width: r1(BW), height: HB, rx: 12 });
+      svg.append(r); blocchi.push(r);
+      // le note: teste, gambi, travi (crome: una, semicrome: due); «3» sopra la terzina
+      const yT = YB + 66, yG = YB + 30, xs = [];
+      for (let j = 0; j < d.n; j++) {
+        const x = nx(b, j, d.n); xs.push(x);
+        svg.append(s("line", { class: "tm-gambo", x1: r1(x + 6), y1: yT - 1, x2: r1(x + 6), y2: yG }));
+        const e = s("ellipse", { class: "tm-testa", cx: r1(x), cy: yT, rx: 7, ry: 5, transform: `rotate(-20 ${r1(x)} ${yT})` });
+        svg.append(e); teste.push({ b, j, e });
+      }
+      if (d.n > 1) {
+        const a = xs[0] + 6, z = xs[d.n - 1] + 6;
+        svg.append(s("rect", { class: "tm-trave", x: r1(a - 0.9), y: yG, width: r1(z - a + 1.8), height: 5 }));
+        if (d.n === 4) svg.append(s("rect", { class: "tm-trave", x: r1(a - 0.9), y: yG + 9, width: r1(z - a + 1.8), height: 5 }));
+        if (d.n === 3) svg.append(s("text", { class: "tm-tre", x: r1((a + z) / 2), y: yG - 7, "text-anchor": "middle", text: "3" }));
+      }
+      // le sillabe, sotto ogni nota
+      S[b].forEach((sl, j) => svg.append(s("text", { x: r1(nx(b, j, d.n)), y: YS, "text-anchor": "middle",
+        class: "tm-sil" + (j === 0 ? " uno" : ""), text: sl })));
+    }
+    const segno = s("line", { class: "tm-segno", x1: X0, y1: YB - 4, x2: X0, y2: YB + HB + 4 });
+    svg.append(segno);
+    // acceso: battito e nota che suonano (null = niente); pos: punto della battuta da 0 a 1 per il segno che scorre
+    svg.metti = (b, j, pos) => {
+      blocchi.forEach((r, i) => r.classList.toggle("ora", i === b));
+      teste.forEach((x) => x.e.classList.toggle("ora", x.b === b && x.j === j));
+      if (pos == null) segno.classList.remove("vede");
+      else { const q = pos * BATTITI, bb = Math.min(BATTITI - 1, Math.floor(q)), x = r1(bx(bb) + (q - bb) * BW); segno.setAttribute("x1", x); segno.setAttribute("x2", x); segno.classList.add("vede"); }
+    };
+    return svg;
+  }
+
   function disegna(ctx, param) {
     const PG = root.PG;
-    let bpm = Number.isInteger(param.bpm) && param.bpm >= MIN && param.bpm <= MAX ? param.bpm : 60, div = param.divisione === "shuffle" ? "shuffle" : "pari";
-    const s = (x, d) => PN.num(x, d === undefined ? 2 : d) + "\u00a0s";   // spazio che non va a capo
-    const cur = PG.cursore({ etichetta: "Metronomo", min: MIN, max: MAX, passo: 1, valore: bpm, mostra: (v) => v + " BPM", su: (v) => { bpm = v; ridisegna(); } });
-    const salta = (v) => { bpm = v; cur.metti(v); ridisegna(); };
-    ctx.comandi.replaceChildren(cur,
-      PG.riga(...GRADINI.map((v) => PG.pulsante({ t: v + " BPM", aria: "Metronomo a " + v, su: () => salta(v) }))),
-      PG.seg({ etichetta: "Divisione", opzioni: [{ v: "pari", t: "pari" }, { v: "shuffle", t: "shuffle" }], valore: div, su: (v) => { div = v; ridisegna(); } }));
+    PG.stile("pt-stile-tempo", STILE);
+    let div = calcola.divisione(param.divisione).v, bpm = VELOCITA.includes(param.bpm) ? param.bpm : 60, svg = null;
+    const fermo = () => (root.matchMedia ? root.matchMedia("(prefers-reduced-motion: reduce)").matches : false);
+
+    const ascolta = PG.ascolta({
+      t: "Ascolta il metronomo",
+      avvia() {
+        if (!audio()) return null;
+        const d = calcola.divisione(div), nota = calcola.nota(bpm, div), battuta = calcola.battito(bpm) * BATTITI, t0 = ac.currentTime + 0.12;
+        let prossima = 0, vivo = true, quadro = 0;
+        const suoni = [];
+        // si programmano i clic con un po' di anticipo, battuta dopo battuta, finché non si ferma
+        const programma = () => {
+          while (vivo && t0 + prossima * nota < ac.currentTime + 0.25) {
+            const k = prossima % (BATTITI * d.n);
+            suoni.push(clic(t0 + prossima * nota, k === 0 ? "uno" : k % d.n === 0 ? "battito" : "dentro"));
+            prossima++;
+          }
+          while (suoni.length > 64) suoni.shift();
+        };
+        programma();
+        const timer = setInterval(programma, 40);
+        const guarda = () => {
+          if (!vivo) return;
+          const dt = ac.currentTime - t0;
+          if (dt >= 0 && svg) {
+            const pos = (dt % battuta) / battuta, q = Math.floor(dt / nota) % (BATTITI * d.n);
+            svg.metti(Math.floor(q / d.n), q % d.n, fermo() ? null : pos);
+          }
+          quadro = root.requestAnimationFrame(guarda);
+        };
+        guarda();
+        return () => {
+          vivo = false; clearInterval(timer); root.cancelAnimationFrame(quadro);
+          const t = ac.currentTime; suoni.forEach((o) => { try { o.stop(t); } catch (e) { /* già finito */ } });
+          if (svg) svg.metti(null, null, null);
+        };
+      },
+    });
+    const cambia = () => { ascolta.ferma(); ridisegna(); };
+    ctx.comandi.replaceChildren(
+      PG.scelta({ etichetta: "Divisione del battito", opzioni: DIVISIONI.map((d) => ({ v: d.v, t: d.t, aria: `${d.t}: ${d.n} per battito` })), valore: div, colonne: 2, su: (v) => { div = v; cambia(); } }),
+      PG.scelta({ etichetta: "Battiti al minuto", opzioni: VELOCITA.map((b) => ({ v: b, t: String(b), aria: b + " battiti al minuto" })), valore: bpm, colonne: 5, su: (v) => { bpm = v; cambia(); } }),
+      PG.riga(ascolta));
 
     function ridisegna() {
-      const T = calcola.durata(bpm), v = calcola.valori(bpm), g = calcola.guadagno(bpm, 10), m = calcola.pendenza(bpm);
-      const dieci = bpm + 10;
-
-      /* 1. L'iperbole T = 60 / BPM */
-      const P = PG.piano({
-        h: 250, x: [MIN, MAX], y: [0, 1.6], m: { l: 38, r: 12, t: 22, b: 34 },
-        xt: [40, 60, 80, 100, 120, 140, 160, 180].map((x) => ({ v: x, t: String(x), cls: x === bpm ? "forte" : "" })),
-        yt: [0, 0.5, 1, 1.5].map((y) => ({ v: y, t: PN.num(y, 1) })),
-        xlab: "battiti al minuto (BPM)", ylab: "secondi per tempo",
-        aria: `Curva T = 60 / BPM. A ${bpm} BPM un tempo dura ${s(T)}; dieci battiti in più tolgono ${s(g.secondi)}, il ${PN.num(g.percento, 1)} per cento. Gradini del metronomo: ${GRADINI.map((b) => b + " BPM " + s(calcola.durata(b))).join(", ")}.`,
-      });
-      P.retta(MIN, T, bpm, T, "s-m tratt fine"); P.retta(bpm, 0, bpm, T, "s-m tratt fine");
-      P.curva(calcola.durata, "");
-      // tangente: segmento corto con la pendenza calcolata
-      const dx = 16; P.retta(bpm - dx, T - m * dx, bpm + dx, T + m * dx, "s-a tratt");
-      // dieci battiti in più: il gradino orizzontale e la perdita in verticale
-      if (dieci) { const T2 = calcola.durata(dieci); P.retta(bpm, T, dieci, T, "s-c fine"); P.retta(dieci, T, dieci, T2, "s-c grossa"); }
-      ALTRI.forEach((b) => P.punto(b, calcola.durata(b), { cls: "s-m", r: 4, tit: `${b} BPM: ${s(calcola.durata(b))}` }));
-      GRADINI.forEach((b) => P.punto(b, calcola.durata(b), { cls: "s-d", forma: "rombo", r: 4.5, tit: `gradino ${b} BPM: ${s(calcola.durata(b))}` }));
-      P.punto(bpm, T, { cls: "s-a", r: 6, t: s(T), pos: bpm > 140 ? "no" : bpm < 50 ? "e" : "ne", tcls: "g" });
-
-      /* 2. Un tempo diviso in due */
-      const [d1, d2] = calcola.divisione(bpm, div), W = 360, L = 14, R = 346, H = 74, y0 = 20, hb = 30, xs = (t) => L + (R - L) * t / T;
-      const S = PG.s, bar = S("svg", { viewBox: `0 0 ${W} ${H}`, class: "g-svg", role: "img", "aria-label": `Un tempo a ${bpm} BPM, ${div === "pari" ? "pari" : "shuffle"}: ${s(d1)} e ${s(d2)}.` });
-      const parte = (a, b, cls, testo) => [
-        S("rect", { class: "g-area " + cls, x: xs(a), y: y0, width: xs(b) - xs(a), height: hb }),
-        S("text", { class: "g-testo", x: (xs(a) + xs(b)) / 2, y: y0 + hb / 2 + 4, "text-anchor": "middle", text: testo })];
-      bar.append(...parte(0, d1, "s-c", (div === "shuffle" ? "lunga " : "") + s(d1)), ...parte(d1, T, "s-d", (div === "shuffle" ? "corta " : "") + s(d2)));
-      // la griglia della terzina: tacche sopra e sotto la barra, che non coprono le scritte
-      if (div === "shuffle") [1, 2].forEach((k) => bar.append(
-        S("line", { class: "g-linea s-m", x1: xs(k * T / 3), x2: xs(k * T / 3), y1: y0 - 7, y2: y0 }), S("line", { class: "g-linea s-m", x1: xs(k * T / 3), x2: xs(k * T / 3), y1: y0 + hb, y2: y0 + hb + 7 })));
-      bar.append(S("rect", { class: "g-linea fine", x: L, y: y0, width: R - L, height: hb }), S("line", { class: "g-linea", x1: xs(d1), x2: xs(d1), y1: y0 - 6, y2: y0 + hb + 6 }));
-      bar.append(S("text", { class: "g-num", x: L, y: 12, "text-anchor": "start", text: "0 s" }), S("text", { class: "g-num", x: R, y: 12, "text-anchor": "end", text: "un tempo = " + s(T) }));
-      if (div === "shuffle") bar.append(S("text", { class: "g-testo m p", x: (L + R) / 2, y: y0 + hb + 17, "text-anchor": "middle", text: "tacche: la terzina, tre parti uguali" }));
-      else bar.append(S("text", { class: "g-testo m p", x: (L + R) / 2, y: y0 + hb + 17, "text-anchor": "middle", text: "due parti uguali" }));
-
-      ctx.graf.replaceChildren(
-        PG.h("h3", { text: "Secondi per tempo: T = 60 / BPM" }), P.svg,
-        PG.legenda([{ cls: "s-d", forma: "rombo", t: "gradini 60, 70, 80 (§5.3)" }, { cls: "s-m", forma: "cerchio", t: "90 e 120" }, { cls: "s-a tratt", forma: "linea", t: "tangente" }, { cls: "s-c grossa", forma: "linea", t: "10 BPM in più" }]),
-        PG.h("h3", { text: div === "shuffle" ? "Un tempo in shuffle: lunga e corta, circa 2 : 1" : "Un tempo in ritmo pari: metà e metà" }), bar);
-
-      let r = `**${bpm} BPM**: un tempo dura ${s(T)} · minima ${s(v.minima)} · semibreve ${s(v.semibreve)}.`;
-      if (dieci) r += ` Dieci battiti in più tolgono ${s(g.secondi)} a ogni tempo (−${PN.num(g.percento, 1)}%).`;
-      r += ` Pendenza della tangente: ${PN.num(m, 4)} s per ogni battito in più.`;
-      ctx.lettura(r);
+      svg = striscia(PG, div);
+      ctx.graf.replaceChildren(svg);
+      ctx.lettura(calcola.lettura(bpm, div));
     }
     ridisegna();
-    return {};
+    return { smonta: () => ascolta.ferma() };
   }
 
   const def = { calcola, disegna };
