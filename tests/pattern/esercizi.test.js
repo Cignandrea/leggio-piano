@@ -59,7 +59,12 @@ test("la riga di lettura dice cose vere", () => {
     if (/salta un tasto/.test(l)) assert.ok(fr.salti.length);
   }
   const t = (id, n) => { const es = E.elenco(LIB).find((x) => x.id === id); return piana(E.lettura(es, es.fasi[n])); };
-  assert.equal(t("perno", 0), "Il dito perno · destra, pollice: il do centrale resta fermo sotto il pollice, le altre dita si allontanano di un tasto per volta e tornano · dita 1-2 · 1-3 · 1-4 · 1-5");
+  assert.equal(t("perno", 0), "Il dito perno · destra, sale: il do centrale resta fermo sotto il pollice, le altre dita si allontanano di un tasto per volta e tornano · dita 1-2 · 1-3 · 1-4 · 1-5");
+  assert.equal(t("perno", 2), "Il dito perno · sinistra, sale: il do resta fermo sotto il mignolo, le altre dita si allontanano di un tasto per volta e tornano · dita 5-4 · 5-3 · 5-2 · 5-1 · sinistra: aggiunta su richiesta, non assegnata a lezione");
+  assert.equal(t("perno", 4), "Il dito perno · insieme, sale: le due mani fanno le stesse note a un'ottava di distanza, dal do centrale al sol e ritorno · destra 1-2 · 1-3 · 1-4 · 1-5, sinistra 5-4 · 5-3 · 5-2 · 5-1 · sinistra: aggiunta su richiesta, non assegnata a lezione");
+  assert.equal(t("perno", 5), "Il dito perno · insieme, scende: le due mani fanno le stesse note a due ottave di distanza, dal do al fa e ritorno · destra 5-4 · 5-3 · 5-2 · 5-1, sinistra 1-2 · 1-3 · 1-4 · 1-5 · sinistra: aggiunta su richiesta, non assegnata a lezione");
+  assert.equal(t("perno", 6), "Il dito perno · specchio, dai pollici: i due pollici restano fermi sui do, le altre dita si allontanano in direzioni opposte, verso l'esterno · dita 1-2 · 1-3 · 1-4 · 1-5, uguali alle due mani · sinistra: ricostruita, da confermare");
+  assert.equal(t("perno", 7), "Il dito perno · specchio, dai mignoli: i due mignoli restano fermi sui do, le altre dita si allontanano in direzioni opposte, verso il centro · dita 5-4 · 5-3 · 5-2 · 5-1, uguali alle due mani · sinistra: aggiunta su richiesta, non assegnata a lezione");
   assert.equal(t("hanon", 0), "«13456» · destra: il 2 salta un tasto, poi un dito per tasto · la stessa figura 8 volte, ogni volta un tasto più su (dal do al do) · dita 1-2-3-4-5-4-3-2");
   assert.equal(t("cinque", 2), "Cinque dita · insieme, parallelo: le due mani fanno le stesse note a un'ottava di distanza, dal do centrale al sol e ritorno · destra 1-2-3-4-5-4-3-2, sinistra 5-4-3-2-1-2-3-4");
 });

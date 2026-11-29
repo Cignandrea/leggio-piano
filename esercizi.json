@@ -369,9 +369,9 @@
    "id": "perno",
    "titolo": "Terzo esercizio: il dito perno",
    "rif": "Lezione 4 · §4.1",
-   "testo": "Il pollice torna sul do dopo ogni nota, fino al sol e ritorno; poi lo stesso dall'alto, con il mignolo fermo sul do. Andata e ritorno sempre completi. Poi a specchio: la destra fa la figura, la sinistra il contrario, tutte e due dal pollice sul do.",
+   "testo": "Un dito resta fermo sul do e fa da perno; le altre dita si allontanano di un tasto per volta e tornano: do re do mi do fa do sol e ritorno (sale), oppure do si do la do sol do fa e ritorno (scende). Otto combinazioni in ordine. Una mano: destra che sale (perno il pollice) e che scende (perno il mignolo); sinistra che sale (perno il mignolo) e che scende (perno il pollice). Insieme nello stesso senso: tutte e due salgono, poi tutte e due scendono, sulle stesse note. Insieme a specchio: dai pollici le mani si allontanano, dai mignoli si vengono incontro; a specchio le due mani usano le stesse dita.",
    "occhio": "Senti mani, polso e spalle, non i tasti. Non renderlo melodico: è un esercizio meccanico, ogni dito fa il suo tasto.",
-   "avviso": "Figura ricostruita dalla registrazione, e per la sinistra anche l'ottava: da confermare con il maestro, meglio con un video.",
+   "avviso": "A lezione sono stati mostrati la destra che sale e che scende, la sinistra che scende e lo specchio dai pollici (figura ricostruita dalla registrazione; l'ottava della sinistra è da confermare). Le altre quattro combinazioni sono aggiunte su richiesta, per simmetria: non sono state assegnate a lezione.",
    "bpm": 50,
    "varianti": [
     {
@@ -491,6 +491,163 @@
          4,
          5
         ]
+       },
+       "l": {
+        "base": "C3",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "seq": [
+         0,
+         1,
+         0,
+         2,
+         0,
+         3,
+         0,
+         4,
+         0,
+         3,
+         0,
+         2,
+         0,
+         1,
+         0
+        ],
+        "incerto": "aggiunta su richiesta, non assegnata a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "sale",
+     "nome": "Stesso senso, salendo",
+     "figura": {
+      "seq": [
+       0,
+       1,
+       0,
+       2,
+       0,
+       3,
+       0,
+       4,
+       0,
+       3,
+       0,
+       2,
+       0,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "base": "C4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "C3",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "incerto": "aggiunta su richiesta, non assegnata a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "scende",
+     "nome": "Stesso senso, scendendo",
+     "figura": {
+      "seq": [
+       4,
+       3,
+       4,
+       2,
+       4,
+       1,
+       4,
+       0,
+       4,
+       1,
+       4,
+       2,
+       4,
+       3,
+       4
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "base": "F4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "F2",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "incerto": "aggiunta su richiesta, non assegnata a lezione"
        }
       }
      }
@@ -499,27 +656,51 @@
    "fasi": [
     {
      "rip": 3,
-     "nome": "Destra, pollice",
+     "nome": "Destra, sale",
      "mano": "r",
      "variante": "pollice"
     },
     {
      "rip": 3,
-     "nome": "Destra, mignolo",
+     "nome": "Destra, scende",
      "mano": "r",
      "variante": "mignolo"
     },
     {
      "rip": 3,
-     "nome": "Sinistra",
+     "nome": "Sinistra, sale",
+     "mano": "l",
+     "variante": "mignolo"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra, scende",
      "mano": "l",
      "variante": "pollice"
     },
     {
      "rip": 3,
-     "nome": "A specchio",
+     "nome": "Insieme, sale",
+     "mano": "rl",
+     "variante": "sale"
+    },
+    {
+     "rip": 3,
+     "nome": "Insieme, scende",
+     "mano": "rl",
+     "variante": "scende"
+    },
+    {
+     "rip": 3,
+     "nome": "Specchio, dai pollici",
      "mano": "rl",
      "variante": "pollice"
+    },
+    {
+     "rip": 3,
+     "nome": "Specchio, dai mignoli",
+     "mano": "rl",
+     "variante": "mignolo"
     }
    ],
    "area": "Ginnastica delle dita",

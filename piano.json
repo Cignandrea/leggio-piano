@@ -22,13 +22,13 @@
    "fasi": [
     {
      "rip": 2,
-     "nome": "Destra, pollice",
+     "nome": "Destra, sale",
      "mano": "r",
      "variante": "pollice"
     },
     {
      "rip": 2,
-     "nome": "Sinistra",
+     "nome": "Sinistra, scende",
      "mano": "l",
      "variante": "pollice"
     }

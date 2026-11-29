@@ -123,8 +123,9 @@
     },
     lettura(es, fase) {
       const fig = fase.figura, testa = `**${es.breve}** · ${fase.nome.charAt(0).toLowerCase() + fase.nome.slice(1)}: `;
-      const dubbi = (fase.mano === "rl" ? ["r", "l"] : [fase.mano]).filter((h) => fig.mani[h].incerto).map((h) => MANO[h]);
-      const coda = dubbi.length ? ` · ${dubbi.join(" e ")}: ricostruita, da confermare` : "";
+      const mani = fase.mano === "rl" ? ["r", "l"] : [fase.mano], aggiunta = (h) => /^aggiunta/.test(fig.mani[h].incerto || "");
+      const dubbi = mani.filter((h) => fig.mani[h].incerto && !aggiunta(h)).map((h) => MANO[h]), nuove = mani.filter(aggiunta).map((h) => MANO[h]);
+      const coda = (dubbi.length ? ` · ${dubbi.join(" e ")}: ricostruita, da confermare` : "") + (nuove.length ? ` · ${nuove.join(" e ")}: aggiunta su richiesta, non assegnata a lezione` : "");
       if (fase.mano !== "rl") { const f = calcola.fraseMano(calcola.forma(fig, fase.mano)); return testa + f.forma + " · dita " + f.dita + coda; }
       const r = calcola.forma(fig, "r"), l = calcola.forma(fig, "l"), rel = calcola.relazione(fig), fr = calcola.fraseMano(r), fl = calcola.fraseMano(l);
       let forma;
@@ -134,7 +135,8 @@
         if (r.ripete) forma += `, la stessa figura ${r.G} volte, ogni volta un tasto più ${r.passo > 0 ? "su" : "giù"}`;
         else forma += `, dal ${r.primo} al ${r.lontano} e ritorno`;
       } else if (rel.tipo === "specchio") {
-        if (r.fermo && l.fermo && r.fermo.dito === 1 && l.fermo.dito === 1) forma = "i due pollici restano fermi sui do, le altre dita si allontanano in direzioni opposte";
+        if (r.fermo && l.fermo && r.fermo.dito === 1 && l.fermo.dito === 1) forma = "i due pollici restano fermi sui do, le altre dita si allontanano in direzioni opposte, verso l'esterno";
+        else if (r.fermo && l.fermo && r.fermo.dito === 5 && l.fermo.dito === 5) forma = "i due mignoli restano fermi sui do, le altre dita si allontanano in direzioni opposte, verso il centro";
         else forma = "quando la destra sale la sinistra scende" + (r.parte === 1 && l.parte === 1 ? `, partendo dai pollici (${r.primo} e ${l.primo})` : "");
       } else forma = "le due mani fanno figure diverse";
       return testa + forma + (fr.dita === fl.dita ? ` · dita ${fr.dita}, uguali alle due mani` : ` · destra ${fr.dita}, sinistra ${fl.dita}`) + coda;
@@ -276,7 +278,7 @@
     }
     function fasi() {
       ascolta.ferma(); ascolta.etichetta(`Ascolta a ${es.bpm} BPM`);
-      scelta2 = PG.scelta({ etichetta: "Fasi", valore: f, opzioni: es.fasi.map((x, i) => ({ v: i, t: x.nome })), su: (v) => { f = v; ridisegna(); } });
+      scelta2 = PG.scelta({ etichetta: "Fasi", colonne: es.fasi.length > 4 && es.fasi.length % 2 === 0 ? 2 : null, valore: f, opzioni: es.fasi.map((x, i) => ({ v: i, t: x.nome })), su: (v) => { f = v; ridisegna(); } });
       ctx.comandi.children[1].replaceWith(scelta2);
     }
     function ridisegna() {
