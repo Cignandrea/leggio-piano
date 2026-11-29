@@ -6,7 +6,7 @@ Uso, da uno script tenuto FUORI dal repository:
     salva(lezione, dopo={"5.1": "4.7", "5.2": "5.1"}, argomenti_nuovi={...}, domande={...}, stato={...})
 
 `salva` decifra il quaderno, sostituisce o aggiunge il capitolo, mette ogni paragrafo nuovo nella sua parte
-dell'ordine per argomento, controlla tutto (problemi_schema3 dello strumento, più gli ABC con music21) e ricifra.
+dell'ordine per argomento, controlla tutto (problemi_schema3 dello strumento, più gli ABC e le griglie di accordi con music21) e ricifra.
 Se un controllo non passa non scrive nulla. Serve LEGGIO_CHIAVE nell'ambiente.
 """
 import datetime, json, sys
@@ -25,6 +25,18 @@ def O(md, abc=None):
     """Approfondimento: un passo oltre il necessario, verificato come tutto il resto."""
     b = {"tipo": "oltre", "md": md}
     if abc: b["abc"] = abc
+    return b
+def riga(battute, etichetta=None, volte=1):
+    """Una riga della griglia. battute: fino a 4; ogni battuta è «I A» (un accordo) oppure «V E · VI F♯m» (due accordi nella stessa battuta)."""
+    r = {"battute": [[x.split() for x in str(m).split("·")] for m in battute]}
+    if etichetta: r["etichetta"] = etichetta
+    if volte != 1: r["volte"] = volte
+    return r
+def G(titolo, righe, tonalita=None, sotto=None):
+    """Griglia di battute (schema di accordi di una sezione). tonalita (es. "A", "B-"): se c'è, ogni sigla viene confrontata col suo grado con music21."""
+    b = {"tipo": "griglia", "titolo": titolo, "righe": righe}
+    if tonalita: b["tonalita"] = tonalita
+    if sotto: b["sotto"] = sotto
     return b
 def V(metodo, md):
     """Una verifica del paragrafo. metodo: calcolo (music21, conti) | fonte (titolo, autore o ente, link) |
@@ -68,6 +80,34 @@ def problemi_abc(lez):
             if n == 0: p.append(f"§{num}: ABC senza note")
         except Exception as e:
             p.append(f"§{num}: ABC illeggibile ({e})")
+    return p
+
+
+def problemi_griglie(lez):
+    """Nelle griglie con «tonalita» ogni sigla deve essere l'accordo del suo grado (triade, o settima se il grado finisce per 7), calcolato con music21."""
+    griglie = [(s["num"], b) for s in lez.get("sezioni") or [] for b in s.get("blocchi") or [] if b.get("tipo") == "griglia" and b.get("tonalita")]
+    if not griglie: return []
+    try:
+        from music21 import key, chord
+    except ImportError:
+        return ["music21 non è installato: le griglie non sono state controllate (pip install music21)"]
+    p = []
+    for num, b in griglie:
+        k = key.Key(b["tonalita"])
+        for r in b.get("righe") or []:
+            for m in r.get("battute") or []:
+                for grado, sigla in m:
+                    sette = grado.endswith("7"); g = grado[:-1] if sette else grado
+                    if g not in ROMANI[:7]: p.append(f"§{num}: griglia, grado «{grado}» non riconosciuto"); continue
+                    n = ROMANI.index(g) + 1
+                    note = [k.pitchFromDegree((n - 1 + d) % 7 + 1) for d in ((0, 2, 4, 6) if sette else (0, 2, 4))]
+                    c = chord.Chord(note); t = chord.Chord(note[:3]).quality
+                    nome = c.root().name.replace("#", "♯").replace("-", "♭") + {"major": "", "minor": "m", "diminished": "°"}.get(t, "?")
+                    if sette:
+                        semitoni = (note[3].pitchClass - note[0].pitchClass) % 12
+                        nome += {10: "7", 11: "maj7"}.get(semitoni, "?")
+                        nome = nome.replace("°7", "m7♭5")
+                    if nome != sigla: p.append(f"§{num}: griglia in {b['tonalita']}: il grado {grado} è {nome}, non «{sigla}»")
     return p
 
 
@@ -117,7 +157,7 @@ def salva(lezione, parti=None, dopo=None, argomenti_nuovi=None, argomenti_aggior
     man["aggiornato"] = datetime.date.today().isoformat()
     if stato: d["stato"] = {**(d.get("stato") or {}), **stato, "schema": 3}
     if percorso: d["percorso"] = {**(d.get("percorso") or {}), **percorso}
-    pr = Q.problemi_schema3(d) + problemi_abc(lez)
+    pr = Q.problemi_schema3(d) + problemi_abc(lez) + problemi_griglie(lez)
     for x in pr: print("PROBLEMA:", x)
     if pr: sys.exit("niente è stato scritto")
     if prova: print("prova: controlli superati, niente scritto"); return d

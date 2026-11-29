@@ -56,7 +56,7 @@ def decifra():
 
 # ---------- schema 3: il quaderno è un manuale
 METODI = ("calcolo", "fonte", "registrazione")
-BLOCCHI = ("testo", "figura", "esempio", "oltre")
+BLOCCHI = ("testo", "figura", "esempio", "oltre", "griglia")
 # Voce da manuale: nel testo non entrano le persone, la cronaca della lezione, le sigle di incertezza, il tempo relativo.
 # Stanno fuori da questo controllo: verifiche, compiti, fonte e note del capitolo, domande.
 VOCE = [(re.compile(rx, re.I), nome) for rx, nome in [
@@ -78,8 +78,25 @@ def testi_di_voce(lez):
     for s in lez.get("sezioni") or []:
         yield f"§{s.get('num')} titolo", s.get("titolo") or ""
         for b in s.get("blocchi") or []:
-            pezzi = [b.get("md") or "", b.get("titolo") or "", b.get("didascalia") or ""]
+            pezzi = [b.get("md") or "", b.get("titolo") or "", b.get("didascalia") or "", b.get("sotto") or ""]
+            pezzi += [str(r.get("etichetta") or "") for r in b.get("righe") or [] if isinstance(r, dict)]
             yield f"§{s.get('num')} {b.get('tipo')}", "\n".join(x for x in pezzi if x)
+
+
+def problemi_griglia(b, num):
+    """Una griglia di battute: {tipo:"griglia", titolo, sotto?, tonalita?, righe:[{etichetta?, volte?, battute:[[[grado, sigla], …1 o 2], …1–4]}]}."""
+    p = []
+    if not str(b.get("titolo") or "").strip(): p.append(f"§{num}: griglia senza titolo")
+    righe = b.get("righe")
+    if not isinstance(righe, list) or not righe: return p + [f"§{num}: griglia senza righe"]
+    for i, r in enumerate(righe, 1):
+        batt = r.get("battute") if isinstance(r, dict) else None
+        if not isinstance(batt, list) or not 1 <= len(batt) <= 4: p.append(f"§{num}: griglia, riga {i}: da 1 a 4 battute"); continue
+        if not isinstance(r.get("volte", 1), int) or r.get("volte", 1) < 1: p.append(f"§{num}: griglia, riga {i}: «volte» è un numero intero da 1 in su")
+        for j, m in enumerate(batt, 1):
+            ok = isinstance(m, list) and 1 <= len(m) <= 2 and all(isinstance(a, list) and len(a) == 2 and all(isinstance(x, str) and x.strip() for x in a) for a in m)
+            if not ok: p.append(f"§{num}: griglia, riga {i}, battuta {j}: uno o due accordi, ognuno [grado, sigla]")
+    return p
 
 
 def problemi_schema3(d):
@@ -104,6 +121,7 @@ def problemi_schema3(d):
                 if a not in slug: p.append(f"§{num}: argomento sconosciuto {a}")
             for b in s.get("blocchi") or []:
                 if b.get("tipo") not in BLOCCHI: p.append(f"§{num}: blocco «{b.get('tipo')}» non ammesso (ammessi: {', '.join(BLOCCHI)})")
+                elif b.get("tipo") == "griglia": p += problemi_griglia(b, num)
             ver = s.get("verifiche") or []
             if not ver: p.append(f"§{num}: nessuna verifica (ogni paragrafo ne ha almeno una)")
             for v in ver:

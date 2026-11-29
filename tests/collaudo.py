@@ -371,6 +371,9 @@ try:
         check(any("verifica" in x for x in guasto(lambda d: s0(d).update(verifiche=[]))), "spia: paragrafo senza verifiche viene fermato")
         check(any("senza posto" in x for x in guasto(lambda d: d["manuale"]["parti"][0]["sezioni"].pop(0))), "spia: paragrafo fuori dall'ordine per argomento viene fermato")
         check(any("non ammesso" in x for x in guasto(lambda d: s0(d)["blocchi"].append({"tipo": "nota", "esito": "da_chiedere", "md": "x"}))), "spia: nota «da chiedere» viene fermata")
+        check(any("griglia" in x for x in guasto(lambda d: s0(d)["blocchi"].append({"tipo": "griglia", "titolo": "X", "righe": [{"battute": [[["I", "A"], ["V", "E"], ["VI", "F♯m"]]]}]}))), "spia: una griglia con tre accordi in una battuta viene fermata")
+        import capitolo as CAP
+        check(any("non «F♯»" in x for x in CAP.problemi_griglie({"sezioni": [{"num": "9.1", "blocchi": [CAP.G("X", [CAP.riga(["I A", "VI F♯"])], tonalita="A")]}]})), "spia: in una griglia una sigla che non è l'accordo del suo grado viene fermata")
     r = subprocess.run([sys.executable, str(REPO / "tools" / "quaderno.py"), "cartelle", str(REPO)], capture_output=True, text=True, env=dict(os.environ))
     check(r.returncode != 0 and not (REPO / "lezioni").exists(), "il quaderno in chiaro non si può scrivere nel repository")
 finally:

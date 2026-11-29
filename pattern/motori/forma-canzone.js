@@ -160,7 +160,7 @@
       const tast = PG.tastiera({ da: TAST.da, a: TAST.a, accesi, su: (m) => PG.suonaNote([m]), aria: `${a.sigla}: sinistra ${a.note[0]}, destra ${a.note.join(" ")}` });
       ctx.graf.replaceChildren(
         h("p", { class: "pt-pezzo-t", text: "La forma" }), forma,
-        h("div", { class: "fc-titolo" }, h("b", { text: "Sezione " + nome }), h("span", { text: `${PN.nomeTonalita(param.t)} · 4 battiti per battuta` })),
+        h("div", { class: "fc-titolo" }, h("b", { text: "Sezione " + nome }), h("span", { text: PN.nomeTonalita(param.t) })),
         griglia, tast,
         PG.legenda([{ colore: "magg", t: "maggiore" }, { colore: "min", t: "minore" }, { colore: "d", t: "destra" }, { colore: "s", t: "sinistra" }]));
       ctx.lettura(calcola.lettura(param, blocco, k));
