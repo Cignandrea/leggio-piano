@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "aggiornato": "2026-11-28",
+ "aggiornato": "2026-12-01",
  "aree": [
   "Ginnastica delle dita",
   "Scale",
@@ -1721,6 +1721,105 @@
      "rip": 2,
      "nome": "Sezione B",
      "giro": "amore-B"
+    }
+   ],
+   "area": "Brani",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "danzare-giro",
+   "titolo": "Voglio vederti danzare: lo stesso giro, un tono più su",
+   "rif": "Brano annunciato alla lezione 6 (min 59:25–63:10)",
+   "testo": "Il brano di Battiato che si vedrà insieme a lezione: lo stesso giro di accordi sale di un tono per quattro volte, si♭ → do → re → mi. Qui c'è il giro dell'introduzione: I–VI–IV | I–V–VI–IV. Destra: l'accordo con 1-3-5. Sinistra: la nota del basso. Prima una tonalità per volta; poi, nel blocco «di fila», le quattro una dopo l'altra come nel brano.",
+   "occhio": "Prima di ogni tonalità di' ad alta voce i tre accordi del giro: si♭, sol minore, mi♭ · do, la minore, fa · re, si minore, sol · mi, do♯ minore, la. Il sesto grado è sempre minore. Al cambio di tonalità ogni accordo sale di un tono: si♭ → do, sol minore → la minore, mi♭ → fa.",
+   "avviso": "Accordi da Hooktheory e da una scheda amatoriale, che concordano sull'introduzione; nel disco il tempo è di circa 135 battiti al minuto, qui 60, e un accordo dura 4 battiti, non il ritmo del disco. Le quattro tonalità sono quelle dette a lezione. Strofa e ritornello si vedono a lezione.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "dz-Bb",
+     "titolo": "Voglio vederti danzare · in si♭",
+     "artista": "Franco Battiato",
+     "ton": "Bb",
+     "accordi": [
+      "Bb",
+      "Gm",
+      "Eb",
+      "Bb",
+      "F",
+      "Gm",
+      "Eb"
+     ]
+    },
+    {
+     "id": "dz-C",
+     "titolo": "Voglio vederti danzare · in do",
+     "artista": "Franco Battiato",
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "F",
+      "C",
+      "G",
+      "Am",
+      "F"
+     ]
+    },
+    {
+     "id": "dz-D",
+     "titolo": "Voglio vederti danzare · in re",
+     "artista": "Franco Battiato",
+     "ton": "D",
+     "accordi": [
+      "D",
+      "Bm",
+      "G",
+      "D",
+      "A",
+      "Bm",
+      "G"
+     ]
+    },
+    {
+     "id": "dz-E",
+     "titolo": "Voglio vederti danzare · in mi",
+     "artista": "Franco Battiato",
+     "ton": "E",
+     "accordi": [
+      "E",
+      "C#m",
+      "A",
+      "E",
+      "B",
+      "C#m",
+      "A"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "In si♭",
+     "giro": "dz-Bb"
+    },
+    {
+     "rip": 2,
+     "nome": "In do",
+     "giro": "dz-C"
+    },
+    {
+     "rip": 2,
+     "nome": "In re",
+     "giro": "dz-D"
+    },
+    {
+     "rip": 2,
+     "nome": "In mi",
+     "giro": "dz-E"
     }
    ],
    "area": "Brani",

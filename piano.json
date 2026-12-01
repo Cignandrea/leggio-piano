@@ -1,20 +1,9 @@
 {
  "schema": 3,
- "versione": "lezione-6-a",
- "lezione": "Dopo la lezione 6",
- "quando": "da sabato 28 nov",
- "fonte": "Compiti della lezione 6 (28 nov): scale di fa e di si, molto lente, a mani separate e poi unite; le cinque scale dai tasti neri da riprendere dai video; «La canzone dell'amore perduto» in la, sezioni A e B, da suonare e cantare alla prossima lezione.",
- "valuta": [
-  {
-   "id": "scale-fa-si",
-   "nome": "Scale di fa e di si"
-  },
-  {
-   "id": "amore-ab",
-   "nome": "La canzone dell'amore perduto, A e B"
-  }
- ],
- "messaggio": "Alla prossima lezione: suona e canta «La canzone dell'amore perduto» e fai vedere le scale di fa e di si.",
+ "versione": "verso-lezione-7",
+ "lezione": "Verso la lezione 7",
+ "quando": "da martedì 1 dic",
+ "fonte": "Compiti della lezione 6 (28 nov): suonare e cantare «La canzone dell'amore perduto» (min 59:25), scale di fa e di si; e il brano annunciato per la lezione dopo, «Voglio vederti danzare» di Battiato (min 59:25–63:10), da preparare nel giro dell'introduzione.",
  "sessione": [
   {
    "da": "perno",
@@ -34,38 +23,273 @@
     }
    ]
   },
-  {
-   "da": "scale-cinque-insieme",
-   "rif": "Ripasso · §5.3",
-   "fasi": [
-    {
-     "rip": 1,
-     "nome": "Do"
-    },
-    {
-     "rip": 1,
-     "nome": "La"
-    },
-    {
-     "rip": 1,
-     "nome": "Mi"
-    }
-   ]
-  },
   "scale-fa-si",
   "scale-neri",
+  "amore-ab",
+  "danzare-giro",
   {
-   "da": "giri-armonico-5",
-   "rif": "Verso il brano · §5.4",
+   "id": "voce",
+   "titolo": "Voce: tre minuti per scaldarla",
+   "rif": "Prima di cantare",
+   "testo": "Un minuto a bocca chiusa (mmm), salendo e scendendo piano come una sirena. Un minuto di trilli di labbra (brrr), stessa sirena. Un minuto soffiando in una cannuccia con la voce accesa. Volume medio, nessuno sforzo.",
+   "occhio": "Sono esercizi molto usati per scaldare la voce, ma le prove scientifiche sono ancora poche. Se senti dolore, o la raucedine non passa, ti fermi.",
    "fasi": [
     {
-     "rip": 2,
-     "nome": "In la",
-     "giro": "arm-A"
+     "rip": 1,
+     "nome": "Bocca chiusa"
+    },
+    {
+     "rip": 1,
+     "nome": "Trilli di labbra"
+    },
+    {
+     "rip": 1,
+     "nome": "Cannuccia"
     }
    ]
   },
-  "amore-ab",
+  {
+   "da": "amore-ab",
+   "id": "amore-canto",
+   "titolo": "L'amore perduto: suonata e cantata",
+   "rif": "Compito della lezione 6 (min 59:25)",
+   "testo": "Tre passi, sezione per sezione. 1. Solo la sinistra, la nota del basso, e canti. 2. L'accordo intero suonato all'inizio della battuta e tenuto, e canti. 3. L'accompagnamento intero, e canti. Se un passo si inceppa, rifallo prima di passare al successivo.",
+   "occhio": "Se voce e mani si inceppano, la mano non si ferma: tieni l'accordo e riprendi a cantare alla battuta dopo. Se una nota è troppo bassa o troppo alta per la tua voce, la tonalità si può cambiare: dillo al maestro.",
+   "giri": [
+    {
+     "id": "amore-A",
+     "titolo": "La canzone dell'amore perduto · sezione A",
+     "artista": "Fabrizio De André",
+     "ton": "A",
+     "accordi": [
+      "A",
+      "F#m",
+      "Bm",
+      "E7",
+      "D",
+      "E",
+      "A",
+      "E:2",
+      "F#m:2",
+      "Bm",
+      "E7"
+     ],
+     "esercizio": true
+    },
+    {
+     "id": "amore-B",
+     "titolo": "La canzone dell'amore perduto · sezione B",
+     "artista": "Fabrizio De André",
+     "ton": "A",
+     "accordi": [
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7"
+     ],
+     "esercizio": true
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "A · basso e voce",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 1,
+     "nome": "B · basso e voce",
+     "giro": "amore-B"
+    },
+    {
+     "rip": 1,
+     "nome": "A · accordo tenuto e voce",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 1,
+     "nome": "B · accordo tenuto e voce",
+     "giro": "amore-B"
+    },
+    {
+     "rip": 2,
+     "nome": "A · tutto e voce",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 2,
+     "nome": "B · tutto e voce",
+     "giro": "amore-B"
+    }
+   ]
+  },
+  {
+   "da": "danzare-giro",
+   "id": "danzare-fila",
+   "titolo": "Voglio vederti danzare: di fila",
+   "rif": "Come nel brano",
+   "testo": "Le quattro tonalità una dopo l'altra, un giro ciascuna, senza fermarti nel passaggio: si♭, do, re, mi.",
+   "giri": [
+    {
+     "id": "dz-Bb",
+     "titolo": "Voglio vederti danzare · in si♭",
+     "artista": "Franco Battiato",
+     "ton": "Bb",
+     "accordi": [
+      "Bb",
+      "Gm",
+      "Eb",
+      "Bb",
+      "F",
+      "Gm",
+      "Eb"
+     ],
+     "esercizio": true
+    },
+    {
+     "id": "dz-C",
+     "titolo": "Voglio vederti danzare · in do",
+     "artista": "Franco Battiato",
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "F",
+      "C",
+      "G",
+      "Am",
+      "F"
+     ],
+     "esercizio": true
+    },
+    {
+     "id": "dz-D",
+     "titolo": "Voglio vederti danzare · in re",
+     "artista": "Franco Battiato",
+     "ton": "D",
+     "accordi": [
+      "D",
+      "Bm",
+      "G",
+      "D",
+      "A",
+      "Bm",
+      "G"
+     ],
+     "esercizio": true
+    },
+    {
+     "id": "dz-E",
+     "titolo": "Voglio vederti danzare · in mi",
+     "artista": "Franco Battiato",
+     "ton": "E",
+     "accordi": [
+      "E",
+      "C#m",
+      "A",
+      "E",
+      "B",
+      "C#m",
+      "A"
+     ],
+     "esercizio": true
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "In si♭",
+     "giro": "dz-Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "In do",
+     "giro": "dz-C"
+    },
+    {
+     "rip": 1,
+     "nome": "In re",
+     "giro": "dz-D"
+    },
+    {
+     "rip": 1,
+     "nome": "In mi",
+     "giro": "dz-E"
+    }
+   ]
+  },
+  {
+   "da": "amore-ab",
+   "id": "amore-prova",
+   "titolo": "Prova generale: come a lezione",
+   "rif": "Forma della canzone · §6.4",
+   "testo": "La canzone intera nella forma vista a lezione: A, A, B. Una volta sola, dall'inizio alla fine, suonata e cantata, senza fermarti qualunque cosa succeda. Registrati col telefono, riascolta una volta e scegli un solo punto da sistemare la volta dopo.",
+   "occhio": "Conta l'arrivare in fondo senza fermarti più della perfezione: a lezione si suona così.",
+   "giri": [
+    {
+     "id": "amore-A",
+     "titolo": "La canzone dell'amore perduto · sezione A",
+     "artista": "Fabrizio De André",
+     "ton": "A",
+     "accordi": [
+      "A",
+      "F#m",
+      "Bm",
+      "E7",
+      "D",
+      "E",
+      "A",
+      "E:2",
+      "F#m:2",
+      "Bm",
+      "E7"
+     ],
+     "esercizio": true
+    },
+    {
+     "id": "amore-B",
+     "titolo": "La canzone dell'amore perduto · sezione B",
+     "artista": "Fabrizio De André",
+     "ton": "A",
+     "accordi": [
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7"
+     ],
+     "esercizio": true
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "A",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 1,
+     "nome": "A, di nuovo",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 1,
+     "nome": "B",
+     "giro": "amore-B"
+    }
+   ]
+  },
   {
    "id": "domande",
    "titolo": "Da chiarire a lezione",
@@ -79,5 +303,20 @@
     }
    ]
   }
- ]
+ ],
+ "valuta": [
+  {
+   "id": "scale-fa-si",
+   "nome": "Scale di fa e di si"
+  },
+  {
+   "id": "amore-prova",
+   "nome": "L'amore perduto, suonata e cantata"
+  },
+  {
+   "id": "danzare-fila",
+   "nome": "Voglio vederti danzare, le quattro tonalità"
+  }
+ ],
+ "messaggio": "Alla lezione: suona e canta «La canzone dell'amore perduto», fai vedere le scale di fa e di si e il giro di «Voglio vederti danzare» nelle quattro tonalità."
 }
