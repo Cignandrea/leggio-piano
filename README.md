@@ -30,6 +30,8 @@ Si installa sul telefono da Chrome (⋮ → «Installa app») e si apre senza ba
 - La chiave del quaderno resta sul telefono dopo il primo accesso con il link `quaderno.html#chiave=…`.
 
 ## Formato degli esercizi
-Ogni esercizio ha `id`, `titolo`, `rif`, `testo`, `occhio`, `avviso?`, `bpm?`, `fasi` e uno tra `figura`, `varianti`, `figuraDa`, `widget` (`gradi`, `sus`, `giro` con `giri`), oppure nessuno (solo testo). Le figure usano solo tasti bianchi (`tasti` = scarti in tasti bianchi dalla `base`). Nei giri: `"F:2"` = due battute, `"F/E"` = accordo con basso diverso (una nota sola), `quarti: true` = basso su ogni tempo; il basso suona fondamentale, quinta e ottava.
+Ogni esercizio ha `id`, `titolo`, `rif`, `testo`, `occhio`, `avviso?`, `bpm?`, `fasi` e uno tra `figura`, `varianti`, `figuraDa`, `widget` (`gradi`, `sus`, `giro` con `giri`, `scale` con `dita`), oppure nessuno (solo testo). Le figure usano solo tasti bianchi (`tasti` = scarti in tasti bianchi dalla `base`). Nei giri: `"F:2"` = due battute, `"F/E"` = accordo con basso diverso (una nota sola), `quarti: true` = basso su ogni tempo; il basso suona fondamentale, quinta e ottava.
+
+Il widget `scale` (esercizio «Tutte le scale maggiori») mostra una scala a scelta tra le dodici maggiori, su una o due ottave: `widget.dita` porta per ogni tonica (`C`, `G`, … `Gb`) le dita di un'ottava salendo, destra (`d`) e sinistra (`s`), le stesse della tavola `scale-dita` di Pattern; le note le calcola l'app e le dita su due ottave si ricavano tenendo i pollici sugli stessi gradi. Le fasi scelgono mano e verso con `variante`: `su` (dal basso), `giu` (dall'alto), `apre` e `chiude` (moto contrario). Prova dei dati: `python3 tests/scale_dati.py --spie` (note contro music21, dita contro Pattern e contro una tabella scritta a mano, sequenze; con `--spie` guasta i dati apposta e ogni controllo deve diventare rosso).
 
 Librerie incluse in `vendor/` (marked, DOMPurify, abcjs): licenze in `vendor/LICENZE.md`.

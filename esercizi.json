@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "aggiornato": "2026-12-01",
+ "aggiornato": "2026-12-04",
  "aree": [
   "Ginnastica delle dita",
   "Scale",
@@ -1825,6 +1825,123 @@
    "area": "Brani",
    "lezione": 6,
    "data": "2026-11-28"
+  },
+  {
+   "id": "scale-tutte",
+   "titolo": "Tutte le scale maggiori",
+   "rif": "Lezioni 4, 5 e 6 · §1.2, §4.9, §5.2, §6.1, §6.2",
+   "testo": "Scegli la scala e suonala in otto modi: destra, sinistra, insieme e in moto contrario, ogni volta partendo dal basso e partendo dall'alto. La nota accesa è quella da suonare e il numero è il dito; scendendo le dita sono le stesse, al contrario. Insieme le mani stanno a un'ottava di distanza; nel moto contrario partono vicine e si allontanano, oppure partono lontane e si avvicinano. Lentissimo: prima giusto, poi veloce. Il punto in alto a destra di un pulsante dice che quella scala oggi l'hai finita.",
+   "occhio": "Il pollice non va mai su un tasto nero. Nelle scale dai tasti neri non si parte e non si arriva né col pollice né col mignolo. A mani unite guarda prima dove cadono i pollici: in re♭ e in sol♭ i due pollici suonano sempre insieme; nelle altre scale no, o solo ogni tanto. Dove non cadono insieme è il punto in cui rallentare.",
+   "avviso": "A lezione le scale sono state fatte a mani separate e poi insieme nello stesso verso; il moto contrario è stato rimandato a dopo («prima in maniera parallela», lezione 4). Le partenze dall'alto e le due combinazioni in moto contrario sono aggiunte su tua richiesta, con le stesse dita. Le cinque scale dai tasti neri a lezione sono state mostrate su un'ottava: su due ottave le dita sono ricavate da quelle, con i pollici sugli stessi tasti.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "scale",
+    "ton": "C",
+    "ottave": 2,
+    "dita": {
+     "C": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "G": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "D": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "A": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "E": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "B": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "4-3-2-1-4-3-2-1"
+     },
+     "F": {
+      "d": "1-2-3-4-1-2-3-4",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "Bb": {
+      "d": "2-1-2-3-1-2-3-4",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Eb": {
+      "d": "2-1-2-3-4-1-2-3",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Ab": {
+      "d": "2-3-1-2-3-1-2-3",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Db": {
+      "d": "2-3-1-2-3-4-1-2",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Gb": {
+      "d": "2-3-4-1-2-3-1-2",
+      "s": "4-3-2-1-3-2-1-4"
+     }
+    }
+   },
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Destra, dal basso",
+     "mano": "r",
+     "variante": "su"
+    },
+    {
+     "rip": 1,
+     "nome": "Destra, dall'alto",
+     "mano": "r",
+     "variante": "giu"
+    },
+    {
+     "rip": 1,
+     "nome": "Sinistra, dal basso",
+     "mano": "l",
+     "variante": "su"
+    },
+    {
+     "rip": 1,
+     "nome": "Sinistra, dall'alto",
+     "mano": "l",
+     "variante": "giu"
+    },
+    {
+     "rip": 1,
+     "nome": "Insieme, dal basso",
+     "mano": "rl",
+     "variante": "su"
+    },
+    {
+     "rip": 1,
+     "nome": "Insieme, dall'alto",
+     "mano": "rl",
+     "variante": "giu"
+    },
+    {
+     "rip": 1,
+     "nome": "Contrario, si aprono",
+     "mano": "rl",
+     "variante": "apre"
+    },
+    {
+     "rip": 1,
+     "nome": "Contrario, si chiudono",
+     "mano": "rl",
+     "variante": "chiude"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 6,
+   "data": "2026-12-04"
   }
  ]
 }

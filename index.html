@@ -127,6 +127,9 @@ p{margin:0}
 .bhead{display:flex;flex-direction:column;gap:6px}
 .bhead h1{font-size:30px}
 .phases{display:flex;gap:6px}
+.phases.righe{flex-wrap:wrap;row-gap:10px}
+.phases.righe .ph{flex:1 1 22% !important}
+.phases.righe .ph .pl{white-space:normal;line-height:1.25}
 .ph{appearance:none;min-width:0;border:0;padding:6px 0 0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
 .ph .trk{display:block;height:8px;border-radius:4px;background:var(--wash);overflow:hidden}
 .ph .fill{display:block;height:100%;width:0;background:var(--ink-2)}
@@ -153,6 +156,9 @@ p{margin:0}
 .grp span{font-size:var(--t-s);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);min-width:3.2em;text-align:center}
 .tag{font-size:11px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:1px 8px;line-height:1.5}
 .kb svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.kb.wide{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.kb.wide::-webkit-scrollbar{display:none}
+.kb.wide svg{max-width:none}
 .felt{fill:var(--key-felt)}
 .kw{fill:var(--key-w);stroke:var(--key-edge);stroke-width:1.2;cursor:pointer}
 .kbk{fill:var(--key-b);cursor:pointer}
@@ -160,6 +166,7 @@ p{margin:0}
 .mk{pointer-events:none}
 .klab{fill:var(--key-lab);font:500 12px var(--f-body);text-anchor:middle}
 .klab.nm{fill:var(--key-name);font:600 13px var(--f-body)}
+.klab.nk{fill:var(--mk-ink);font:600 10.5px var(--f-body);pointer-events:none}
 .fn{font:700 17px var(--f-body);text-anchor:middle;dominant-baseline:central}
 .mk .hot-r{fill:var(--mk-r)} .mk .hot-l{fill:var(--mk-l)} .mk .t-hot{fill:var(--mk-ink)}
 .mk .on-r{fill:var(--key-w);stroke:var(--mk-r);stroke-width:2.2} .mk .t-r{fill:var(--mk-r)}
@@ -168,6 +175,13 @@ p{margin:0}
 .mk .nx-l{fill:var(--key-w);stroke:var(--mk-l);stroke-width:2.6;stroke-dasharray:4 3}
 .mk .on-b{fill:var(--key-b);stroke:var(--mk-ink);stroke-width:1.8} .mk .t-b{fill:var(--mk-ink)}
 .mk .nx-b{fill:var(--key-b);stroke:var(--mk-ink);stroke-width:1.8;stroke-dasharray:4 3}
+.scpick{display:flex;flex-direction:column;gap:10px}
+.sctons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sct{appearance:none;position:relative;min-height:44px;padding:0 2px;border-radius:var(--r-1);border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 var(--t-m)/1 var(--f-body);cursor:pointer;touch-action:manipulation}
+.sct[aria-pressed="true"]{background:var(--ebony);color:var(--ebony-ink);border-color:var(--ebony)}
+.sct.ok::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.scinfo{font-size:var(--t-s);color:var(--ink-2);line-height:1.35}
+.scinfo b{color:var(--ink);font-weight:600}
 .seq{display:flex;flex-wrap:wrap;gap:6px}
 .sq{min-width:46px;padding:6px 8px;border-radius:var(--r-1);background:var(--wash);display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .sq b{font-size:15px;font-weight:600}
@@ -180,6 +194,7 @@ p{margin:0}
 .sq.nxg.on i,.sq.nxg.on .l{color:var(--ebony-ink)}
 .shift{font-size:var(--t-m);font-weight:600;line-height:1.35;padding:10px 12px;border-radius:var(--r-1);background:var(--wash);color:var(--ink-2);min-height:44px}
 .shift.on{background:var(--ebony);color:var(--ebony-ink)}
+.shift{scroll-margin-top:12px}
 .tempo{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--rule)}
 .tempo.free{border-top:0;padding-top:0;gap:14px}
 .tempo.free .beats{flex:none;margin-left:14px}
@@ -326,7 +341,7 @@ let PLAN = DEFAULT_PLAN;
 /* Due case possibili: come artifact su claude.ai (piano e diario nel database) o come app installata
    (GitHub Pages: piano da piano.json, diario sul telefono, «Copia per Claude» per portarlo in chat). */
 const ON_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
-const APP_VERSION = "2.5.2";
+const APP_VERSION = "2.6.0";
 const LS_PLAN = "leggio-piano-cache", LS_DIARY = "leggio-diario", LS_COPIED = "leggio-copiato-fino";
 const vociPlan = d => d ? (d.schema >= 3 ? d.sessione : d.blocchi) : null;
 const validPlan = d => { const v = vociPlan(d); return !!(d && d.schema >= 2 && Array.isArray(v) && v.length); };
@@ -377,10 +392,10 @@ function announce(t){ const el = $("#live"); if (el){ el.textContent = ""; setTi
 
 /* ---------- Stato: comodità su questo dispositivo ---------- */
 const LS = "leggio-v2";
-function fresh(){ return {day:oggi(), view:"oggi", cur:0, el:{}, done:{}, fila:{}, best:{}, bpm:{}, vsel:{}, played:{}, ph:{}, rep:{}, qerr:{}, giroPos:{}, gusto:{}, group:{}, quiz:{}, gview:{}, val:{}, nota:"", sessionId:null, savedAt:null, snd:{note:true, clic:true}}; }
+function fresh(){ return {day:oggi(), view:"oggi", cur:0, el:{}, done:{}, fila:{}, best:{}, bpm:{}, vsel:{}, played:{}, ph:{}, rep:{}, qerr:{}, giroPos:{}, gusto:{}, group:{}, quiz:{}, gview:{}, val:{}, scala:{}, scalaFatte:{}, nota:"", sessionId:null, savedAt:null, snd:{note:true, clic:true}}; }
 function carry(o){ // ciò che resta da un giorno all'altro: tempi, durate, suono e pesi del quiz
   const s = fresh();
-  if (o.bpm) s.bpm = o.bpm; if (o.vsel) s.vsel = o.vsel; if (o.snd) s.snd = o.snd; if (o.gusto) s.gusto = o.gusto;
+  if (o.bpm) s.bpm = o.bpm; if (o.vsel) s.vsel = o.vsel; if (o.snd) s.snd = o.snd; if (o.gusto) s.gusto = o.gusto; if (o.scala) s.scala = o.scala;
   if (o.quiz) Object.keys(o.quiz).forEach(k => { const q = o.quiz[k]; if (q && Array.isArray(q.err)) s.quiz[k] = {err:q.err}; });
   return s;
 }
@@ -420,6 +435,7 @@ function estSec(b){
 }
 const estMin = b => Math.max(1, Math.round(estSec(b) / 60));
 function figSpecOf(b, varId){
+  if (isScale(b)) return scaleSpec(b, varId);
   if (b.figuraDa){ const pool = b._lib ? (LIB && Array.isArray(LIB.esercizi) ? LIB.esercizi : []).concat(PLAN.blocchi) : allBlocks();
     const src = pool.find(x => x.id === b.figuraDa); if (src && src !== b) return figSpecOf(src, varId); }
   if (b.varianti && b.varianti.length) return (b.varianti.find(v => v.id === varId) || b.varianti[0]).figura;
@@ -455,7 +471,9 @@ function buildFig(spec, mano){
   const arr = x => Array.isArray(x) ? x : [x];
   for (let g = 0; g < NG; g++){
     const per = {};
-    hands.forEach(h => { const H = spec.mani[h]; const base = wUp(midiOf(H.base), g * passo); per[h] = H.tasti.map((o, i) => ({m:wUp(base, o), f:H.dita[i], h})); });
+    hands.forEach(h => { const H = spec.mani[h];
+      if (H.note){ per[h] = H.note.map((n, i) => ({m:n.m, nome:n.nome, f:H.dita[i], h})); return; }
+      const base = wUp(midiOf(H.base), g * passo); per[h] = H.tasti.map((o, i) => ({m:wUp(base, o), f:H.dita[i], h})); });
     const steps = [];
     for (let k = 0; k < spec.seq.length; k++) steps.push(hands.flatMap(h => arr((spec.mani[h].seq || spec.seq)[k]).map(i => per[h][i]).filter(Boolean)));
     groups.push({per, steps});
@@ -519,6 +537,62 @@ function scala(ton){
   return [0,2,4,5,7,9,11].map((s, i) => { const letter = LET[(li + i) % 7], m = base + s; let a = (pc(m) - NAT[letter] + 12) % 12; if (a > 6) a -= 12; return {m, nome: IT[letter] + (a > 0 ? "♯".repeat(a) : a < 0 ? "♭".repeat(-a) : "")}; });
 }
 const tonNome = ton => scala(ton)[0].nome + " maggiore";
+
+/* ---------- Tutte le scale (widget «scale») ----------
+   Le note vengono da scala(); le dita di un'ottava stanno nell'esercizio (esercizi.json: sono quelle delle lezioni,
+   le stesse della tavola «scale-dita» di Pattern: lo controlla tests/scale_dati.py). Su due ottave i pollici cadono
+   sugli stessi gradi: cambia solo il dito degli estremi. */
+const SC_TON = ["C","G","D","A","E","B","F","Bb","Eb","Ab","Db","Gb"];
+const scOk = x => typeof x === "string" && /^[1-5](-[1-5]){7}$/.test(x);
+const scTons = b => SC_TON.filter(t => { const d = b.widget.dita[t]; return d && scOk(d.d) && scOk(d.s); });
+const isScale = b => !!(b && b.widget && b.widget.tipo === "scale" && b.widget.dita && scTons(b).length);
+function scSel(b){
+  const o = (S.scala || {})[sk(b)] || {}, T = scTons(b);
+  return {ton: T.includes(o.ton) ? o.ton : T.includes(b.widget.ton) ? b.widget.ton : T[0], ott: o.ott === 1 || o.ott === 2 ? o.ott : b.widget.ottave === 1 ? 1 : 2};
+}
+/* Dita salendo su «ott» ottave. mano "r": dopo ogni pollice si conta in su (1-2-3…); mano "l": verso ogni pollice si conta in giù (…3-2-1).
+   Le note prima del primo pollice e dopo l'ultimo tengono le dita scritte per un'ottava (l'attacco e l'arrivo). */
+function scDita(str, mano, ott){
+  const f = String(str).split("-").map(Number);
+  if (ott === 1) return f;
+  const th = []; for (let d = 0; d < 7; d++) if (f[d] === 1 || (d === 0 && f[7] === 1)) th.push(d);
+  const cyc = d => { for (let k = 0; k < 7; k++){ const e = mano === "r" ? (d - k + 7) % 7 : (d + k) % 7; if (th.includes(e)) return k + 1; } return f[d]; };
+  const N = 7 * ott + 1, out = Array.from({length:N}, (_, i) => cyc(i % 7));
+  const primo = f.indexOf(1), ultimo = f.lastIndexOf(1);
+  for (let i = 0; i < primo; i++) out[i] = f[i];
+  for (let j = ultimo + 1; j < 8; j++) out[7 * (ott - 1) + j] = f[j];
+  return out;
+}
+const SCC = new Map();
+function scaleSpec(b, varId){
+  const v = ["su","giu","apre","chiude"].includes(varId) ? varId : "su", {ton, ott} = scSel(b), D = b.widget.dita[ton], key = [sk(b), ton, ott, v, D.d, D.s].join("|");
+  let sp = SCC.get(key); if (sp) return sp;
+  const s = scala(ton), N = 7 * ott + 1, contr = v === "apre" || v === "chiude";
+  const note = base => Array.from({length:N}, (_, i) => ({m: base + 12 * Math.floor(i / 7) + s[i % 7].m - s[0].m, nome: s[i % 7].nome}));
+  const up = Array.from({length:N}, (_, i) => i), su = up.concat(up.slice(0, -1).reverse()), giu = su.map(i => N - 1 - i);
+  // Destra dalla tonica sopra il do centrale; sinistra un'ottava sotto. Nel moto contrario la sinistra scende da lì.
+  const r = {note: note(s[0].m), dita: scDita(D.d, "r", ott)};
+  const l = {note: note(s[0].m - 12 * (contr ? ott + 1 : 1)), dita: scDita(D.s, "l", ott)};
+  if (contr) l.seq = v === "apre" ? giu : su;
+  sp = {scala:true, ton, ott, volta:N - 1, gruppi:1, passo:1, valori:[1], seq: v === "giu" || v === "chiude" ? giu : su, mani:{r, l}};
+  SCC.set(key, sp); return sp;
+}
+const SC_DIESIS = ["fa","do","sol","re","la","mi","si"];
+function scArmatura(ton){
+  const alt = scala(ton).map(n => n.nome).filter(x => /[♯♭]/.test(x)); if (!alt.length) return "nessuna alterazione";
+  const bem = alt[0].includes("♭"), ord = bem ? SC_DIESIS.slice().reverse() : SC_DIESIS, nudo = x => x.replace(/[♯♭]/g, "");
+  alt.sort((x, y) => ord.indexOf(nudo(x)) - ord.indexOf(nudo(y)));
+  return `${alt.length} ${bem ? "bemolle" : "diesis"}: ${alt.join(" ")}`;
+}
+function scaleHTML(b){
+  const sel = scSel(b), fatte = (S.scalaFatte || {})[sk(b)] || [];
+  return `<div class="scpick">
+      <div class="sctons" role="group" aria-label="Scala">${scTons(b).map(t => { const n = scala(t)[0].nome, ok = fatte.includes(t);
+        return `<button class="sct${ok ? " ok" : ""}" data-act="scton" data-v="${t}" aria-pressed="${t === sel.ton}" aria-label="${n} maggiore${ok ? ", fatta oggi" : ""}">${n}</button>`; }).join("")}</div>
+      <div class="row between"><p class="scinfo" id="scinfo"><b>${esc(tonNome(sel.ton))}</b> · ${esc(scArmatura(sel.ton))}</p>
+        <div class="seg" role="group" aria-label="Ottave">${[1, 2].map(o => `<button data-act="scott" data-v="${o}" aria-pressed="${o === sel.ott}">${o === 1 ? "1 ottava" : "2 ottave"}</button>`).join("")}</div></div>
+    </div>`;
+}
 function triade(ton, i){ const s = scala(ton), ext = s.concat(s.map(x => ({m:x.m + 12, nome:x.nome}))); return [ext[i], ext[i+2], ext[i+4]]; }
 const GR_NOMI = ["tonica","sopratonica","modale","sottodominante","dominante","sopradominante","sensibile"];
 const GR_TIPI = ["maggiore","minore","minore","maggiore","maggiore","minore","diminuito"];
@@ -587,7 +661,8 @@ function marksSVG(lo, hi, marks, g){
   const xy = m => isBlack(m) ? [x0(m - 1) + g.W, g.FT + g.BH - 19] : [x0(m) + g.W / 2, g.FT + g.H - 24];
   const yl = g.FT + g.H + 16, named = new Set();
   let s = "";
-  for (const [m, mk] of marks){ if (m < lo - 1 || m > hi + 1) continue; s += `<text class="klab nm" x="${xy(m)[0]}" y="${yl}">${esc(mk.nome || nomeDi(m))}</text>`; named.add(m); }
+  for (const [m, mk] of marks){ if (m < lo - 1 || m > hi + 1) continue; const su = mk.su && isBlack(m);
+    s += `<text class="klab ${su ? "nk" : "nm"}" x="${xy(m)[0]}" y="${su ? g.FT + 15 : yl}">${esc(mk.nome || nomeDi(m))}</text>`; named.add(m); }
   for (let m = lo; m <= hi; m++) if (pc(m) === 0 && !named.has(m) && !named.has(m + 1) && !named.has(m - 1)) s += `<text class="klab" x="${x0(m) + g.W / 2}" y="${yl}">do</text>`;
   for (const [m, mk] of marks){
     if (m < lo - 1 || m > hi + 1) continue;
@@ -739,8 +814,9 @@ function start(){
 }
 function pause(){ R.running = false; stopTick(); metroStop(); pill(null); save(); if (S.view === "blocco"){ renderBar(); renderLive(); } }
 function blockEnded(){
-  const b = curBlock(); R.running = false; stopTick(); metroStop(); R.ended = true; S.done[b.id] = true; save();
-  chime(); renderBlock(); announce("Blocco finito");
+  const b = curBlock(); R.running = false; stopTick(); metroStop(); R.ended = true; S.done[b.id] = true;
+  if (isScale(b)){ const k = sk(b), f = S.scalaFatte[k] || (S.scalaFatte[k] = []), t = scSel(b).ton; if (!f.includes(t)) f.push(t); }
+  save(); chime(); renderBlock(); announce("Blocco finito");
 }
 function updCounter(){
   const b = curBlock(); if (!b || S.view !== "blocco") return;
@@ -876,7 +952,7 @@ function renderBlock(){
   $("#view").innerHTML = `
     <div class="topline"><button class="back" data-act="${LIB_SEL ? "libclose" : "home"}">‹ ${LIB_SEL ? "Esercizi" : "Oggi"}</button><span class="pos">${LIB_SEL ? "Esercizio libero" : `Blocco ${S.cur + 1} di ${n}`}</span><span id="rest">${playedText()}</span></div>
     <div class="bhead"><p class="eyebrow">${esc(b.rif || "")}</p><h1>${esc(b.titolo)}</h1></div>
-    <div class="phases" id="phases" role="group" aria-label="Fasi del blocco"></div>
+    <div class="phases${isScale(b) ? " righe" : ""}" id="phases" role="group" aria-label="Fasi del blocco"></div>
     ${hasBeat(b) || isQuiz(b) ? `<div class="clock"><div class="cnt"><span class="time" id="count" aria-live="polite"></span><span class="cntl" id="cntl"></span></div><span class="now" id="now"></span></div>` : ""}
     ${hasBeat(b) ? `<button class="link undo" data-act="undo" id="undo" hidden>✗ L'ultimo giro non conta</button>` : ""}
     ${R.ended ? `<div class="banner" role="status">✓ Fatto. ${LIB_SEL ? "Puoi ripeterlo con «Ancora» o tornare agli esercizi." : S.cur + 1 < n ? `Prossimo: ${esc(blocks()[S.cur + 1].titolo)}` : "Era l'ultimo blocco."}</div>` : ""}
@@ -918,14 +994,14 @@ function renderStage(){
   if (isFig(b)){
     const F = curFig(), gi = groupOf(b, F), NG = F.groups.length;
     const grp = NG > 1 ? `<span class="grp"><button class="btn sq44" data-act="grp" data-d="-1" aria-label="Gruppo precedente">‹</button><span id="glbl">${gi + 1}/${NG}</span><button class="btn sq44" data-act="grp" data-d="1" aria-label="Gruppo successivo">›</button></span>` : "";
-    let h = F.hands.length ? `<p class="shift" id="shift" aria-live="polite"></p>` : "", first = true;
+    let h = (isScale(b) ? scaleHTML(b) : "") + (F.hands.length ? `<p class="shift" id="shift" aria-live="polite"></p>` : ""), first = true;
     ["r","l"].forEach(hd => {
       if (F.hands.includes(hd)){ const H = F.spec.mani[hd];
         h += `<div class="hand"><div class="hand-l ${hd}"><span class="hand-n"><i aria-hidden="true"></i>${hd === "r" ? "Mano destra" : "Mano sinistra"}${H.incerto ? ` <span class="tag">${esc(H.incerto)}</span>` : ""}</span>${first ? grp : ""}</div><div class="kb" id="kb-${hd}"></div></div>`;
         first = false; }
       else if (F.missing.includes(hd)) h += `<div class="missing">La figura per la ${hd === "r" ? "destra" : "sinistra"} non è ancora nel quaderno: chiedila al maestro.</div>`;
     });
-    if (F.hands.length) h += `<div class="seq" id="seq" aria-label="Sequenza del gruppo"></div>`;
+    if (F.hands.length && !F.spec.scala) h += `<div class="seq" id="seq" aria-label="Sequenza del gruppo"></div>`;
     const V = F.spec.valori, v = valOf(b, F);
     h += `<div class="tempo">
         <div class="row between">
@@ -942,6 +1018,15 @@ function renderStage(){
   else el.innerHTML = `<p class="muted">Segui le indicazioni qui sotto.</p>` + pillHTML;
 }
 const DITO = ["", "pollice", "indice", "medio", "anulare", "mignolo"];
+/* Scale su schermo stretto: i tasti restano larghi almeno 34 px e la tastiera scorre da sola fino alla nota del momento. */
+function followKb(box, lo, n, m){
+  const svg = box.querySelector("svg"); if (!svg) return;
+  const stretta = box.clientWidth > 0 && box.clientWidth / n < 30;
+  box.classList.toggle("wide", stretta); svg.style.width = stretta ? (n * 34) + "px" : "";
+  if (!stretta || m == null) return;
+  const x = (wi(m) - lo + (isBlack(m) ? 1 : .5)) * 34, left = Math.max(0, Math.min(n * 34 - box.clientWidth, x - box.clientWidth / 2));
+  if (Math.abs(box.scrollLeft - left) > 2) box.scrollTo({left, behavior: R.metro && 60 / bpmOf(curBlock()) < .45 ? "auto" : "smooth"});
+}
 const fingersTxt = ns => ns.map(n => n.h === "l" ? `<span class="l">${n.f}</span>` : String(n.f)).join(" · ");
 function renderKb(){
   const b = curBlock(); if (!b || S.view !== "blocco" || !isFig(b)) return;
@@ -954,22 +1039,24 @@ function renderKb(){
   const small = F.hands.length > 1;
   F.hands.forEach(h => {
     const box = $("#kb-" + h); if (!box) return;
-    const marks = new Map(), put = (n, k) => marks.set(n.m, {f:n.f, h, k});
+    const marks = new Map(), put = (n, k) => marks.set(n.m, {f:n.f, h, k, nome:n.nome, su:!!F.spec.scala});
     (shift ? shift.per[h] : G.per[h]).forEach(n => put(n, "on"));
     if (!(lastStep && wrap)) nextNotes.filter(n => n.h === h).forEach(n => put(n, "next"));
     if (R.step >= 0) G.steps[R.step].filter(n => n.h === h).forEach(n => put(n, "hot"));
     const w = G.per[h].concat(shift ? shift.per[h] : []).map(n => wi(n.m)), lo = Math.min(...w) - 1;
     const size = Math.max(F.win[h], Math.max(...w) - lo + 1);
     paintKb(box, fromWi(lo), fromWi(lo + size - 1), marks, h === "r" ? "Tastiera, mano destra" : "Tastiera, mano sinistra", small);
+    if (F.spec.scala){ const hot = R.step >= 0 ? G.steps[R.step].find(n => n.h === h) : G.steps[0].find(n => n.h === h); followKb(box, lo, size, hot ? hot.m : null); }
   });
   const cue = $("#shift");
   if (cue){
     const two = F.hands.length > 1, up = (F.spec.passo || 1) > 0;
-    const what = ns => ns.map(n => `${two ? (n.h === "r" ? "destra " : "sinistra ") : ""}${DITO[n.f]} su ${nomeLungo(n.m)}`).join(" · ");
+    const what = ns => ns.map(n => `${two ? (n.h === "r" ? "destra " : "sinistra ") : ""}${DITO[n.f]} su ${n.nome && n.m !== 60 ? n.nome : nomeLungo(n.m)}`).join(" · ");
     const mani = two ? "le mani" : "la mano";
     const FS = fasiOf(b), pi = phaseNow(b), N = targetOf(b, FS[pi]), done = countOf(b, pi), lastRep = done + 1 >= N;
     let txt, on = false;
     if (R.step < 0) txt = `Parti con: ${what(G.steps[0])}`;
+    else if (F.spec.scala && R.step === F.spec.volta){ on = true; txt = "Giro di boa: si torna indietro con le stesse dita, al contrario"; }
     else if (lastStep && (NG === 1 || wrap)){ on = true;
       txt = !lastRep ? `Ultima nota del giro: poi riporti ${mani} all'inizio, ${what(F.groups[0].steps[0])}`
         : pi + 1 < FS.length ? `Ultima nota: poi tocca a «${FS[pi + 1].nome}»` : "Ultima nota: poi il blocco è finito"; }
@@ -982,7 +1069,7 @@ function renderKb(){
   }
   const sq = $("#seq");
   if (sq){
-    const lab = ns => esc(ns.map(n => nomeDi(n.m)).filter((x, i, a) => a.indexOf(x) === i).join("+"));
+    const lab = ns => esc(ns.map(n => n.nome || nomeDi(n.m)).filter((x, i, a) => a.indexOf(x) === i).join("+"));
     sq.innerHTML = G.steps.map((ns, i) => `<span class="sq${i === R.step ? " cur" : ""}"><b>${lab(ns)}</b><i>${fingersTxt(ns)}</i></span>`).join("")
       + (NG > 1 ? (wrap ? `<span class="sq nxg${lastStep ? " on" : ""}"><b>fine</b><i>giro</i></span>` : `<span class="sq nxg${lastStep ? " on" : ""}" title="Inizio del gruppo dopo"><b>→ ${lab(NX.steps[0])}</b><i>${fingersTxt(NX.steps[0])}</i></span>`) : "");
   }
@@ -1109,7 +1196,8 @@ async function salva(){
   const secondi = Math.round(Object.values(S.played || {}).reduce((a, x) => a + (+x || 0), 0));
   const libero = [...new Set(Object.keys(S.rep || {}).filter(k => k.startsWith("lib:") && (S.rep[k] || []).some(x => x > 0))
     .concat(Object.keys(S.done || {}).filter(k => k.startsWith("lib:") && S.done[k])))].map(k => k.slice(4));
-  const doc = {schema:3, libero, data:new Date().toISOString(), giorno:S.day, piano:PLAN.versione || "", blocchi_fatti:done.map(b => b.id), minuti:Math.round(secondi / 60), secondi, ripetizioni, valutazioni:Object.assign({}, S.val), brani:Object.assign({}, S.gusto), bpm, durata_nota:durata, quiz, nota:(S.nota || "").trim()};
+  const scale = {}; Object.keys(S.scalaFatte || {}).forEach(k => { if ((S.scalaFatte[k] || []).length) scale[k] = S.scalaFatte[k].map(tonNome); });
+  const doc = {schema:3, libero, scale, data:new Date().toISOString(), giorno:S.day, piano:PLAN.versione || "", blocchi_fatti:done.map(b => b.id), minuti:Math.round(secondi / 60), secondi, ripetizioni, valutazioni:Object.assign({}, S.val), brani:Object.assign({}, S.gusto), bpm, durata_nota:durata, quiz, nota:(S.nota || "").trim()};
   try { if (db) await db.collection("sessioni").doc(S.sessionId).set(doc); else { saveLocalSession(Object.assign({id: S.sessionId}, doc)); refreshDiary(); } S.savedAt = ora(":"); saveNow(); if (st){ st.textContent = `${SAVED_TXT()} ${S.savedAt}.`; st.className = "stat ok"; } announce("Sessione salvata"); const b2 = $("#salva"); if (b2) b2.textContent = "Salva di nuovo"; }
   catch(e){ if (st){ st.textContent = "Non sono riuscito a salvare (" + ((e && e.code) || "errore") + "). Riprova tra poco."; st.className = "stat"; } }
   finally { const b2 = $("#salva"); if (b2) b2.disabled = false; }
@@ -1183,9 +1271,14 @@ document.addEventListener("click", ev => {
     case "lastblock": go("blocco", blocks().length - 1); break;
     case "prev": go("blocco", S.cur - 1); break;
     case "next": S.done[b.id] = true; if (LIB_SEL){ closeLib(); break; } if (S.cur + 1 >= blocks().length) go("fine"); else go("blocco", S.cur + 1); break;
-    case "play": R.running ? pause() : start(); break;
+    case "play": R.running ? pause() : start();
+      if (R.running && isScale(b)){ const c = $("#shift"); if (c) c.scrollIntoView({block:"start", behavior:"smooth"}); } break;
     case "phase": { const i = +t.dataset.i, f = fasiOf(b)[i]; if (countOf(b, i) >= targetOf(b, f)) repsOf(b)[i] = 0; S.ph[b.id] = i; R.ended = false; save();
       if (R.phase !== i){ R.phase = i; onPhaseChange(false); } renderBar(); updCounter(); break; }
+    case "scton": case "scott": { if (!isScale(b)) break; if (R.running) pause(); metroStop();
+      const cur = scSel(b); S.scala[sk(b)] = act === "scton" ? {ton:t.dataset.v, ott:cur.ott} : {ton:cur.ton, ott:+t.dataset.v === 1 ? 1 : 2};
+      S.rep[b.id] = []; S.ph[b.id] = 0; S.group[b.id] = 0; R.ended = false; R.phase = 0; save(); renderBlock();
+      { const now = scSel(b); announce(`${tonNome(now.ton)}, ${now.ott === 1 ? "una ottava" : "due ottave"}`); } break; }
     case "grp": { const F = curFig(); const was = !!R.metro; metroStop(); S.group[b.id] = (groupOf(b, F) + (+t.dataset.d) + F.groups.length) % F.groups.length; save(); if (was) metroStart(0); else renderKb(); break; }
     case "bpm": S.bpm[sk(b)] = Math.max(30, Math.min(176, bpmOf(b) + (+t.dataset.d))); { const v = $("#bpmv"); if (v) v.textContent = S.bpm[sk(b)]; document.querySelectorAll("#passi button").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === S.bpm[sk(b)]))); } save(); break;
     case "bpmset": S.bpm[sk(b)] = Math.max(30, Math.min(176, +t.dataset.v || 60)); { const v = $("#bpmv"); if (v) v.textContent = S.bpm[sk(b)]; document.querySelectorAll("#passi button").forEach(x => x.setAttribute("aria-pressed", String(x === t))); } save(); break;
