@@ -1,6 +1,6 @@
 # Leggio del piano
 
-App per allenarsi al piano, in quattro sezioni. Ogni schermata mostra una cosa grande (la lezione, la sezione) e tiene piccolo o chiuso il resto; le ripetizioni si chiamano «volte», «giro» vale solo per i giri di accordi.
+App per allenarsi al piano, in quattro sezioni. Ogni schermata ha un titolo e al più una riga sotto; le liste hanno tutte la stessa riga (titolo, una riga, minuti); istruzioni, opzioni e fonti stanno chiuse finché non servono. Le ripetizioni si chiamano «volte», «giro» vale solo per i giri di accordi.
 
 - **Oggi**: la sessione di esercizi preparata dopo l'ultima lezione, con tastiera disegnata, metronomo, giri di accordi e diario.
 - **Esercizi**: lo storico di tutti gli esercizi creati, raggruppati per area; ognuno si può ripetere da solo, senza toccare la sessione di oggi.

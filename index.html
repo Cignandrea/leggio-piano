@@ -120,8 +120,13 @@ p{margin:0}
 .empty{color:var(--ink-2);font-size:var(--t-s)}
 /* 2.7: gerarchia. Una cosa grande per schermata (la lezione, la sezione), il resto piccolo o chiuso. */
 .lead{color:var(--ink-2);font-size:var(--t-m);line-height:1.45;max-width:56ch}
-.hero{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:var(--r-3);background:var(--surface);border:1px solid var(--rule)}
-.hero h1{font-size:34px}
+.hero{display:flex;flex-direction:column;gap:6px;padding:4px 0 2px}
+.hero h1{font-size:32px}
+.small{font-size:var(--t-s)}
+.prog{height:4px;border-radius:2px;background:var(--wash);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:2px}
+.area-h{display:flex;flex-direction:column;gap:2px}
+.ver{margin-top:4px}
 .hero-n{font-size:var(--t-m);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .hero-n b{color:var(--ink)}
 .goals{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:12px;border-top:1px solid var(--rule)}
@@ -134,17 +139,21 @@ details > summary::-webkit-details-marker{display:none}
 details > summary::before{content:"›";display:inline-block;width:1em;text-align:center;transition:transform .15s;font-size:18px;line-height:1}
 details[open] > summary::before{transform:rotate(90deg)}
 .fonte p{font-size:var(--t-s);color:var(--ink-2);padding:0 0 4px 24px}
-.intro{border-radius:var(--r-2);background:var(--wash);padding:4px 14px}
-.intro[open]{padding-bottom:14px}
-.intro summary{color:var(--ink)}
 .intro dl{margin:4px 0 0;display:flex;flex-direction:column;gap:10px}
 .intro dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:var(--t-s);line-height:1.4}
 .intro dt{font-weight:700}
 .intro dd{margin:0;color:var(--ink-2)}
 .brow .bt .meta{display:block;color:var(--ink-2);font-size:var(--t-xs);font-weight:500;margin-top:2px;letter-spacing:.01em}
 .brow.lib{grid-template-columns:minmax(0,1fr) auto}
+.settings{gap:4px!important}
+.how > summary{color:var(--ink);font-size:var(--t-m)}
+.how[open] > summary{margin-bottom:4px}
+.how > p + p{margin-top:8px}
+.now{display:none!important}
+.stage.vuoto{display:none}
+.brow .bm{font-size:var(--t-s)}
 .brow .chev{color:var(--ink-2);font-size:22px;line-height:1;padding-left:4px}
-.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ok);background:var(--ok-wash);border-radius:999px;padding:1px 8px;margin-left:4px}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ok);background:var(--ok-wash);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);text-decoration:none;font-size:var(--t-s);font-weight:600}
 .chip span{color:var(--ink-2);font-weight:500}
@@ -377,7 +386,7 @@ let PLAN = DEFAULT_PLAN;
 /* Due case possibili: come artifact su claude.ai (piano e diario nel database) o come app installata
    (GitHub Pages: piano da piano.json, diario sul telefono, «Copia per Claude» per portarlo in chat). */
 const ON_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
-const APP_VERSION = "2.7.0";
+const APP_VERSION = "2.8.0";
 const LS_PLAN = "leggio-piano-cache", LS_DIARY = "leggio-diario", LS_COPIED = "leggio-copiato-fino";
 const vociPlan = d => d ? (d.schema >= 3 ? d.sessione : d.blocchi) : null;
 const validPlan = d => { const v = vociPlan(d); return !!(d && d.schema >= 2 && Array.isArray(v) && v.length); };
@@ -904,10 +913,8 @@ const SEZIONI = [
   ["Esercizi", "tutti gli esercizi assegnati finora, per argomento: si ripetono quando servono."],
   ["Quaderno", "il manuale delle lezioni: ogni argomento spiegato e verificato."],
   ["Schemi", "scale, accordi e giri disegnati sulla tastiera, da toccare e ascoltare."]];
-const LS_INTRO = "leggio-intro-chiusa";
 function introHTML(){
-  let chiusa = false; try { chiusa = localStorage.getItem(LS_INTRO) === "1"; } catch(e){}
-  return `<details class="intro" id="intro"${chiusa ? "" : " open"}><summary>Come funziona il Leggio</summary>
+  return `<details class="opz intro" id="intro"><summary>Come funziona il Leggio</summary>
     <dl>${SEZIONI.map(([n, t]) => `<div><dt>${n}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl></details>`;
 }
 /* Una riga breve per la lista: le fasi se stanno in una riga, altrimenti quante sono. */
@@ -919,25 +926,23 @@ function fasiBrevi(b){
 function renderEsercizi(){
   const L = LIB && Array.isArray(LIB.esercizi) ? LIB.esercizi : [], aree = LIB && Array.isArray(LIB.aree) ? LIB.aree : [], info = (LIB && LIB.aree_info) || {};
   const oggi = new Set(PLAN.blocchi.map(b => b.id)), slug = a => "area-" + a.toLowerCase().replace(/[^a-z]+/g, "-");
-  const lez = L.map(e => +e.lezione).filter(Boolean), da = Math.min(...lez), a_ = Math.max(...lez);
-  const chips = aree.filter(a => L.some(e => e.area === a)).map(a => `<a class="chip" href="#${slug(a)}">${esc((info[a] && info[a].breve) || a)} <span>${L.filter(e => e.area === a).length}</span></a>`).join("");
+  const chips = aree.filter(a => L.some(e => e.area === a)).map(a => `<a class="chip" href="#${slug(a)}">${esc((info[a] && info[a].breve) || a)}</a>`).join("");
   const sez = aree.map(a => {
     const es = L.filter(e => e.area === a); if (!es.length) return "";
     const I = info[a] || {};
-    return `<section class="stack area" id="${slug(a)}" aria-label="${esc(a)}"><h2>${esc(a)}</h2>
-      ${I.serve ? `<p class="area-info"><span><b>Serve a</b> ${esc(I.serve)}</span>${I.quando ? `<span><b>Quando</b> ${esc(I.quando)}</span>` : ""}</p>` : ""}
+    return `<section class="stack area" id="${slug(a)}" aria-label="${esc(a)}"><div class="area-h"><h2>${esc(a)}</h2>${I.serve ? `<p class="muted small">${esc(cap1(I.serve))}${I.quando ? " " + esc(cap1(I.quando)) : ""}</p>` : ""}</div>
       <ol class="blocks">${es.map(e => `<li><button class="brow lib" data-act="lib" data-id="${esc(e.id)}">
-      <span class="bt"><b>${esc(e.titolo)}</b>${e.scopo ? `<small>${esc(e.scopo)}</small>` : ""}<span class="meta">${e.lezione ? `Lezione ${esc(e.lezione)}` : esc(e.rif || "")} · ≈${estMin(e)}'${oggi.has(e.id) ? ` <span class="badge">anche in Oggi</span>` : ""}</span></span>
-      <span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ol></section>`;
+      <span class="bt"><b>${esc(e.titolo)}${oggi.has(e.id) ? ` <span class="badge">oggi</span>` : ""}</b>${e.scopo ? `<small>${esc(e.scopo)}</small>` : ""}</span>
+      <span class="bm">${estMin(e)}'</span></button></li>`).join("")}</ol></section>`;
   }).join("");
   $("#view").className = "app";
   $("#view").innerHTML = `${tabsHTML("esercizi")}
-    <header class="home-h"><div><p class="eyebrow">${L.length ? `${L.length} esercizi${lez.length ? ` · lezioni ${da}–${a_}` : ""}` : "Libreria"}</p><h1>Esercizi</h1>
-      <p class="lead">Tutti gli esercizi assegnati finora, per argomento. Oggi ne propone alcuni; qui si ripete quello che serve, senza toccare la sessione.</p></div></header>
+    <header class="hero plain"><h1>Esercizi</h1><p class="hero-n">${L.length} esercizi, da ripetere quando vuoi</p></header>
     ${chips ? `<nav class="chips" aria-label="Argomenti">${chips}</nav>` : ""}
     ${sez || `<p class="empty">${ON_CLAUDE ? "La libreria si vede nell'app installata." : "La libreria arriva con la rete: riapri l'app tra poco."}</p>`}`;
   $("#barin").innerHTML = `<button class="btn ebony grow" data-act="tab" data-v="oggi">Vai alla sessione di oggi</button>`;
 }
+const cap1 = t => { t = String(t || "").trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
 
 function weekDots(){
   const days = new Set((DIARY || []).map(d => d.giorno)), now = studyNow(), dow = (now.getDay() + 6) % 7, L = ["L","M","M","G","V","S","D"];
@@ -965,51 +970,49 @@ function diaryList(n){
 }
 function renderOggi(){
   const bs = blocks(), tot = bs.reduce((a, b) => a + estMin(b), 0), nd = bs.filter(b => S.done[b.id]).length, nx = firstTodo(), wk = weekDots();
-  const V = PLAN.valuta || [];
+  const dia = DIARY && DIARY.length;
   $("#view").className = "app";
   $("#view").innerHTML = `
     ${tabsHTML("oggi")}
     <header class="hero">
-      <p class="eyebrow">Leggio del piano${PLAN.quando ? " · " + esc(PLAN.quando) : ""}</p>
       <h1>${esc(PLAN.lezione || "Sessione di oggi")}</h1>
-      <p class="hero-n"><b>≈ ${tot}'</b> · ${bs.length} blocchi · <span>${nd} di ${bs.length} fatti</span></p>
-      ${V.length ? `<div class="goals"><span class="eyebrow">Da portare a lezione</span><ul>${V.map(v => `<li${S.val[v.id] === "bene" ? ' class="ok"' : ""}>${esc(v.nome)}</li>`).join("")}</ul></div>` : ""}
-      ${PLAN.fonte ? `<details class="fonte"><summary>Da quale lezione viene</summary><p>${esc(PLAN.fonte)}</p></details>` : ""}
+      <p class="hero-n">≈ ${tot}' · ${nd} di ${bs.length} fatti</p>
+      <div class="prog" aria-hidden="true"><i style="width:${bs.length ? Math.round(nd / bs.length * 100) : 0}%"></i></div>
     </header>
-    ${introHTML()}
-    <section class="stack" aria-label="Sessione di oggi">
-      <div class="row between"><h2>La sessione</h2><span class="muted">un blocco alla volta, dall'alto</span></div>
-      <ol class="blocks">${bs.map((b, i) => { const fb = fasiBrevi(b); return `<li><button class="brow${S.done[b.id] ? " done" : ""}${i === nx && !S.done[b.id] ? " next" : ""}" data-act="open" data-i="${i}">
+    <ol class="blocks">${bs.map((b, i) => `<li><button class="brow${S.done[b.id] ? " done" : ""}${i === nx && !S.done[b.id] ? " next" : ""}" data-act="open" data-i="${i}">
         <span class="n" aria-hidden="true">${S.done[b.id] ? "✓" : i + 1}</span>
-        <span class="bt"><b>${esc(b.titolo)}</b><small>${esc(b.scopo || fb || b.rif || "")}</small></span>
-        <span class="bm">≈${estMin(b)}'</span></button></li>`; }).join("")}</ol>
-    </section>
+        <span class="bt"><b>${esc(b.titolo)}</b></span>
+        <span class="bm">${estMin(b)}'</span></button></li>`).join("")}</ol>
     <section class="week" aria-label="Costanza della settimana">
-      <div class="row between"><h2>Questa settimana</h2><span class="muted">${wk.count === 1 ? "1 giorno al piano" : wk.count + " giorni al piano"}</span></div>
       <ol class="days">${wk.html}</ol>
+      <p class="muted small">${wk.count === 1 ? "1 giorno al piano" : wk.count + " giorni al piano"} questa settimana</p>
     </section>
-    <section class="stack" aria-label="Ultime sessioni"><h2>Ultime sessioni</h2><div id="diario">${diaryList(3)}</div></section>
+    ${dia ? `<section class="stack" aria-label="Ultime sessioni"><h2>Ultime sessioni</h2><div id="diario">${diaryList(3)}</div></section>` : `<div id="diario" hidden></div>`}
     <section class="settings" aria-label="Impostazioni">
       <details class="opz"><summary>Suono e comandi</summary>
       <div class="stack">
-      <div class="row between"><span class="eyebrow">Suono</span><span id="sstat" class="stat">Suono spento: tocca Prova</span></div>
       <div class="row">
         <button class="tog" data-act="snd" data-k="note" aria-pressed="${!!S.snd.note}">Note guida</button>
         <button class="tog" data-act="snd" data-k="clic" aria-pressed="${!!S.snd.clic}">Clic</button>
         <button class="btn s" data-act="prova">Prova</button>
+        <span id="sstat" class="stat">Suono spento: tocca Prova</span>
       </div>
       <p class="stat">Da computer: la barra spaziatrice avvia e ferma, le frecce cambiano blocco.</p>
       <div><button class="link" data-act="reset" id="reset">Azzera la sessione di oggi</button></div>
       </div></details>
+      ${PLAN.fonte || (PLAN.valuta || []).length ? `<details class="opz"><summary>Questa sessione</summary><div class="stack">
+        ${PLAN.fonte ? `<p class="stat">${esc(PLAN.fonte)}${PLAN.quando ? " · " + esc(PLAN.quando) : ""}</p>` : ""}
+        ${(PLAN.valuta || []).length ? `<p class="stat"><b>Da portare a lezione:</b> ${(PLAN.valuta || []).map(v => esc(v.nome)).join(" · ")}</p>` : ""}
+      </div></details>` : ""}
+      ${introHTML()}
       ${PLAN_ERR ? `<p class="stat">La sessione nuova non si è caricata: resta quella di prima. <button class="link" data-act="riprova">Riprova</button></p>` : ""}
-      <p class="stat">App ${APP_VERSION} · piano ${esc(PLAN.versione || "di riserva")}</p>
+      <p class="stat ver">App ${APP_VERSION} · piano ${esc(PLAN.versione || "di riserva")}</p>
     </section>`;
   if (AC) setSound(AC.state === "running" ? "on" : "off");
-  const it = $("#intro"); if (it) it.addEventListener("toggle", () => { try { localStorage.setItem(LS_INTRO, it.open ? "0" : "1"); } catch(e){} });
   const allDone = nd === bs.length;
   $("#barin").innerHTML = allDone
     ? `<button class="btn ebony grow" data-act="fine">Com'è andata? Salva la sessione</button>`
-    : `<button class="btn ebony grow" data-act="start">${nd ? `Riprendi dal blocco ${nx + 1}` : `Inizia · ≈ ${tot}'`}</button>`;
+    : `<button class="btn ebony grow" data-act="start">${nd ? `Riprendi dal blocco ${nx + 1}` : `Inizia · ${tot}'`}</button>`;
 }
 
 function renderBlock(){
@@ -1017,19 +1020,22 @@ function renderBlock(){
   if (R.phase < 0) R.phase = phaseNow(b);
   $("#view").className = "app blk";
   $("#view").innerHTML = `
-    <div class="topline"><button class="back" data-act="${LIB_SEL ? "libclose" : "home"}">‹ ${LIB_SEL ? "Esercizi" : "Oggi"}</button><span class="pos">${LIB_SEL ? "Esercizio libero" : `Blocco ${S.cur + 1} di ${n}`}</span><span id="rest">${playedText()}</span></div>
-    <div class="bhead"><p class="eyebrow">${esc(b.rif || "")}</p><h1>${esc(b.titolo)}</h1>${b.scopo ? `<p class="scopo">${esc(b.scopo)}</p>` : ""}</div>
+    <div class="topline"><button class="back" data-act="${LIB_SEL ? "libclose" : "home"}">‹ ${LIB_SEL ? "Esercizi" : "Oggi"}</button><span class="pos">${LIB_SEL ? "" : `${S.cur + 1} di ${n}`}</span></div>
+    <div class="bhead"><h1>${esc(b.titolo)}</h1></div>
     <div class="phases${isScale(b) ? " righe" : ""}" id="phases" role="group" aria-label="Fasi del blocco"></div>
     ${hasBeat(b) || isQuiz(b) ? `<div class="clock"><div class="cnt"><span class="time" id="count" aria-live="polite"></span><span class="cntl" id="cntl"></span></div><span class="now" id="now"></span></div>` : ""}
     ${hasBeat(b) ? `<button class="link undo" data-act="undo" id="undo" hidden>✗ L'ultima volta non conta</button>` : ""}
     ${R.ended ? `<div class="banner" role="status">✓ Fatto. ${LIB_SEL ? "Puoi ripeterlo con «Ancora» o tornare agli esercizi." : S.cur + 1 < n ? `Prossimo: ${esc(blocks()[S.cur + 1].titolo)}` : "Era l'ultimo blocco."}</div>` : ""}
     <section class="stage" id="stage" aria-label="Esercizio"></section>
     ${b.fila ? `<div class="fila" id="fila"></div>` : ""}
-    <section class="how" aria-label="Come si fa"><span class="eyebrow">Come si fa</span><p>${esc(b.testo || "")}</p>
+    <details class="how"${soloTesto(b) ? " open" : ""}><summary>Come si fa</summary>${b.scopo ? `<p class="scopo">${esc(b.scopo)}</p>` : ""}<p>${esc(b.testo || "")}</p>
       ${b.occhio ? `<p class="occhio"><b>Occhio:</b> ${esc(b.occhio)}</p>` : ""}
-      ${b.avviso ? `<p class="avviso">${esc(b.avviso)}</p>` : ""}</section>`;
+      ${isGiro(b) ? `<p class="legend">Sotto ogni accordo il grado nella tonalità; bordato = fuori dalla scala.</p>` : ""}
+      ${b.avviso ? `<p class="avviso">${esc(b.avviso)}</p>` : ""}
+      ${b.rif ? `<p class="legend">${esc(b.rif)}</p>` : ""}</details>`;
   renderPhases(); renderStage(); renderFila(); renderBar(); updCounter();
 }
+const soloTesto = b => !(isFig(b) || isGiro(b) || (b.widget && (b.widget.tipo === "gradi" || b.widget.tipo === "sus")) || isMetro(b));
 function renderPhases(){
   const b = curBlock(), el = $("#phases"); if (!b || !el) return;
   const F = fasiOf(b), i = phaseNow(b);
@@ -1075,14 +1081,14 @@ function renderStage(){
           <div class="stepper"><button class="btn sq44" data-act="bpm" data-d="-5" aria-label="Più lento">−</button><span class="bpm"><span id="bpmv">${bpmOf(b)}</span> <small>BPM</small></span><button class="btn sq44" data-act="bpm" data-d="5" aria-label="Più veloce">+</button></div>
           ${V && V.length > 1 ? `<div class="seg" role="group" aria-label="Durata di ogni nota">${V.map(x => `<button data-act="valore" data-v="${x}" aria-pressed="${x === v}" aria-label="Ogni nota dura ${x} quarti">${x}/4</button>`).join("")}</div>` : ""}
         </div>
-        <div class="row"><span class="eyebrow">Suono</span><button class="tog" data-act="snd" data-k="note" aria-pressed="${!!S.snd.note}">Note guida</button><button class="tog" data-act="snd" data-k="clic" aria-pressed="${!!S.snd.clic}">Clic</button></div>
+        <div class="row"><button class="tog" data-act="snd" data-k="note" aria-pressed="${!!S.snd.note}">Note guida</button><button class="tog" data-act="snd" data-k="clic" aria-pressed="${!!S.snd.clic}">Clic</button></div>
       </div>`;
     el.innerHTML = h + pillHTML; renderKb();
   } else if (isGiro(b)){ el.innerHTML = giroHTML(b) + pillHTML; renderGiro(); }
   else if (b.widget && b.widget.tipo === "gradi"){ el.innerHTML = gradiHTML(b) + pillHTML; }
   else if (b.widget && b.widget.tipo === "sus"){ el.innerHTML = susHTML() + pillHTML; }
   else if (isMetro(b)){ el.innerHTML = metroHTML(b) + pillHTML; }
-  else el.innerHTML = `<p class="muted">Segui le indicazioni qui sotto.</p>` + pillHTML;
+  else { el.innerHTML = pillHTML; el.classList.add("vuoto"); }
 }
 const DITO = ["", "pollice", "indice", "medio", "anulare", "mignolo"];
 /* Scale su schermo stretto: i tasti restano larghi almeno 34 px e la tastiera scorre da sola fino alla nota del momento. */
@@ -1150,11 +1156,10 @@ function giroHTML(b){
     <div class="hand"><div class="hand-l r"><span class="hand-n"><i aria-hidden="true"></i>Mano destra · l'accordo</span></div><div class="kb" id="kb-r"></div></div>
     <div class="hand"><div class="hand-l l"><span class="hand-n"><i aria-hidden="true"></i>Mano sinistra · il basso</span></div><div class="kb" id="kb-l"></div></div>
     <div class="seq" id="chips" aria-label="Il giro"></div>
-    <p class="legend">Sotto ogni accordo il grado nella tonalità; bordato = fuori dalla scala.</p>
-    ${g.esercizio ? "" : `    <div class="stack"><span class="eyebrow">Ti piace suonarlo?</span><div class="opts" role="group" aria-label="Ti piace suonarlo?">${[["si","Sì"],["forse","Forse"],["no","No"]].map(([k, l]) => `<button class="opt" data-act="gusto" data-id="${esc(g.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div></div>`}
+    ${g.esercizio ? "" : `    <div class="stack"><span class="small muted">Ti piace suonarlo?</span><div class="opts" role="group" aria-label="Ti piace suonarlo?">${[["si","Sì"],["forse","Forse"],["no","No"]].map(([k, l]) => `<button class="opt" data-act="gusto" data-id="${esc(g.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div></div>`}
     <div class="tempo">
       <div class="row between"><div class="stepper"><button class="btn sq44" data-act="bpm" data-d="-5" aria-label="Più lento">−</button><span class="bpm"><span id="bpmv">${bpmOf(b)}</span> <small>BPM</small></span><button class="btn sq44" data-act="bpm" data-d="5" aria-label="Più veloce">+</button></div></div>
-      <div class="row"><span class="eyebrow">Suono</span><button class="tog" data-act="snd" data-k="note" aria-pressed="${!!S.snd.note}">Accordi</button><button class="tog" data-act="snd" data-k="clic" aria-pressed="${!!S.snd.clic}">Clic</button></div>
+      <div class="row"><button class="tog" data-act="snd" data-k="note" aria-pressed="${!!S.snd.note}">Accordi</button><button class="tog" data-act="snd" data-k="clic" aria-pressed="${!!S.snd.clic}">Clic</button></div>
     </div>`;
 }
 function renderGiro(){
@@ -1233,15 +1238,15 @@ function renderFine(){
   const V = PLAN.valuta || [], all = V.length && V.every(v => S.val[v.id] === "bene"), GI = blocks().flatMap(b => isGiro(b) ? b.giri.filter(g => !g.esercizio) : []);
   $("#view").className = "app";
   $("#view").innerHTML = `
-    <div class="topline"><button class="back" data-act="home">‹ Oggi</button><span></span><span>${blocks().filter(b => S.done[b.id]).length} di ${blocks().length} blocchi fatti</span></div>
-    <div class="bhead"><p class="eyebrow">Fine sessione</p><h1>Com'è andata?</h1><p class="muted">${ON_CLAUDE ? "Segna i due esercizi nuovi e salva. Nella prossima chat Claude legge il diario e aggiorna il quaderno." : "Segna i due esercizi nuovi e salva. Poi «Copia per Claude» e incolla in chat: così aggiorno il quaderno."}</p></div>
+    <div class="topline"><button class="back" data-act="home">‹ Oggi</button><span></span><span class="pos">${blocks().filter(b => S.done[b.id]).length} di ${blocks().length}</span></div>
+    <div class="bhead"><h1>Com'è andata?</h1></div>
     ${V.map(v => `<div class="stack"><span class="eyebrow">${esc(v.nome)}</span><div class="opts" role="group" aria-label="${esc(v.nome)}">${[["bene","Bene"],["cosi","Così così"],["no","Non ancora"]].map(([k, l]) => `<button class="opt" data-act="rate" data-id="${esc(v.id)}" data-v="${k}" aria-pressed="${S.val[v.id] === k}">${l}</button>`).join("")}</div></div>`).join("")}
-    <div class="stack"><label class="eyebrow" for="nota">Nota per Claude o per il maestro</label><textarea id="nota" placeholder="Per esempio: nel contrario il pollice arriva tardi">${esc(S.nota)}</textarea></div>
+    <div class="stack"><label class="sr" for="nota">Nota</label><textarea id="nota" placeholder="Una nota, se vuoi (es. nel contrario il pollice arriva tardi)">${esc(S.nota)}</textarea></div>
     <p class="stat${S.savedAt ? " ok" : ""}" id="dstat">${S.savedAt ? `${SAVED_TXT()} ${esc(S.savedAt)}.` : ""}</p>
-    ${ON_CLAUDE ? "" : `<div class="stack"><div class="row"><button class="btn s" data-act="perclaude" id="perclaude">Copia per Claude</button></div><p class="stat">Salva e copia; poi incollalo in una chat di Music Room: aggiorno quaderno e piano.</p><p class="msgtext" id="pctext" hidden></p></div>`}
+    ${ON_CLAUDE ? "" : `<div class="stack"><div class="row"><button class="btn s" data-act="perclaude" id="perclaude">Copia per Claude</button><span class="stat">da incollare in chat</span></div><p class="msgtext" id="pctext" hidden></p></div>`}
     ${all ? `<div class="msgbox"><p><b>Ci siamo.</b> Il maestro aveva detto: se vengono bene, chiedigli il video del terzo esercizio.</p><p class="msgtext" id="msgtext">${esc(PLAN.messaggio)}</p><div class="row"><button class="btn s" data-act="copia">Copia il messaggio</button></div></div>` : ""}
-    ${GI.length ? `<section class="stack"><h2>Giri dai brani candidati</h2><ul class="diary">${GI.map(g => `<li><span class="d">${esc(g.titolo)}${g.livello ? " · livello " + esc(g.livello) : ""}</span><span class="muted">${esc(g.artista)} · ${S.gusto[g.id] ? "ti piace suonarlo: " + GUSTO[S.gusto[g.id]] : "non ancora provato"}</span></li>`).join("")}</ul></section>` : ""}
-    <section class="stack"><h2>Diario</h2><div id="diario">${diaryList(5)}</div></section>`;
+    ${GI.length ? `<details class="opz"><summary>Brani provati (${GI.length})</summary><ul class="diary">${GI.map(g => `<li><span class="d">${esc(g.titolo)}${g.livello ? " · livello " + esc(g.livello) : ""}</span><span class="muted">${esc(g.artista)} · ${S.gusto[g.id] ? "ti piace suonarlo: " + GUSTO[S.gusto[g.id]] : "non ancora provato"}</span></li>`).join("")}</ul></details>` : ""}
+    <details class="opz"><summary>Diario</summary><div id="diario">${diaryList(5)}</div></details>`;
   $("#barin").innerHTML = `<button class="btn icon" data-act="lastblock" aria-label="Torna all'ultimo blocco">‹</button><button class="btn ebony grow" data-act="salva" id="salva">${S.savedAt ? "Salva di nuovo" : "Salva nel diario"}</button>`;
 }
 

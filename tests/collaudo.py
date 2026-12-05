@@ -60,7 +60,7 @@ try:
         pg.locator("ol.blocks > li button").first.click(); pg.wait_for_timeout(400)
         check("2×" in pg.locator(".ph").first.inner_text(), "il ritocco della sessione vale (perno 2 giri)")
         pg.locator('[data-act="home"]').click(); pg.wait_for_timeout(400)
-        check(pg.locator(".hero h1").inner_text().strip() == PIANO["lezione"] and pg.locator(".goals li").count() == len(PIANO.get("valuta", [])), "Oggi: in cima la lezione e cosa portare")
+        check(pg.locator(".hero h1").inner_text().strip() == PIANO["lezione"] and all(v["nome"] in pg.locator(".settings").text_content() for v in PIANO.get("valuta", [])), "Oggi: in cima la lezione; cosa portare a lezione resta, chiuso in fondo")
         check(pg.locator("details.intro dt").count() == 4, "Oggi: «Come funziona il Leggio» spiega le quattro sezioni")
         pg.screenshot(path=str(shots / "1-oggi.png"), full_page=True)
 
@@ -77,7 +77,7 @@ try:
         check(pg.locator(".app h2").count() == len(LIB["aree"]), "un gruppo per area")
         pg.screenshot(path=str(shots / "2-esercizi.png"), full_page=True)
         pg.locator('[data-act="lib"][data-id="hanon"]').click(); pg.wait_for_timeout(500)
-        check(pg.locator(".pos").inner_text() == "Esercizio libero", "esercizio libero aperto")
+        check(pg.locator(".back").inner_text().strip() == "‹ Esercizi" and pg.locator(".pos").inner_text() == "", "esercizio libero aperto")
         check(pg.locator(".ph").count() == 3 and "3×" in pg.locator(".ph").first.inner_text(), "nella libreria i giri completi (3 fasi, 3 giri)")
         pg.locator('[data-act="play"]').click(); pg.wait_for_timeout(3000); pg.locator('[data-act="play"]').click()
         pg.locator('[data-act="next"]').click(); pg.wait_for_timeout(400)
@@ -143,7 +143,7 @@ try:
         check(len(diary) == 1 and diary[0]["piano"] == VER and diary[0]["nota"] == "Prova del collaudo", "diario: una sessione completa")
         pg.locator("#perclaude").click(); pg.wait_for_timeout(800)
         check(pg.evaluate("navigator.clipboard.readText()").startswith("Leggio del piano, 1 sessione da registrare:"), "testo copiato per Claude")
-        fine = pg.locator(".app").inner_text()
+        fine = pg.locator(".app").text_content()
         lib = {e["id"]: e for e in LIB["esercizi"]}
         giri = [g for s in PIANO["sessione"] for g in (lib.get(s if isinstance(s, str) else s.get("da"), s if isinstance(s, dict) else {}).get("giri") or [])]
         brani, esercizi = [g["titolo"] for g in giri if not g.get("esercizio")], [g["titolo"] for g in giri if g.get("esercizio")]

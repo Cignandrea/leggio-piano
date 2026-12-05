@@ -276,9 +276,9 @@ function renderElenco(){
     return h("section", { class: "gruppo", "aria-labelledby": "g-" + g.id }, h("h2", { id: "g-" + g.id, text: g.titolo }), h("ul", { class: "carte" }, mie.map(carta)));
   });
   monta(tabsHTML(),
-    h("header", { class: "testa" }, h("p", { class: "eyebrow", text: tavole().length + " schemi · " + gruppi().filter((g) => tavole().some((t) => t.gruppo === g.id)).length + " argomenti" }), h("h1", { tabindex: "-1", text: "Schemi" }), S.dati.intro ? h("p", { class: "muted lead", text: S.dati.intro }) : null),
+    h("header", { class: "testa" }, h("h1", { tabindex: "-1", text: "Schemi" }), h("p", { class: "muted", text: tavole().length + " schemi da toccare e ascoltare" })),
     ...sezioni,
-    S.dati.nota ? h("p", { class: "nota-piede", text: S.dati.nota }) : null);
+    null);
   document.title = "Schemi · Leggio del piano";
 }
 
