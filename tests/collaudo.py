@@ -420,7 +420,7 @@ try:
         segni = lambda h: p7.locator(f"#kb-{h} .mk circle").count()
         check(p7.locator('[data-act="scton"]').count() == 12 and p7.locator('[data-act="scton"][aria-pressed="true"]').inner_text() == "do"
               and p7.locator('[data-act="scott"][aria-pressed="true"]').inner_text() == "2 ottave", "scale: 12 scale, si parte da do su due ottave")
-        check(p7.locator('[data-act="phase"]').count() == 8 and "Destra, dal basso" in p7.locator('[data-act="phase"]').first.inner_text(), "scale: otto combinazioni, col nome intero")
+        check(p7.locator('[data-act="phase"]').count() == 4 and p7.locator('[data-act="phase"]').first.inner_text().strip().startswith("Destra") and "dall'alto" not in p7.locator("#phases").inner_text(), "scale: quattro combinazioni (salita e discesa insieme), col nome intero")
         check(segni("r") == 15 and "".join(dita("r")) == "123123412312345" and p7.locator("#kb-l").count() == 0, "scale: do a due ottave, 15 note con le dita 1-2-3-1-2-3-4-1-2-3-1-2-3-4-5")
         check(p7.locator("#shift").inner_text() == "Parti con: pollice su do centrale", "scale: la riga d'aiuto dice dito e nota di partenza")
         larga = p7.evaluate("() => { const b = document.querySelector('#kb-r'), s = b.querySelector('svg'); return [b.classList.contains('wide'), s.getBoundingClientRect().width > b.clientWidth + 50, b.clientWidth]; }")
@@ -441,18 +441,18 @@ try:
             p7.locator(f'[data-act="scott"][data-v="{ott}"]').click(); p7.wait_for_timeout(120)
             for ton in ["C", "G", "D", "A", "E", "B", "F", "Bb", "Eb", "Ab", "Db", "Gb"]:
                 p7.locator(f'[data-act="scton"][data-v="{ton}"]').click(); p7.wait_for_timeout(120)
-                for fase, h in (("0", "r"), ("2", "l")):
+                for fase, h in (("0", "r"), ("1", "l")):
                     p7.locator(f'[data-act="phase"][data-i="{fase}"]').click(); p7.wait_for_timeout(120)
                     sg = p7.evaluate(SEGNI, h); viste += len(sg) == (15 if ott == "2" else 8)
                     if any(c.endswith("-b") and f == "1" for c, f in sg): pollice_nero.append(ton + ott + h)
         check(viste == 48 and pollice_nero == [], f"scale: sulla tastiera disegnata il pollice non cade mai su un tasto nero ({viste}/48 tastiere complete) {pollice_nero[:3]}")
         p7.locator('[data-act="scton"][data-v="Eb"]').click(); p7.wait_for_timeout(200)
-        p7.locator('[data-act="phase"][data-i="4"]').click(); p7.wait_for_timeout(400)
+        p7.locator('[data-act="phase"][data-i="2"]').click(); p7.wait_for_timeout(400)
         check(segni("r") == 8 and segni("l") == 8 and "".join(dita("l")) == "32143213", "scale: insieme, due tastiere; sinistra di mi♭ 3-2-1-4-3-2-1-3")
         check(p7.locator("#shift").inner_text() == "Parti con: destra indice su mi♭ · sinistra medio su mi♭", "scale: insieme, la riga d'aiuto nomina le due mani")
         p7.screenshot(path=str(shots / "8a-scale-mib-insieme.png"), full_page=True)
         # moto contrario: partendo vicine, la destra va a destra e la sinistra va a sinistra
-        p7.locator('[data-act="phase"][data-i="6"]').click(); p7.wait_for_timeout(400)
+        p7.locator('[data-act="phase"][data-i="3"]').click(); p7.wait_for_timeout(400)
         for _ in range(24): p7.locator('[data-act="bpm"][data-d="5"]').click()
         cx2 = lambda: p7.evaluate("() => ['r', 'l'].map(h => { const c = document.querySelector('#kb-' + h + ' .mk circle[class^=hot]'); return c ? +c.getAttribute('cx') : null; })")
         p7.locator('[data-act="play"]').click()
@@ -480,14 +480,14 @@ try:
         # cambiare scala riparte dalla prima combinazione e azzera i giri; la scelta resta dopo aver riaperto l'app
         p7.locator('[data-act="scton"][data-v="B"]').click(); p7.wait_for_timeout(300)
         check(p7.locator(".banner").count() == 0 and p7.locator('[data-act="phase"][aria-current="step"]').get_attribute("data-i") == "0" and "".join(dita("r")) == "12312345", "scale: cambiando scala si riparte dalla prima combinazione")
-        p7.locator('[data-act="phase"][data-i="2"]').click(); p7.wait_for_timeout(300)
+        p7.locator('[data-act="phase"][data-i="1"]').click(); p7.wait_for_timeout(300)
         check("".join(dita("l")) == "43214321", "scale: si maggiore, la sinistra parte dal quarto dito (4-3-2-1-4-3-2-1)")
         p7.reload(); p7.wait_for_timeout(1500)
         check(p7.locator('[data-act="scton"][aria-pressed="true"]').inner_text() == "si" and p7.locator('[data-act="scott"][aria-pressed="true"]').inner_text() == "1 ottava", "scale: riaprendo l'app ritrovi la scala e le ottave scelte")
         p7.locator('[data-act="scott"][data-v="2"]').click(); p7.wait_for_timeout(300)
-        p7.locator('[data-act="phase"][data-i="7"]').click(); p7.wait_for_timeout(400)
+        p7.locator('[data-act="phase"][data-i="3"]').click(); p7.wait_for_timeout(400)
         p7.screenshot(path=str(shots / "8b-scale-si-contrario-2-ottave.png"), full_page=True)
-        check(p7.locator("#shift").inner_text().startswith("Parti con: destra mignolo su si · sinistra"), "scale: «si chiudono» parte dalle mani lontane (destra in cima col mignolo)")
+        check(p7.locator("#shift").inner_text() == "Parti con: destra pollice su si · sinistra pollice su si", f"scale: il moto contrario parte dai pollici, mani vicine ({p7.locator('#shift').inner_text()})")
         p7.locator('[data-act="libclose"]').click(); p7.wait_for_timeout(300)
         riga = p7.locator('[data-act="lib"][data-id="scale-tutte"]')
         check(riga.count() == 1 and "Tutte le scale maggiori" in riga.inner_text(), "scale: l'esercizio è nell'elenco, area Scale")

@@ -1883,11 +1883,11 @@
   {
    "id": "scale-tutte",
    "titolo": "Tutte le scale maggiori",
-   "scopo": "Qualsiasi scala maggiore, in otto combinazioni di mani.",
+   "scopo": "Qualsiasi scala maggiore, in quattro combinazioni di mani.",
    "rif": "Lezioni 4, 5 e 6 · §1.2, §4.9, §5.2, §6.1, §6.2",
-   "testo": "Scegli la scala e suonala in otto modi: destra, sinistra, insieme e in moto contrario, ogni volta partendo dal basso e partendo dall'alto. La nota accesa è quella da suonare e il numero è il dito; scendendo le dita sono le stesse, al contrario. Insieme le mani stanno a un'ottava di distanza; nel moto contrario partono vicine e si allontanano, oppure partono lontane e si avvicinano. Lentissimo: prima giusto, poi veloce. Il punto in alto a destra di un pulsante dice che quella scala oggi l'hai finita.",
+   "testo": "Scegli la scala e suonala in quattro modi: destra, sinistra, insieme e in moto contrario. Ogni volta si sale e si torna indietro: scendendo le dita sono le stesse, al contrario. La nota accesa è quella da suonare e il numero è il dito. Insieme le mani stanno a un'ottava di distanza; nel moto contrario partono vicine, si allontanano e tornano. Lentissimo: prima giusto, poi veloce. Il punto in alto a destra di un pulsante dice che quella scala oggi l'hai finita.",
    "occhio": "Il pollice non va mai su un tasto nero. Nelle scale dai tasti neri non si parte e non si arriva né col pollice né col mignolo. A mani unite guarda prima dove cadono i pollici: in re♭ e in sol♭ i due pollici suonano sempre insieme; nelle altre scale no, o solo ogni tanto. Dove non cadono insieme è il punto in cui rallentare.",
-   "avviso": "A lezione le scale sono state fatte a mani separate e poi insieme nello stesso verso; il moto contrario è stato rimandato a dopo («prima in maniera parallela», lezione 4). Le partenze dall'alto e le due combinazioni in moto contrario sono aggiunte su tua richiesta, con le stesse dita. Le cinque scale dai tasti neri a lezione sono state mostrate su un'ottava: su due ottave le dita sono ricavate da quelle, con i pollici sugli stessi tasti.",
+   "avviso": "A lezione le scale sono state fatte a mani separate e poi insieme nello stesso verso; il moto contrario è stato rimandato a dopo («prima in maniera parallela», lezione 4). Il moto contrario è aggiunto su tua richiesta, con le stesse dita. Le cinque scale dai tasti neri a lezione sono state mostrate su un'ottava: su due ottave le dita sono ricavate da quelle, con i pollici sugli stessi tasti.",
    "bpm": 60,
    "widget": {
     "tipo": "scale",
@@ -1947,51 +1947,27 @@
    "fasi": [
     {
      "rip": 1,
-     "nome": "Destra, dal basso",
+     "nome": "Destra",
      "mano": "r",
      "variante": "su"
     },
     {
      "rip": 1,
-     "nome": "Destra, dall'alto",
-     "mano": "r",
-     "variante": "giu"
-    },
-    {
-     "rip": 1,
-     "nome": "Sinistra, dal basso",
+     "nome": "Sinistra",
      "mano": "l",
      "variante": "su"
     },
     {
      "rip": 1,
-     "nome": "Sinistra, dall'alto",
-     "mano": "l",
-     "variante": "giu"
-    },
-    {
-     "rip": 1,
-     "nome": "Insieme, dal basso",
+     "nome": "Insieme",
      "mano": "rl",
      "variante": "su"
     },
     {
      "rip": 1,
-     "nome": "Insieme, dall'alto",
-     "mano": "rl",
-     "variante": "giu"
-    },
-    {
-     "rip": 1,
-     "nome": "Contrario, si aprono",
+     "nome": "Moto contrario",
      "mano": "rl",
      "variante": "apre"
-    },
-    {
-     "rip": 1,
-     "nome": "Contrario, si chiudono",
-     "mano": "rl",
-     "variante": "chiude"
     }
    ],
    "area": "Scale",
