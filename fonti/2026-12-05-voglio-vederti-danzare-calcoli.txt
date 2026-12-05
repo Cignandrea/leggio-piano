@@ -1,0 +1,38 @@
+music21 10.5.2
+
+1. Gradi di ogni accordo nella sua tonalità (maiuscolo = maggiore, minuscolo = minore)
+  si♭  giro                       I vi IV I V vi IV
+  si♭  strofa                     I V ii vi I V I IV V
+  si♭  ritornello                 I V vi IV I V VI
+  do   giro                       I vi IV I V vi IV
+  do   strofa ×2                  I V ii vi I V I IV V I V ii vi I V VI
+  re   giro                       I vi IV I V vi IV
+  re   ritornello                 I V vi IV I V VI
+  mi   strofa ×2                  I V ii vi I V I IV V I V ii vi I V VI
+  fa♯  coda (a tempo di valzer)   I vi IV I V vi IV
+
+2. Le tonalità salgono di un tono per volta
+  si♭ → do: Major Second, 2 semitoni
+  do → re: Major Second, 2 semitoni
+  re → mi: Major Second, 2 semitoni
+  mi → fa♯: Major Second, 2 semitoni
+  da si♭ a fa♯: 8 semitoni = 4 toni (Augmented Fifth)
+
+3. L'accordo ponte: ultimo accordo di una parte, primo grado della successiva
+  SOL  = sol si re · in si♭: VI maggiore (la scala darebbe sol si♭ re, minore) · nota fuori scala: ['si'] · in do: V · la terza si è la sensibile di do: True
+  LA   = la do♯ mi · in do: VI maggiore (la scala darebbe la do mi, minore) · nota fuori scala: ['do♯'] · in re: V · la terza do♯ è la sensibile di re: True
+  SI   = si re♯ fa♯ · in re: VI maggiore (la scala darebbe si re fa♯, minore) · nota fuori scala: ['re♯'] · in mi: V · la terza re♯ è la sensibile di mi: True
+  DO#  = do♯ mi♯ sol♯ · in mi: VI maggiore (la scala darebbe do♯ mi sol♯, minore) · nota fuori scala: ['mi♯'] · in fa♯: V · la terza mi♯ è la sensibile di fa♯: True
+
+4. Il giro: la seconda metà è il giro pop I–V–VI–IV; la prima è I–VI–IV
+  in si♭: I V vi IV
+
+5. Tabella del paragrafo: I, II, IV, V, VI e ponte (= V della tonalità successiva)
+  si♭  B♭ | Cm | E♭ | F | Gm | ponte G
+  do   C | Dm | F | G | Am | ponte A
+  re   D | Em | G | A | Bm | ponte B
+  mi   E | F♯m | A | B | C♯m | ponte C♯
+  fa♯  F♯ | G♯m | B | C♯ | D♯m | ponte —
+
+6. Do maggiore e la scala di si♭
+  do maggiore = do mi sol · note fuori dalla scala di si♭: ['mi'] · il II di si♭ è C minor
