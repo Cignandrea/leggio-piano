@@ -112,6 +112,10 @@ table{border-collapse:collapse;font-family:var(--font-ui);font-size:.9375rem;fon
 th,td{text-align:left;padding:.3rem .7rem .3rem 0;vertical-align:top}
 thead th{border-bottom:1px solid var(--ink);font-weight:600}
 td:first-child,th:first-child{white-space:nowrap}
+/* più tabelle con le stesse colonne nello stesso paragrafo (es. giro pop e giro armonico): colonne uguali, si leggono allineate */
+table.allineate{table-layout:fixed;width:100%}
+table.allineate tr:first-child > :first-child{width:24%}
+.md .tab + p{margin-top:.6rem}
 
 /* note a margine: segni da correttore di bozze */
 .nota{display:grid;grid-template-columns:1.6rem 1fr;gap:.15rem;font-family:var(--font-ui);font-size:.9375rem;line-height:1.45;color:var(--ink-2);padding-left:.2rem;min-width:0}
@@ -140,7 +144,9 @@ td:first-child,th:first-child{white-space:nowrap}
 .g-gr{font-size:.8125rem;color:var(--red);font-weight:600;letter-spacing:.02em}
 .g-acc b{font-size:1.25rem;line-height:1.15;white-space:nowrap}
 .g-b.due .g-acc b{font-size:1.0625rem}
-.g-b.due .g-acc + .g-acc{border-left:1px dashed var(--rule);padding-left:.2rem}
+/* battuta con due accordi: due metà uguali, la linea tratteggiata esattamente a metà casella */
+.g-b.due{display:grid;grid-template-columns:1fr 1fr;gap:0;padding-left:0;padding-right:0}
+.g-b.due::after{content:"";position:absolute;left:50%;top:1.15rem;bottom:.45rem;border-left:1.5px dashed var(--ink-2);opacity:.55}
 .esempio{display:grid;gap:.6rem}
 .esempio .titolo{font-weight:700}
 .esempio .titolo em{font-weight:400}
@@ -229,7 +235,16 @@ svg.kb .kw.hi{fill:var(--red-soft)}
 svg.kb .kw.hi2{fill:var(--blue-soft)}
 svg.kb .kb-k.hi{fill:var(--red);stroke:var(--red)}
 svg.kb .kb-k.hi2{fill:var(--blue);stroke:var(--blue)}
-svg.kb text{font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;font-size:11px;text-anchor:middle}
+svg.kb text{font-family:Inter,"STIX Two Text",sans-serif;font-size:11px;text-anchor:middle}
+svg.kb .lab-bg{display:none}
+/* circolo delle quinte: maggiori fuori, relative minori dentro, alterazioni sul bordo */
+svg.circ{width:100%;max-width:22rem;height:auto}
+svg.circ text{font-family:Inter,"STIX Two Text",sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+svg.circ .c-mag{font-size:14px;font-weight:700}
+svg.circ .c-min{font-size:11px;fill:var(--ink-2)}
+svg.circ .c-alt{font-size:11px;font-weight:600;fill:var(--red)}
+svg.circ .c-bordo{fill:none;stroke:var(--ink);stroke-width:1.5}
+svg.circ .c-linea{fill:none;stroke:var(--rule);stroke-width:1}
 svg.kb .lab{fill:var(--red);font-weight:600}
 svg.kb .lab2{fill:var(--blue);font-weight:600}
 svg.kb .labk{fill:var(--sheet);font-weight:600;font-size:9.5px}
@@ -290,7 +305,8 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
 .in-stampa svg.kb .kw.hi{fill:#c4c4c4}
 .in-stampa svg.kb .kb-k.hi{fill:#9a9a9a;stroke:#111}
 .in-stampa svg.kb .kw.hi2,.in-stampa svg.kb .kb-k.hi2{fill:url(#bn-tratteggio);stroke:#111}
-.in-stampa svg.kb .lab,.in-stampa svg.kb .lab2,.in-stampa svg.kb .labk{fill:#000;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.in-stampa svg.kb .lab,.in-stampa svg.kb .lab2,.in-stampa svg.kb .labk{fill:#000;font-weight:700}
+.in-stampa svg.kb .lab-bg{display:inline;fill:#fff;stroke:none}
 .in-stampa svg.kb .step{fill:#222}
 .in-stampa .g-gr{color:#6b6b6b}
 .in-stampa .st-somm li.p{break-inside:avoid}
@@ -309,14 +325,19 @@ details.diario > .box{margin-top:.5rem}
   body{background:#fff;font-size:11pt;line-height:1.5}
   .in-stampa{--red:#1a1a1a!important;--blue:#1a1a1a!important}
   figure svg.kb{max-height:46mm}
+  figure svg.circ{max-height:78mm}
+  svg.circ .c-linea{stroke:#999}
   body::before{display:none}
   header.top,.barra,.toast,.st-bar,.st-nota,.st-scelta,.pager,details.verifiche,details.diario,.dove,details.piega>summary::before{display:none!important}
   .wrap{max-width:none;padding:0}
   /* sulla carta tutto a blocchi: i salti di pagina funzionano meglio che dentro una griglia */
   main,.st-blocco,.sezione,.md,.chapter-head,.cornice,.riassunto,.oltre,.esempio,.blocco,.st-somm ol,.md ul,.md ol,.indice{display:block}
-  main>*+*,.st-blocco>*+*,.sezione>*+*,.md>*+*,.chapter-head>*+*,.cornice>*+*,.riassunto>*+*,.oltre>*+*,.esempio>*+*,.st-somm ol>li+li{margin-top:.75rem}
-  .md li+li{margin-top:.2rem}
-  main>.st-blocco+.st-blocco,.st-blocco>.sezione{margin-top:1.6rem}
+  .wrap main>*+*,.wrap .st-blocco>*+*,.wrap .sezione>*+*,.wrap .md>*+*,.wrap .cornice>*+*,.wrap .riassunto>*+*,.wrap .oltre>*+*,.wrap .esempio>*+*,.wrap .st-somm ol>li+li{margin-top:.75rem}
+  .wrap .chapter-head>*+*{margin-top:1rem}
+  .wrap .chapter-head>.running+h2{margin-top:1.1rem}
+  .wrap .md li+li{margin-top:.2rem}
+  .wrap main>.st-blocco+.st-blocco,.wrap .st-blocco>.sezione{margin-top:1.6rem}
+  .riassunto,.box,.st-cover{box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .st-cover{min-height:235mm;border:0;break-after:page}
   .st-cover h1{font-size:30pt}
   .st-blocco{break-before:page}
@@ -324,6 +345,7 @@ details.diario > .box{margin-top:.5rem}
   figure,.griglia,.esempio,.oltre,.tab,.scheda,.nota,tr{break-inside:avoid}
   h2,h3,h4,.running,.label,.esempio .titolo{break-after:avoid}
   .ref{color:inherit!important;text-decoration:none!important}
+  .md>.tab+p{margin-top:1.4rem}
   a{color:inherit;text-decoration:none}
   .riassunto{background-image:none}
 }
@@ -423,6 +445,9 @@ details.diario > .box{margin-top:.5rem}
     const el = h("div", { class: "md" + (cls ? " " + cls : "") });
     el.innerHTML = mdHTML(perCarta(text));
     el.querySelectorAll("table").forEach(t => { const w = h("div", { class: "tab" }); t.replaceWith(w); w.append(t); });
+    const gruppi = new Map();
+    el.querySelectorAll("table").forEach(t => { const n = t.rows[0] ? t.rows[0].cells.length : 0; if (!gruppi.has(n)) gruppi.set(n, []); gruppi.get(n).push(t); });
+    gruppi.forEach(g => { if (g.length > 1) g.forEach(t => t.classList.add("allineate")); });
     el.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
     rimandi(el);
     return el;
@@ -544,6 +569,33 @@ details.diario > .box{margin-top:.5rem}
   }
   const SVGNS = "http://www.w3.org/2000/svg";
   function s(tag, attrs, text) { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); if (text != null) n.textContent = text; return n; }
+  // un'etichetta su un tasto; sui tasti a tratteggio (stampa in bianco e nero) le sta dietro un fondo bianco, così si legge
+  function etichetta(x, y, cls, txt, tratteggio) {
+    const w = Math.max(10, str(txt).length * 6.6 + 4);
+    return [tratteggio ? s("rect", { x: x - w / 2, y: y - 10, width: w, height: 13, rx: 2, class: "lab-bg" }) : null, s("text", { x, y, class: cls }, txt)].filter(Boolean);
+  }
+  // Circolo delle quinte. fig.voci: 12 righe [maggiore, minore, alterazioni] in senso orario dall'alto; « / » va a capo
+  function circolo(fig) {
+    const v = arr(fig.voci);
+    if (v.length !== 12) return null;
+    const svg = s("svg", { class: "circ", viewBox: "-172 -172 344 344", role: "img", "aria-label": "Circolo delle quinte: " + v.map(x => str(arr(x)[0])).join(", ") });
+    const scrivi = (x, y, txt, cls) => {
+      const righe = str(txt).split(" / "), el = s("text", { x, y, class: cls });
+      if (righe.length === 1) el.textContent = righe[0];
+      else righe.forEach((r, i) => el.append(s("tspan", { x, dy: i === 0 ? "-0.55em" : "1.1em" }, r)));
+      return el;
+    };
+    [128, 92, 56].forEach(r => svg.append(s("circle", { cx: 0, cy: 0, r, class: r === 128 ? "c-bordo" : "c-linea" })));
+    for (let i = 0; i < 12; i++) {
+      const a = (i * 30 - 105) * Math.PI / 180;
+      svg.append(s("line", { x1: (56 * Math.cos(a)).toFixed(1), y1: (56 * Math.sin(a)).toFixed(1), x2: (128 * Math.cos(a)).toFixed(1), y2: (128 * Math.sin(a)).toFixed(1), class: "c-linea" }));
+    }
+    v.forEach((r, i) => {
+      const a = (i * 30 - 90) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), [mag, min, alt] = arr(r);
+      svg.append(scrivi((110 * c).toFixed(1), (110 * sn).toFixed(1), mag, "c-mag"), scrivi((74 * c).toFixed(1), (74 * sn).toFixed(1), min, "c-min"), scrivi((152 * c).toFixed(1), (152 * sn).toFixed(1), alt, "c-alt"));
+    });
+    return svg;
+  }
   function keyboard(fig) {
     let lo = midi(fig.da), hi = midi(fig.a);
     if (lo == null || hi == null || hi <= lo) return null;
@@ -561,7 +613,7 @@ details.diario > .box{margin-top:.5rem}
       svg.append(s("rect", { x, y: TOP, width: W, height: H, rx: 2, class: cls }));
       centers.set(m, x + W / 2);
       const lab = marks.get(m) ?? marks2.get(m);
-      if (lab != null) svg.append(s("text", { x: x + W / 2, y: TOP + H - 9, class: marks.has(m) ? "lab" : "lab2" }, lab));
+      if (lab != null) svg.append(...etichetta(x + W / 2, TOP + H - 9, marks.has(m) ? "lab" : "lab2", lab, !marks.has(m)));
     });
     whites.forEach((m, i) => {
       const b = m + 1;
@@ -570,7 +622,7 @@ details.diario > .box{margin-top:.5rem}
       svg.append(s("rect", { x, y: TOP, width: BW, height: BH, rx: 1.5, class: cls }));
       centers.set(b, x + BW / 2);
       const lab = marks.get(b) ?? marks2.get(b);
-      if (lab != null) svg.append(s("text", { x: x + BW / 2, y: TOP + BH - 8, class: "labk" }, lab));
+      if (lab != null) svg.append(...etichetta(x + BW / 2, TOP + BH - 8, "labk", lab, !marks.has(b)));
     });
     if (fig.passi) {
       const ms = [...marks.keys()].sort((a, b) => a - b);
@@ -629,7 +681,7 @@ details.diario > .box{margin-top:.5rem}
       if (t === "nota") return nota(b);
       if (t === "figura") {
         const f = b.figura || {};
-        const inner = str(f.tipo) === "tastiera" ? keyboard(f) : str(f.tipo) === "abc" ? abcBox(f.abc) : null;
+        const inner = str(f.tipo) === "tastiera" ? keyboard(f) : str(f.tipo) === "abc" ? abcBox(f.abc) : str(f.tipo) === "circolo" ? circolo(f) : null;
         return h("figure", {}, inner ? h("div", { class: "fig" }, inner) : null,
           h("figcaption", {}, h("b", { text: `Figura ${num.get(b) || ""} — ` }), perCarta(b.didascalia)));
       }
