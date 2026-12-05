@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "aggiornato": "2026-12-04",
+ "aggiornato": "2026-12-05",
  "aree": [
   "Ginnastica delle dita",
   "Scale",
@@ -8,12 +8,40 @@
   "Teoria alla tastiera",
   "Brani"
  ],
+ "aree_info": {
+  "Ginnastica delle dita": {
+   "breve": "Dita",
+   "serve": "dita indipendenti e mano morbida.",
+   "quando": "all'inizio, per scaldare le mani."
+  },
+  "Scale": {
+   "breve": "Scale",
+   "serve": "diteggiature, passaggio del pollice, alterazioni.",
+   "quando": "ogni giorno, dopo il riscaldamento."
+  },
+  "Basso e giri": {
+   "breve": "Basso e giri",
+   "serve": "la sinistra che accompagna e i giri di accordi.",
+   "quando": "prima dei brani, per preparare la sinistra."
+  },
+  "Teoria alla tastiera": {
+   "breve": "Teoria",
+   "serve": "trovare subito gradi e accordi sui tasti.",
+   "quando": "pochi minuti, quando vuoi."
+  },
+  "Brani": {
+   "breve": "Brani",
+   "serve": "le canzoni da accompagnare e cantare.",
+   "quando": "dopo tecnica e scale."
+  }
+ },
  "esercizi": [
   {
    "id": "cinque",
    "titolo": "Cinque dita",
+   "scopo": "Suono uguale con tutte e cinque le dita.",
    "rif": "Lezione 2 · §2.1",
-   "testo": "Prima ogni nota dura 2/4, poi 1/4. Una mano, l'altra, poi insieme: moto parallelo, poi contrario. Ogni fase sono 3 giri di fila.",
+   "testo": "Prima ogni nota dura 2/4, poi 1/4. Una mano, l'altra, poi insieme: moto parallelo, poi contrario. Ogni fase si suona 3 volte di fila.",
    "occhio": "Dita morbide, note uguali per durata e intensità. Nel contrario si parte dai pollici, come nel PDF.",
    "bpm": 60,
    "varianti": [
@@ -165,8 +193,9 @@
   {
    "id": "hanon",
    "titolo": "«13456»",
+   "scopo": "Spostare la mano a onda, senza girare il polso.",
    "rif": "Lezione 3 · §3.8",
-   "testo": "Il secondo dito salta un tasto, poi un dito per tasto. Il gruppo sale di un tasto alla volta; all'ottava il giro finisce e durante il conteggio riporti giù la mano.",
+   "testo": "Il secondo dito salta un tasto, poi un dito per tasto. Il gruppo sale di un tasto alla volta; all'ottava finisce una volta e durante il conteggio riporti giù la mano.",
    "occhio": "La mano va a onda, senza scatti e senza girare il polso. Non pensare a quale tasto: pensa a come sta la mano.",
    "bpm": 60,
    "figura": {
@@ -244,8 +273,9 @@
   {
    "id": "medio",
    "titolo": "Partenza dal medio",
+   "scopo": "Le dita deboli, partendo dal terzo dito.",
    "rif": "Lezione 3 · §3.9",
-   "testo": "Sempre dal terzo dito, un'ottava, lentissimo. All'ottava il giro finisce: durante il conteggio riporti la mano all'inizio.",
+   "testo": "Sempre dal terzo dito, un'ottava, lentissimo. All'ottava finisce una volta: durante il conteggio riporti la mano all'inizio.",
    "occhio": "Nessuna scorciatoia con il medio: il maestro ha detto che «non è assolutamente un dettaglio», si perde il lavoro delle dita deboli.",
    "avviso": "Figure ricostruite dai vocali della lezione 3: da confermare con il maestro.",
    "bpm": 50,
@@ -368,6 +398,7 @@
   {
    "id": "perno",
    "titolo": "Terzo esercizio: il dito perno",
+   "scopo": "Allontanare le dita da un dito che resta fermo.",
    "rif": "Lezione 4 · §4.1",
    "testo": "Un dito resta fermo sul do e fa da perno; le altre dita si allontanano di un tasto per volta e tornano: do re do mi do fa do sol e ritorno (sale), oppure do si do la do sol do fa e ritorno (scende). Otto combinazioni in ordine. Una mano: destra che sale (perno il pollice) e che scende (perno il mignolo); sinistra che sale (perno il mignolo) e che scende (perno il pollice). Insieme nello stesso senso: tutte e due salgono, poi tutte e due scendono, sulle stesse note. Insieme a specchio: dai pollici le mani si allontanano, dai mignoli si vengono incontro; a specchio le due mani usano le stesse dita.",
    "occhio": "Senti mani, polso e spalle, non i tasti. Non renderlo melodico: è un esercizio meccanico, ogni dito fa il suo tasto.",
@@ -710,6 +741,7 @@
   {
    "id": "armature",
    "titolo": "Le alterazioni delle cinque scale",
+   "scopo": "Dire le alterazioni di do, sol, re, la, mi.",
    "rif": "Lezione 4 · §4.7",
    "testo": "Oggi il maestro a ogni scala ti chiederà le alterazioni. Le scale sono cinque: do, sol, re, la, mi. Per ognuna di' ad alta voce i diesis, poi trovali sulla tastiera, e solo dopo controlla qui sotto. La regola: a ogni passo di quinta si aggiunge un diesis, quello un semitono sotto la tonica, e i vecchi restano.",
    "occhio": "Sbagli quello di la o di mi? Rifallo dalla regola, non a memoria: tonica, semitono sotto, più quelli di prima.",
@@ -727,6 +759,7 @@
   {
    "id": "scala-sol",
    "titolo": "Scala di sol, mani separate",
+   "scopo": "Il passaggio del pollice, una mano per volta.",
    "rif": "Lezione 4 · §4.9",
    "testo": "Prima di suonare di' l'alterazione: un diesis, il fa♯. Destra salendo 1-2-3 | 1-2-3-4-5: dopo il medio sul si il pollice passa sotto sul do. Scendendo 5-4-3-2-1 | 3-2-1. Sinistra salendo 5-4-3-2-1 | 3-2-1: dopo il pollice sul re il medio passa sopra sul mi; scendendo 1-2-3 | 1-2-3-4-5. Lentissima, senza metronomo. Un'ottava, salendo e scendendo. In fondo, se «inizia a farne due» voleva dire due scale: la scala di do, stessa diteggiatura, nessun tasto nero (destra: il pollice passa sul fa; sinistra: il medio passa sopra sul la).",
    "occhio": "Polso fermo: a lezione girava. Mano morbida e vicina ai tasti, il pollice passa sotto senza arco. Se il passaggio inciampa, isola le tre note intorno (destra la-si-do, sinistra do-re-mi) finché escono giuste tre volte di fila.",
@@ -752,9 +785,10 @@
   {
    "id": "scala-sol-insieme",
    "titolo": "Scala di sol, mani insieme",
+   "scopo": "La stessa scala con le due mani insieme.",
    "rif": "Lezione 4 · §4.9",
    "testo": "Le due mani insieme, in moto parallelo: partono dal sol e salgono insieme, un'ottava, poi tornano. I passaggi delle due mani cadono in punti diversi: la destra passa sul do, la sinistra sul mi.",
-   "occhio": "Il maestro ha avvisato che insieme è molto più difficile: ancora più lenta che a mani separate. Se una mano si perde, torna un giro a mani separate.",
+   "occhio": "Il maestro ha avvisato che insieme è molto più difficile: ancora più lenta che a mani separate. Se una mano si perde, torna una volta a mani separate.",
    "fasi": [
     {
      "rip": 3,
@@ -768,6 +802,7 @@
   {
    "id": "basso",
    "titolo": "Il basso sotto i quattro accordi",
+   "scopo": "La sinistra sotto gli accordi: fondamentale, quinta, ottava.",
    "rif": "Lezione 4 · §4.2–4.4",
    "testo": "Destra: l'accordo, fermo per la battuta. Sinistra: fondamentale col mignolo, quinta, ottava col pollice, tutte insieme. Una battuta per accordo, niente pedale. Le fasi si alternano: un giro liscio, uno con la discesa.",
    "occhio": "Nella discesa la sinistra cammina da sola: sul fa due battiti, poi mi e re, una nota per battito e senza quinta, mentre la destra tiene il fa; sul do arrivi con l'accordo di do. È la nota di passaggio che porta all'accordo dopo.",
@@ -836,6 +871,7 @@
   {
    "id": "basso-extra",
    "titolo": "Se ti va: giro di do e basso in quarti",
+   "scopo": "Facoltativo: il giro di do e il basso ribattuto.",
    "rif": "Lezione 4 · §4.5, min 30:17",
    "testo": "Due facoltativi. Il giro di do, I–VI–II–V, con lo stesso basso: cantaci sopra. Poi i quattro accordi con il basso ribattuto su ogni battito: la variante più mossa che il maestro ha accennato per quando ti annoi.",
    "occhio": "Il basso in quarti non corre: stesso tempo, solo più colpi. La destra resta ferma per tutta la battuta.",
@@ -892,6 +928,7 @@
   {
    "id": "quinte",
    "titolo": "Le quinte sul cerchio",
+   "scopo": "Il circolo delle quinte, suonato con la sinistra.",
    "rif": "Lezione 4 · §4.2, §4.7",
    "testo": "Sinistra: fondamentale, quinta e ottava di ogni accordo. La quinta che suoni diventa la fondamentale dell'accordo dopo, come ha fatto il maestro a lezione. Prima del quarto battito, quando compare il prossimo, dillo ad alta voce.",
    "occhio": "Dopo fa♯ il cerchio cambia nome: do♯ si scrive re♭, stesso tasto (§4.8). La destra è facoltativa: se i tasti neri ti rallentano, lasciala ferma. I numeri romani qui non servono.",
@@ -936,8 +973,9 @@
   {
    "id": "gradi-do",
    "titolo": "Gradi di do",
+   "scopo": "Trovare un grado e il suo accordo in do, a memoria.",
    "rif": "Lezione 3 · §3.7",
-   "testo": "Il quiz ti dà un grado. Di' ad alta voce nota, nome e tipo di accordo, suonalo, poi tocca Mostra. Un giro sono i 7 gradi: quelli sbagliati tornano in fondo.",
+   "testo": "Il quiz ti dà un grado. Di' ad alta voce nota, nome e tipo di accordo, suonalo, poi tocca Mostra. Ogni volta sono i 7 gradi: quelli sbagliati tornano in fondo.",
    "occhio": "Niente quaderno davanti: a lezione il maestro dirà «vai al terzo grado» e devi saperlo.",
    "widget": {
     "tipo": "gradi",
@@ -956,6 +994,7 @@
   {
    "id": "gradi-re",
    "titolo": "Gradi in re",
+   "scopo": "Trovare un grado e il suo accordo in re, a memoria.",
    "rif": "Lezione 3 · §3.7",
    "testo": "Stessa struttura in re maggiore. Tocca Mostra solo dopo averlo detto e suonato.",
    "occhio": "Il do♯ è diminuito, il la è la dominante, il sol è maggiore.",
@@ -976,6 +1015,7 @@
   {
    "id": "sus",
    "titolo": "Accordi sospesi",
+   "scopo": "Sentire la tensione di sus4 e sus2, e dove si risolve.",
    "rif": "Lezione 3 · §3.6",
    "testo": "Tocca un giro e ascolta: nel sus4 il fa sta sospeso e scende sul mi; nel sus2 il re sale sul mi. Poi suonali tu sulla tastiera, prima il sospeso e poi l'accordo di do.",
    "occhio": "La tensione si sente sulla nota che si muove: fermati un attimo sul sospeso prima di risolvere.",
@@ -995,6 +1035,7 @@
   {
    "id": "letitbe",
    "titolo": "Let It Be sul giro",
+   "scopo": "Il giro di quattro accordi e la discesa del basso su un brano.",
    "rif": "Lezione 4 · §4.3–4.4",
    "testo": "Il maestro ha preso Let It Be come esempio dei quattro accordi e della discesa. Qui ci sono la strofa e il ritornello, con il basso del blocco 6 e la discesa fa-mi-re-do alla fine di ogni metà. Una battuta per accordo, non il ritmo del disco. Cantaci sopra.",
    "occhio": "La strofa è I–V–VI–IV, poi I–V–IV–I; il ritornello parte dal la minore, VI–V–IV–I. Le discese sono due, una per metà.",
@@ -1047,6 +1088,7 @@
   {
    "id": "amore",
    "titolo": "Cosa nuova: il basso in un brano",
+   "scopo": "Il basso del giro sotto «La canzone dell'amore perduto».",
    "rif": "Dai cinque brani scelti per il maestro",
    "testo": "Lo stesso basso del blocco 6 sotto «La canzone dell'amore perduto»: mignolo, quinta, pollice all'ottava, una battuta per accordo. Se ti va, cantaci sopra.",
    "occhio": "Tutti gli accordi stanno nella scala di do: sono i gradi del §3.7. Sul sol7 il basso resta sol-re-sol.",
@@ -1091,8 +1133,9 @@
   {
    "id": "brani",
    "titolo": "Giri dai brani candidati (14 nov)",
+   "scopo": "Un giro per ogni brano candidato, per scegliere quale fare.",
    "rif": "Dalla rosa del 14 novembre: la scelta è ancora aperta",
-   "testo": "Un giro di accordi per ogni brano scelto. Destra: l'accordo con 1-3-5. Sinistra: la nota del basso. Un accordo ogni 4 battiti, non il ritmo del disco. 2 giri per brano; poi segna se ti piace suonarlo.",
+   "testo": "Un giro di accordi per ogni brano scelto. Destra: l'accordo con 1-3-5. Sinistra: la nota del basso. Un accordo ogni 4 battiti, non il ritmo del disco. 2 volte per brano; poi segna se ti piace suonarlo.",
    "occhio": "I numeri romani sono i gradi del §3.7: «L'amore perduto» e «True Colours» stanno tutti nella scala. Gli accordi bordati sono fuori dalla scala.",
    "avviso": "Accordi presi da schede amatoriali (7 e 14 novembre): bastano per sentire la difficoltà, non per suonare il pezzo come nel disco. True Colours: la scheda è in sol con il capotasto al terzo tasto, il disco suona in si♭. E ti vengo a cercare: qui c'è il ritornello, in fa.",
    "bpm": 60,
@@ -1211,6 +1254,7 @@
   {
    "id": "armature-rigo",
    "titolo": "Dall'armatura alla tonalità",
+   "scopo": "Riconoscere la tonalità dai diesis in chiave.",
    "rif": "Lezione 5 · §5.1",
    "testo": "Senza guardare la tastiera. Immagina la chiave di violino con i diesis accanto e di', per ognuna: quali diesis sono, nell'ordine, e che tonalità maggiore è. Uno, sul quinto rigo. Due: quinto rigo e terzo spazio. Tre: si aggiunge quello sopra il quinto rigo. Quattro: si aggiunge quello sul quarto rigo. Poi al contrario: di' una tonalità (mi, re, la, sol) e quanti diesis ha.",
    "occhio": "La regola: la tonica sta un semitono sopra l'ultimo diesis. Se sbagli, rifallo dalla regola, non a memoria.",
@@ -1228,6 +1272,7 @@
   {
    "id": "passaggio-neri",
    "titolo": "Il passaggio del pollice in la e in mi",
+   "scopo": "Il passaggio del pollice vicino ai tasti neri.",
    "rif": "Lezione 5 · §5.2",
    "testo": "Solo le tre note intorno al passaggio, lentissime, senza metronomo. Destra in la: si, do♯, re con 2-3-1, il pollice passa sotto il medio che è sul tasto nero. Destra in mi: fa♯, sol♯, la con 2-3-1. Sinistra in la: re, mi, fa♯ con 2-1-3, il medio scavalca il pollice e va sul tasto nero. Sinistra in mi: la, si, do♯ con 2-1-3. Avanti e indietro, finché esce giusto tre volte di fila.",
    "occhio": "Nel passaggio la mano sale un poco, appena accennato: così il pollice ha spazio. Il polso non ruota. La sinistra è la più rigida: è la mano da curare di più.",
@@ -1256,6 +1301,7 @@
   {
    "id": "scale-cinque",
    "titolo": "Cinque scale col metronomo, mani separate",
+   "scopo": "Le cinque scale col metronomo, da 60 a 80.",
    "rif": "Lezione 5 · §5.2, §5.3",
    "testo": "Do, sol, re, la, mi. Per ognuna: di' le alterazioni, poi la destra e poi la sinistra, salendo e scendendo. Dita uguali per tutte: destra 1-2-3 | 1-2-3-4-5, sinistra 5-4-3-2-1 | 3-2-1. Parti a 60. Quando esce pulita passa a 70, poi a 80. Se a 70 o a 80 inciampi torni a 60, non al gradino sotto. Se a 60 non esce non rallentare il metronomo: fermalo e rifalla lenta, guardando il passaggio del pollice.",
    "occhio": "Blocco o confusione nelle dita: stai andando troppo veloce. Due passi indietro, poi su di uno alla volta. Non tutte le scale arrivano a 80 insieme: va bene così.",
@@ -1295,9 +1341,10 @@
   {
    "id": "scale-cinque-insieme",
    "titolo": "Cinque scale, mani insieme",
+   "scopo": "Le cinque scale con le due mani insieme.",
    "rif": "Lezione 5 · §5.3, §4.9",
    "testo": "Le stesse cinque scale a mani unite, in moto parallelo: è così che vanno fatte vedere alla prossima lezione. I passaggi cadono in punti diversi: la destra passa il pollice dopo la terza nota, la sinistra scavalca col medio dopo la quinta. Stessa regola del metronomo: 60, poi 70, poi 80; se inciampi torni a 60.",
-   "occhio": "A mani unite si parte più lenti che a mani separate. Se una mano si perde, torna un giro a mani separate su quella scala.",
+   "occhio": "A mani unite si parte più lenti che a mani separate. Se una mano si perde, torna una volta a mani separate su quella scala.",
    "bpm": 60,
    "passi": [
     60,
@@ -1333,6 +1380,7 @@
   {
    "id": "giri-pop-5",
    "titolo": "Giro pop nelle cinque tonalità",
+   "scopo": "Il giro I–V–VI–IV in cinque tonalità.",
    "rif": "Lezione 5 · §5.4",
    "testo": "I–V–VI–IV in do, sol, re, la, mi. Destra: l'accordo, fermo per la battuta. Sinistra: fondamentale, quinta e ottava, come nel giro di do. Prima di ogni accordo di' il grado e il tipo: «sesto grado, minore».",
    "occhio": "Il sesto grado è sempre minore. In la è fa♯ minore, non fa minore: nel dubbio ripeti la scala e conta i gradi.",
@@ -1441,6 +1489,7 @@
   {
    "id": "giri-armonico-5",
    "titolo": "Giro armonico nelle cinque tonalità",
+   "scopo": "Il giro I–VI–II–V in cinque tonalità.",
    "rif": "Lezione 5 · §5.4, §5.5",
    "testo": "I–VI–II–V in do, sol, re, la, mi: è il giro di do portato nelle altre tonalità. Stesso lavoro: accordo a destra, fondamentale-quinta-ottava a sinistra, e il grado detto ad alta voce.",
    "occhio": "Secondo e sesto grado sono sempre minori. Ascolta l'ultimo accordo, il quinto grado: è lui che riporta al primo. È il turnaround.",
@@ -1549,6 +1598,7 @@
   {
    "id": "amore-la",
    "titolo": "Verso il brano: lo stesso giro in la",
+   "scopo": "Il giro del brano, portato in la maggiore.",
    "rif": "Per la prossima lezione · §5.4",
    "testo": "«La canzone dell'amore perduto» sarà il primo brano, in la maggiore. Qui c'è la stessa successione che avevi provato in do, portata in la: basso con mignolo, quinta e pollice all'ottava, una battuta per accordo. Riconosci il giro armonico: la, fa♯ minore, si minore, mi.",
    "occhio": "Tre diesis: fa♯, do♯, sol♯. Sul mi7 il basso resta mi-si-mi.",
@@ -1593,6 +1643,7 @@
   {
    "id": "scale-fa-si",
    "titolo": "Scale di fa e di si: cambia una mano sola",
+   "scopo": "Le due scale in cui cambia la diteggiatura di una mano.",
    "rif": "Lezione 6 · §6.1",
    "testo": "Fa maggiore (un bemolle, si♭): la destra sale 1-2-3-4 e passa il pollice sul do, poi 1-2-3-4; la sinistra è la solita, 5-4-3-2-1 | 3-2-1. Si maggiore (cinque diesis): la destra è la solita, 1-2-3 | 1-2-3-4-5; la sinistra parte dal quarto dito, 4-3-2-1 | 4-3-2-1. Scendendo, le stesse dita al contrario. Molto lente, senza metronomo, su due ottave: fa destra 1-2-3-4-1-2-3-1-2-3-4-1-2-3-4; si sinistra 4-3-2-1-4-3-2-1-3-2-1-4-3-2-1.",
    "occhio": "In fa il pollice della destra non va mai sul si♭: ci va il quarto dito. In si la sinistra non parte dal mignolo. A mani unite i passaggi cadono in momenti diversi: è normale che sia più difficile delle prime cinque.",
@@ -1629,6 +1680,7 @@
   {
    "id": "scale-neri",
    "titolo": "Scale dai tasti neri: il pollice solo sui bianchi",
+   "scopo": "Le scale che partono da un tasto nero.",
    "rif": "Lezione 6 · §6.2",
    "testo": "Si♭, mi♭, la♭, re♭, sol♭. Regola unica: non si comincia e non si arriva mai con il pollice o con il mignolo, e il pollice suona solo tasti bianchi. Destra, salendo: si♭ 2-1-2-3-1-2-3-4 · mi♭ 2-1-2-3-4-1-2-3 · la♭ 2-3-1-2-3-1-2-3 · re♭ 2-3-1-2-3-4-1-2 · sol♭ 2-3-4-1-2-3-1-2. Sinistra, salendo: 3-2-1-4-3-2-1-3 per si♭, mi♭, la♭ e re♭; sol♭ 4-3-2-1-3-2-1-4. Una mano per volta, lentissimo, guardando la mano dall'alto.",
    "occhio": "Se un passaggio è scomodo, quasi sempre un dito è nel posto sbagliato: la diteggiatura giusta è quella in cui la mano corre comoda. Prima di ogni scala di' i bemolle: 2, 3, 4, 5, 6.",
@@ -1662,6 +1714,7 @@
   {
    "id": "amore-ab",
    "titolo": "La canzone dell'amore perduto: sezioni A e B",
+   "scopo": "Le sezioni A e B del brano, come a lezione.",
    "rif": "Lezione 6 · §6.4, §6.5",
    "testo": "Lo schema costruito a lezione, in la maggiore. Sezione A in tre blocchi: il giro armonico con la settima (la, fa♯m, si m, mi7); poi re, mi, la e l'inganno, mi che va a fa♯m invece che a la; poi si m e mi7 per tornare. Sezione B: re, mi7, la, do♯m per due volte, poi re e mi7. Prima ogni blocco da solo, poi la sezione intera. Alla prossima lezione va suonata e cantata.",
    "occhio": "A ogni mi fermati un attimo e senti dove vuole andare. Una volta va a la, una volta ti inganna e va a fa♯ minore: due note su tre sono le stesse.",
@@ -1730,6 +1783,7 @@
   {
    "id": "danzare-giro",
    "titolo": "Voglio vederti danzare: lo stesso giro, un tono più su",
+   "scopo": "Lo stesso giro in quattro tonalità, un tono più su ogni volta.",
    "rif": "Brano annunciato alla lezione 6 (min 59:25–63:10)",
    "testo": "Il brano di Battiato che si vedrà insieme a lezione: lo stesso giro di accordi sale di un tono per quattro volte, si♭ → do → re → mi. Qui c'è il giro dell'introduzione: I–VI–IV | I–V–VI–IV. Destra: l'accordo con 1-3-5. Sinistra: la nota del basso. Prima una tonalità per volta; poi, nel blocco «di fila», le quattro una dopo l'altra come nel brano.",
    "occhio": "Prima di ogni tonalità di' ad alta voce i tre accordi del giro: si♭, sol minore, mi♭ · do, la minore, fa · re, si minore, sol · mi, do♯ minore, la. Il sesto grado è sempre minore. Al cambio di tonalità ogni accordo sale di un tono: si♭ → do, sol minore → la minore, mi♭ → fa.",
@@ -1829,6 +1883,7 @@
   {
    "id": "scale-tutte",
    "titolo": "Tutte le scale maggiori",
+   "scopo": "Qualsiasi scala maggiore, in otto combinazioni di mani.",
    "rif": "Lezioni 4, 5 e 6 · §1.2, §4.9, §5.2, §6.1, §6.2",
    "testo": "Scegli la scala e suonala in otto modi: destra, sinistra, insieme e in moto contrario, ogni volta partendo dal basso e partendo dall'alto. La nota accesa è quella da suonare e il numero è il dito; scendendo le dita sono le stesse, al contrario. Insieme le mani stanno a un'ottava di distanza; nel moto contrario partono vicine e si allontanano, oppure partono lontane e si avvicinano. Lentissimo: prima giusto, poi veloce. Il punto in alto a destra di un pulsante dice che quella scala oggi l'hai finita.",
    "occhio": "Il pollice non va mai su un tasto nero. Nelle scale dai tasti neri non si parte e non si arriva né col pollice né col mignolo. A mani unite guarda prima dove cadono i pollici: in re♭ e in sol♭ i due pollici suonano sempre insieme; nelle altre scale no, o solo ogni tanto. Dove non cadono insieme è il punto in cui rallentare.",

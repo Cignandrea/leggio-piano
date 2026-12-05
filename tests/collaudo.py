@@ -57,7 +57,11 @@ try:
         check(n == NB, f"Oggi: {n} blocchi (attesi {NB})")
         check(f"piano {VER}" in pg.locator(".settings").inner_text(), "versione del piano visibile")
         check(pg.locator(".tabs [aria-current='page']").inner_text() == "Oggi", "sezioni in alto, attiva «Oggi»")
-        check("2×" in pg.locator("ol.blocks > li").first.inner_text(), "il ritocco della sessione vale (perno 2 giri)")
+        pg.locator("ol.blocks > li button").first.click(); pg.wait_for_timeout(400)
+        check("2×" in pg.locator(".ph").first.inner_text(), "il ritocco della sessione vale (perno 2 giri)")
+        pg.locator('[data-act="home"]').click(); pg.wait_for_timeout(400)
+        check(pg.locator(".hero h1").inner_text().strip() == PIANO["lezione"] and pg.locator(".goals li").count() == len(PIANO.get("valuta", [])), "Oggi: in cima la lezione e cosa portare")
+        check(pg.locator("details.intro dt").count() == 4, "Oggi: «Come funziona il Leggio» spiega le quattro sezioni")
         pg.screenshot(path=str(shots / "1-oggi.png"), full_page=True)
 
         # 2. Manifest e service worker
@@ -238,8 +242,8 @@ try:
         mp = re.search(r"# pass (\d+)", rn.stdout); mf = re.search(r"# fail (\d+)", rn.stdout)
         check(rn.returncode == 0 and mp and int(mp.group(1)) > 0 and mf and int(mf.group(1)) == 0, f"Pattern: calcoli verificati contro i riferimenti ({mp.group(1) if mp else 0} prove, {mf.group(1) if mf else '?'} fallite)")
         pg.goto(URL + "index.html#oggi"); pg.wait_for_timeout(800)
-        pg.locator(".tabs a", has_text="Pattern").click(); pg.wait_for_timeout(1500)
-        check(pg.locator(".tabs [aria-current='page']").inner_text() == "Pattern", "da Oggi la scheda Pattern apre la sezione")
+        pg.locator(".tabs a", has_text="Schemi").click(); pg.wait_for_timeout(1500)
+        check(pg.locator(".tabs [aria-current='page']").inner_text() == "Schemi", "da Oggi la scheda Schemi apre la sezione")
         attese = len(TAV)
         check(pg.locator("a.carta").count() == attese, f"Pattern: {attese} tavole in elenco")
         gruppi_pieni = [g["titolo"] for g in PATT["gruppi"] if any(t["gruppo"] == g["id"] for t in TAV)]
@@ -270,7 +274,7 @@ try:
             sid = "s-" + t0["par"][0].replace(".", "-")
             top = pg.evaluate("(id) => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().top : null; }", sid)
             check("quaderno.html" in pg.url and top is not None and -80 < top < 500, f"Pattern: il rimando §{t0['par'][0]} apre il quaderno su quel paragrafo ({top})")
-            pg.locator(".tabs a", has_text="Pattern").click(); pg.wait_for_timeout(1200)
+            pg.locator(".tabs a", has_text="Schemi").click(); pg.wait_for_timeout(1200)
             check(pg.locator("a.carta").count() == attese, "dal quaderno la scheda Pattern apre la sezione")
         # un indirizzo che non esiste più porta all'elenco e non intrappola il tasto Indietro
         pg.goto(URL + "pattern.html"); pg.wait_for_timeout(600)

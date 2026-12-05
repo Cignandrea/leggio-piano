@@ -2,7 +2,7 @@
 // Rete prima per le pagine e i dati (piano, esercizi, tavole di Pattern, quaderno cifrato), così le novità arrivano alla riapertura;
 // cache prima per icone, librerie e manifest.
 // L'origine cignandrea.github.io è condivisa con le altre app dell'account: si toccano solo le cache «leggio-».
-const VERSION = '2.6.0';
+const VERSION = '2.7.0';
 const CACHE = `leggio-${VERSION}`;
 // I motori di Pattern: uno per file in pattern/motori/, una riga ciascuno (così più tavole nuove si aggiungono senza toccarsi).
 const MOTORI = [

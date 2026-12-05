@@ -14,7 +14,7 @@
 <style>:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: una dispensa a colonna unica, come un capitolo stampato (testatina, paragrafi numerati, figure numerate),
    con il riassunto su un foglio a quadretti in penna rossa; indice analitico in fondo come in un libro. */
@@ -34,7 +34,7 @@
   --key-w:#FFFFFF;
   --key-b:#1C2230;
   --font-text:"STIX Two Text","STIX Two","Cambria","Georgia",serif;
-  --font-ui:"IBM Plex Sans Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --font-ui:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --s-1:.8125rem; --s0:1.0625rem; --s1:1.25rem; --s2:1.5rem; --s3:2rem;
 }
 @media (prefers-color-scheme: dark){
@@ -61,9 +61,11 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
 
 /* testata */
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);padding-block:.8rem .55rem;border-bottom:1px solid var(--rule);display:grid;gap:.45rem}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
-.brand h1{font-family:var(--font-text);font-weight:600;font-style:italic;font-size:var(--s1);margin:0;letter-spacing:.005em}
+header.top{background:var(--paper);padding-block:16px .4rem;display:grid;gap:.7rem}
+.barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);padding-block:.45rem .35rem;border-bottom:1px solid var(--rule);margin-bottom:.2rem;display:grid;gap:.35rem}
+.brand{display:block}
+.brand h1{font-family:var(--font-ui);font-weight:700;font-size:30px;line-height:1.06;margin:0;letter-spacing:-.015em}
+.brand .lead{font-family:var(--font-ui);color:var(--ink-2);font-size:1rem;line-height:1.45;margin-top:.35rem}
 .brand .stamp{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)}
 nav.views{display:flex;gap:.25rem;align-items:center;overflow-x:auto;scrollbar-width:none;font-family:var(--font-ui);font-size:.875rem}
 nav.views::-webkit-scrollbar{display:none}
@@ -96,7 +98,7 @@ main{padding-top:1.5rem;display:grid;gap:2.25rem}
 .scheda table{font-size:.85rem}
 
 /* sezioni */
-.sezione{display:grid;gap:.9rem;scroll-margin-top:13.5rem}
+.sezione{display:grid;gap:.9rem;scroll-margin-top:7rem}
 .sezione h3{margin:0;font-size:var(--s2);line-height:1.25;font-weight:700;display:grid;grid-template-columns:auto 1fr;gap:.7rem;align-items:baseline;text-wrap:balance}
 .sezione h3 .n{color:var(--red);font-variant-numeric:tabular-nums lining-nums;font-weight:600}
 .md{display:grid;gap:.75rem;min-width:0}
@@ -186,6 +188,24 @@ figcaption b{color:var(--ink);font-weight:600}
 .toc ol .n{color:var(--ink-2);font-variant-numeric:tabular-nums lining-nums}
 .prossima{font-family:var(--font-ui);font-size:.95rem}
 .prossima strong{font-weight:600}
+/* 2.7: sommario corto. In cima l'ultima lezione e i compiti, poi le domande, poi l'indice; la prefazione in fondo, chiusa. */
+.eyebrow-q{display:flex;justify-content:space-between;gap:.75rem;font:600 12px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:.35rem}
+.eyebrow-q .stamp{text-transform:none;letter-spacing:0;font-weight:500}
+.ultima{border-radius:14px}
+.ultima .kicker{font:600 12px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.cap-row.big{background:none;border:0;padding:0;text-align:left;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:.25rem .7rem;align-items:baseline;width:100%;color:inherit}
+.cap-row.big .n{font-weight:700;color:var(--red);font-size:var(--s1)}
+.cap-row.big .t{font-size:var(--s1);font-weight:700;line-height:1.3}
+.cap-row.big .d{grid-column:2;font:600 .875rem/1.3 var(--font-ui);color:var(--red)}
+.ultima .todo{font-size:1rem;line-height:1.5}
+details.piega > summary{cursor:pointer;list-style:none;font:600 .875rem/1.3 var(--font-ui);color:var(--ink-2);min-height:36px;display:flex;align-items:center;gap:.4rem}
+details.piega > summary::-webkit-details-marker{display:none}
+details.piega > summary::before{content:"›";display:inline-block;width:1em;text-align:center;font-size:1.1rem;line-height:1;transition:transform .15s}
+details.piega[open] > summary::before{transform:rotate(90deg)}
+ol.toc details.piega > summary{min-height:30px;padding-left:2.2rem}
+.prefazione{border-top:1px solid var(--rule);padding-top:.6rem}
+.prefazione > summary,.domande-box > summary{color:var(--ink);font-size:var(--s0)}
+.domande-box summary .conta{display:inline-block;min-width:1.6em;text-align:center;font:700 .8rem/1.6 var(--font-ui);border-radius:999px;background:var(--red-soft);color:var(--red);margin-left:.3rem;vertical-align:.15em}
 .box{border:1px solid var(--rule);background:var(--sheet);padding:1rem;display:grid;gap:1.1rem}
 
 /* indice analitico */
@@ -214,15 +234,15 @@ svg.kb .labk{fill:var(--sheet);font-weight:600;font-size:9.5px}
 svg.kb .step{fill:var(--ink-2);font-size:10.5px;font-weight:600}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important}}
 /* Sezioni dell'app (come nel Leggio) */
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--rule)}
-.tabs a{min-height:40px;border-radius:9px;font:600 .9rem/1 var(--font-ui);color:var(--ink-2);text-decoration:none;display:flex;align-items:center;justify-content:center}
-.tabs a[aria-current="page"]{background:var(--sheet);color:var(--ink)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--rule)}
+.tabs a{min-height:44px;border-radius:10px;font:600 14px/1 var(--font-ui);color:var(--ink-2);text-decoration:none;display:flex;align-items:center;justify-content:center}
+.tabs a[aria-current="page"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .tabs a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 nav.views button{flex:none}
 /* Ordine del quaderno: per lezione (come è stato studiato) o per argomento (come un manuale) */
 .ordine{display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:center;font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)}
 .ordine .seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:10px;background:var(--rule)}
-.ordine button{min-height:36px;border:0;border-radius:8px;background:none;font:600 .875rem/1 var(--font-ui);color:var(--ink-2);cursor:pointer}
+.ordine button{min-height:32px;border:0;border-radius:8px;background:none;font:600 .875rem/1 var(--font-ui);color:var(--ink-2);cursor:pointer}
 .ordine button[aria-pressed="true"]{background:var(--sheet);color:var(--red)}
 /* Fonti e verifiche di un paragrafo: chiuse, in fondo */
 details.verifiche{font-family:var(--font-ui);font-size:.9rem;line-height:1.45;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:.45rem;min-width:0}
@@ -244,11 +264,14 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
 
 <div class="wrap">
   <header class="top">
-    <nav class="tabs" aria-label="Sezioni dell'app"><a href="./#oggi">Oggi</a><a href="./#esercizi">Esercizi</a><a href="quaderno.html" aria-current="page">Quaderno</a><a href="pattern.html">Pattern</a></nav>
+    <nav class="tabs" aria-label="Sezioni dell'app"><a href="./#oggi">Oggi</a><a href="./#esercizi">Esercizi</a><a href="quaderno.html" aria-current="page">Quaderno</a><a href="pattern.html">Schemi</a></nav>
     <div class="brand">
-      <h1>Quaderno di piano</h1>
-      <span class="stamp" id="stamp"></span>
+      <p class="eyebrow-q"><span>Quaderno di piano</span><span class="stamp" id="stamp"></span></p>
+      <h1>Quaderno</h1>
+      <p class="lead">Il manuale delle lezioni: ogni argomento spiegato e verificato.</p>
     </div>
+  </header>
+  <div class="barra" id="barra">
     <div class="ordine" id="ordine" hidden>
       <span id="ordine-lab">Ordine</span>
       <div class="seg" role="group" aria-labelledby="ordine-lab">
@@ -257,7 +280,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
       </div>
     </div>
     <nav class="views" id="nav" aria-label="Sezioni del quaderno"></nav>
-  </header>
+  </div>
   <main id="main">
     <div class="loading"><strong>Apro il quaderno…</strong><span>Qui compaiono i capitoli delle lezioni, il riassunto di ognuna e l'indice per argomento.</span></div>
   </main>
@@ -396,7 +419,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
   function ordina(o) {
     if (o === S.ordine) return;
     // si resta sul paragrafo che si stava leggendo, nell'altro ordine
-    const soglia = document.querySelector("header.top").getBoundingClientRect().bottom + 32;
+    const soglia = document.getElementById("barra").getBoundingClientRect().bottom + 32;
     const visto = [...document.querySelectorAll("section.sezione")].find(x => x.getBoundingClientRect().bottom > soglia);
     const num = /^(cap|parte)-/.test(S.view) && visto ? visto.id.replace(/^s-/, "").replace(/-/g, ".") : null;
     S.ordine = o;
@@ -624,11 +647,9 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     const ls = lessons();
     const out = [];
     const pref = S.percorso;
-    out.push(h("section", { class: "chapter-head" },
-      h("div", { class: "running" }, h("span", { text: "Sommario" }), h("span", { text: perArgomento() ? parti().length + " parti" : ls.length === 1 ? "1 capitolo" : ls.length + " capitoli" })),
-      h("h2", { text: pref && pref.titolo ? str(pref.titolo) : "Prefazione" }),
-      pref && pref.md ? md(pref.md, "cornice") : h("p", { text: "Ogni capitolo è una lezione: cornice, riassunto e appunti completi." })));
     if (!ls.length) {
+      out.push(h("section", { class: "chapter-head" }, h("h2", { text: pref && pref.titolo ? str(pref.titolo) : "Prefazione" }),
+        pref && pref.md ? md(pref.md, "cornice") : null));
       out.push(h("div", { class: "loading" }, h("strong", { text: "Il primo capitolo arriva con la prossima lezione" }),
         h("span", { text: "Dopo una lezione, apri una chat nel Project e incolla la trascrizione o l'audio." })));
       return out;
@@ -636,16 +657,24 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     const last = ls[ls.length - 1];
     const open = S.domande.filter(q => str(q.stato) !== "risolta").sort((a, b) => str(a.creato).localeCompare(str(b.creato)));
     const next = S.stato && toDate(S.stato.prossima_lezione);
-    out.push(h("section", { class: "box" },
+    const nPar = ls.reduce((a, l) => a + arr(l.sezioni).length, 0);
+    out.push(h("section", { class: "chapter-head" },
+      h("div", { class: "running" }, h("span", { text: "Sommario" }), h("span", { text: (perArgomento() ? parti().length + " parti" : ls.length === 1 ? "1 capitolo" : ls.length + " capitoli") + " · " + nPar + " paragrafi" }))));
+    // l'ultima lezione: il capitolo da aprire e i compiti
+    out.push(h("section", { class: "box ultima" },
       h("div", { class: "blocco" },
-        h("h3", { text: "Per la prossima lezione" }),
-        next ? h("p", { class: "prossima" }, "Prossima lezione: ", h("strong", { text: dLong(S.stato.prossima_lezione) })) :
-          (S.stato && S.stato.note ? h("p", { class: "prossima", text: str(S.stato.note) }) : null),
-        h("p", { class: "meta", text: "Compiti dal capitolo " + last._n + " · " + dShort(last.data) }),
-        todoList(last)),
+        h("p", { class: "kicker", text: "Ultima lezione · " + dLong(last.data) }),
+        h("button", { class: "cap-row big", type: "button", onclick: () => go("cap-" + last._n) },
+          h("span", { class: "n", text: String(last._n) }), h("span", { class: "t", text: str(last.titolo) || "Lezione" }), h("span", { class: "d", text: "Apri ›" })),
+        next ? h("p", { class: "prossima" }, "Prossima lezione: ", h("strong", { text: dLong(S.stato.prossima_lezione) })) : null),
       h("div", { class: "blocco" },
-        h("h3", { text: "Da chiarire a lezione" }),
-        open.length ? h("ul", { class: "domande" }, open.map(domandaItem)) : h("p", { class: "meta", text: "Niente in sospeso." }))));
+        h("h3", { text: "Compiti" }),
+        todoList(last),
+        S.stato && S.stato.note && !next ? h("details", { class: "piega" }, h("summary", { text: "Nota sullo stato del quaderno" }), h("p", { class: "prossima", text: str(S.stato.note) })) : null)));
+    // le domande per il maestro: una riga per domanda, il dettaglio si apre
+    out.push(h("details", { class: "blocco piega domande-box" },
+      h("summary", {}, "Da chiarire a lezione ", h("span", { class: "conta", text: String(open.length) })),
+      open.length ? h("ul", { class: "domande" }, open.map(domandaItem)) : h("p", { class: "meta", text: "Niente in sospeso." })));
     if (perArgomento()) {
       out.push(h("section", { class: "blocco" },
         h("h3", { text: "Parti, in ordine di argomento" }),
@@ -654,6 +683,9 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
             h("span", { class: "n", text: ROMANI[p.n - 1] || String(p.n) }), h("span", { class: "t", text: p.titolo }), h("span", { class: "d", text: p.sez.length + " paragrafi" })),
           h("ol", {}, p.sez.map(w => h("li", {},
             h("button", { type: "button", onclick: () => goSec(w.l, w.s) }, h("span", { class: "n", text: str(w.s.num) }), h("span", { text: str(w.s.titolo) })))))))))); 
+      out.push(h("details", { class: "blocco piega prefazione" }, h("summary", { text: "Com'è fatto questo quaderno" }),
+        h("h2", { text: pref && pref.titolo ? str(pref.titolo) : "Prefazione" }),
+        pref && pref.md ? md(pref.md, "cornice") : null));
       return out;
     }
     out.push(h("section", { class: "blocco" },
@@ -661,8 +693,12 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
       h("ol", { class: "toc" }, ls.map(l => h("li", { class: "cap" },
         h("button", { class: "cap-row", type: "button", onclick: () => go("cap-" + l._n) },
           h("span", { class: "n", text: String(l._n) }), h("span", { class: "t", text: str(l.titolo) || "Lezione" }), h("span", { class: "d", text: dLong(l.data) })),
-        arr(l.sezioni).length ? h("ol", {}, arr(l.sezioni).map(s => h("li", {},
-          h("button", { type: "button", onclick: () => goSec(l, s) }, h("span", { class: "n", text: str(s.num) }), h("span", { text: str(s.titolo) }))))) : null)))));
+        arr(l.sezioni).length ? h("details", { class: "piega" }, h("summary", { text: arr(l.sezioni).length + " paragrafi" }), h("ol", {}, arr(l.sezioni).map(s => h("li", {},
+          h("button", { type: "button", onclick: () => goSec(l, s) }, h("span", { class: "n", text: str(s.num) }), h("span", { text: str(s.titolo) })))))) : null)))));
+    // la prefazione: com'è fatto il quaderno, in fondo e chiusa
+    out.push(h("details", { class: "blocco piega prefazione" }, h("summary", { text: "Com'è fatto questo quaderno" }),
+      h("h2", { text: pref && pref.titolo ? str(pref.titolo) : "Prefazione" }),
+      pref && pref.md ? md(pref.md, "cornice") : h("p", { text: "Ogni capitolo è una lezione: cornice, riassunto e appunti completi." })));
     return out;
   }
 

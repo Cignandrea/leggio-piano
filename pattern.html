@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pattern · Leggio del piano</title>
-<meta name="description" content="Pattern: schemi visivi di pianoforte da guardare, toccare e ascoltare.">
+<title>Schemi · Leggio del piano</title>
+<meta name="description" content="Schemi: schemi visivi di pianoforte da guardare, toccare e ascoltare.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4F5F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
@@ -75,6 +75,7 @@ p{margin:0}
 
 /* Elenco: gruppi per argomento, una scheda per tavola */
 .testa{display:flex;flex-direction:column;gap:6px}
+.testa .eyebrow{font-size:var(--t-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0}
 .gruppo{display:flex;flex-direction:column;gap:10px}
 .gruppo h2{font-size:var(--t-s);font-family:var(--f-body);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
 .carte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -258,7 +259,7 @@ const gruppoDi = (t) => gruppi().find((g) => g.id === t.gruppo) || { titolo: "" 
 // l'ordine delle tavole è quello dei gruppi, poi quello del file
 const inOrdine = () => gruppi().flatMap((g) => tavole().filter((t) => t.gruppo === g.id));
 const tabsHTML = () => h("nav", { class: "tabs", "aria-label": "Sezioni dell'app" },
-  h("a", { href: "./#oggi", text: "Oggi" }), h("a", { href: "./#esercizi", text: "Esercizi" }), h("a", { href: "quaderno.html", text: "Quaderno" }), h("a", { href: "pattern.html", "aria-current": "page", text: "Pattern" }));
+  h("a", { href: "./#oggi", text: "Oggi" }), h("a", { href: "./#esercizi", text: "Esercizi" }), h("a", { href: "quaderno.html", text: "Quaderno" }), h("a", { href: "pattern.html", "aria-current": "page", text: "Schemi" }));
 
 /* ---------- Elenco ---------- */
 function carta(t){
@@ -275,10 +276,10 @@ function renderElenco(){
     return h("section", { class: "gruppo", "aria-labelledby": "g-" + g.id }, h("h2", { id: "g-" + g.id, text: g.titolo }), h("ul", { class: "carte" }, mie.map(carta)));
   });
   monta(tabsHTML(),
-    h("header", { class: "testa" }, h("h1", { tabindex: "-1", text: "Pattern" }), S.dati.intro ? h("p", { class: "muted", text: S.dati.intro }) : null),
+    h("header", { class: "testa" }, h("p", { class: "eyebrow", text: tavole().length + " schemi · " + gruppi().filter((g) => tavole().some((t) => t.gruppo === g.id)).length + " argomenti" }), h("h1", { tabindex: "-1", text: "Schemi" }), S.dati.intro ? h("p", { class: "muted lead", text: S.dati.intro }) : null),
     ...sezioni,
     S.dati.nota ? h("p", { class: "nota-piede", text: S.dati.nota }) : null);
-  document.title = "Pattern · Leggio del piano";
+  document.title = "Schemi · Leggio del piano";
 }
 
 /* ---------- Tavola ---------- */
@@ -306,7 +307,7 @@ function renderTavola(id){
   const ctx = { graf, comandi, lettura: leggi, tavola: t };
   const prec = T[i - 1], succ = T[i + 1];
   monta(
-    h("div", { class: "topline" }, h("a", { class: "back", href: "#", text: "‹ Pattern" }), h("span", { text: gruppoDi(t).titolo })),
+    h("div", { class: "topline" }, h("a", { class: "back", href: "#", text: "‹ Schemi" }), h("span", { text: gruppoDi(t).titolo })),
     h("header", { class: "thead" }, h("h1", { tabindex: "-1", text: t.titolo }), h("p", { class: "serve", text: t.serve })),
     h("div", { class: "pt" }, h("h2", { class: "sr", text: "Disegno" }), graf, comandi, lettura),
     t.tastiera ? h("section", { class: "sez alla" }, h("h2", { text: "Alla tastiera" }), h("p", {}, ricco(t.tastiera))) : null,
@@ -314,7 +315,7 @@ function renderTavola(id){
     h("nav", { class: "nav2", "aria-label": "Altre tavole" },
       prec ? h("a", { class: "btn s grow", href: "#t-" + prec.id, text: "‹ Precedente" }) : h("span", { class: "btn s grow", "aria-disabled": "true", text: "‹ Precedente" }),
       succ ? h("a", { class: "btn s grow", href: "#t-" + succ.id, text: "Successiva ›" }) : h("span", { class: "btn s grow", "aria-disabled": "true", text: "Successiva ›" })));
-  document.title = t.titolo + " · Pattern";
+  document.title = t.titolo + " · Schemi";
   if (!Pattern.motori[t.motore]){
     // il motore non è arrivato (rete, cache a metà): la tavola resta, lo dice, e si può riprovare
     lettura.textContent = "Il disegno di questa tavola non si è caricato.";
@@ -329,7 +330,7 @@ function renderTavola(id){
 /* ---------- Avvio ---------- */
 function render(){
   if (!S.dati){
-    monta(tabsHTML(), h("header", { class: "testa" }, h("h1", { text: "Pattern" })),
+    monta(tabsHTML(), h("header", { class: "testa" }, h("h1", { text: "Schemi" })),
       S.errore ? h("div", { class: "vuoto" }, h("p", { text: "Le tavole non si sono caricate: serve la rete almeno la prima volta." }), h("button", { class: "btn s", type: "button", text: "Riprova", onclick: carica })) : h("p", { class: "muted", text: "Apro le tavole…" }));
     return;
   }

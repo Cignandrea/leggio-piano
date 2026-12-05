@@ -118,6 +118,42 @@ p{margin:0}
 .diary li:last-child{border-bottom:0}
 .diary .d{font-weight:600}
 .empty{color:var(--ink-2);font-size:var(--t-s)}
+/* 2.7: gerarchia. Una cosa grande per schermata (la lezione, la sezione), il resto piccolo o chiuso. */
+.lead{color:var(--ink-2);font-size:var(--t-m);line-height:1.45;max-width:56ch}
+.hero{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:var(--r-3);background:var(--surface);border:1px solid var(--rule)}
+.hero h1{font-size:34px}
+.hero-n{font-size:var(--t-m);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hero-n b{color:var(--ink)}
+.goals{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:12px;border-top:1px solid var(--rule)}
+.goals ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.goals li{font-weight:600;padding-left:22px;position:relative}
+.goals li::before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:10px;border-radius:3px;border:2px solid var(--ink-2)}
+.goals li.ok::before{background:var(--ok);border-color:var(--ok)}
+details > summary{cursor:pointer;list-style:none;font-weight:600;font-size:var(--t-s);color:var(--ink-2);min-height:36px;display:flex;align-items:center;gap:8px}
+details > summary::-webkit-details-marker{display:none}
+details > summary::before{content:"›";display:inline-block;width:1em;text-align:center;transition:transform .15s;font-size:18px;line-height:1}
+details[open] > summary::before{transform:rotate(90deg)}
+.fonte p{font-size:var(--t-s);color:var(--ink-2);padding:0 0 4px 24px}
+.intro{border-radius:var(--r-2);background:var(--wash);padding:4px 14px}
+.intro[open]{padding-bottom:14px}
+.intro summary{color:var(--ink)}
+.intro dl{margin:4px 0 0;display:flex;flex-direction:column;gap:10px}
+.intro dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:var(--t-s);line-height:1.4}
+.intro dt{font-weight:700}
+.intro dd{margin:0;color:var(--ink-2)}
+.brow .bt .meta{display:block;color:var(--ink-2);font-size:var(--t-xs);font-weight:500;margin-top:2px;letter-spacing:.01em}
+.brow.lib{grid-template-columns:minmax(0,1fr) auto}
+.brow .chev{color:var(--ink-2);font-size:22px;line-height:1;padding-left:4px}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ok);background:var(--ok-wash);border-radius:999px;padding:1px 8px;margin-left:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);text-decoration:none;font-size:var(--t-s);font-weight:600}
+.chip span{color:var(--ink-2);font-weight:500}
+.area{scroll-margin-top:16px;padding-top:6px}
+.area-info{display:flex;flex-direction:column;gap:2px;font-size:var(--t-s);color:var(--ink-2);line-height:1.4}
+.area-info b{color:var(--ink);font-weight:600}
+.scopo{color:var(--ink-2);font-size:var(--t-m);line-height:1.4}
+.opz summary{color:var(--ink)}
+.opz > .stack{padding:6px 0 4px}
 .settings{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid var(--rule)}
 
 /* Blocco */
@@ -341,7 +377,7 @@ let PLAN = DEFAULT_PLAN;
 /* Due case possibili: come artifact su claude.ai (piano e diario nel database) o come app installata
    (GitHub Pages: piano da piano.json, diario sul telefono, «Copia per Claude» per portarlo in chat). */
 const ON_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
-const APP_VERSION = "2.6.0";
+const APP_VERSION = "2.7.0";
 const LS_PLAN = "leggio-piano-cache", LS_DIARY = "leggio-diario", LS_COPIED = "leggio-copiato-fino";
 const vociPlan = d => d ? (d.schema >= 3 ? d.sessione : d.blocchi) : null;
 const validPlan = d => { const v = vociPlan(d); return !!(d && d.schema >= 2 && Array.isArray(v) && v.length); };
@@ -355,7 +391,7 @@ function resolvePlan(d){
   const out = [], mancanti = [];
   (vociPlan(d) || []).forEach(it => {
     if (typeof it === "string"){ const e = libById(it); if (e) out.push(clone(e)); else mancanti.push(it); }
-    else if (it && it.da){ const e = libById(it.da); if (e){ const b = Object.assign(clone(e), clone(it)); delete b.da; out.push(b); } else mancanti.push(it.da); }
+    else if (it && it.da){ const e = libById(it.da); if (e){ const b = Object.assign(clone(e), clone(it)); delete b.da; if (it.titolo && !it.scopo) delete b.scopo; out.push(b); } else mancanti.push(it.da); }
     else if (it && it.id) out.push(clone(it));
   });
   const r = Object.assign({}, clone(d), {blocchi: out}); delete r.sessione;
@@ -821,14 +857,14 @@ function blockEnded(){
 function updCounter(){
   const b = curBlock(); if (!b || S.view !== "blocco") return;
   const F = fasiOf(b), i = phaseNow(b), c = $("#count"), l = $("#cntl");
-  if (isQuiz(b)){ const q = qz(b.id), n = R.ended ? 7 : q.done.length; if (c) c.innerHTML = `${n}<small>/7</small>`; if (l) l.textContent = "gradi giusti in questo giro"; }
-  else { const N = targetOf(b, F[i]), n = Math.min(countOf(b, i), N); if (c) c.innerHTML = `${n}<small>/${N}</small>`; if (l) l.textContent = isGiro(b) ? "giri del brano" : "giri fatti"; }
+  if (isQuiz(b)){ const q = qz(b.id), n = R.ended ? 7 : q.done.length; if (c) c.innerHTML = `${n}<small>/7</small>`; if (l) l.textContent = "gradi giusti su 7"; }
+  else { const N = targetOf(b, F[i]), n = Math.min(countOf(b, i), N); if (c) c.innerHTML = `${n}<small>/${N}</small>`; if (l) l.textContent = "volte"; }
   F.forEach((f, j) => { const el = document.querySelector(`[data-fill="${j}"]`); if (!el) return;
     const p = isQuiz(b) && !R.ended ? qz(b.id).done.length / 7 : Math.min(1, countOf(b, j) / targetOf(b, f)); el.style.width = (p * 100).toFixed(0) + "%"; });
   const u = $("#undo"); if (u) u.hidden = !repsOf(b).some(x => x > 0);
   const rest = $("#rest"); if (rest) rest.textContent = playedText();
 }
-function playedText(){ const s = Object.values(S.played || {}).reduce((a, x) => a + (+x || 0), 0); return s >= 60 ? `${Math.round(s / 60)}' al piano oggi` : "si comincia"; }
+function playedText(){ const s = Object.values(S.played || {}).reduce((a, x) => a + (+x || 0), 0); return s >= 60 ? `${Math.round(s / 60)}' al piano oggi` : ""; }
 
 /* ---------- Navigazione ---------- */
 function go(view, i){
@@ -861,22 +897,44 @@ const firstTodo = () => { const i = blocks().findIndex(b => !S.done[b.id]); retu
 function render(){ if (S.view === "blocco" && curBlock()) renderBlock(); else if (S.view === "fine") renderFine(); else if (S.view === "esercizi") renderEsercizi(); else renderOggi(); }
 const QLINK = ON_CLAUDE ? QUADERNO : "quaderno.html";
 function tabsHTML(cur){
-  return `<nav class="tabs" aria-label="Sezioni dell'app"><button data-act="tab" data-v="oggi"${cur === "oggi" ? ' aria-current="page"' : ""}>Oggi</button><button data-act="tab" data-v="esercizi"${cur === "esercizi" ? ' aria-current="page"' : ""}>Esercizi</button><a href="${QLINK}"${ON_CLAUDE ? ' target="_blank" rel="noopener"' : ""}>Quaderno</a>${ON_CLAUDE ? "" : '<a href="pattern.html">Pattern</a>'}</nav>`;
+  return `<nav class="tabs" aria-label="Sezioni dell'app"><button data-act="tab" data-v="oggi"${cur === "oggi" ? ' aria-current="page"' : ""}>Oggi</button><button data-act="tab" data-v="esercizi"${cur === "esercizi" ? ' aria-current="page"' : ""}>Esercizi</button><a href="${QLINK}"${ON_CLAUDE ? ' target="_blank" rel="noopener"' : ""}>Quaderno</a>${ON_CLAUDE ? "" : '<a href="pattern.html">Schemi</a>'}</nav>`;
+}
+const SEZIONI = [
+  ["Oggi", "la sessione preparata dopo l'ultima lezione: si segue dall'alto, un blocco alla volta."],
+  ["Esercizi", "tutti gli esercizi assegnati finora, per argomento: si ripetono quando servono."],
+  ["Quaderno", "il manuale delle lezioni: ogni argomento spiegato e verificato."],
+  ["Schemi", "scale, accordi e giri disegnati sulla tastiera, da toccare e ascoltare."]];
+const LS_INTRO = "leggio-intro-chiusa";
+function introHTML(){
+  let chiusa = false; try { chiusa = localStorage.getItem(LS_INTRO) === "1"; } catch(e){}
+  return `<details class="intro" id="intro"${chiusa ? "" : " open"}><summary>Come funziona il Leggio</summary>
+    <dl>${SEZIONI.map(([n, t]) => `<div><dt>${n}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl></details>`;
+}
+/* Una riga breve per la lista: le fasi se stanno in una riga, altrimenti quante sono. */
+function fasiBrevi(b){
+  const F = fasiOf(b); if (F.length <= 1) return "";
+  const t = F.map(f => `${f.nome} ${targetOf(b, f)}×`).join(" · ");
+  return t.length <= 44 ? t : `${F.length} passaggi`;
 }
 function renderEsercizi(){
-  const L = LIB && Array.isArray(LIB.esercizi) ? LIB.esercizi : [], aree = LIB && Array.isArray(LIB.aree) ? LIB.aree : [];
-  const oggi = new Set(PLAN.blocchi.map(b => b.id));
+  const L = LIB && Array.isArray(LIB.esercizi) ? LIB.esercizi : [], aree = LIB && Array.isArray(LIB.aree) ? LIB.aree : [], info = (LIB && LIB.aree_info) || {};
+  const oggi = new Set(PLAN.blocchi.map(b => b.id)), slug = a => "area-" + a.toLowerCase().replace(/[^a-z]+/g, "-");
+  const lez = L.map(e => +e.lezione).filter(Boolean), da = Math.min(...lez), a_ = Math.max(...lez);
+  const chips = aree.filter(a => L.some(e => e.area === a)).map(a => `<a class="chip" href="#${slug(a)}">${esc((info[a] && info[a].breve) || a)} <span>${L.filter(e => e.area === a).length}</span></a>`).join("");
   const sez = aree.map(a => {
     const es = L.filter(e => e.area === a); if (!es.length) return "";
-    return `<section class="stack" aria-label="${esc(a)}"><h2>${esc(a)}</h2><ol class="blocks">${es.map(e => `<li><button class="brow" data-act="lib" data-id="${esc(e.id)}">
-      <span class="n" aria-hidden="true">▶</span>
-      <span class="bt"><b>${esc(e.titolo)}</b><small>${esc(e.rif || "")}${oggi.has(e.id) ? " · anche nella sessione di oggi" : ""}</small></span>
-      <span class="bm">≈${estMin(e)}'</span></button></li>`).join("")}</ol></section>`;
+    const I = info[a] || {};
+    return `<section class="stack area" id="${slug(a)}" aria-label="${esc(a)}"><h2>${esc(a)}</h2>
+      ${I.serve ? `<p class="area-info"><span><b>Serve a</b> ${esc(I.serve)}</span>${I.quando ? `<span><b>Quando</b> ${esc(I.quando)}</span>` : ""}</p>` : ""}
+      <ol class="blocks">${es.map(e => `<li><button class="brow lib" data-act="lib" data-id="${esc(e.id)}">
+      <span class="bt"><b>${esc(e.titolo)}</b>${e.scopo ? `<small>${esc(e.scopo)}</small>` : ""}<span class="meta">${e.lezione ? `Lezione ${esc(e.lezione)}` : esc(e.rif || "")} · ≈${estMin(e)}'${oggi.has(e.id) ? ` <span class="badge">anche in Oggi</span>` : ""}</span></span>
+      <span class="chev" aria-hidden="true">›</span></button></li>`).join("")}</ol></section>`;
   }).join("");
   $("#view").className = "app";
   $("#view").innerHTML = `${tabsHTML("esercizi")}
-    <header class="home-h"><div><p class="eyebrow">${L.length ? L.length + " esercizi, dalla lezione 2 a oggi" : "Libreria"}</p><h1>Esercizi</h1></div></header>
-    <p class="muted">Ogni esercizio creato resta qui. Toccalo per ripeterlo da solo, con i giri completi: la sessione di oggi non cambia.</p>
+    <header class="home-h"><div><p class="eyebrow">${L.length ? `${L.length} esercizi${lez.length ? ` · lezioni ${da}–${a_}` : ""}` : "Libreria"}</p><h1>Esercizi</h1>
+      <p class="lead">Tutti gli esercizi assegnati finora, per argomento. Oggi ne propone alcuni; qui si ripete quello che serve, senza toccare la sessione.</p></div></header>
+    ${chips ? `<nav class="chips" aria-label="Argomenti">${chips}</nav>` : ""}
     ${sez || `<p class="empty">${ON_CLAUDE ? "La libreria si vede nell'app installata." : "La libreria arriva con la rete: riapri l'app tra poco."}</p>`}`;
   $("#barin").innerHTML = `<button class="btn ebony grow" data-act="tab" data-v="oggi">Vai alla sessione di oggi</button>`;
 }
@@ -907,26 +965,33 @@ function diaryList(n){
 }
 function renderOggi(){
   const bs = blocks(), tot = bs.reduce((a, b) => a + estMin(b), 0), nd = bs.filter(b => S.done[b.id]).length, nx = firstTodo(), wk = weekDots();
+  const V = PLAN.valuta || [];
   $("#view").className = "app";
   $("#view").innerHTML = `
     ${tabsHTML("oggi")}
-    <header class="home-h">
-      <div><p class="eyebrow">${esc(PLAN.lezione || "")} · ${esc(PLAN.quando || "")}</p><h1>Leggio del piano</h1></div>
+    <header class="hero">
+      <p class="eyebrow">Leggio del piano${PLAN.quando ? " · " + esc(PLAN.quando) : ""}</p>
+      <h1>${esc(PLAN.lezione || "Sessione di oggi")}</h1>
+      <p class="hero-n"><b>≈ ${tot}'</b> · ${bs.length} blocchi · <span>${nd} di ${bs.length} fatti</span></p>
+      ${V.length ? `<div class="goals"><span class="eyebrow">Da portare a lezione</span><ul>${V.map(v => `<li${S.val[v.id] === "bene" ? ' class="ok"' : ""}>${esc(v.nome)}</li>`).join("")}</ul></div>` : ""}
+      ${PLAN.fonte ? `<details class="fonte"><summary>Da quale lezione viene</summary><p>${esc(PLAN.fonte)}</p></details>` : ""}
     </header>
+    ${introHTML()}
+    <section class="stack" aria-label="Sessione di oggi">
+      <div class="row between"><h2>La sessione</h2><span class="muted">un blocco alla volta, dall'alto</span></div>
+      <ol class="blocks">${bs.map((b, i) => { const fb = fasiBrevi(b); return `<li><button class="brow${S.done[b.id] ? " done" : ""}${i === nx && !S.done[b.id] ? " next" : ""}" data-act="open" data-i="${i}">
+        <span class="n" aria-hidden="true">${S.done[b.id] ? "✓" : i + 1}</span>
+        <span class="bt"><b>${esc(b.titolo)}</b><small>${esc(b.scopo || fb || b.rif || "")}</small></span>
+        <span class="bm">≈${estMin(b)}'</span></button></li>`; }).join("")}</ol>
+    </section>
     <section class="week" aria-label="Costanza della settimana">
       <div class="row between"><h2>Questa settimana</h2><span class="muted">${wk.count === 1 ? "1 giorno al piano" : wk.count + " giorni al piano"}</span></div>
       <ol class="days">${wk.html}</ol>
     </section>
-    <section class="stack" aria-label="Sessione di oggi">
-      <div class="row between"><h2>Sessione di oggi</h2><span class="muted">≈ ${tot}' · ${nd} di ${bs.length} fatti</span></div>
-      <p class="muted">${esc(PLAN.fonte || "")}</p>
-      <ol class="blocks">${bs.map((b, i) => `<li><button class="brow${S.done[b.id] ? " done" : ""}${i === nx && !S.done[b.id] ? " next" : ""}" data-act="open" data-i="${i}">
-        <span class="n" aria-hidden="true">${S.done[b.id] ? "✓" : i + 1}</span>
-        <span class="bt"><b>${esc(b.titolo)}</b><small>${fasiOf(b).length > 1 ? fasiOf(b).map(f => `${esc(f.nome)} ${targetOf(b, f)}×`).join(" · ") : esc(b.rif || "")}</small></span>
-        <span class="bm">≈${estMin(b)}'</span></button></li>`).join("")}</ol>
-    </section>
     <section class="stack" aria-label="Ultime sessioni"><h2>Ultime sessioni</h2><div id="diario">${diaryList(3)}</div></section>
     <section class="settings" aria-label="Impostazioni">
+      <details class="opz"><summary>Suono e comandi</summary>
+      <div class="stack">
       <div class="row between"><span class="eyebrow">Suono</span><span id="sstat" class="stat">Suono spento: tocca Prova</span></div>
       <div class="row">
         <button class="tog" data-act="snd" data-k="note" aria-pressed="${!!S.snd.note}">Note guida</button>
@@ -934,11 +999,13 @@ function renderOggi(){
         <button class="btn s" data-act="prova">Prova</button>
       </div>
       <p class="stat">Da computer: la barra spaziatrice avvia e ferma, le frecce cambiano blocco.</p>
+      <div><button class="link" data-act="reset" id="reset">Azzera la sessione di oggi</button></div>
+      </div></details>
       ${PLAN_ERR ? `<p class="stat">La sessione nuova non si è caricata: resta quella di prima. <button class="link" data-act="riprova">Riprova</button></p>` : ""}
       <p class="stat">App ${APP_VERSION} · piano ${esc(PLAN.versione || "di riserva")}</p>
-      <div><button class="link" data-act="reset" id="reset">Azzera la sessione di oggi</button></div>
     </section>`;
   if (AC) setSound(AC.state === "running" ? "on" : "off");
+  const it = $("#intro"); if (it) it.addEventListener("toggle", () => { try { localStorage.setItem(LS_INTRO, it.open ? "0" : "1"); } catch(e){} });
   const allDone = nd === bs.length;
   $("#barin").innerHTML = allDone
     ? `<button class="btn ebony grow" data-act="fine">Com'è andata? Salva la sessione</button>`
@@ -951,10 +1018,10 @@ function renderBlock(){
   $("#view").className = "app blk";
   $("#view").innerHTML = `
     <div class="topline"><button class="back" data-act="${LIB_SEL ? "libclose" : "home"}">‹ ${LIB_SEL ? "Esercizi" : "Oggi"}</button><span class="pos">${LIB_SEL ? "Esercizio libero" : `Blocco ${S.cur + 1} di ${n}`}</span><span id="rest">${playedText()}</span></div>
-    <div class="bhead"><p class="eyebrow">${esc(b.rif || "")}</p><h1>${esc(b.titolo)}</h1></div>
+    <div class="bhead"><p class="eyebrow">${esc(b.rif || "")}</p><h1>${esc(b.titolo)}</h1>${b.scopo ? `<p class="scopo">${esc(b.scopo)}</p>` : ""}</div>
     <div class="phases${isScale(b) ? " righe" : ""}" id="phases" role="group" aria-label="Fasi del blocco"></div>
     ${hasBeat(b) || isQuiz(b) ? `<div class="clock"><div class="cnt"><span class="time" id="count" aria-live="polite"></span><span class="cntl" id="cntl"></span></div><span class="now" id="now"></span></div>` : ""}
-    ${hasBeat(b) ? `<button class="link undo" data-act="undo" id="undo" hidden>✗ L'ultimo giro non conta</button>` : ""}
+    ${hasBeat(b) ? `<button class="link undo" data-act="undo" id="undo" hidden>✗ L'ultima volta non conta</button>` : ""}
     ${R.ended ? `<div class="banner" role="status">✓ Fatto. ${LIB_SEL ? "Puoi ripeterlo con «Ancora» o tornare agli esercizi." : S.cur + 1 < n ? `Prossimo: ${esc(blocks()[S.cur + 1].titolo)}` : "Era l'ultimo blocco."}</div>` : ""}
     <section class="stage" id="stage" aria-label="Esercizio"></section>
     ${b.fila ? `<div class="fila" id="fila"></div>` : ""}
@@ -966,7 +1033,7 @@ function renderBlock(){
 function renderPhases(){
   const b = curBlock(), el = $("#phases"); if (!b || !el) return;
   const F = fasiOf(b), i = phaseNow(b);
-  el.innerHTML = F.map((f, j) => { const N = targetOf(b, f); return `<button class="ph${j === i ? " cur" : ""}" style="flex:1" data-act="phase" data-i="${j}" aria-label="Fase ${esc(f.nome || j + 1)}, ${N} giri"${j === i ? ' aria-current="step"' : ""}><span class="trk"><span class="fill" data-fill="${j}"></span></span><span class="pl">${esc(f.nome || "")}${N > 1 ? " " + N + "×" : ""}</span></button>`; }).join("");
+  el.innerHTML = F.map((f, j) => { const N = targetOf(b, f); return `<button class="ph${j === i ? " cur" : ""}" style="flex:1" data-act="phase" data-i="${j}" aria-label="Fase ${esc(f.nome || j + 1)}, ${N} volte"${j === i ? ' aria-current="step"' : ""}><span class="trk"><span class="fill" data-fill="${j}"></span></span><span class="pl">${esc(f.nome || "")}${N > 1 ? " " + N + "×" : ""}</span></button>`; }).join("");
   const now = $("#now");
   if (now){
     if (F.length > 1) now.innerHTML = `<b>${esc(F[i].nome || "")}</b><small>${i + 1 < F.length ? "poi: " + esc(F[i + 1].nome || "") : "ultima fase"}</small>`;
@@ -1058,9 +1125,9 @@ function renderKb(){
     if (R.step < 0) txt = `Parti con: ${what(G.steps[0])}`;
     else if (F.spec.scala && R.step === F.spec.volta){ on = true; txt = "Giro di boa: si torna indietro con le stesse dita, al contrario"; }
     else if (lastStep && (NG === 1 || wrap)){ on = true;
-      txt = !lastRep ? `Ultima nota del giro: poi riporti ${mani} all'inizio, ${what(F.groups[0].steps[0])}`
+      txt = !lastRep ? `Ultima nota: poi riporti ${mani} all'inizio, ${what(F.groups[0].steps[0])}`
         : pi + 1 < FS.length ? `Ultima nota: poi tocca a «${FS[pi + 1].nome}»` : "Ultima nota: poi il blocco è finito"; }
-    else if (wrap) txt = `Ultimo gruppo: all'ottava il giro ${done + 1} di ${N} finisce`;
+    else if (wrap) txt = `Ultimo gruppo: all'ottava finisce la volta ${done + 1} di ${N}`;
     else if (NG === 1) txt = `Giro ${done + 1} di ${N}`;
     else if (shift){ txt = `Sposta ${mani} ora, un tasto ${up ? "più su" : "più giù"}: ${what(NX.steps[0])}`; on = true; }
     else txt = `A fine gruppo, un tasto ${up ? "più su" : "più giù"}: ${what(NX.steps[0])}`;
@@ -1071,7 +1138,7 @@ function renderKb(){
   if (sq){
     const lab = ns => esc(ns.map(n => n.nome || nomeDi(n.m)).filter((x, i, a) => a.indexOf(x) === i).join("+"));
     sq.innerHTML = G.steps.map((ns, i) => `<span class="sq${i === R.step ? " cur" : ""}"><b>${lab(ns)}</b><i>${fingersTxt(ns)}</i></span>`).join("")
-      + (NG > 1 ? (wrap ? `<span class="sq nxg${lastStep ? " on" : ""}"><b>fine</b><i>giro</i></span>` : `<span class="sq nxg${lastStep ? " on" : ""}" title="Inizio del gruppo dopo"><b>→ ${lab(NX.steps[0])}</b><i>${fingersTxt(NX.steps[0])}</i></span>`) : "");
+      + (NG > 1 ? (wrap ? `<span class="sq nxg${lastStep ? " on" : ""}"><b>fine</b><i>volta</i></span>` : `<span class="sq nxg${lastStep ? " on" : ""}" title="Inizio del gruppo dopo"><b>→ ${lab(NX.steps[0])}</b><i>${fingersTxt(NX.steps[0])}</i></span>`) : "");
   }
   const gl = $("#glbl"); if (gl) gl.textContent = `${gi + 1}/${NG}`;
 }
@@ -1125,7 +1192,7 @@ function gradiHTML(b){
   let h = `<div class="row between"><div class="seg" role="group" aria-label="Vista">${[["quiz","Quiz"],["tab","Tabella"]].map(([k, l]) => `<button data-act="gview" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div></div>`;
   if (v === "quiz" && R.ended){
     const e = S.qerr[b.id] || [], errs = e.map((x, i) => x ? `${ROM[i]} ×${x}` : "").filter(Boolean);
-    h += `<div class="q"><p class="qans"><b>Giro completato</b>: tutti e 7 i gradi.</p><p class="muted">${errs.length ? "Sbagliati oggi: " + esc(errs.join(" · ")) : "Nessun errore oggi."}</p><button class="btn ebony" data-act="ancora">↺ Un altro giro</button></div>`;
+    h += `<div class="q"><p class="qans"><b>Fatto</b>: tutti e 7 i gradi.</p><p class="muted">${errs.length ? "Sbagliati oggi: " + esc(errs.join(" · ")) : "Nessun errore oggi."}</p><button class="btn ebony" data-act="ancora">↺ Un altro giro</button></div>`;
   } else if (v === "quiz"){
     const i = q.queue[0], tri = triade(ton, i);
     h += `<div class="q"><div><div class="roman">${ROM[i]}</div><p class="muted">${ORD[i]} grado di ${esc(tonNome(ton))}</p></div>`;
