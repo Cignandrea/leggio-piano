@@ -241,6 +241,7 @@ try:
             ult = max(l["numero"] for l in QUADERNO["lezioni"]); nult = len([l for l in QUADERNO["lezioni"] if l["numero"] == ult][0]["sezioni"])
             pg.locator("#st-cosa").select_option("cap-" + str(ult)); pg.wait_for_timeout(1200)
             check(pg.locator(".st-cover").count() == 0 and pg.locator(".st-blocco").count() == 1 and pg.locator("main section.sezione").count() == nult, f"stampa: il capitolo {ult} da solo ({nult} paragrafi)")
+            pg.locator("#st-cosa").select_option("cap-6"); pg.wait_for_timeout(1200)  # la griglia con la battuta divisa è nel capitolo 6, che non è più l'ultimo
             meta = pg.evaluate("[...document.querySelectorAll('#s-6-5 .g-b.due')].map(c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.g-acc b')].map(x => { const q = x.getBoundingClientRect(); return Math.round((q.left + q.width / 2 - r.left) / r.width * 100); }); })")
             check(bool(meta) and all(len(m) == 2 and abs(m[0] - 25) <= 3 and abs(m[1] - 75) <= 3 for m in meta), f"griglia: nella battuta divisa ogni accordo sta al centro della sua metà {meta}")
             pg.locator("#st-cosa").select_option("agg"); pg.wait_for_timeout(1000)

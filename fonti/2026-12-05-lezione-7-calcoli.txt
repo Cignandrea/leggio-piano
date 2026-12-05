@@ -1,0 +1,194 @@
+music21 10.5.2
+
+# 1. Trasporto da la maggiore a do maggiore
+intervallo la → do: Minor Third (3 semitoni)
+  A     la do♯ mi      grado I     →  do mi sol    grado I     radice do
+  F#m   fa♯ la do♯     grado vi    →  la do mi     grado vi    radice la
+  Bm    si re fa♯      grado ii    →  re fa la     grado ii    radice re
+  E     mi sol♯ si     grado V     →  sol si re    grado V     radice sol
+  D     re fa♯ la      grado IV    →  fa la do     grado IV    radice fa
+  C#m   do♯ mi sol♯    grado iii   →  mi sol si    grado iii   radice mi
+  E7    mi sol♯ si re  grado V7    →  sol si re fa grado V7    radice sol
+
+# 2. Triade, rivolti e nota più alta
+  fa maggiore, fondamentale    : fa la do   inversione 0 · in cima do (quinta)
+  fa maggiore, primo rivolto   : la do fa   inversione 1 · in cima fa (fondamentale)
+  fa maggiore, secondo rivolto : do fa la   inversione 2 · in cima la (terza)
+  do maggiore, fondamentale    : do mi sol  inversione 0 · in cima sol (quinta)
+  do maggiore, primo rivolto   : mi sol do  inversione 1 · in cima do (fondamentale)
+  do maggiore, secondo rivolto : sol do mi  inversione 2 · in cima mi (terza)
+  sol maggiore, fondamentale    : sol si re  inversione 0 · in cima re (quinta)
+  sol maggiore, primo rivolto   : si re sol  inversione 1 · in cima sol (fondamentale)
+  sol maggiore, secondo rivolto : re sol si  inversione 2 · in cima si (terza)
+
+# 3. Rivolti della triade di do lungo due ottave (dal do4 al sol6)
+   C4 E4 G4 · do mi sol · inversione 0
+   E4 G4 C5 · mi sol do · inversione 1
+   G4 C5 E5 · sol do mi · inversione 2
+   C5 E5 G5 · do mi sol · inversione 0
+   E5 G5 C6 · mi sol do · inversione 1
+   G5 C6 E6 · sol do mi · inversione 2
+   C6 E6 G6 · do mi sol · inversione 0
+  Triadi di tonica delle dodici tonalità maggiori:
+    do   maggiore: do mi sol    tasti neri: 0
+    sol  maggiore: sol si re    tasti neri: 0
+    re   maggiore: re fa♯ la    tasti neri: 1
+    la   maggiore: la do♯ mi    tasti neri: 1
+    mi   maggiore: mi sol♯ si   tasti neri: 1
+    si   maggiore: si re♯ fa♯   tasti neri: 2
+    fa   maggiore: fa la do     tasti neri: 0
+    si♭  maggiore: si♭ re fa    tasti neri: 1
+    mi♭  maggiore: mi♭ sol si♭  tasti neri: 2
+    la♭  maggiore: la♭ do mi♭   tasti neri: 2
+    re♭  maggiore: re♭ fa la♭   tasti neri: 2
+    sol♭ maggiore: sol♭ si♭ re♭ tasti neri: 3
+
+# 4. Rivolto più vicino: quanti semitoni si muove la mano
+  in la maggiore: la do♯ mi  →  F#m: la do♯ fa♯ (ferme 2, movimento 2)  →  Bm: si re fa♯ (ferme 1, movimento 3)  →  E: si mi sol♯ (ferme 1, movimento 4)  →  A: do♯ mi la (ferme 1, movimento 3)
+    totale per rivolti vicini: 12 semitoni
+    totale saltando tra posizioni fondamentali (stessa ottava): 60 semitoni
+  in do maggiore: do mi sol  →  Am: do mi la (ferme 2, movimento 2)  →  Dm: re fa la (ferme 1, movimento 3)  →  G: re sol si (ferme 1, movimento 4)  →  C: mi sol do (ferme 1, movimento 3)
+    totale per rivolti vicini: 12 semitoni
+    totale saltando tra posizioni fondamentali (stessa ottava): 84 semitoni
+
+# 5. Triade sopra un altro basso
+  A/F♯      basso fa♯  + la do♯ mi    → intervalli dal basso ['m3', 'P5', 'm7'] (composti ['m10', 'P12', 'm14']) · music21: F#-minor seventh chord · radice fa♯
+  C/A       basso la   + do mi sol    → intervalli dal basso ['m3', 'P5', 'm7'] (composti ['m10', 'P12', 'm14']) · music21: A-minor seventh chord · radice la
+  D/B       basso si   + re fa♯ la    → intervalli dal basso ['m3', 'P5', 'm7'] (composti ['m10', 'P12', 'm14']) · music21: B-minor seventh chord · radice si
+  F♯m/B     basso si   + do♯ fa♯ la   → intervalli dal basso ['M2', 'P5', 'm7'] (composti ['M9', 'P12', 'm14']) · music21: F#-perfect-fourth minor tetrachord · radice fa♯
+  si + re fa♯ la do♯: B-minor-ninth chord
+  mi + re sol♯ (settima senza quinta): E-incomplete dominant-seventh chord · intervalli dal mi: ['m7', 'M3']
+  mi + si re sol♯: E-dominant seventh chord
+  re fa♯ la do♯ mi: D-major-ninth chord · nona di re: mi
+  le quattro note sopra il re: F#-minor seventh chord · le tre più alte: A-major triad
+  relative: la maggiore ↔ fa♯ minore; do maggiore ↔ la minore; re maggiore ↔ si minore
+
+# 6. Slash chord
+  E/G♯   triade si mi sol♯   (radice mi) · basso sol♯ = terza maggiore · nota della triade: True · intervalli dal basso: ['m10', 'm13', 'P15']
+  C/E    triade sol do mi    (radice do) · basso mi   = terza maggiore · nota della triade: True · intervalli dal basso: ['m10', 'm13', 'P15']
+  G♯/B♯  triade re♯ sol♯ si♯ (radice sol♯) · basso si♯  = terza maggiore · nota della triade: True · intervalli dal basso: ['m10', 'm13', 'P15']
+  A/C♯   triade mi la do♯    (radice la) · basso do♯  = terza maggiore · nota della triade: True · intervalli dal basso: ['m10', 'm13', 'P15']
+  G/A    triade sol si re    (radice sol) · basso la   = nota estranea · nota della triade: False · intervalli dal basso: ['m7', 'M9', 'P11']
+  A/B    triade la do♯ mi    (radice la) · basso si   = nota estranea · nota della triade: False · intervalli dal basso: ['m7', 'M9', 'P11']
+  D/E    triade re fa♯ la    (radice re) · basso mi   = nota estranea · nota della triade: False · intervalli dal basso: ['m14', 'M16', 'P18']
+  F/G    triade fa la do     (radice fa) · basso sol  = nota estranea · nota della triade: False · intervalli dal basso: ['m7', 'M9', 'P11']
+  si♯ e do: stesso tasto? True · la terza di sol♯ maggiore è si♯
+  gradi in re maggiore: G = IV · la = 5 (V) · in mi maggiore: A = IV · si = 5
+
+# 7. Strofa: do♯m – do♯m/si – la♯m7♭5 – la6; ritornello sol♯m – la – la/do♯ – re♯m7♭5 → mi
+  scala di mi maggiore: mi fa♯ sol♯ la si do♯ re♯ · relativa minore: do♯ minore
+  C♯m           do♯ mi sol♯ do♯  · C#-minor triad                         · basso do♯  grado 6
+  C♯m/B         si mi sol♯ do♯   · C#-minor seventh chord                 · basso si   grado 5
+  A♯m7♭5        la♯ mi sol♯ do♯  · A#-half-diminished seventh chord       · basso la♯  grado — (fuori scala)
+  A6            la mi fa♯ do♯    · F#-minor seventh chord                 · basso la   grado 4
+  G♯7/B♯        si♯ re♯ fa♯ sol♯ · G#-dominant seventh chord              · basso si♯  grado — (fuori scala)
+  F♯m7 (A/F♯)   fa♯ la do♯ mi    · F#-minor seventh chord                 · basso fa♯  grado 2
+  G♯m           sol♯ si re♯ sol♯ · G#-minor triad                         · basso sol♯ grado 3
+  A             la la do♯ mi     · A-major triad                          · basso la   grado 4
+  A/C♯          do♯ la do♯ mi    · A-major triad                          · basso do♯  grado 6
+  D♯m7♭5        re♯ fa♯ la do♯   · D#-half-diminished seventh chord       · basso re♯  grado 7
+  E             mi sol♯ si mi    · E-major triad                          · basso mi   grado 1
+  la♯m7♭5 dal la♯: [('do♯', 'Minor Third'), ('mi', 'Diminished Fifth'), ('sol♯', 'Minor Seventh')]
+  le tre note sopra il la♯: C#-minor triad · do♯m6 = do♯ mi sol♯ la♯
+  la6: la do♯ mi fa♯ · fa♯m7: fa♯ la do♯ mi · stesse note: True
+  passi del basso nella strofa: [-2, -1, -1] semitoni
+  re♯m7♭5: re♯ fa♯ la do♯ · si9 (si re♯ fa♯ la do♯) senza il si: re♯ fa♯ la do♯ · grado di re♯ in mi: 7
+  terza maggiore sopra la♯: do𝄪 (enarmonico di re) · terza minore: do♯ · quinta giusta: mi♯ · quinta diminuita: mi · settima minore: sol♯
+
+# 8. Relativa maggiore e II–V–I
+  la minore → relativa: do maggiore · V7 di do: sol si re fa
+  II–V–I in la maggiore: si re fa♯ – mi sol♯ si re – la do♯ mi
+  II–V–I in re♭ maggiore: mi♭ sol♭ si♭ – la♭ do mi♭ sol♭ – re♭ fa la♭
+  II–V–I in sol maggiore: la do mi – re fa♯ la do – sol si re
+  I–VI–II–V in sol maggiore: sol – mim – lam – re
+  IV di la maggiore: re · re♭ sta Minor Second sopra do
+
+# 9. Giro I–VI–II–V–I in stati fondamentali, salto più breve a ogni cambio
+  la maggiore: passi delle fondamentali [3, 5, 5, 5] semitoni · tre note per accordo: 54 semitoni in tutto
+  do maggiore: passi delle fondamentali [3, 5, 5, 5] semitoni · tre note per accordo: 54 semitoni in tutto
+
+== Tasti neri nella triade di tonica, e quale nota dell'accordo sono ==
+C   C E G        neri: 0 []
+G   G B D        neri: 0 []
+F   F A C        neri: 0 []
+D   D F♯ A       neri: 1 ['terza']
+A   A C♯ E       neri: 1 ['terza']
+E   E G♯ B       neri: 1 ['terza']
+B-  B♭ D F       neri: 1 ['fondamentale']
+B   B D♯ F♯      neri: 2 ['terza', 'quinta']
+E-  E♭ G B♭      neri: 2 ['fondamentale', 'quinta']
+A-  A♭ C E♭      neri: 2 ['fondamentale', 'quinta']
+D-  D♭ F A♭      neri: 2 ['fondamentale', 'quinta']
+G-  G♭ B♭ D♭     neri: 3 ['fondamentale', 'terza', 'quinta']
+
+== Sigle con la nona ==
+Dadd9    D F♯ A E
+D9       D F♯ A C E
+Dmaj9    D F♯ A C♯ E
+Bm9      B D F♯ A C♯
+Bm7      B D F♯ A
+E7       E G♯ B D
+F#m7     F♯ A C♯ E
+Am7      A C E G
+A6       A C♯ E F♯
+C#m7     C♯ E G♯ B
+C#m6     C♯ E G♯ A♯
+A#m7b5   A♯ C♯ E G♯
+D#m7b5   D♯ F♯ A C♯
+B11      B D♯ F♯ A C♯ E
+Amaj7    A C♯ E G♯
+G#7      G♯ B♯ D♯ F♯
+G#m      G♯ B D♯
+B9       B D♯ F♯ A C♯
+Dmaj9 contiene la triade di la maggiore: True
+F#m7 contiene la triade di la maggiore: True
+Am7 contiene la triade di do maggiore: True
+Bm7 contiene la triade di re maggiore: True
+A#m7b5 e C#m6 stesse note: True
+A6 e F#m7 stesse note: True
+C#m sopra si = C#m7: True
+C#m sopra la# = A#m7b5: True
+C#m sopra la = Amaj7: True
+la maggiore sopra si dentro B11: True
+D#m7b5 = B9 senza fondamentale: True
+
+== Slash chord con basso estraneo: intervalli dal basso ==
+G/A: note G B D sopra A: ['m7', 'M2', 'P4']
+A/B: note A C♯ E sopra B: ['m7', 'M2', 'P4']
+D/E: note D F♯ A sopra E: ['m7', 'M2', 'P4']
+F/G: note F A C sopra G: ['m7', 'M2', 'P4']
+in D: G = grado 4, A = grado 5; sensibile C# presente: False
+in A: D = grado 4, E = grado 5; sensibile G# presente: False
+in E: A = grado 4, B = grado 5; sensibile D# presente: False
+in C: F = grado 4, G = grado 5; sensibile B presente: False
+
+== Mano quasi ferma: F#m -> Bm7 -> E7 (senza quinta) ==
+do♯ fa♯ la sopra fa♯: ['P5', 'P8', 'm3']
+re fa♯ la sopra si: ['m3', 'P5', 'm7']
+do♯ fa♯ la sopra si: ['M2', 'P5', 'm7']
+re sol♯ sopra mi: ['m7', 'M3']
+
+== Ritornello: bassi sol♯ la do♯ re♯ mi, passi in semitoni ==
+[1, 4, 2, 1]
+G# grado 3 di mi maggiore
+A grado 4 di mi maggiore
+C# grado 6 di mi maggiore
+D# grado 7 di mi maggiore
+B grado 5 di mi maggiore
+la♯ nella scala di mi maggiore: False
+relativa minore di mi maggiore: c# minor
+
+== Trasporto la -> do ==
+Minor Third 3 semitoni
+A    -> C
+F#m  -> Am
+Bm   -> Dm
+E    -> G
+E7   -> G7
+D    -> F
+C#m  -> Em
+
+== Posizioni della triade di do tra do4 e do6 ==
+['C4 E4 G4', 'E4 G4 C5', 'G4 C5 E5', 'C5 E5 G5', 'E5 G5 C6']
+sol♯ maggiore -> la maggiore, passi delle tre voci: [1, 1, 1]
+Amaj7 sopra si: la è il grado 4 e si il grado 5 di mi maggiore

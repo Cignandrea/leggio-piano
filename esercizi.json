@@ -1973,6 +1973,2993 @@
    "area": "Scale",
    "lezione": 6,
    "data": "2026-12-04"
+  },
+  {
+   "id": "rivolti-arpeggio",
+   "titolo": "I rivolti in arpeggio",
+   "scopo": "Passare da un rivolto all'altro senza cercare le note, in ogni tonalità.",
+   "rif": "Lezione 7 · §7.4",
+   "testo": "La triade di tonica e i suoi rivolti, una nota per volta, salendo per due ottave: stato fondamentale, primo rivolto, secondo rivolto, e di nuovo dall'ottava sopra. Tre note per posizione, poi la mano si sposta sulla posizione successiva. Una mano per volta, in tutte le tonalità maggiori: prima quelle senza tasti neri nella triade (do, sol, fa), poi quelle con un tasto nero, con due, e sol♭ che li ha tutti e tre.",
+   "occhio": "Prima di partire guarda la triade: quali tasti neri ha? Qui non valgono le dita delle scale: quando la posizione comincia da un tasto nero, il pollice va sul tasto nero.",
+   "avviso": "A lezione l'esercizio è stato suonato, non descritto nota per nota: questa è la catena delle posizioni su due ottave, con le dita dei rivolti del §1.1. Forma, dita e mani unite sono tra i punti da chiarire.",
+   "bpm": 60,
+   "varianti": [
+    {
+     "id": "C",
+     "nome": "do maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 84,
+          "nome": "do"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 48,
+          "nome": "do"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "G",
+     "nome": "sol maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 47,
+          "nome": "si"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 47,
+          "nome": "si"
+         },
+         {
+          "m": 43,
+          "nome": "sol"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "F",
+     "nome": "fa maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 89,
+          "nome": "fa"
+         },
+         {
+          "m": 84,
+          "nome": "do"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 84,
+          "nome": "do"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "D",
+     "nome": "re maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 86,
+          "nome": "re"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "A",
+     "nome": "la maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 73,
+          "nome": "do♯"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 73,
+          "nome": "do♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 73,
+          "nome": "do♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 49,
+          "nome": "do♯"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 49,
+          "nome": "do♯"
+         },
+         {
+          "m": 45,
+          "nome": "la"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "E",
+     "nome": "mi maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 88,
+          "nome": "mi"
+         },
+         {
+          "m": 83,
+          "nome": "si"
+         },
+         {
+          "m": 80,
+          "nome": "sol♯"
+         },
+         {
+          "m": 83,
+          "nome": "si"
+         },
+         {
+          "m": 80,
+          "nome": "sol♯"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 80,
+          "nome": "sol♯"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 56,
+          "nome": "sol♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 56,
+          "nome": "sol♯"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Bb",
+     "nome": "si♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 46,
+          "nome": "si♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "B",
+     "nome": "si maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 83,
+          "nome": "si"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 75,
+          "nome": "re♯"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 75,
+          "nome": "re♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 75,
+          "nome": "re♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 51,
+          "nome": "re♯"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 51,
+          "nome": "re♯"
+         },
+         {
+          "m": 47,
+          "nome": "si"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Eb",
+     "nome": "mi♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 87,
+          "nome": "mi♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Ab",
+     "nome": "la♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 80,
+          "nome": "la♭"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         },
+         {
+          "m": 48,
+          "nome": "do"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         },
+         {
+          "m": 48,
+          "nome": "do"
+         },
+         {
+          "m": 44,
+          "nome": "la♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Db",
+     "nome": "re♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 85,
+          "nome": "re♭"
+         },
+         {
+          "m": 80,
+          "nome": "la♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 80,
+          "nome": "la♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 49,
+          "nome": "re♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Gb",
+     "nome": "sol♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 90,
+          "nome": "sol♭"
+         },
+         {
+          "m": 85,
+          "nome": "re♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 85,
+          "nome": "re♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 54,
+          "nome": "sol♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "do · destra",
+     "mano": "r",
+     "variante": "C"
+    },
+    {
+     "rip": 1,
+     "nome": "do · sinistra",
+     "mano": "l",
+     "variante": "C"
+    },
+    {
+     "rip": 1,
+     "nome": "sol · destra",
+     "mano": "r",
+     "variante": "G"
+    },
+    {
+     "rip": 1,
+     "nome": "sol · sinistra",
+     "mano": "l",
+     "variante": "G"
+    },
+    {
+     "rip": 1,
+     "nome": "fa · destra",
+     "mano": "r",
+     "variante": "F"
+    },
+    {
+     "rip": 1,
+     "nome": "fa · sinistra",
+     "mano": "l",
+     "variante": "F"
+    },
+    {
+     "rip": 1,
+     "nome": "re · destra",
+     "mano": "r",
+     "variante": "D"
+    },
+    {
+     "rip": 1,
+     "nome": "re · sinistra",
+     "mano": "l",
+     "variante": "D"
+    },
+    {
+     "rip": 1,
+     "nome": "la · destra",
+     "mano": "r",
+     "variante": "A"
+    },
+    {
+     "rip": 1,
+     "nome": "la · sinistra",
+     "mano": "l",
+     "variante": "A"
+    },
+    {
+     "rip": 1,
+     "nome": "mi · destra",
+     "mano": "r",
+     "variante": "E"
+    },
+    {
+     "rip": 1,
+     "nome": "mi · sinistra",
+     "mano": "l",
+     "variante": "E"
+    },
+    {
+     "rip": 1,
+     "nome": "si♭ · destra",
+     "mano": "r",
+     "variante": "Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "si♭ · sinistra",
+     "mano": "l",
+     "variante": "Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "si · destra",
+     "mano": "r",
+     "variante": "B"
+    },
+    {
+     "rip": 1,
+     "nome": "si · sinistra",
+     "mano": "l",
+     "variante": "B"
+    },
+    {
+     "rip": 1,
+     "nome": "mi♭ · destra",
+     "mano": "r",
+     "variante": "Eb"
+    },
+    {
+     "rip": 1,
+     "nome": "mi♭ · sinistra",
+     "mano": "l",
+     "variante": "Eb"
+    },
+    {
+     "rip": 1,
+     "nome": "la♭ · destra",
+     "mano": "r",
+     "variante": "Ab"
+    },
+    {
+     "rip": 1,
+     "nome": "la♭ · sinistra",
+     "mano": "l",
+     "variante": "Ab"
+    },
+    {
+     "rip": 1,
+     "nome": "re♭ · destra",
+     "mano": "r",
+     "variante": "Db"
+    },
+    {
+     "rip": 1,
+     "nome": "re♭ · sinistra",
+     "mano": "l",
+     "variante": "Db"
+    },
+    {
+     "rip": 1,
+     "nome": "sol♭ · destra",
+     "mano": "r",
+     "variante": "Gb"
+    },
+    {
+     "rip": 1,
+     "nome": "sol♭ · sinistra",
+     "mano": "l",
+     "variante": "Gb"
+    }
+   ],
+   "area": "Teoria alla tastiera",
+   "lezione": 7,
+   "data": "2026-12-05"
+  },
+  {
+   "id": "rivolto-vicino",
+   "titolo": "Il rivolto più vicino: il giro in la",
+   "scopo": "Collegare gli accordi muovendo la mano il meno possibile.",
+   "rif": "Lezione 7 · §7.5",
+   "testo": "Il giro armonico in la maggiore, richiuso sul la: la, fa♯ minore, si minore, mi, la. Ogni accordo è nel rivolto più vicino a quello di prima: le note in comune restano ferme, le altre si spostano di un tasto o due. Un accordo per battuta, lentissimo. Quando la destra è sicura, aggiungi a sinistra la nota che dà il nome all'accordo: la, fa♯, si, mi, la.",
+   "occhio": "Prima di cambiare accordo chiediti: quali dita restano dove sono? Da la a fa♯ minore si muove un dito solo.",
+   "avviso": "I rivolti della figura sono calcolati (sono i più vicini), non dettati a lezione: a lezione sono stati suonati senza nominarli.",
+   "bpm": 50,
+   "figura": {
+    "seq": [
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      11,
+      10,
+      9
+     ],
+     [
+      8,
+      7,
+      6
+     ],
+     [
+      5,
+      4,
+      3
+     ],
+     [
+      2,
+      1,
+      0
+     ]
+    ],
+    "gruppi": 1,
+    "valori": [
+     4,
+     2
+    ],
+    "mani": {
+     "r": {
+      "note": [
+       {
+        "m": 69,
+        "nome": "la"
+       },
+       {
+        "m": 64,
+        "nome": "mi"
+       },
+       {
+        "m": 61,
+        "nome": "do♯"
+       },
+       {
+        "m": 68,
+        "nome": "sol♯"
+       },
+       {
+        "m": 64,
+        "nome": "mi"
+       },
+       {
+        "m": 59,
+        "nome": "si"
+       },
+       {
+        "m": 66,
+        "nome": "fa♯"
+       },
+       {
+        "m": 62,
+        "nome": "re"
+       },
+       {
+        "m": 59,
+        "nome": "si"
+       },
+       {
+        "m": 66,
+        "nome": "fa♯"
+       },
+       {
+        "m": 61,
+        "nome": "do♯"
+       },
+       {
+        "m": 57,
+        "nome": "la"
+       },
+       {
+        "m": 64,
+        "nome": "mi"
+       },
+       {
+        "m": 61,
+        "nome": "do♯"
+       },
+       {
+        "m": 57,
+        "nome": "la"
+       }
+      ],
+      "dita": [
+       5,
+       2,
+       1,
+       5,
+       3,
+       1,
+       5,
+       3,
+       1,
+       5,
+       2,
+       1,
+       5,
+       3,
+       1
+      ],
+      "incerto": "rivolti calcolati, dita del §1.1"
+     }
+    }
+   },
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra",
+     "mano": "r"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 7,
+   "data": "2026-12-05"
   }
  ]
 }
