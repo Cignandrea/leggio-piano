@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}[hidden]{display:none!important}</style>
+<style id="st-pagine"></style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap">
@@ -272,8 +273,9 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
 .st-cover{display:grid;gap:.6rem;align-content:center;min-height:16rem;border:1px solid var(--rule);background:var(--sheet);padding:2rem 1.4rem;text-align:center}
 .st-cover h1{margin:0;font-size:2.4rem;line-height:1.1;font-weight:700}
 .st-cover .st-sub{font-style:italic;font-size:var(--s1);color:var(--red)}
-.st-cover .st-dati{font:500 .95rem/1.4 var(--font-ui);color:var(--ink-2)}
-.st-cover .st-piede{font:400 .875rem/1.4 var(--font-ui);color:var(--ink-2);margin-top:1.2rem}
+.st-scelta{display:grid;gap:.35rem;font-family:var(--font-ui)}
+.st-scelta select{font:500 1rem/1.2 var(--font-ui);padding:.65rem .8rem;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);width:100%}
+.st-agg{font:500 var(--s-1)/1.3 var(--font-ui);color:var(--ink-2)}
 .st-somm ol{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
 .st-somm li.p{display:grid;gap:.2rem}
 .st-somm .pt{font-weight:700;font-size:1.1rem}
@@ -299,15 +301,16 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
 /* Il diario della lezione (compiti, punti da chiarire, note, provenienza) sta chiuso in fondo al capitolo */
 details.diario{border-top:1px solid var(--rule);padding-top:.4rem}
 details.diario > .box{margin-top:.5rem}
-@page{size:A4;margin:18mm 17mm 20mm;@bottom-center{content:counter(page);font-family:Inter,sans-serif;font-size:9pt;color:#555}}
-@page :first{@bottom-center{content:none}}
+/* A4. A piè di pagina il nome del foglio («Capitolo 3 · …», «Sommario · aggiornato al …»), scritto da viewStampa in #st-pagine:
+   ogni capitolo si stampa e si aggiunge da solo, quindi niente numeri di pagina globali */
+@page{size:A4;margin:18mm 17mm 20mm}
 @media print{
   :root{--paper:#fff!important;--sheet:#fff!important;--ink:#111!important;--ink-2:#444!important;--rule:#bbb!important;--red:#A01F14!important;--red-soft:#F4DCD8!important;--blue:#1F4285!important;--blue-soft:#DCE5F4!important;--grid:rgba(0,0,0,.07)!important;--ok:#22704C!important;--key-w:#fff!important;--key-b:#111!important;color-scheme:light}
   body{background:#fff;font-size:11pt;line-height:1.5}
   .in-stampa{--red:#1a1a1a!important;--blue:#1a1a1a!important}
   figure svg.kb{max-height:46mm}
   body::before{display:none}
-  header.top,.barra,.toast,.st-bar,.st-nota,.pager,details.verifiche,details.diario,.dove,details.piega>summary::before{display:none!important}
+  header.top,.barra,.toast,.st-bar,.st-nota,.st-scelta,.pager,details.verifiche,details.diario,.dove,details.piega>summary::before{display:none!important}
   .wrap{max-width:none;padding:0}
   /* sulla carta tutto a blocchi: i salti di pagina funzionano meglio che dentro una griglia */
   main,.st-blocco,.sezione,.md,.chapter-head,.cornice,.riassunto,.oltre,.esempio,.blocco,.st-somm ol,.md ul,.md ol,.indice{display:block}
@@ -361,7 +364,7 @@ details.diario > .box{margin-top:.5rem}
 (() => {
   "use strict";
   const S = {
-    view: "sommario", lezioni: [], argomenti: [], domande: [], stato: null, percorso: null, manuale: null, ordine: "lezioni", ordineStampa: "argomenti",
+    view: "sommario", lezioni: [], argomenti: [], domande: [], stato: null, percorso: null, manuale: null, ordine: "lezioni", stampaCosa: "tutto",
     loaded: { lezioni: false, argomenti: false, domande: false },
     db: null, dbState: "loading", canWrite: null, error: null, pending: new Set(), pendingScroll: null
   };
@@ -458,8 +461,8 @@ details.diario > .box{margin-top:.5rem}
   const parti = () => arr(S.manuale && S.manuale.parti).map((p, i) => ({ n: i + 1, titolo: str(p.titolo), intro: str(p.intro), sez: arr(p.sezioni).map(secByNum).filter(Boolean) }))
     .filter(p => p.sez.length);
   const haManuale = () => parti().length > 0;
-  // La stampa ha un ordine suo (di norma per argomento, come un manuale): non cambia quello in cui si legge
-  const perArgomento = () => (S.view === "stampa" ? S.ordineStampa : S.ordine) === "argomenti" && haManuale();
+  // La stampa segue sempre i capitoli: i numeri (§3.2, figura 3.1) sono quelli della carta e un capitolo nuovo si aggiunge in coda
+  const perArgomento = () => S.view !== "stampa" && S.ordine === "argomenti" && haManuale();
   const parteDi = num => parti().find(p => p.sez.some(w => str(w.s.num) === str(num)));
   // Figure ed esempi hanno un numero solo, quello del capitolo in cui sono nati: resta lo stesso nei due ordini
   function numeri() {
@@ -489,7 +492,6 @@ details.diario > .box{margin-top:.5rem}
   const LS_ORD = "leggio-ordine";
   try { if (localStorage.getItem(LS_ORD) === "argomenti") S.ordine = "argomenti"; } catch (e) { /* resta per lezione */ }
   function ordina(o) {
-    if (S.view === "stampa") { S.ordineStampa = o; render(); return; }
     if (o === S.ordine) return;
     // si resta sul paragrafo che si stava leggendo, nell'altro ordine
     const soglia = document.getElementById("barra").getBoundingClientRect().bottom + 32;
@@ -527,11 +529,11 @@ details.diario > .box{margin-top:.5rem}
       voci.length ? h("span", { class: "sep", "aria-hidden": "true", text: "|" }) : null,
       btn("indice", "Indice analitico"));
     const ord = document.getElementById("ordine");
-    ord.hidden = !(S.dbState === "ready" && haManuale());
+    ord.hidden = !(S.dbState === "ready" && haManuale()) || S.view === "stampa";
     ord.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ordine === (perArgomento() ? "argomenti" : "lezioni"))));
   }
   document.getElementById("ordine").addEventListener("click", e => { const b = e.target.closest("button[data-ordine]"); if (b) ordina(b.dataset.ordine); });
-  document.getElementById("btn-stampa").addEventListener("click", () => { go("stampa"); stampa(); });
+  document.getElementById("btn-stampa").addEventListener("click", () => go("stampa"));
 
   // ---------- figure
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -830,35 +832,48 @@ details.diario > .box{margin-top:.5rem}
     return out;
   }
 
-  // Stampa: il quaderno intero come un libro. Copertina, prefazione, sommario, le parti (o i capitoli), l'indice analitico.
+  // Stampa, per capitoli. Si sceglie che cosa: tutto il quaderno (la prima volta), un capitolo (quello nuovo, da aggiungere in coda),
+  // oppure sommario e indice (gli unici fogli che cambiano a ogni capitolo: portano la data). Copertina e prefazione non invecchiano.
   // Fuori: fonti e verifiche (restano nell'app), compiti, punti da chiarire e diario delle lezioni.
   const fmtData = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
   function viewStampa() {
-    const ls = lessons(), num = numeri(), arg = perArgomento(), pref = S.percorso;
-    const nPar = ls.reduce((a, l) => a + arr(l.sezioni).length, 0);
-    const agg = S.stato && toDate(S.stato.aggiornato);
-    const blocco = (...kids) => h("div", { class: "st-blocco" }, ...kids);
+    const ls = lessons(), num = numeri(), pref = S.percorso;
+    const agg = S.stato && toDate(S.stato.aggiornato), aggT = agg ? "aggiornato al " + fmtData.format(agg) : "";
+    if (!/^(tutto|agg|cap-\d+)$/.test(S.stampaCosa) || (S.stampaCosa.startsWith("cap-") && !byNum(Number(S.stampaCosa.slice(4))))) S.stampaCosa = "tutto";
+    const cosa = S.stampaCosa, piedi = [];
+    // ogni foglio ha una pagina con nome: il piè di pagina dice a quale capitolo appartiene
+    const blocco = (nome, piede, ...kids) => { if (piede) piedi.push([nome, piede]); return h("div", { class: "st-blocco", style: "page:" + nome }, ...kids); };
+    const sel = h("select", { id: "st-cosa", "aria-label": "Che cosa stampare" },
+      h("option", { value: "tutto", text: "Tutto il quaderno" }),
+      ...ls.map(l => h("option", { value: "cap-" + l._n, text: "Capitolo " + l._n + " · " + (str(l.titolo) || "Lezione") })),
+      h("option", { value: "agg", text: "Sommario e indice" }));
+    sel.value = cosa;
+    sel.addEventListener("change", () => { S.stampaCosa = sel.value; render(); });
     const out = [
       h("div", { class: "st-bar" },
         h("button", { type: "button", class: "ref", onclick: () => go("sommario"), text: "‹ Quaderno" }),
         h("button", { type: "button", class: "apri", onclick: stampa, text: "Stampa" })),
-      h("p", { class: "meta st-nota", text: (arg ? "Per argomento, " + parti().length + " parti" : "Per lezione, " + ls.length + " capitoli") + " · " + nPar + " paragrafi. Fonti e verifiche restano nell'app." }),
-      h("section", { class: "st-cover" },
+      h("label", { class: "st-scelta" }, sel,
+        h("span", { class: "meta st-nota", text: "Dopo una lezione: il capitolo nuovo, e sommario e indice da sostituire." }))];
+    const sommario = () => blocco("somm", "Sommario · " + aggT, h("section", { class: "st-somm" },
+      h("div", { class: "chapter-head" }, h("h2", { text: "Sommario" }), aggT ? h("p", { class: "st-agg", text: "Capitoli 1–" + ls.length + " · " + aggT }) : null),
+      h("ol", {}, ls.map(l => h("li", { class: "p" }, h("span", { class: "pt" }, h("span", { class: "n", text: String(l._n) }), str(l.titolo) || "Lezione"),
+        h("ul", {}, arr(l.sezioni).map(s => h("li", {}, h("span", { class: "n", text: str(s.num) }), str(s.titolo)))))))));
+    const indice = () => { const n = viewIndice(); if (aggT) n[0].append(h("p", { class: "st-agg", text: aggT })); return blocco("ind", "Indice analitico · " + aggT, ...n); };
+    const capitolo = l => blocco("cap" + l._n, "Capitolo " + l._n + " · " + (str(l.titolo) || "Lezione"), ...corpoCapitolo(l, num));
+    if (cosa === "tutto") {
+      out.push(h("section", { class: "st-cover", style: "page:copertina" },
         h("h1", { text: "Quaderno di pianoforte" }),
-        h("p", { class: "st-sub", text: "Manuale costruito lezione dopo lezione" }),
-        h("p", { class: "st-dati", text: (arg ? parti().length + " parti" : ls.length + " capitoli") + " · " + nPar + " paragrafi" + (agg ? " · aggiornato al " + fmtData.format(agg) : "") }),
-        h("p", { class: "st-piede", text: "Le fonti e le verifiche di ogni paragrafo sono nell'app Leggio del piano, sotto «Fonti e verifiche»." }))];
-    if (pref && pref.md) out.push(blocco(h("section", { class: "chapter-head" }, h("h2", { text: str(pref.titolo) || "Prefazione" }), md(pref.md, "cornice"))));
-    const voce = (n, t) => h("li", {}, h("span", { class: "n", text: n }), t);
-    const elenco = arg
-      ? parti().map(p => h("li", { class: "p" }, h("span", { class: "pt" }, h("span", { class: "n", text: ROMANI[p.n - 1] || String(p.n) }), p.titolo),
-          h("ul", {}, p.sez.map(w => voce(str(w.s.num), str(w.s.titolo))))))
-      : ls.map(l => h("li", { class: "p" }, h("span", { class: "pt" }, h("span", { class: "n", text: String(l._n) }), str(l.titolo) || "Lezione"),
-          h("ul", {}, arr(l.sezioni).map(s => voce(str(s.num), str(s.titolo))))));
-    out.push(blocco(h("section", { class: "st-somm" }, h("div", { class: "chapter-head" }, h("h2", { text: "Sommario" })), h("ol", {}, elenco))));
-    if (arg) for (const p of parti()) out.push(blocco(...corpoParte(p, num, false)));
-    else for (const l of ls) out.push(blocco(...corpoCapitolo(l, num)));
-    out.push(blocco(...viewIndice()));
+        h("p", { class: "st-sub", text: "Manuale costruito lezione dopo lezione" })));
+      if (pref && pref.md) out.push(blocco("pref", "Prefazione", h("section", { class: "chapter-head" }, h("h2", { text: str(pref.titolo) || "Prefazione" }), md(pref.md, "cornice"))));
+      out.push(sommario());
+      for (const l of ls) out.push(capitolo(l));
+      out.push(indice());
+    } else if (cosa === "agg") out.push(sommario(), indice());
+    else out.push(capitolo(byNum(Number(cosa.slice(4)))));
+    const css = s => '"' + str(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ") + '"';
+    document.getElementById("st-pagine").textContent = piedi.map(([n, p]) =>
+      `@page ${n}{@bottom-left{content:${css(p)};font:8.5pt Inter,sans-serif;color:#555;vertical-align:middle}}`).join("\n");
     return out;
   }
   function stampa() {
