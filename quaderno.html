@@ -260,6 +260,70 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
 /* Chiave del quaderno */
 .loading input.chiave{font:500 1rem/1.2 var(--font-ui);padding:.75rem .9rem;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);width:100%;box-sizing:border-box}
 .loading button.apri{justify-self:start;font:600 .95rem/1 var(--font-ui);padding:.8rem 1.1rem;border-radius:10px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+/* 2.9: Stampa. Il pulsante apre l'anteprima del quaderno intero (copertina, prefazione, sommario, testo, indice) e la stampa. */
+.brand{align-items:center}
+.btn-stampa{display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:0 .85rem;border:1px solid var(--rule);border-radius:999px;background:var(--sheet);color:var(--ink);font:600 .875rem/1 var(--font-ui);cursor:pointer}
+.btn-stampa svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toc-h{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;flex-wrap:wrap}
+.toc-h .stamp{font:500 var(--s-1)/1.3 var(--font-ui);color:var(--ink-2)}
+.st-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-family:var(--font-ui)}
+.st-bar .apri{font:600 .95rem/1 var(--font-ui);padding:.75rem 1.2rem;border-radius:10px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+.st-bar .ref{font-size:.95rem;text-decoration:none}
+.st-cover{display:grid;gap:.6rem;align-content:center;min-height:16rem;border:1px solid var(--rule);background:var(--sheet);padding:2rem 1.4rem;text-align:center}
+.st-cover h1{margin:0;font-size:2.4rem;line-height:1.1;font-weight:700}
+.st-cover .st-sub{font-style:italic;font-size:var(--s1);color:var(--red)}
+.st-cover .st-dati{font:500 .95rem/1.4 var(--font-ui);color:var(--ink-2)}
+.st-cover .st-piede{font:400 .875rem/1.4 var(--font-ui);color:var(--ink-2);margin-top:1.2rem}
+.st-somm ol{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.st-somm li.p{display:grid;gap:.2rem}
+.st-somm .pt{font-weight:700;font-size:1.1rem}
+.st-somm .pt .n{color:var(--red);margin-right:.5rem}
+.st-somm ul{list-style:none;margin:0;padding:0 0 0 2rem;display:grid;gap:.05rem;font-size:.98rem}
+.st-somm ul .n{display:inline-block;min-width:2.4rem;color:var(--ink-2);font-variant-numeric:tabular-nums lining-nums}
+.st-blocco{display:grid;gap:2.25rem}
+.in-stampa details.verifiche,.in-stampa .dove{display:none}
+/* Sulla carta si stampa in bianco e nero: il rosso diventa grigio pieno, il blu un tratteggio; le didascalie lo dicono (vedi perCarta) */
+.in-stampa svg.kb .kw{fill:#fff;stroke:#222}
+.in-stampa svg.kb .kb-k{fill:#111;stroke:#111}
+.in-stampa svg.kb .kw.hi{fill:#c4c4c4}
+.in-stampa svg.kb .kb-k.hi{fill:#9a9a9a;stroke:#111}
+.in-stampa svg.kb .kw.hi2,.in-stampa svg.kb .kb-k.hi2{fill:url(#bn-tratteggio);stroke:#111}
+.in-stampa svg.kb .lab,.in-stampa svg.kb .lab2,.in-stampa svg.kb .labk{fill:#000;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.in-stampa svg.kb .step{fill:#222}
+.in-stampa .g-gr{color:#6b6b6b}
+.in-stampa .st-somm li.p{break-inside:avoid}
+.in-stampa .indice{display:block;columns:2 16rem;column-gap:2rem}
+.in-stampa .lettera{display:block;margin-bottom:1rem}
+.in-stampa .lettera>h3{margin-bottom:.4rem}
+.in-stampa .voce{break-inside:avoid;margin-bottom:.6rem}
+/* Il diario della lezione (compiti, punti da chiarire, note, provenienza) sta chiuso in fondo al capitolo */
+details.diario{border-top:1px solid var(--rule);padding-top:.4rem}
+details.diario > .box{margin-top:.5rem}
+@page{size:A4;margin:18mm 17mm 20mm;@bottom-center{content:counter(page);font-family:Inter,sans-serif;font-size:9pt;color:#555}}
+@page :first{@bottom-center{content:none}}
+@media print{
+  :root{--paper:#fff!important;--sheet:#fff!important;--ink:#111!important;--ink-2:#444!important;--rule:#bbb!important;--red:#A01F14!important;--red-soft:#F4DCD8!important;--blue:#1F4285!important;--blue-soft:#DCE5F4!important;--grid:rgba(0,0,0,.07)!important;--ok:#22704C!important;--key-w:#fff!important;--key-b:#111!important;color-scheme:light}
+  body{background:#fff;font-size:11pt;line-height:1.5}
+  .in-stampa{--red:#1a1a1a!important;--blue:#1a1a1a!important}
+  figure svg.kb{max-height:46mm}
+  body::before{display:none}
+  header.top,.barra,.toast,.st-bar,.st-nota,.pager,details.verifiche,details.diario,.dove,details.piega>summary::before{display:none!important}
+  .wrap{max-width:none;padding:0}
+  /* sulla carta tutto a blocchi: i salti di pagina funzionano meglio che dentro una griglia */
+  main,.st-blocco,.sezione,.md,.chapter-head,.cornice,.riassunto,.oltre,.esempio,.blocco,.st-somm ol,.md ul,.md ol,.indice{display:block}
+  main>*+*,.st-blocco>*+*,.sezione>*+*,.md>*+*,.chapter-head>*+*,.cornice>*+*,.riassunto>*+*,.oltre>*+*,.esempio>*+*,.st-somm ol>li+li{margin-top:.75rem}
+  .md li+li{margin-top:.2rem}
+  main>.st-blocco+.st-blocco,.st-blocco>.sezione{margin-top:1.6rem}
+  .st-cover{min-height:235mm;border:0;break-after:page}
+  .st-cover h1{font-size:30pt}
+  .st-blocco{break-before:page}
+  .tab{overflow:visible}
+  figure,.griglia,.esempio,.oltre,.tab,.scheda,.nota,tr{break-inside:avoid}
+  h2,h3,h4,.running,.label,.esempio .titolo{break-after:avoid}
+  .ref{color:inherit!important;text-decoration:none!important}
+  a{color:inherit;text-decoration:none}
+  .riassunto{background-image:none}
+}
 </style>
 </head>
 <body>
@@ -269,7 +333,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     <nav class="tabs" aria-label="Sezioni dell'app"><a href="./#oggi">Oggi</a><a href="./#esercizi">Esercizi</a><a href="quaderno.html" aria-current="page">Quaderno</a><a href="pattern.html">Schemi</a></nav>
     <div class="brand">
       <h1>Quaderno</h1>
-      <span class="stamp" id="stamp"></span>
+      <button type="button" class="btn-stampa" id="btn-stampa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Stampa</button>
     </div>
   </header>
   <div class="barra" id="barra">
@@ -287,6 +351,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
   </main>
 </div>
 <div class="toast" id="toast" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="bn-tratteggio" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="#555" stroke-width="1.6"/></pattern></defs></svg>
 
 
 <script src="vendor/marked.min.js"></script>
@@ -296,7 +361,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
 (() => {
   "use strict";
   const S = {
-    view: "sommario", lezioni: [], argomenti: [], domande: [], stato: null, percorso: null, manuale: null, ordine: "lezioni",
+    view: "sommario", lezioni: [], argomenti: [], domande: [], stato: null, percorso: null, manuale: null, ordine: "lezioni", ordineStampa: "argomenti",
     loaded: { lezioni: false, argomenti: false, domande: false },
     db: null, dbState: "loading", canWrite: null, error: null, pending: new Set(), pendingScroll: null
   };
@@ -346,9 +411,14 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     } catch (e) { /* plain text below */ }
     return t.split(/\n{2,}/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("");
   }
+  // Sulla carta (bianco e nero) il rosso delle figure è grigio pieno e il blu è tratteggiato: le parole seguono
+  function perCarta(text) {
+    if (S.view !== "stampa") return str(text);
+    return str(text).replace(/\b([Ii])n rosso\b/g, "$1n grigio").replace(/\b(I|i)n blu\b/g, (m, i) => (i === "I" ? "A" : "a") + " tratteggio").replace(/\brossi\b/g, "grigi");
+  }
   function md(text, cls) {
     const el = h("div", { class: "md" + (cls ? " " + cls : "") });
-    el.innerHTML = mdHTML(text);
+    el.innerHTML = mdHTML(perCarta(text));
     el.querySelectorAll("table").forEach(t => { const w = h("div", { class: "tab" }); t.replaceWith(w); w.append(t); });
     el.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
     rimandi(el);
@@ -388,7 +458,8 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
   const parti = () => arr(S.manuale && S.manuale.parti).map((p, i) => ({ n: i + 1, titolo: str(p.titolo), intro: str(p.intro), sez: arr(p.sezioni).map(secByNum).filter(Boolean) }))
     .filter(p => p.sez.length);
   const haManuale = () => parti().length > 0;
-  const perArgomento = () => S.ordine === "argomenti" && haManuale();
+  // La stampa ha un ordine suo (di norma per argomento, come un manuale): non cambia quello in cui si legge
+  const perArgomento = () => (S.view === "stampa" ? S.ordineStampa : S.ordine) === "argomenti" && haManuale();
   const parteDi = num => parti().find(p => p.sez.some(w => str(w.s.num) === str(num)));
   // Figure ed esempi hanno un numero solo, quello del capitolo in cui sono nati: resta lo stesso nei due ordini
   function numeri() {
@@ -414,10 +485,11 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
   }
 
   // ---------- navigazione
-  const VIEW_RE = /^(sommario|indice|cap-\d+|parte-\d+)$/;
+  const VIEW_RE = /^(sommario|indice|stampa|cap-\d+|parte-\d+)$/;
   const LS_ORD = "leggio-ordine";
   try { if (localStorage.getItem(LS_ORD) === "argomenti") S.ordine = "argomenti"; } catch (e) { /* resta per lezione */ }
   function ordina(o) {
+    if (S.view === "stampa") { S.ordineStampa = o; render(); return; }
     if (o === S.ordine) return;
     // si resta sul paragrafo che si stava leggendo, nell'altro ordine
     const soglia = document.getElementById("barra").getBoundingClientRect().bottom + 32;
@@ -459,6 +531,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     ord.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ordine === (perArgomento() ? "argomenti" : "lezioni"))));
   }
   document.getElementById("ordine").addEventListener("click", e => { const b = e.target.closest("button[data-ordine]"); if (b) ordina(b.dataset.ordine); });
+  document.getElementById("btn-stampa").addEventListener("click", () => { go("stampa"); stampa(); });
 
   // ---------- figure
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -510,7 +583,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
   }
   function abcBox(abc) { return h("div", { class: "abc", "data-abc": str(abc), role: "img", "aria-label": "Notazione musicale" }); }
   function drawAbc() {
-    const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "currentColor";
+    const ink = S.carta ? "#111111" : getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "currentColor";
     document.querySelectorAll(".abc[data-abc]").forEach(el => {
       if (!window.ABCJS || typeof window.ABCJS.renderAbc !== "function") { el.replaceChildren(h("span", { class: "meta", text: "La notazione non si è caricata." })); return; }
       try { window.ABCJS.renderAbc(el, el.getAttribute("data-abc"), { responsive: "resize", staffwidth: 460, scale: 1, foregroundColor: ink, paddingleft: 0, paddingright: 0, paddingtop: 4, paddingbottom: 4 }); }
@@ -556,7 +629,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
         const f = b.figura || {};
         const inner = str(f.tipo) === "tastiera" ? keyboard(f) : str(f.tipo) === "abc" ? abcBox(f.abc) : null;
         return h("figure", {}, inner ? h("div", { class: "fig" }, inner) : null,
-          h("figcaption", {}, h("b", { text: `Figura ${num.get(b) || ""} — ` }), str(b.didascalia)));
+          h("figcaption", {}, h("b", { text: `Figura ${num.get(b) || ""} — ` }), perCarta(b.didascalia)));
       }
       if (t === "esempio") {
         return h("div", { class: "esempio" },
@@ -644,6 +717,8 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     return null;
   }
 
+  const tocH = txt => h("div", { class: "toc-h" }, h("h3", { text: txt }),
+    S.stato && S.stato.aggiornato ? h("span", { class: "stamp", id: "stamp", text: "Aggiornato " + dShort(S.stato.aggiornato) }) : null);
   function viewSommario() {
     const ls = lessons();
     const out = [];
@@ -675,7 +750,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
       open.length ? h("ul", { class: "domande" }, open.map(domandaItem)) : h("p", { class: "meta", text: "Niente in sospeso." })));
     if (perArgomento()) {
       out.push(h("section", { class: "blocco" },
-        h("h3", { text: parti().length + " parti · " + nPar + " paragrafi" }),
+        tocH(parti().length + " parti · " + nPar + " paragrafi"),
         h("ol", { class: "toc" }, parti().map(p => h("li", { class: "cap" },
           h("button", { class: "cap-row", type: "button", onclick: () => go("parte-" + p.n) },
             h("span", { class: "n", text: ROMANI[p.n - 1] || String(p.n) }), h("span", { class: "t", text: p.titolo }), h("span", { class: "d", text: p.sez.length + " paragrafi" })),
@@ -687,7 +762,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
       return out;
     }
     out.push(h("section", { class: "blocco" },
-      h("h3", { text: ls.length + " capitoli · " + nPar + " paragrafi" }),
+      tocH(ls.length + " capitoli · " + nPar + " paragrafi"),
       h("ol", { class: "toc" }, ls.map(l => h("li", { class: "cap" },
         h("button", { class: "cap-row", type: "button", onclick: () => go("cap-" + l._n) },
           h("span", { class: "n", text: String(l._n) }), h("span", { class: "t", text: str(l.titolo) || "Lezione" }), h("span", { class: "d", text: dLong(l.data) })),
@@ -700,11 +775,7 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     return out;
   }
 
-  function viewCapitolo(n) {
-    const ls = lessons();
-    const l = byNum(n);
-    if (!l) return [h("div", { class: "loading" }, h("strong", { text: "Questo capitolo non c'è" }), h("button", { class: "ref", type: "button", onclick: () => go("sommario"), text: "Torna al sommario" }))];
-    const num = numeri();
+  function corpoCapitolo(l, num) {
     const out = [];
     out.push(h("section", { class: "chapter-head" },
       h("div", { class: "running" }, h("span", { text: "Capitolo " + l._n }), h("span", { text: dLong(l.data) })),
@@ -719,12 +790,19 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
       out.push(h("section", { class: "sezione" }, h("h3", {}, h("span", { text: "In breve" })),
         h("div", { class: "md" }, h("ul", {}, arr(l.sintesi).map(x => h("li", { text: str(x) }))))));
     }
+    return out;
+  }
+  function viewCapitolo(n) {
+    const l = byNum(n);
+    if (!l) return [h("div", { class: "loading" }, h("strong", { text: "Questo capitolo non c'è" }), h("button", { class: "ref", type: "button", onclick: () => go("sommario"), text: "Torna al sommario" }))];
+    const out = corpoCapitolo(l, numeri());
     const qs = arr(l.domande).map(domById).filter(q => q && str(q.stato) !== "risolta");
-    out.push(h("section", { class: "box" },
-      h("div", { class: "blocco" }, h("h3", { text: "Compiti" }), todoList(l)),
-      qs.length ? h("div", { class: "blocco" }, h("h3", { text: "Da chiarire a lezione" }), h("ul", { class: "domande" }, qs.map(domandaItem))) : null,
-      l.note ? h("p", { class: "meta", text: str(l.note) }) : null));
-    if (l.fonte) out.push(h("p", { class: "fonte-cap", text: "Da dove viene il capitolo: " + str(l.fonte) }));
+    out.push(h("details", { class: "blocco piega diario" }, h("summary", { text: "Compiti e note della lezione" }),
+      h("section", { class: "box" },
+        h("div", { class: "blocco" }, h("h3", { text: "Compiti" }), todoList(l)),
+        qs.length ? h("div", { class: "blocco" }, h("h3", { text: "Da chiarire a lezione" }), h("ul", { class: "domande" }, qs.map(domandaItem))) : null,
+        l.note ? h("p", { class: "meta", text: str(l.note) }) : null,
+        l.fonte ? h("p", { class: "fonte-cap", text: "Da dove viene il capitolo: " + str(l.fonte) }) : null)));
     const prev = byNum(l._n - 1), next = byNum(l._n + 1);
     if (prev || next) out.push(h("nav", { class: "pager", "aria-label": "Altri capitoli" },
       prev ? h("button", { type: "button", onclick: () => go("cap-" + prev._n), text: "← Cap. " + prev._n + " · " + str(prev.titolo) }) : null,
@@ -735,18 +813,65 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
   function viewParte(n) {
     const ps = parti(), p = ps.find(x => x.n === n);
     if (!p) return [h("div", { class: "loading" }, h("strong", { text: "Questa parte non c'è" }), h("button", { class: "ref", type: "button", onclick: () => go("sommario"), text: "Torna al sommario" }))];
-    const num = numeri();
-    const out = [h("section", { class: "chapter-head" },
-      h("div", { class: "running" }, h("span", { text: "Parte " + (ROMANI[p.n - 1] || p.n) }), h("span", { text: p.sez.length + " paragrafi" })),
-      h("h2", { text: p.titolo }),
-      p.intro ? h("div", { class: "cornice" }, h("span", { class: "label", text: "In questa parte" }), md(p.intro)) : null)];
-    for (const w of p.sez) out.push(sezione(w.l, w.s, num, true));
+    const out = corpoParte(p, numeri(), true);
     const prev = ps.find(x => x.n === n - 1), next = ps.find(x => x.n === n + 1);
     if (prev || next) out.push(h("nav", { class: "pager", "aria-label": "Altre parti" },
       prev ? h("button", { type: "button", onclick: () => go("parte-" + prev.n), text: "← Parte " + (ROMANI[prev.n - 1] || prev.n) + " · " + prev.titolo }) : null,
       next ? h("button", { type: "button", onclick: () => go("parte-" + next.n), text: "Parte " + (ROMANI[next.n - 1] || next.n) + " · " + next.titolo + " →" }) : null));
     return out;
   }
+
+  function corpoParte(p, num, conDove) {
+    const out = [h("section", { class: "chapter-head" },
+      h("div", { class: "running" }, h("span", { text: "Parte " + (ROMANI[p.n - 1] || p.n) }), h("span", { text: p.sez.length + " paragrafi" })),
+      h("h2", { text: p.titolo }),
+      p.intro ? h("div", { class: "cornice" }, h("span", { class: "label", text: "In questa parte" }), md(p.intro)) : null)];
+    for (const w of p.sez) out.push(sezione(w.l, w.s, num, conDove));
+    return out;
+  }
+
+  // Stampa: il quaderno intero come un libro. Copertina, prefazione, sommario, le parti (o i capitoli), l'indice analitico.
+  // Fuori: fonti e verifiche (restano nell'app), compiti, punti da chiarire e diario delle lezioni.
+  const fmtData = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  function viewStampa() {
+    const ls = lessons(), num = numeri(), arg = perArgomento(), pref = S.percorso;
+    const nPar = ls.reduce((a, l) => a + arr(l.sezioni).length, 0);
+    const agg = S.stato && toDate(S.stato.aggiornato);
+    const blocco = (...kids) => h("div", { class: "st-blocco" }, ...kids);
+    const out = [
+      h("div", { class: "st-bar" },
+        h("button", { type: "button", class: "ref", onclick: () => go("sommario"), text: "‹ Quaderno" }),
+        h("button", { type: "button", class: "apri", onclick: stampa, text: "Stampa" })),
+      h("p", { class: "meta st-nota", text: (arg ? "Per argomento, " + parti().length + " parti" : "Per lezione, " + ls.length + " capitoli") + " · " + nPar + " paragrafi. Fonti e verifiche restano nell'app." }),
+      h("section", { class: "st-cover" },
+        h("h1", { text: "Quaderno di pianoforte" }),
+        h("p", { class: "st-sub", text: "Manuale costruito lezione dopo lezione" }),
+        h("p", { class: "st-dati", text: (arg ? parti().length + " parti" : ls.length + " capitoli") + " · " + nPar + " paragrafi" + (agg ? " · aggiornato al " + fmtData.format(agg) : "") }),
+        h("p", { class: "st-piede", text: "Le fonti e le verifiche di ogni paragrafo sono nell'app Leggio del piano, sotto «Fonti e verifiche»." }))];
+    if (pref && pref.md) out.push(blocco(h("section", { class: "chapter-head" }, h("h2", { text: str(pref.titolo) || "Prefazione" }), md(pref.md, "cornice"))));
+    const voce = (n, t) => h("li", {}, h("span", { class: "n", text: n }), t);
+    const elenco = arg
+      ? parti().map(p => h("li", { class: "p" }, h("span", { class: "pt" }, h("span", { class: "n", text: ROMANI[p.n - 1] || String(p.n) }), p.titolo),
+          h("ul", {}, p.sez.map(w => voce(str(w.s.num), str(w.s.titolo))))))
+      : ls.map(l => h("li", { class: "p" }, h("span", { class: "pt" }, h("span", { class: "n", text: String(l._n) }), str(l.titolo) || "Lezione"),
+          h("ul", {}, arr(l.sezioni).map(s => voce(str(s.num), str(s.titolo))))));
+    out.push(blocco(h("section", { class: "st-somm" }, h("div", { class: "chapter-head" }, h("h2", { text: "Sommario" })), h("ol", {}, elenco))));
+    if (arg) for (const p of parti()) out.push(blocco(...corpoParte(p, num, false)));
+    else for (const l of ls) out.push(blocco(...corpoCapitolo(l, num)));
+    out.push(blocco(...viewIndice()));
+    return out;
+  }
+  function stampa() {
+    const via = () => { inStampa(true); setTimeout(() => window.print(), 150); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(via, via); else via();
+  }
+  // La notazione si ridisegna in nero per la carta, anche se il telefono è in tema scuro; poi torna come prima
+  function inStampa(on) {
+    S.carta = on;
+    drawAbc();
+  }
+  window.addEventListener("beforeprint", () => inStampa(true));
+  window.addEventListener("afterprint", () => inStampa(false));
 
   function viewIndice() {
     const out = [h("section", { class: "chapter-head" },
@@ -774,12 +899,13 @@ ol.toc .intro{font-family:var(--font-ui);font-size:var(--s-1);color:var(--ink-2)
     renderNav();
     const main = document.getElementById("main");
     const n = notice();
+    document.getElementById("btn-stampa").hidden = !!n;
     if (n) { main.replaceChildren(n); return; }
     const m = /^cap-(\d+)$/.exec(S.view), mp = /^parte-(\d+)$/.exec(S.view);
-    const nodes = S.view === "indice" ? viewIndice() : mp ? viewParte(Number(mp[1])) : m ? viewCapitolo(Number(m[1])) : viewSommario();
+    const nodes = S.view === "stampa" ? viewStampa() : S.view === "indice" ? viewIndice() : mp ? viewParte(Number(mp[1])) : m ? viewCapitolo(Number(m[1])) : viewSommario();
     main.replaceChildren(...nodes);
-    const st = document.getElementById("stamp");
-    st.textContent = S.stato && S.stato.aggiornato ? "Aggiornato " + dShort(S.stato.aggiornato) : "";
+    document.body.classList.toggle("in-stampa", S.view === "stampa");
+    document.title = S.view === "stampa" ? "Quaderno di pianoforte" : "Quaderno · Leggio del piano";
     drawAbc();
   }
 
