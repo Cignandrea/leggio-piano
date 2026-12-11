@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it" data-ui="B">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leggio del piano</title>
+<meta name="description" content="Il Leggio del piano: la sessione di esercizi preparata dopo ogni lezione, con tastiera, metronomo e diario.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161719" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="kit/base.css">
+<link rel="stylesheet" href="kit/b.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-vista="oggi">
+<div class="app">
+  <section class="colonna sessione" id="sessione" aria-label="Oggi"></section>
+  <section class="colonna blocco" id="blocco" aria-label="Il blocco al piano"></section>
+</div>
+<div class="mano" id="mano"></div>
+<p class="sr" id="annuncio" aria-live="polite"></p>
+<noscript><p class="c-avviso" data-tono="errore"><strong>Non parte:</strong> il Leggio ha bisogno di JavaScript.</p></noscript>
+</body>
+</html>

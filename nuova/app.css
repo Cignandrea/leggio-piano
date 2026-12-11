@@ -1,0 +1,168 @@
+/* app.css — solo disposizione. Ogni valore visivo viene dai token di «Piano e forte» (kit/b.css);
+   derivati qui, e dichiarati nella consegna: i colori della tastiera e il carattere dei segni ♯ ♭ ♮,
+   che Literata non ha (sottoinsieme di DejaVu Serif, fonts/LICENZA-segni.txt). */
+@font-face{font-family:"B Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+266D-266F;font-display:swap}
+@font-face{font-family:"B Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+266D-266F;font-display:swap}
+[data-ui="B"]{
+  --f-testo:"B Literata","B Segni",Georgia,"Times New Roman",serif;
+  /* tastiera: tasti veri, chiari anche in scuro (smorzati); le mani si distinguono per tratto, poi per colore */
+  --k-bianco:light-dark(#FFFFFF,#D9D5CC);
+  --k-nero:light-dark(#1B1B1D,#0B0C0D);
+  --k-bordo:light-dark(#85817A,#6F6B64);
+  --k-destra:#B3261E;    /* mano destra, «in rosso» nel quaderno: 6,4:1 sul tasto bianco */
+  --k-sinistra:#0C6E8A;  /* mano sinistra, «in blu»: un blu petrolio, mai il blu dell'accento */
+  --k-su-segno:#FFFFFF;
+  --k-disco:#FFFFFF;     /* fondo dei segni: il numero del dito resta sopra 5,8:1 anche in scuro, dove il tasto è smorzato */
+}
+
+/* ---------- impianto: telefono chiuso, una colonna ---------- */
+body{padding-bottom:calc(var(--tocco) + var(--s-5) + env(safe-area-inset-bottom,0px))}
+.app{max-width:44rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
+.colonna{display:grid;gap:var(--s-5);align-content:start;min-width:0}
+body[data-vista="oggi"] .blocco{display:none}
+body:not([data-vista="oggi"]) .sessione{display:none}
+.mano{position:fixed;inset-inline:0;bottom:0;z-index:3;background:var(--c-sfondo);border-top:var(--b-linea) solid var(--c-linea);
+  padding:var(--s-2) var(--s-4) calc(var(--s-2) + env(safe-area-inset-bottom,0px))}
+.mano:empty{display:none}
+.comandi{display:flex;gap:var(--s-2);max-width:44rem;margin:0 auto}
+.comandi .c-azione{white-space:nowrap;min-width:0}
+.comandi .c-azione[data-peso="primaria"]{flex:1}
+@media (max-width:359px){ /* telefono molto stretto: i comandi restano su una riga, più compatti */
+  .comandi{gap:var(--s-1)}
+  .comandi .c-azione{padding-inline:var(--s-2);font-size:var(--t-nota)}
+}
+.mano-riga .c-etichetta{white-space:normal}
+@media (max-width:419px){ .se-c-e-posto{display:none} } /* «Fatto, avanti» diventa «Fatto» dove i tre comandi non ci stanno */
+
+/* ---------- Oggi ---------- */
+.sezioni .c-barra__voce{text-decoration:none}
+.sezioni{border-top:0;border-bottom:var(--b-linea) solid var(--c-linea);margin:calc(var(--s-4) * -1) calc(var(--s-4) * -1) 0}
+.testa{display:grid;gap:var(--s-1)}
+.voci{display:grid;gap:var(--s-2)}
+.c-voce__titolo{overflow-wrap:anywhere}
+.chiusi{display:grid;gap:var(--s-3)}
+.c-dettaglio > summary{min-height:var(--tocco);display:flex;align-items:center;gap:var(--s-2);cursor:pointer;font-weight:var(--d-mf,var(--p-forte))}
+.c-dettaglio[open] > summary{margin-bottom:var(--s-3)}
+.c-dettaglio > * + *{margin-top:var(--s-3)}
+.sezioni-spiega{display:grid;gap:var(--s-3)}
+.sezioni-spiega dt{font-weight:var(--d-mf,var(--p-forte))}
+.sezioni-spiega dd{margin:0}
+.diario{display:grid;gap:var(--s-3)}
+.versione a{color:inherit}
+.testo-copia{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t-nota)}
+
+/* ---------- il blocco ---------- */
+.cima{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:var(--tocco)}
+.cima .c-azione{padding-inline:0}
+.cima .t-nota{margin-inline-start:auto}
+.blocco{row-gap:var(--s-4)}
+.titolo-blocco{font-weight:var(--d-mf,var(--p-forte))}
+.cima + .titolo-blocco{margin-top:calc(var(--s-4) * -1)}
+.ora{grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:var(--s-4);row-gap:var(--s-1)}
+.ora #fase-poi{grid-column:1}
+.ora .volte{grid-column:2;grid-row:1 / span 2;display:flex;align-items:baseline;gap:var(--s-2);justify-self:end;white-space:nowrap}
+.ora.senza-fase .volte{grid-column:1;grid-row:1;justify-self:start}
+.ora .volte .t-numero{font-size:var(--t-titolo-1)}
+.volte__di{font-size:var(--t-titolo-3)}
+.ora .c-azione[data-peso="quieta"]{grid-column:1 / -1;justify-self:start;padding-inline:0}
+.palco{position:relative;display:grid;gap:var(--s-4);min-width:0}
+.palco > div{display:grid;gap:var(--s-4);min-width:0}
+.come{display:grid;gap:var(--s-3)}
+.come.aperto{gap:var(--s-4)}
+.filtri{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+.scelta-scala > summary{flex-wrap:wrap;column-gap:var(--s-3)}
+.scelta-scala__nome{font-size:var(--t-titolo-3)}
+.spunto{min-height:calc(var(--t-corpo) * var(--i-testo) * 2);font-weight:var(--d-mp,var(--p-normale))}
+.spunto.acceso{font-weight:var(--d-f,var(--p-forte))}
+.mano-riga{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap}
+.mano-nome{display:flex;align-items:center;gap:var(--s-2);font-weight:var(--d-mf,var(--p-forte))}
+.mano-segno{display:inline-block;width:var(--s-5);height:0;border-top:var(--b-forte) solid var(--k-destra)}
+.mano-nome.l .mano-segno{border-top:calc(var(--b-forte) + 1px) dashed var(--k-sinistra)}
+.mano-nome.r .mano-segno{border-top-width:calc(var(--b-forte) + 1px)}
+.gruppo-nav{display:flex;align-items:center;gap:var(--s-1)}
+.tempo{display:grid;gap:var(--s-3)}
+.tempo__bpm{display:flex;align-items:center;gap:var(--s-3)}
+.tempo__valore{display:flex;align-items:baseline;gap:var(--s-1);min-width:7.5em;justify-content:center;font-variant-numeric:tabular-nums}
+.fasi__lista{display:grid;gap:var(--s-2)}
+.c-fatto .c-azione{flex:none}
+
+/* la tastiera: scorre da sola se non entra (tastiera.js) */
+.kb{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.kb svg{display:block;width:100%;height:auto;margin-inline:auto;user-select:none;-webkit-user-select:none}
+.kb-feltro{fill:var(--k-nero)}
+.kb-tocca{cursor:pointer}
+.kb-b{fill:var(--k-bianco);stroke:var(--k-bordo);stroke-width:1.2}
+.kb-n{fill:var(--k-nero)}
+.kb-dc{fill:var(--k-bordo);pointer-events:none}
+.kb-nome{fill:var(--c-testo-quieto);font:var(--d-p,400) 15px var(--f-testo);text-anchor:middle}
+.kb-nome.forte{fill:var(--c-testo);font-weight:var(--d-f,700);font-size:16px}
+.kb-nome.su-feltro{fill:var(--k-su-segno);font-weight:var(--d-mf,600);font-size:14px}
+.kb-segno{fill:var(--k-disco);stroke-width:1.75}
+.kb-segno.r{stroke:var(--k-destra)}
+.kb-segno.l{stroke:var(--k-sinistra);stroke-dasharray:5 3}
+.kb-segno.poi{stroke-width:4}
+.kb-segno.ora.r{fill:var(--k-destra)}
+.kb-segno.ora.l{fill:var(--k-sinistra)}
+.kb-alone{fill:none;stroke:var(--k-sinistra);stroke-width:2;stroke-dasharray:5 3}
+.kb-dito{font:var(--d-f,700) 17px var(--f-testo);text-anchor:middle;dominant-baseline:central}
+.kb-dito.r{fill:var(--k-destra)}
+.kb-dito.l{fill:var(--k-sinistra)}
+.kb-dito.pieno{fill:var(--k-su-segno)}
+
+/* sequenze: le note del gruppo, i giri */
+.seq{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.seq .passo{display:grid;justify-items:center;min-width:var(--tocco);padding:var(--s-1) var(--s-2);border-top:var(--tr-pp,1px) solid var(--c-linea)}
+.seq .passo[aria-current="true"]{border-top:var(--tr-f,4px) solid var(--c-testo);font-weight:var(--d-f,700)}
+.seq .passo.fuori{border-top-style:dashed}
+.seq .passo.dopo{color:var(--c-testo-quieto)}
+.seq .passo.dopo.acceso{color:var(--c-testo)}
+.seq .dita{font-size:var(--t-nota);color:var(--c-testo-quieto);display:flex;gap:var(--s-1)}
+.seq .dito.l{text-decoration:underline dashed;text-underline-offset:3px}
+
+/* giro di accordi */
+.accordo{display:grid;gap:var(--s-1);padding-top:var(--s-2);border-top:var(--tr-mp,2px) solid var(--c-testo-quieto)}
+.accordo.cambia{border-top:var(--tr-f,4px) solid var(--c-testo)}
+.accordo__ora{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
+.accordo__sigla{font:var(--d-ff,860) var(--t-titolo-1)/1 var(--f-titoli)}
+.accordo__poi{display:flex;align-items:center;gap:var(--s-3)}
+.battiti{display:inline-flex;gap:var(--s-1)}
+.battiti i{display:block;width:var(--s-3);height:var(--s-3);border:var(--b-forte) solid var(--c-testo-quieto);border-radius:var(--r-pieno)}
+.battiti i.acceso{background:var(--c-testo);border-color:var(--c-testo)}
+.metro{display:flex;align-items:center;gap:var(--s-4)}
+
+/* quiz dei gradi */
+.quiz{display:grid;gap:var(--s-3)}
+.quiz__grado{font:var(--d-ff,860) var(--t-numero)/1 var(--f-numeri)}
+.tabella{overflow-x:auto}
+.tabella table{border-collapse:collapse;width:100%}
+.tabella th,.tabella td{text-align:start;padding:var(--s-1) var(--s-2);border-bottom:var(--b-linea) solid var(--c-linea)}
+
+/* il conteggio d'attacco copre le volte, la tastiera resta libera (gancio nuovo); il lampo segna ciò che è appena cambiato */
+.volte{position:relative}
+.c-attacco{position:absolute;inset:calc(var(--s-1) * -1);z-index:2;display:grid;place-items:center;
+  background:var(--c-testo);color:var(--c-sfondo);font:var(--d-ff,860) var(--t-titolo-1)/1 var(--f-numeri)}
+.c-attacco[hidden]{display:none}
+.lampo{background:var(--c-testo);color:var(--c-sfondo);box-shadow:0 0 0 var(--s-1) var(--c-testo)}
+
+/* un testo che contiene un elenco numerato */
+.elenco{display:grid;gap:var(--s-3)}
+.elenco__gruppo{font-weight:var(--d-mf,600)}
+.elenco__voci{display:grid;gap:var(--s-2);margin:0;padding-inline-start:var(--s-5);list-style:decimal}
+.elenco__voci li::marker{font-weight:var(--d-mf,600)}
+
+.nota{min-height:calc(var(--tocco) * 2);padding-block:var(--s-2);resize:vertical}
+.valuta{display:grid;gap:var(--s-2)}
+.messaggio{display:grid;gap:var(--s-3)}
+
+/* ---------- telefono aperto e schermi larghi: due metà, la piega nello spazio fra le due ---------- */
+@media (min-width:760px){
+  body{padding-bottom:0}
+  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s-5);max-width:84rem;padding:0;height:100dvh}
+  .colonna{display:grid !important;height:100dvh;overflow-y:auto;padding:var(--s-4) var(--s-4) var(--s-6)}
+  .blocco{padding-bottom:calc(var(--tocco) + var(--s-6) + env(safe-area-inset-bottom,0px))}
+  .sezioni{margin-top:calc(var(--s-4) * -1)}
+  .mano{inset-inline-start:calc((100vw - min(100vw, 84rem)) / 2 + (min(100vw, 84rem) + var(--s-5)) / 2);inset-inline-end:calc((100vw - min(100vw, 84rem)) / 2)}
+  [data-ui="B"] .solo-stretto{display:none}
+  .cima{display:none}                 /* da aperto la lista a sinistra dice già dove sei */
+  .cima + .titolo-blocco{margin-top:0}
+}
