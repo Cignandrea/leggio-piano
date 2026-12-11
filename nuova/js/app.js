@@ -1,12 +1,13 @@
 /* app.js — il Leggio rifatto dalla scena d'uso: il telefono sul leggio, le mani sui tasti.
    Una sessione va avanti da sola: prima del blocco (10 secondi per mettere le mani), l'attacco, mentre suoni, il blocco dopo.
    Le mani lasciano i tasti solo per la pausa (un tocco dove vuoi, la barra spaziatrice o un pedale) e per i blocchi da leggere.
-   Schermate (R.modo): oggi, prima, leggio, pausa, mano (un blocco da leggere), fine.
+   Schermate (R.modo): oggi, esercizi, prima, leggio, pausa, mano (un blocco da leggere), fine.
+   Un esercizio aperto da Esercizi si suona con le stesse schermate (st.LIB_SEL, S.lib), come nella 2.9.3.
    Da chiuso una colonna; da aperto due metà, con la piega nello spazio fra le due.
    I dati restano quelli della 2.9.3: S.view vale «oggi», «blocco» o «fine», così la vecchia app li legge come prima. */
 import { st, R } from "./stato.js";
 import { LS, caricaStato, salva, salvaSubito, pianoDallaCache, aggiornaPiano, leggiDiario, cambiataAltrove, testoPerClaude, segnaCopiato,
-  copiaDeiDati, carry, leggiDoveEri, scriviDoveEri, oggi } from "./dati.js";
+  copiaDeiDati, carry, leggiDoveEri, scriviDoveEri, oggi, libById } from "./dati.js";
 import { blocks, curBlock, curFig, blockComplete, phaseNow, fasiOf, targetOf, countOf, repsOf, hasBeat, isScale, scSel, sk, groupOf, bpmOf,
   qz, newRound, quizTime } from "./blocchi.js";
 import { ui, start, pause, metroStop, freeMetro, onPhaseChange, blockEnded, wake } from "./motore.js";
@@ -16,19 +17,23 @@ import { $, $$, h, azione, annuncia, metti } from "./dom.js";
 import { tastoDa } from "./tastiera.js";
 import { playSus, battito, metroLibero, filaEl } from "./palco.js";
 import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cambiaGuida } from "./flusso.js";
+import { vistaEsercizi } from "./esercizi.js";
+import { clone } from "./teoria.js";
 import { vistaLeggio, aggiornaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
 import { vistaPrima, avviaConto, fermaConto, aggiornaParte, adattaPrima, iniziato } from "./prima.js";
 import { vistaPausa } from "./pausa.js";
 import { vistaMano } from "./blocco.js";
 import { vistaSessione, vistaVuota, vistaFine, finitaAnteprima, aggiornaTempo } from "./oggi.js";
 import { scriviDiario } from "./diario.js";
+import { smontaTutti } from "./schemi.js";
 
 const largo = matchMedia("(min-width: 760px)");
 const SX = () => $("#sx"), DX = () => $("#dx");
-const vistaSalvata = () => R.modo === "oggi" ? "oggi" : R.modo === "fine" ? "fine" : "blocco";
+const vistaSalvata = () => R.modo === "oggi" ? "oggi" : R.modo === "fine" ? "fine" : R.modo === "esercizi" && !st.LIB_SEL ? "esercizi" : "blocco";
 
 /* ---------- Disegno ---------- */
 function render(){
+  smontaTutti(); // gli Schemi aperti nella schermata di prima si fermano (suoni compresi)
   document.body.dataset.vista = R.modo;
   const sx = SX(), dx = DX(), L = largo.matches;
   if (!st.PLAN){ vistaVuota(sx); metti(dx); return; }
@@ -41,6 +46,7 @@ function render(){
       else if (hasBeat(blocks()[j])) vistaPrima(dx, {anteprima: true});
       else vistaMano(dx, null, {anteprima: true});
       break; }
+    case "esercizi": vistaEsercizi(sx, dx, L); break;
     case "prima": if (L) vistaPrima(sx, {dx}); else { vistaPrima(sx); metti(dx); } break;
     case "leggio": vistaLeggio(sx, dx, L); break;
     case "pausa": vistaPausa(sx, dx, L); break;
@@ -51,11 +57,25 @@ function render(){
 /* Dov'eri: il blocco in mano se non è finito, altrimenti il primo da fare (-1 se sono tutti fatti). */
 function riprendiDa(){ const b = curBlock(); return b && !perLezione(b) && !st.S.done[b.id] && !blockComplete(b) ? st.S.cur : primoDaFare(); }
 function modoDelBlocco(b){ return !b ? "oggi" : hasBeat(b) ? (iniziato(b) && !blockComplete(b) ? "pausa" : "prima") : "mano"; }
+/* Un esercizio di Esercizi si apre come nella 2.9.3: la sessione ricorda dove era (S.curOggi), l'esercizio diventa
+   l'unico blocco (st.LIB_SEL, id «lib:…») e S.lib dice quale, così alla riapertura si torna lì. */
+const selDi = e => Object.assign(clone(e), {id: "lib:" + e.id, _lib: e.id});
+function apriEsercizio(id){
+  const e = libById(id), S = st.S; if (!e) return false;
+  if (!st.LIB_SEL) S.curOggi = S.cur;
+  st.LIB_SEL = selDi(e); S.lib = e.id; S.cur = 0;
+  return true;
+}
+function chiudiEsercizio(){
+  const S = st.S; st.LIB_SEL = null; S.lib = null;
+  if (typeof S.curOggi === "number" && st.PLAN) S.cur = Math.min(S.curOggi, st.PLAN.blocchi.length - 1);
+}
 function normalizza(){
   const S = st.S;
-  if (S.lib){ if (typeof S.curOggi === "number") S.cur = S.curOggi; S.lib = null; } // esercizio aperto dalla vecchia app: si torna alla sessione
-  if (S.view === "esercizi") S.view = "oggi";
   if (!st.PLAN){ R.modo = "oggi"; return; }
+  if (!S.lib && st.LIB_SEL) st.LIB_SEL = null; // l'ha chiuso la vecchia app
+  if (S.lib && (!st.LIB_SEL || st.LIB_SEL._lib !== S.lib)){ const e = libById(S.lib); if (e && S.view === "blocco"){ st.LIB_SEL = selDi(e); S.cur = 0; } else chiudiEsercizio(); }
+  if (S.view === "esercizi"){ if (st.LIB_SEL) chiudiEsercizio(); R.modo = "esercizi"; R.phase = -1; R.ended = false; R.step = -1; return; }
   if (!(S.cur >= 0 && S.cur < blocks().length)) S.cur = 0;
   if (S.view === "blocco" && (!curBlock() || perLezione(curBlock()))) S.view = "oggi";
   if (S.view === "oggi"){ const j = riprendiDa(); if (j >= 0) S.cur = j; }
@@ -63,18 +83,20 @@ function normalizza(){
   R.modo = S.view === "fine" ? "fine" : S.view === "blocco" ? modoDelBlocco(b) : "oggi";
   R.phase = b ? phaseNow(b) : -1; R.ended = blockComplete(b); R.step = -1;
 }
-/* Cambia schermata. modo: oggi, prima, leggio, pausa, mano, fine; i: il blocco (indice in blocks()). */
-function go(modo, i){
+/* Cambia schermata. modo: oggi, prima, leggio, pausa, mano, fine; i: il blocco (indice in blocks()).
+   o.finito: il blocco è appena finito, anche se qualche fase è stata saltata (resta «Fatto», con «Ancora»). */
+function go(modo, i, o = {}){
   fermaConto();
   const suonava = R.running; R.modo = modo; if (suonava) pause(); metroStop(); freeMetro(false);
   const S = st.S;
+  if ((modo === "oggi" || modo === "fine") && st.LIB_SEL) chiudiEsercizio();
   if (typeof i === "number") S.cur = Math.max(0, Math.min(blocks().length - 1, i));
   if (modo === "oggi"){ const j = riprendiDa(); if (j >= 0) S.cur = j; }
   S.view = vistaSalvata();
-  const b = curBlock(); R.ended = blockComplete(b); R.phase = b ? phaseNow(b) : -1; R.step = -1; R.colpo = null; R.ripresa = null;
+  const b = curBlock(); R.ended = !!o.finito || blockComplete(b); R.phase = b ? phaseNow(b) : -1; R.step = -1; R.colpo = null; R.ripresa = null;
   salva(); render();
   window.scrollTo({top: 0}); $$(".meta").forEach(x => { x.scrollTop = 0; });
-  const t = $(modo === "oggi" && !largo.matches ? "#titolo" : "#titolo-blocco"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
+  const t = $((modo === "oggi" && !largo.matches) || (modo === "esercizi" && !st.LIB_SEL) ? "#titolo" : "#titolo-blocco"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
 }
 /* Apre un blocco: quelli a tempo da «prima del blocco» (con il conto, se richiesto), quelli da leggere sulla loro schermata. */
 function apri(i, conto){
@@ -92,6 +114,7 @@ function contoAllaRovescia(tocco = false){
 /* Finito un blocco: il diario, poi il blocco dopo. Se non è nuovo parte da solo dopo 10 secondi; se è nuovo aspetta «Inizia». */
 function avanti(){
   const b = curBlock(); R.dopo = b ? b.id : null;
+  if (st.LIB_SEL){ go(hasBeat(b) ? "prima" : "mano", 0, {finito: hasBeat(b)}); return; } // un esercizio finito resta lì, con «Ancora» e «‹ Esercizi»
   const j = dopoDi(st.S.cur);
   if (j < 0){ go("fine"); return; }
   const nb = blocks()[j];
@@ -138,12 +161,15 @@ document.addEventListener("click", ev => {
     case "aspetta": aspetta(); break;
     case "open": R.dopo = null; audio(); apri(+t.dataset.i, false); break;
     case "home": R.dopo = null; go("oggi"); break;
+    case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); break;
+    case "lib": R.dopo = null; if (!apriEsercizio(t.dataset.id)) break; audio();
+      if (largo.matches && R.modo === "esercizi"){ S.view = vistaSalvata(); salva(); render(); annuncia(st.LIB_SEL.titolo); } else apri(0, false); break;
     case "fine": R.dopo = null; go("fine"); break;
     case "seguente": R.dopo = null; { const j = seguente(S.cur); j < 0 ? go("fine") : apri(j, false); } break;
     case "pausa": pause(); break;
     case "riprendi-blocco": audio(); start(); break;
     case "ricomincia": S.group[b.id] = 0; S.giroPos[b.id] = 0; salva(); audio(); start(); break;
-    case "fatto": S.done[b.id] = true; salva(); diario(); avanti(); break;
+    case "fatto": S.done[b.id] = true; salva(); diario(); if (st.LIB_SEL){ render(); annuncia("Fatto"); } else avanti(); break;
     case "segna": S.done[t.dataset.id] = !S.done[t.dataset.id]; salva(); diario(); render(); break;
     case "guida": { const v = cambiaGuida(b); t.setAttribute("aria-pressed", String(v)); annuncia(v ? "Le note si accendono a tempo" : "Le note non si accendono: restano posizione e dita"); break; }
     case "phase": { const i = +t.dataset.i, f = fasiOf(b)[i]; if (!f) break; if (countOf(b, i) >= targetOf(b, f)) repsOf(b)[i] = 0; S.ph[b.id] = i; R.ended = false; salva();
@@ -227,12 +253,22 @@ caricaStato();
 pianoDallaCache();
 st.DIARIO = leggiDiario();
 normalizza();
+{ // gli indirizzi #oggi e #esercizi (li usa il quaderno) aprono quella sezione, come nella 2.9.3
+  const H = location.hash.slice(1);
+  if (H === "oggi" || H === "esercizi"){ const S = st.S; S.view = H; if (S.lib && typeof S.curOggi === "number") S.cur = S.curOggi; S.lib = null; st.LIB_SEL = null;
+    try { history.replaceState(null, "", location.pathname); } catch(e){} normalizza(); }
+}
+window.addEventListener("hashchange", () => { // gli stessi indirizzi scritti a pagina aperta
+  const H = location.hash.slice(1); if (H !== "oggi" && H !== "esercizi") return;
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
+  R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go(H);
+});
 { // «dov'eri»: si dice una volta, alla riapertura, se oggi c'è già qualcosa di fatto
-  const d = leggiDoveEri(), b = st.PLAN ? curBlock() : null, S = st.S;
+  const d = leggiDoveEri(), b = st.PLAN && R.modo !== "esercizi" ? curBlock() : null, S = st.S;
   const fatto = Object.values(S.done || {}).some(Boolean) || Object.values(S.rep || {}).some(r => (r || []).some(x => x > 0));
   if (st.PLAN && b && fatto){
     const quando = d.giorno === S.day && d.visto ? ` alle ${new Date(d.visto).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}` : "";
-    R.ripresa = R.modo === "oggi" ? `Dov'eri${quando}: blocco ${numero(b)}, «${b.titolo}».` : `Eri qui${quando}: blocco ${numero(b)} di ${sessione().length}.`;
+    R.ripresa = st.LIB_SEL ? `Eri qui${quando}: l'esercizio «${b.titolo}».` : R.modo === "oggi" ? `Dov'eri${quando}: blocco ${numero(b)}, «${b.titolo}».` : `Eri qui${quando}: blocco ${numero(b)} di ${sessione().length}.`;
   }
 }
 render();

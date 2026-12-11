@@ -14,6 +14,7 @@ può più essere preso per quello nuovo, qualunque service worker stia risponden
 Dove scrive:
   js/dati.js     export const VERSIONE = "…"   (la versione mostrata nell'app; è la fonte)
   sw.js          const VERSION = '…' e l'elenco ASSETS fra «// versione: inizio» e «// versione: fine»
+                 (pagine, stili, caratteri, moduli, il codice della radice che si usa così com'è, i dati)
   *.html         ogni href/src locale con ?v=…, e la mappa degli import (<script type="importmap">)
 """
 import json, re, sys
@@ -21,7 +22,14 @@ from pathlib import Path
 
 QUI = Path(__file__).resolve().parent.parent          # la cartella nuova/
 DATI, SW = QUI / "js" / "dati.js", QUI / "sw.js"
-FUORI = ["../piano.json", "../esercizi.json", "../icons/favicon-64.png"]   # file della radice che servono senza rete
+# file della radice che servono senza rete: i dati (sempre dalla rete, se c'è) e le icone
+FUORI = ["../piano.json", "../esercizi.json", "../pattern.json", "../quaderno.cifrato.json",
+         "../icons/favicon-64.png", "../icons/apple-touch-icon.png"]
+# codice della radice che la nuova app usa così com'è, chiesto con ?v= (le pagine o js/schemi.js e js/q-testo.js)
+def esterni():
+    rad = QUI.parent
+    fissi = ["../vendor/marked.min.js", "../vendor/purify.min.js", "../vendor/abcjs-basic-min.js", "../pattern/nucleo.js", "../pattern/grafico.js"]
+    return fissi + sorted(f"../pattern/motori/{f.name}" for f in (rad / "pattern" / "motori").glob("*.js"))
 RE_VERS_DATI = re.compile(r'export const VERSIONE = "([^"]+)";')
 RE_VERS_SW = re.compile(r"const VERSION = '([^']+)';")
 RE_ASSETS = re.compile(r"(// versione: inizio[^\n]*\n)(.*?)(\n// versione: fine)", re.S)
@@ -52,6 +60,7 @@ def assets(v):
     righe += [f"'./{s}?v={v}'" for s in stili()]
     righe += [f"'./{f.relative_to(QUI)}'" for f in sorted((QUI / "fonts").glob("*.woff2"))]
     righe += [f"'./js/{m}?v={v}'" for m in moduli()]
+    righe += [f"'{f}?v={v}'" for f in esterni()]
     righe += [f"'{f}'" for f in FUORI]
     corpo, riga = [], "const ASSETS = ["
     for r in righe:
@@ -96,6 +105,9 @@ def controlla():
         for attr in re.findall(r'(?:href|src)="((?![a-z]+:|//|#)[^"]+\.(?:css|js)(?:\?[^"]*)?)"', t):
             if not attr.endswith(f"?v={v}"):
                 problemi.append(f"{p.name}: {attr} senza ?v={v}")
+    for f in FUORI + esterni():
+        if not (QUI / f).resolve().exists():
+            problemi.append(f"{f} non esiste: il service worker non si installerebbe")
     for m_ in moduli():
         for a, b in RE_IMPORT.findall((QUI / "js" / m_).read_text()):
             dest = (a or b)[2:]

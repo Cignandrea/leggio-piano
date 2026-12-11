@@ -42,11 +42,12 @@ function voce(b, adesso){
     h("span", {class: "c-voce__titolo"}, `${numero(b)}. ${b.titolo}`), breve(b) ? h("span", {class: "c-voce__breve"}, breve(b)) : null,
     h("span", {class: "c-voce__meta"}, done ? h("span", null, "fatto") : iniziato ? h("span", null, "iniziato") : null, stimato(minuti(estMin(b))))));
 }
-function sezioni(){
+/* Le sezioni del Leggio, in cima a Oggi e a Esercizi; cur dice dove sei. */
+export function sezioni(cur = "oggi"){
+  const voce = (t, act, k) => h("button", {type: "button", class: "c-barra__voce", "data-act": act, "aria-current": cur === k ? "page" : null}, t);
   return h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
-    h("a", {class: "c-barra__voce", href: "./", "aria-current": "page"}, "Oggi"),
-    h("a", {class: "c-barra__voce", href: "../#esercizi"}, "Esercizi"),
-    h("a", {class: "c-barra__voce", href: "../quaderno.html"}, "Quaderno"));
+    voce("Oggi", "home", "oggi"), voce("Esercizi", "esercizi", "esercizi"),
+    h("a", {class: "c-barra__voce", href: "quaderno.html"}, "Quaderno"));
 }
 function settimana(){
   const days = new Set((st.DIARIO || []).map(d => d.giorno)), now = studyNow(), dow = (now.getDay() + 6) % 7;

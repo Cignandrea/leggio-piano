@@ -1,0 +1,207 @@
+/* quaderno.css — il quaderno: solo disposizione, ogni valore visivo dai token di «Piano e forte».
+   Sullo schermo si legge un paragrafo per volta; sulla carta (A4, bianco e nero) si stampano i capitoli.
+   Derivati, dichiarati nella consegna:
+   - i caratteri della carta, «B Literata Carta»: istanze statiche di Literata senza contorni sovrapposti
+     (strumenti/caratteri-carta.py), perché dai caratteri variabili alcune stampanti lasciano le lettere vuote;
+   - nelle figure la mano «in rosso» è piena e quella «in blu» è tratteggiata, anche sullo schermo (come al leggio);
+   - --q-rosso, il rosso delle parole (il grado nelle griglie, «in rosso il grado»): il rosso della mano destra in chiaro (5,9:1),
+     schiarito in scuro (7,4:1), perché sul fondo scuro il rosso dei tasti scende sotto 3:1. */
+[data-ui="B"]{--q-rosso:light-dark(#B3261E,#F08A80)}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-400.woff2") format("woff2");font-weight:100 549;font-style:normal;font-display:block}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-700.woff2") format("woff2");font-weight:550 1000;font-style:normal;font-display:block}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-corsivo-400.woff2") format("woff2");font-weight:100 549;font-style:italic;font-display:block}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-corsivo-700.woff2") format("woff2");font-weight:550 1000;font-style:italic;font-display:block}
+
+/* ---------- l'indice ---------- */
+.q-toc{list-style:none;margin:0;padding:0}
+.q-toc__dentro{padding-inline-start:var(--s-3)}
+.q-sotto{list-style:none;margin:0;padding:0;display:grid}
+.q-sotto__voce{appearance:none;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:var(--s-2);align-items:baseline;width:100%;min-height:var(--tocco);
+  padding:var(--s-2) 0;border:0;border-block-start:var(--tr-pp) solid var(--b-filo-c);background:none;color:var(--c-testo);font:var(--d-p) var(--t-corpo)/1.35 var(--f-testo);text-align:start;cursor:pointer}
+.q-sotto__voce[aria-current="page"]{font-weight:var(--d-f);border-block-start:var(--tr-f) solid var(--c-testo)}
+.q-num{font-variant-numeric:tabular-nums lining-nums;color:var(--c-testo-quieto)}
+.q-sotto__voce[aria-current="page"] .q-num{color:var(--c-testo)}
+.c-voce[aria-current="page"]{--tr:var(--tr-f);--tr-c:var(--c-testo);--peso:var(--d-f)}
+.q-compiti{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-1)}
+.q-compiti li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);align-items:start}
+.q-compiti label{display:grid;gap:2px;min-height:var(--tocco);padding-block:var(--s-2);cursor:pointer}
+.q-compiti li.fatto label > span:first-child{color:var(--c-testo-quieto);text-decoration:line-through;text-decoration-thickness:1px}
+.q-spunta{width:24px;height:24px;margin:var(--s-3) 0 0;accent-color:var(--c-testo)}
+.q-domande{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.q-domande li{display:grid;gap:var(--s-1);padding-block-start:var(--s-2);border-block-start:var(--tr-pp) solid var(--b-filo-c)}
+
+/* ---------- la lettura ---------- */
+.q-titolo{text-wrap:balance}
+.q-testo,.q-cornice,.schermo .q-md{max-width:38rem}
+.q-testo{display:grid;gap:var(--s-4)}
+.q-md{display:grid;gap:var(--s-3);line-height:1.6;min-width:0}
+.q-md > *{margin:0}
+.q-md ul,.q-md ol{padding-inline-start:1.4em;display:grid;gap:var(--s-1)}
+.q-md strong{font-weight:var(--d-f)}
+.q-md h3,.q-md h4{font-size:var(--t-titolo-3);font-weight:var(--d-mf);line-height:1.3}
+.q-md code{font-size:.92em}
+.q-md blockquote{margin:0;padding-inline-start:var(--s-3);border-inline-start:var(--tr-mp) solid var(--c-testo-quieto)}
+.q-cornice{font-size:var(--t-titolo-3);line-height:1.5}
+.q-ref{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.q-chip{display:inline-flex;align-items:center;min-height:var(--tocco);padding:var(--s-1) var(--s-3);border:var(--b-linea) solid var(--c-bordo);border-radius:var(--r-1);
+  color:var(--c-testo);text-decoration:none;font-weight:var(--d-mp);line-height:1.25}
+.q-refs{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.q-tab{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%}
+.q-tab table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums lining-nums}
+.q-tab table.allineate{table-layout:fixed;width:100%}
+.q-tab th,.q-tab td{text-align:start;vertical-align:top;padding:var(--s-1) var(--s-2);border-bottom:var(--b-linea) solid var(--c-linea)}
+.q-tab th{font-weight:var(--d-mf);border-bottom:var(--tr-mp) solid var(--c-testo)}
+.q-fig{margin:0;display:grid;gap:var(--s-2);justify-items:center;min-width:0}
+.q-fig__disegno{width:100%;display:flex;justify-content:center;min-width:0}
+.q-fig figcaption{justify-self:stretch;font-size:var(--t-nota);color:var(--c-testo-quieto);line-height:1.5}
+.q-fig figcaption b{font-weight:var(--d-mf);color:var(--c-testo)}
+.q-fig--schema{justify-items:stretch}
+.q-kb{display:block;width:100%;max-width:34rem;height:auto}
+.q-kw{fill:var(--k-bianco);stroke:var(--k-bordo);stroke-width:1.2}
+.q-kn{fill:var(--k-nero)}
+.q-kw.a{fill:color-mix(in srgb,var(--k-destra) 22%,var(--k-bianco));stroke:var(--k-destra);stroke-width:1.6}
+.q-kn.a{fill:color-mix(in srgb,var(--k-destra) 78%,var(--k-nero))}
+.q-kw.b{fill:url(#q-tratteggio);stroke:var(--k-sinistra);stroke-width:2;stroke-dasharray:5 3}
+.q-kn.b{fill:color-mix(in srgb,var(--k-sinistra) 72%,var(--k-nero));stroke:var(--k-su-segno);stroke-width:1.2;stroke-dasharray:4 2}
+.q-tr-fondo{fill:var(--k-bianco)}
+.q-tr-linea{stroke:var(--k-sinistra);stroke-width:1.6}
+.q-lab{fill:var(--k-nero);font:700 12px var(--f-testo);text-anchor:middle}
+.q-labn{fill:var(--k-su-segno);font:700 11px var(--f-testo);text-anchor:middle}
+.q-kb-fondo{fill:var(--k-bianco)}
+.q-labn.b{fill:var(--k-nero)} /* sul tasto nero tratteggiato l'etichetta sta su un fondo chiaro: scura */
+.q-passo{fill:var(--c-testo);font:700 12px var(--f-testo);text-anchor:middle}
+.q-circ{display:block;width:100%;max-width:24rem;height:auto}
+.q-c-bordo{fill:none;stroke:var(--c-testo);stroke-width:1.5}
+.q-c-linea{fill:none;stroke:var(--c-linea);stroke-width:1}
+.q-c-mag{fill:var(--c-testo);font:700 15px var(--f-testo);text-anchor:middle;dominant-baseline:middle}
+.q-c-min{fill:var(--c-testo-quieto);font:400 13px var(--f-testo);text-anchor:middle;dominant-baseline:middle}
+.q-c-alt{fill:var(--c-testo-quieto);font:400 12px var(--f-testo);text-anchor:middle;dominant-baseline:middle}
+.q-abc{width:100%;max-width:34rem;min-height:3rem}
+.q-abc svg{max-width:100%;height:auto}
+.q-esempio{display:grid;gap:var(--s-3);padding-block-start:var(--s-3);border-block-start:var(--tr-mf) solid var(--c-testo-quieto)}
+.q-esempio__titolo b{font-weight:var(--d-mf)}
+.q-oltre{display:grid;gap:var(--s-3);padding:var(--s-3);background:var(--c-superficie)}
+.q-oltre__titolo{font-weight:var(--d-mf)}
+.q-nota{display:grid;gap:var(--s-2);padding:var(--s-3);border-inline-start:var(--tr-mp) solid var(--c-testo-quieto);background:var(--c-superficie)}
+.q-nota__tipo{font-weight:var(--d-mf)}
+.q-chiedere{display:grid;gap:var(--s-2);font-size:var(--t-nota);padding-block-start:var(--s-2);border-block-start:var(--tr-pp) solid var(--c-linea)}
+.q-chiedere b{font-weight:var(--d-mf)}
+.q-verifiche__lista{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.q-verifiche__lista li{display:grid;gap:var(--s-1);font-size:var(--t-nota)}
+.q-metodo{font-weight:var(--d-mf);color:var(--c-testo-quieto)}
+.q-avanti{display:grid;gap:var(--s-2);margin-block-start:var(--s-3);padding-block-start:var(--s-3);border-block-start:var(--tr-pp) solid var(--c-linea)}
+.q-avanti__dopo{text-wrap:pretty}
+.q-avanti__et{color:var(--c-testo-quieto)}
+.q-pagine{justify-content:space-between}
+.q-schede{display:grid;gap:var(--s-3)}
+.q-scheda{display:grid;gap:var(--s-2);padding-block-start:var(--s-2);border-block-start:var(--tr-pp) solid var(--c-linea)}
+.q-analitico{display:grid;gap:var(--s-5)}
+.q-lettera{display:grid;gap:var(--s-4)}
+.q-voce{display:grid;gap:var(--s-2)}
+.q-def{color:var(--c-testo-quieto)}
+.q-griglia{display:grid;gap:var(--s-3);min-width:0}
+.q-g-tit b{font-weight:var(--d-mf)}
+.q-g-tit span{color:var(--c-testo-quieto)}
+.q-g-riga{display:grid;gap:var(--s-1)}
+.q-g-et{display:flex;gap:var(--s-2);align-items:baseline;font-size:var(--t-nota);font-weight:var(--d-mf)}
+.q-g-volte{color:var(--c-testo-quieto);font-weight:var(--d-p)}
+.q-g-batt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-inline-start:var(--tr-mp) solid var(--c-testo)}
+.q-g-b{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;min-height:3.6rem;border-inline-end:var(--tr-mp) solid var(--c-testo);border-block:var(--b-linea) solid var(--c-linea)}
+.q-g-n{position:absolute;inset-block-start:2px;inset-inline-start:4px;font-size:.875rem;color:var(--c-testo-quieto);font-variant-numeric:tabular-nums}
+.q-g-acc{display:grid;place-content:center;justify-items:center;padding:var(--s-3) 2px var(--s-1);text-align:center;min-width:0}
+.q-g-b.due .q-g-acc + .q-g-acc{border-inline-start:var(--b-linea) dashed var(--c-linea)}
+.q-g-gr{font-size:.875rem;color:var(--q-rosso);font-weight:var(--d-mf)}
+.q-g-acc b{font-weight:var(--d-f);font-size:1.05rem;white-space:nowrap}
+.q-chiave{display:grid;gap:var(--s-1);width:100%;max-width:24rem}
+.q-chiave input{width:100%}
+/* quaderno chiuso (o non scaricato): il titolo in inchiostro, perché è la cosa da leggere; chiave e comando in una colonna sola, al centro */
+[data-ui="B"] .c-vuoto .q-titolo{color:var(--c-testo)}
+.c-vuoto .q-chiave,.c-vuoto > .c-azione{margin-inline:auto;width:100%;max-width:24rem}
+
+/* Testo da leggere, anche se secondario (didascalie, punti da chiarire, fonti): sullo schermo almeno il corpo, 16 px;
+   si distingue per colore e peso. Sulla carta restano le misure della carta. */
+@media screen{.q-fig figcaption,.q-chiedere,.q-verifiche__lista li{font-size:var(--t-corpo)}}
+
+/* ---------- la stampa sullo schermo: un'anteprima su carta ---------- */
+.q-stampa-barra{display:grid;gap:var(--s-4)}
+.q-scelta-box{display:grid;gap:var(--s-2)}
+.q-scelta{width:100%;min-height:var(--tocco);padding:0 var(--s-3);border:var(--b-forte) solid var(--c-bordo);border-radius:var(--r-1);background:var(--c-sfondo);color:var(--c-testo);font:var(--d-mp) var(--t-corpo)/1.2 var(--f-testo);max-width:100%}
+.q-carta{color-scheme:light;background:#FFFFFF;color:#111111;padding:clamp(1rem,5vw,3rem);display:grid;gap:2rem;border:var(--b-linea) solid var(--c-linea);
+  --c-testo:#111111;--c-testo-quieto:#444444;--c-linea:#BBBBBB;--b-filo-c:#DDDDDD;--c-superficie:#F2F2F2;--k-destra:#111111;--k-sinistra:#111111}
+.q-carta .q-md,.q-carta .q-cornice{max-width:none}
+.q-foglio{display:grid;gap:2rem}
+.q-copertina{display:grid;gap:.6rem;align-content:center;justify-items:center;min-height:16rem;text-align:center}
+.q-copertina__t{font-size:2.4rem;line-height:1.1;font-weight:var(--d-f);margin:0}
+.q-copertina__s{font-style:italic}
+.q-c-testa{display:grid;gap:.75rem}
+.q-c-corsa{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;color:#444;border-bottom:1px solid #BBB;padding-bottom:.3rem}
+.q-c-titolo{font-size:1.9rem;line-height:1.15;font-weight:var(--d-f);margin:0}
+.q-etichetta{font-weight:var(--d-mf)}
+.q-riassunto{display:grid;gap:.75rem;padding:1rem;border:1px solid #BBB}
+.q-sez{display:grid;gap:.9rem}
+.q-sez__titolo{font-size:1.3rem;line-height:1.25;font-weight:var(--d-f);margin:0}
+.q-agg{font-size:.85rem;color:#444}
+.q-somm ol{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.q-somm__t{font-weight:var(--d-f);font-size:1.1rem}
+.q-somm ul{list-style:none;margin:0;padding:0 0 0 2rem;display:grid;gap:.1rem}
+.q-ref-carta{font-size:.92em}
+.q-carta .q-refs{gap:.2rem 1rem}
+/* le figure in bianco e nero: l'anteprima della stampa (.q-carta) e la carta vera (sotto, in @media print) */
+.q-carta .q-kw.a,.q-carta .q-kn.a{fill:#C4C4C4;stroke:#222222;stroke-width:1.2}
+.q-carta .q-kn.a{fill:#9A9A9A}
+.q-carta .q-kw,.q-carta .q-kw.b{stroke:#222222;stroke-dasharray:none}
+.q-carta .q-kw:not(.a):not(.b){fill:#FFFFFF}
+.q-carta .q-kw.b,.q-carta .q-kn.b{fill:url(#q-tratteggio-carta);stroke:#111111;stroke-dasharray:none}
+.q-carta .q-kn:not(.a):not(.b){fill:#111111}
+.q-carta .q-lab,.q-carta .q-labn,.q-carta .q-passo{fill:#000000}
+.q-carta .q-kb-fondo{fill:#FFFFFF}
+.q-carta .q-c-bordo{stroke:#111111}
+.q-carta .q-c-linea{stroke:#999999}
+.q-carta .q-c-mag{fill:#111111}
+.q-carta .q-c-min,.q-carta .q-c-alt{fill:#444444}
+
+/* ---------- carta: A4. A piè di pagina il nome del foglio, scritto dalla pagina in #q-pagine ---------- */
+/* Le righe-titolo di tabelle ed elenchi (js/q-testo.js) non restano sole in fondo a una pagina. */
+.q-capo{break-after:avoid;page-break-after:avoid}
+@page{size:A4;margin:18mm 17mm 20mm}
+@media print{
+  [data-ui="B"]{--f-testo:"B Literata Carta","B Segni",Georgia,"Times New Roman",serif;--f-numeri:var(--f-testo)}
+  html,body{background:#FFFFFF!important;color:#111111}
+  body{font-size:11pt;line-height:1.5}
+  .sezioni,.c-barra,.cima,.q-avanti,.q-pagine,.q-stampa-barra,details,.schema,.comandi,#annuncio{display:none!important}
+  .schermo,body[data-vista="stampa"] .schermo{display:block;max-width:none;height:auto;min-height:0;padding:0}
+  .schermo > .meta{height:auto;overflow:visible;padding:0;display:block}
+  /* fuori dalla stampa: l'indice, se accanto c'è un paragrafo (telefono aperto) */
+  body[data-vista="quaderno"] #sx:has(+ #dx:not(:empty)){display:none}
+  .q-carta{border:0;padding:0;display:block;background:none}
+  .q-carta > * + *,.q-foglio > * + *,.q-sez > * + *,.q-md > * + *,.q-c-testa > * + *,.q-riassunto > * + *,.q-oltre > * + *,.q-esempio > * + *{margin-top:.75rem}
+  .q-foglio,.q-sez,.q-md,.q-c-testa,.q-riassunto,.q-oltre,.q-esempio,.q-schede,.q-analitico,.q-somm ol{display:block}
+  .q-foglio > .q-sez + .q-sez{margin-top:1.6rem}
+  .q-foglio{break-before:page}
+  .q-copertina{min-height:235mm;break-after:page}
+  .q-copertina__t{font-size:30pt}
+  .q-riassunto,.q-oltre{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .q-tab{overflow:visible}
+  figure,.q-griglia,.q-esempio,.q-oltre,.q-tab,.q-scheda,.q-nota,tr{break-inside:avoid}
+  h1,h2,h3,h4,.q-c-corsa,.q-etichetta,.q-esempio__titolo{break-after:avoid}
+  h1,h2,h3,h4,.q-capo{break-inside:avoid}  /* un titolo non si spezza fra due pagine */
+  .q-kb{max-height:46mm} .q-circ{max-height:78mm}
+  .q-ind .q-analitico{columns:2 16rem;column-gap:2rem}
+  .q-ind .q-lettera{display:block;margin-bottom:1rem;break-inside:auto}
+  .q-ind .q-voce{display:block;break-inside:avoid;margin-bottom:.6rem}
+  .q-somm__cap{break-inside:avoid}
+  .q-g-gr{color:#6B6B6B}
+  .q-kw.a,.q-kn.a{fill:#C4C4C4;stroke:#222222;stroke-width:1.2}
+  .q-kn.a{fill:#9A9A9A}
+  .q-kw,.q-kw.b{stroke:#222222;stroke-dasharray:none}
+  .q-kw:not(.a):not(.b){fill:#FFFFFF}
+  .q-kw.b,.q-kn.b{fill:url(#q-tratteggio-carta);stroke:#111111;stroke-dasharray:none}
+  .q-kn:not(.a):not(.b){fill:#111111}
+  .q-lab,.q-labn,.q-passo{fill:#000000}
+  .q-kb-fondo{fill:#FFFFFF}
+  .q-c-bordo{stroke:#111111}
+  .q-c-linea{stroke:#999999}
+  .q-c-mag{fill:#111111}
+  .q-c-min,.q-c-alt{fill:#444444}
+  a{color:inherit;text-decoration:none}
+}

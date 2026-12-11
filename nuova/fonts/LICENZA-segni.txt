@@ -1,4 +1,4 @@
-B Segni (b-segni.woff2, b-segni-forte.woff2): sottoinsieme dei segni musicali U+266D-266F di DejaVu Serif, rinominato come chiede la licenza qui sotto.
+B Segni (b-segni.woff2, b-segni-forte.woff2): sottoinsieme di DejaVu Serif con i segni che Literata non ha (segni musicali, frecce, apici, greco, latino esteso A, segni di confronto, figure), rifatto da strumenti/segni.py e rinominato come chiede la licenza qui sotto.
 
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: DejaVu fonts

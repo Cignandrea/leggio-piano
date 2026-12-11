@@ -5,8 +5,8 @@
    - i colori della tastiera (--k-*);
    - il carattere dei segni ♯ ♭ ♮, che Literata non ha (sottoinsieme di DejaVu Serif, fonts/LICENZA-segni.txt).
    Al leggio non c'è un'azione principale: l'accento va al filo in mano, la fase di adesso (derivato da c-fuoco). */
-@font-face{font-family:"B Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+266D-266F;font-display:swap}
-@font-face{font-family:"B Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+266D-266F;font-display:swap}
+@font-face{font-family:"B Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+0100-0101,U+0103-0130,U+0132-0151,U+0154-017F,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+2070,U+2074-2079,U+2190,U+2192,U+2194-2195,U+21D2,U+21D4,U+221A,U+221E,U+2260,U+2264-2265,U+25A0,U+25B6,U+25C0,U+25CB,U+25CF,U+2669-266A,U+266D-266F;font-display:swap}
+@font-face{font-family:"B Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+0100-0101,U+0103-0130,U+0132-0151,U+0154-017F,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+2070,U+2074-2079,U+2190,U+2192,U+2194-2195,U+21D2,U+21D4,U+221A,U+221E,U+2260,U+2264-2265,U+25A0,U+25B6,U+25C0,U+25CB,U+25CF,U+2669-266A,U+266D-266F;font-display:swap}
 [data-ui="B"]{
   --f-testo:"B Literata","B Segni",Georgia,"Times New Roman",serif;
   --l-1:2.8rem;      /* 45 px: il minimo da leggere dal leggio (x di 17,7′ d'arco) */
@@ -118,6 +118,7 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0}
 .sezioni{margin:calc(var(--s-4) * -1) calc(var(--s-4) * -1) 0;border-top:0;border-bottom:var(--b-linea) solid var(--c-linea)}
 .sezioni .c-barra__voce{text-decoration:none}
 .testa{display:grid;gap:var(--s-1)}
+[data-ui="B"] .testa.c-verdetto{gap:var(--s-1)} /* un titolo che fa da verdetto (gancio c-verdetto) resta stretto come gli altri */
 .riassunto{display:grid;gap:var(--s-2)}
 .voci{display:grid;gap:var(--s-2)}
 .voci .c-voce{width:100%}
@@ -131,6 +132,10 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0}
 .sezioni-spiega dd{margin:0}
 .diario{display:grid;gap:var(--s-3)}
 .versione a{color:inherit}
+/* il paragrafo del quaderno citato da un blocco («Lezione 4 · §4.7»): sottolineato come i rimandi del quaderno, grande quanto un dito */
+/* «cambia» nella scelta della scala: si legge come un comando (sottolineato, in inchiostro), non come un dato */
+.scelta-scala .cambia{color:var(--c-testo);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.rimando{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-inline:var(--s-1);color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;white-space:nowrap}
 .testo-copia{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t-nota)}
 
 /* ---------- blocchi da leggere e fine ---------- */
@@ -198,7 +203,7 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0}
   .meta:empty{display:flex}
   body[data-vista="leggio"] .schermo{padding:0 var(--s-5);column-gap:3rem}
   body[data-vista="leggio"] .schermo > .meta{overflow:hidden;padding-block:var(--s-4)}
-  .sezioni{margin-top:calc(var(--s-4) * -1)}
+  .sezioni{margin:calc(var(--s-4) * -1) 0 0} /* nella metà non sborda: niente scorrimento di lato (la metà scorre da sola) */
   [data-ui="B"] .solo-stretto{display:none}
   .c-verdetto .fase{font-size:var(--l-3)}
   .conta{font-size:var(--l-2)}

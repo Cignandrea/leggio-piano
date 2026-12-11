@@ -2,7 +2,7 @@
    se la guida è accesa, le posizioni della mano e la finestra ferma della tastiera.
    Legge lo stato (st) e il diario; non disegna niente. */
 import { st } from "./stato.js";
-import { blocks, soloTesto } from "./blocchi.js";
+import { blocks, soloTesto, sk } from "./blocchi.js";
 import { wi, fromWi, isBlack } from "./teoria.js";
 import { leggiDoveEri, scriviDoveEri } from "./dati.js";
 
@@ -13,6 +13,9 @@ export const perLezione = b => !!b && soloTesto(b) && (b.id === "domande" || /^d
 export const sessione = () => blocks().filter(b => !perLezione(b));
 export const lezione = () => blocks().find(perLezione) || null;
 export const numero = b => sessione().indexOf(b) + 1;
+/* Un esercizio aperto da Esercizi (st.LIB_SEL) sta fuori dalla sessione: niente «n di N», e da lì si torna a Esercizi. */
+export const inEsercizio = () => !!st.LIB_SEL;
+export const posto = b => inEsercizio() ? "" : `${numero(b)} di ${sessione().length}`;
 export const fattiSessione = () => sessione().filter(b => st.S.done[b.id]).length;
 export const tuttiFatti = () => sessione().every(b => st.S.done[b.id]);
 const daFare = j => { const b = blocks()[j]; return !!b && !perLezione(b) && !st.S.done[b.id]; };
@@ -31,15 +34,20 @@ export function seguente(i){ for (let j = i + 1; j < blocks().length; j++) if (!
 /* ---------- Che cosa dice il diario ----------
    Un blocco è nuovo se non risulta fatto in nessun giorno; la guida (la nota accesa a tempo) si ritira
    quando il blocco è fatto in due giorni diversi. In pausa si può riaccendere: la scelta resta in leggio-nuova. */
-export function giorniFatto(b){
+/* Lo stesso esercizio conta se fatto nella sessione (blocchi_fatti) o da Esercizi (libero, con il suo id di libreria). */
+export function giorniDi(id){
   const g = new Set();
-  (st.DIARIO || []).forEach(d => { if (d && d.giorno && (d.blocchi_fatti || []).includes(b.id)) g.add(d.giorno); });
+  (st.DIARIO || []).forEach(d => { if (d && d.giorno && ((d.blocchi_fatti || []).includes(id) || (d.libero || []).includes(id))) g.add(d.giorno); });
+  return g;
+}
+export function giorniFatto(b){
+  const g = giorniDi(sk(b));
   if (st.S.done[b.id]) g.add(st.S.day);
   return g.size;
 }
 export const nuovo = b => giorniFatto(b) === 0;
-export function guida(b){ const o = (leggiDoveEri().guida || {})[b.id]; return typeof o === "boolean" ? o : giorniFatto(b) < 2; }
-export function cambiaGuida(b){ const g = Object.assign({}, leggiDoveEri().guida); g[b.id] = !guida(b); scriviDoveEri({guida: g}); return g[b.id]; }
+export function guida(b){ const o = (leggiDoveEri().guida || {})[sk(b)]; return typeof o === "boolean" ? o : giorniFatto(b) < 2; }
+export function cambiaGuida(b){ const g = Object.assign({}, leggiDoveEri().guida); g[sk(b)] = !guida(b); scriviDoveEri({guida: g}); return g[sk(b)]; }
 
 /* ---------- Le posizioni della mano ----------
    Una posizione nuova comincia quando un dito già usato va su un altro tasto, un tasto già usato passa a un altro dito,

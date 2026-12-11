@@ -3,11 +3,29 @@
    Da aperto il testo sta a sinistra, l'«Occhio» e «Fatto» a destra. */
 import { st, R } from "./stato.js";
 import { curBlock, fasiOf, phaseNow, targetOf, countOf, isQuiz, isGiro, isMetro } from "./blocchi.js";
-import { sessione, numero } from "./flusso.js";
+import { posto, inEsercizio } from "./flusso.js";
 import { h, $, azione, metti } from "./dom.js";
 import { palco, aggiornaPalco, filaEl, tempoEl } from "./palco.js";
+import { nelEsercizio } from "./schemi.js";
 
 const volteDi = N => N === 1 ? "volta" : "volte";
+
+/* L'avviso è un'avvertenza vera («Attenzione:»), salvo le soluzioni («Soluzioni: …»): quelle si scoprono a richiesta,
+   perché il testo dell'esercizio chiede di controllarle solo dopo aver risposto. */
+function avvisoEl(t){
+  const m = /^\s*soluzion[ei]\s*:\s*/i.exec(t);
+  if (m) return h("details", {class: "c-dettaglio soluzioni"}, h("summary", null, "Soluzioni"), h("p", {class: "t-corpo"}, t.slice(m[0].length)));
+  return h("p", {class: "c-avviso", "data-tono": "attenzione"}, h("strong", null, "Attenzione: "), t);
+}
+/* «Lezione 4 · §4.7»: il paragrafo citato si apre nel quaderno. */
+function rifEl(t){
+  const out = []; let i = 0;
+  for (const m of String(t).matchAll(/§(\d+\.\d+)/g)){
+    out.push(t.slice(i, m.index), h("a", {class: "rimando", href: "quaderno.html#par-" + m[1], "aria-label": "Apri il " + m[0] + " nel quaderno"}, m[0])); i = m.index + m[0].length;
+  }
+  out.push(t.slice(i));
+  return h("p", {class: "t-nota"}, out.filter(x => x !== ""));
+}
 
 /* ---------- Come si fa ---------- */
 export function comeSiFa(b, aperto, apriDettaglio){
@@ -16,8 +34,8 @@ export function comeSiFa(b, aperto, apriDettaglio){
     b.testo ? testoEl(b.testo) : null,
     b.occhio ? h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), b.occhio) : null,
     isGiro(b) ? h("p", {class: "t-nota"}, "Sotto ogni accordo c'è il suo grado nella tonalità; «fuori» vuol dire fuori dalla scala.") : null,
-    b.avviso ? h("p", {class: "c-avviso", "data-tono": "attenzione"}, h("strong", null, "Attenzione: "), b.avviso) : null,
-    b.rif ? h("p", {class: "t-nota"}, b.rif) : null];
+    b.avviso ? avvisoEl(b.avviso) : null,
+    b.rif ? rifEl(b.rif) : null];
   if (aperto) return h("div", {class: "come aperto"}, corpo);
   if (!corpo.some(Boolean)) return null;
   return h("details", {class: "c-dettaglio come", open: apriDettaglio ? true : null}, h("summary", null, "Come si fa"), corpo);
@@ -56,27 +74,34 @@ export function fasiEl(b){
         h("span", {class: "c-voce__titolo"}, f.nome || `Fase ${j + 1}`), h("span", {class: "c-voce__meta"}, h("span", null, `${c} di ${N} ${volteDi(N)}`)))); })));
 }
 
+/* Il comando per tornare indietro: a Oggi dalla sessione, a Esercizi da un esercizio aperto lì. */
+export const indietro = extra => inEsercizio() ? azione("‹ Esercizi", "esercizi", "quieta", extra) : azione("‹ Oggi", "home", "quieta", extra);
+
 /* ---------- La schermata di un blocco da leggere ----------
    o.anteprima: dentro Oggi da aperto, tutto in una colonna e senza «‹ Oggi». */
 export function vistaMano(sx, dx, o = {}){
   const b = curBlock(); if (!b || !sx) return;
   const S = st.S, fatto = !!S.done[b.id], w = palco(b);
   const testa = [
-    o.anteprima ? h("p", {class: "t-nota"}, `${numero(b)} di ${sessione().length}`)
-      : h("div", {class: "riga cima"}, azione("‹ Oggi", "home", "quieta"), h("p", {class: "t-nota"}, `${numero(b)} di ${sessione().length}`)),
+    o.anteprima ? (posto(b) ? h("p", {class: "t-nota"}, posto(b)) : null)
+      : h("div", {class: "riga cima"}, indietro(), posto(b) ? h("p", {class: "t-nota"}, posto(b)) : null),
     h("div", {class: "c-verdetto"}, h("h2", {class: "c-verdetto__frase", id: "titolo-blocco", tabindex: "-1"}, b.titolo)),
     R.ripresa && !o.anteprima ? h("p", {class: "c-ripresa"}, R.ripresa) : null,
     b.scopo ? h("p", {class: "t-corpo come__scopo"}, b.scopo) : null,
     b.testo ? testoEl(b.testo) : null];
   const lato = [
     b.occhio ? h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), b.occhio) : null,
-    b.avviso ? h("p", {class: "c-avviso", "data-tono": "attenzione"}, h("strong", null, "Attenzione: "), b.avviso) : null,
-    b.rif ? h("p", {class: "t-nota"}, b.rif) : null,
+    b.avviso ? avvisoEl(b.avviso) : null,
+    b.rif ? rifEl(b.rif) : null,
     w ? h("section", {class: "palco", id: "palco", "aria-label": isQuiz(b) ? "Il quiz" : isMetro(b) ? "Il metronomo" : "Da ascoltare"}, w) : null,
     isMetro(b) ? tempoEl(b, null, false) : null,
     b.fila ? filaEl(b) : null,
+    inEsercizio() ? nelEsercizio({...b, id: b._lib}) : null,
     fatto ? h("p", {class: "c-fatto", role: "status"}, "Fatto.") : null,
-    h("div", {class: "spinto"}, azione(fatto ? "Avanti" : "Fatto", "fatto", "primaria", {class: "c-azione largo", "aria-label": fatto ? "Avanti, al blocco dopo" : "Fatto: segna il blocco e vai avanti"}))];
+    h("div", {class: "spinto"}, inEsercizio()
+      ? (fatto ? azione("‹ Esercizi", "esercizi", "primaria", {class: "c-azione largo", "aria-label": "Fatto: torna agli esercizi"})
+        : azione("Fatto", "fatto", "primaria", {class: "c-azione largo", "aria-label": "Fatto: segna l'esercizio come fatto oggi"}))
+      : azione(fatto ? "Avanti" : "Fatto", "fatto", "primaria", {class: "c-azione largo", "aria-label": fatto ? "Avanti, al blocco dopo" : "Fatto: segna il blocco e vai avanti"}))];
   if (dx){ metti(sx, testa); metti(dx, lato); } else metti(sx, testa, lato);
   aggiornaPalco();
 }

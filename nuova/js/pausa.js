@@ -4,11 +4,11 @@
    Da aperto a sinistra i comandi, a destra la figura. */
 import { st, R } from "./stato.js";
 import { blocks, curBlock, curFig, groupOf, fasiOf, phaseNow, repsOf, isGiro, isScale, giroOf, chordsOf, giroWin, bpmOf, valOf } from "./blocchi.js";
-import { posizioni, finestraSu, guida, seguente } from "./flusso.js";
+import { posizioni, finestraSu, guida, seguente, inEsercizio } from "./flusso.js";
 import { kbGrande } from "./tastiera.js";
 import { wi, fromWi, keyInfo, grado, nomeDi } from "./teoria.js";
 import { h, azione, scelta, metti } from "./dom.js";
-import { comeSiFa, fasiEl } from "./blocco.js";
+import { comeSiFa, fasiEl, indietro } from "./blocco.js";
 import { sceltaScala, giroSeq, giroInfo, gustoEl, filaEl } from "./palco.js";
 import { nomeFase, conta } from "./leggio.js";
 import { svgIn } from "./prima.js";
@@ -57,9 +57,9 @@ export function vistaPausa(sx, dx, largo){
   const dove = [b.titolo, nomeFase(b) !== b.titolo ? nomeFase(b) : null, c ? `${c.cosa} ${c.n} di ${c.di}` : null].filter(Boolean).join(" · ");
   const V = fig && fig.spec.valori, v = valOf(b, fig), j = seguente(S.cur);
   const comandi = [
-    h("div", {class: "c-verdetto"}, h("p", {class: "c-verdetto__frase", id: "titolo-blocco", tabindex: "-1"}, R.ended ? "Blocco finito" : "In pausa"), h("p", {class: "t-nota"}, dove)),
+    h("div", {class: "c-verdetto"}, h("p", {class: "c-verdetto__frase", id: "titolo-blocco", tabindex: "-1"}, R.ended ? (inEsercizio() ? "Esercizio finito" : "Blocco finito") : "In pausa"), h("p", {class: "t-nota"}, dove)),
     R.ripresa ? h("p", {class: "c-ripresa"}, R.ripresa) : null,
-    azione(R.ended ? "Rifai il blocco" : "Riprendi", "riprendi-blocco", "primaria", {class: "c-azione largo"}),
+    azione(R.ended ? (inEsercizio() ? "Ancora" : "Rifai il blocco") : "Riprendi", "riprendi-blocco", "primaria", {class: "c-azione largo"}),
     R.ended ? null : h("div", {class: "comandi comandi--larghi"}, azione("Ricomincia la volta", "ricomincia"),
       F.length > 1 ? azione("Fase dopo", "phase", "secondaria", {"data-i": i + 1, disabled: i + 1 >= F.length ? true : null}) : null),
     repsOf(b).some(x => x > 0) ? azione("Togli l'ultima volta", "undo", "quieta", {class: "c-azione sinistra"}) : null,
@@ -77,7 +77,7 @@ export function vistaPausa(sx, dx, largo){
     isScale(b) ? sceltaScala(b) : null];
   const figuraEl = gi ? giro(b) : figura(b);
   const chiusi = [b.fila ? filaEl(b) : null, h("div", {class: "chiusi"}, fasiEl(b), comeSiFa(b, false)),
-    h("div", {class: "riga"}, azione("‹ Oggi", "home", "quieta"), azione(j < 0 ? "Fine ›" : "Blocco dopo ›", j < 0 ? "fine" : "seguente", "quieta"))];
+    h("div", {class: "riga"}, indietro(), inEsercizio() ? null : azione(j < 0 ? "Fine ›" : "Blocco dopo ›", j < 0 ? "fine" : "seguente", "quieta"))];
   if (largo){ metti(sx, comandi, chiusi); metti(dx, figuraEl); }
   else { metti(sx, comandi, figuraEl, chiusi); metti(dx); }
 }

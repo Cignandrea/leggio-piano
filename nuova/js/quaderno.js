@@ -1,0 +1,455 @@
+/* quaderno.js — il Quaderno della nuova app, ripensato dall'uso (progetto del 10/12, «Sì, Schemi dentro»).
+   Tre compiti: riprendere a leggere da dove eri; trovare un argomento; stampare un capitolo per il maestro.
+   - Si legge un paragrafo per volta, con figure e Schemi dentro e le fonti chiuse sotto; in fondo il paragrafo dopo,
+     nell'ordine scelto («Per lezione» o «Per argomento»).
+   - Si riapre sul paragrafo dove eri rimasto; se è arrivato un capitolo nuovo, si apre sull'indice con quello in cima.
+   - Da chiuso una colonna: il paragrafo a tutta larghezza e l'indice dietro «‹ Quaderno». Da aperto l'indice a sinistra
+     e il paragrafo a destra.
+   - La stampa segue i capitoli (scelta del 5/12): tutto il quaderno, un capitolo, oppure sommario e indice; in bianco e nero,
+     con caratteri statici.
+   Indirizzi: #sommario, #cap-N, #par-N.K, #parte-N, #indice, #schemi, #schema-<id>, #stampa e il link del maestro #chiave=…
+   Dati: quelli della 2.9.3 (q-dati.js); di nuovo solo «dov'eri» in leggio-nuova.quaderno. */
+import { $, $$, h, azione, scelta, annuncia, metti } from "./dom.js";
+import { VERSIONE, leggiDoveEri, scriviDoveEri } from "./dati.js";
+import { Q, apri, str, arr, lezioni, capitolo, ultima, paragrafi, paragrafo, parti, haManuale, parteDi, domandeAperte,
+  paragrafoDellaDomanda, paragrafiDellArgomento, ordine, scegliOrdine, vicini, cambiaSpunta, compitoFatto, dLunga, dCorta, dGiorno,
+  romano, toDate } from "./q-dati.js";
+import { md, blocchi, verifiche, disegnaAbc, ricco } from "./q-testo.js";
+import * as SC from "./schemi.js";
+
+const largo = matchMedia("(min-width: 760px)");
+const SX = () => $("#sx"), DX = () => $("#dx");
+const VISTA_RE = /^(sommario|indice|stampa|schemi|schema-[a-z0-9-]+|cap-\d+|parte-\d+|par-\d+\.\d+)$/;
+const V = { vista: "sommario", stampa: "" };
+
+/* ---------- dov'eri ---------- */
+const dov = () => { const q = leggiDoveEri().quaderno; return q && typeof q === "object" ? q : {}; };
+function ricorda(vista){
+  const q = dov(), n = numeroCapitolo(vista);
+  const nuovo = Object.assign({}, q, {visto: new Date().toISOString()});
+  if (/^(par|cap|parte)-/.test(vista)) nuovo.vista = vista;
+  if (n) nuovo.capVisto = Math.max(Number(q.capVisto) || 0, n);
+  scriviDoveEri({quaderno: nuovo});
+}
+function numeroCapitolo(vista){
+  let m = /^cap-(\d+)$/.exec(vista); if (m) return Number(m[1]);
+  m = /^par-(\d+\.\d+)$/.exec(vista); if (m){ const w = paragrafo(m[1]); return w ? w.l._n : 0; }
+  return 0;
+}
+const esiste = vista => {
+  let m = /^cap-(\d+)$/.exec(vista); if (m) return !!capitolo(Number(m[1]));
+  m = /^par-(\d+\.\d+)$/.exec(vista); if (m) return !!paragrafo(m[1]);
+  m = /^parte-(\d+)$/.exec(vista); if (m) return parti().some(p => p.n === Number(m[1]));
+  m = /^schema-(.+)$/.exec(vista); if (m) return !!SC.tavola(m[1]);
+  return VISTA_RE.test(vista);
+};
+const capitoloNuovo = () => { const u = ultima(); return !!u && u._n > (Number(dov().capVisto) || 0) && !!dov().vista; };
+/* Alla riapertura senza indirizzo, ciò che si riprende porta la riga «Eri qui…», finché non ci si sposta. */
+let ripresa = null;
+function quandoVisto(iso){
+  const d = new Date(iso); if (!iso || isNaN(d)) return "";
+  const g = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()), n = Math.round((g(new Date()) - g(d)) / 864e5);
+  const ora = d.toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"});
+  return n === 0 ? " oggi alle " + ora : n === 1 ? " ieri alle " + ora : " il " + d.toLocaleDateString("it-IT", {day: "numeric", month: "long"});
+}
+const rigaRipresa = vista => ripresa && ripresa.vista === vista ? h("p", {class: "c-ripresa"}, "Eri qui" + quandoVisto(ripresa.visto) + ": riprendi da qui.") : null;
+/* Che cosa leggere quando si apre senza una vista precisa. */
+function daLeggere(){
+  const u = ultima(), d = dov().vista;
+  if (capitoloNuovo() || !d || !esiste(d)) return u ? "cap-" + u._n : "sommario";
+  return d;
+}
+
+/* ---------- navigazione ---------- */
+function vai(vista, o = {}){
+  if (!VISTA_RE.test(vista) || (Q.stato === "ready" && !esiste(vista))) vista = "sommario";
+  SC.smontaTutti();
+  if (!o.ripresa) ripresa = null;
+  V.vista = vista;
+  const url = location.pathname + location.search + "#" + vista;
+  try { if (o.storia === "sostituisci") history.replaceState(null, "", url); else if (o.storia !== "niente") history.pushState(null, "", url); } catch(e){}
+  if (Q.stato === "ready" && vista !== "sommario") ricorda(vista);
+  render();
+  requestAnimationFrame(() => {
+    const L = largo.matches;
+    if (o.scorri !== false){ if (L){ DX().scrollTop = 0; if (vista === "stampa") SX().scrollTop = 0; } else window.scrollTo(0, 0); }
+    const voce = L ? $("#sx [aria-current='page']") : null; if (voce) voce.scrollIntoView({block: "nearest"});
+    const t = $("#q-titolo"); if (t && o.fuoco !== false){ try { t.focus({preventScroll: true}); } catch(e){} }
+  });
+}
+window.addEventListener("popstate", () => { const v = location.hash.slice(1); vai(VISTA_RE.test(v) ? v : "sommario", {storia: "niente"}); });
+largo.addEventListener("change", () => render());
+
+/* ---------- pezzi comuni ---------- */
+const voceBarra = (t, href, cur) => h("a", {class: "c-barra__voce", href, "aria-current": cur ? "page" : null}, t);
+const barra = () => h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
+  voceBarra("Oggi", "./#oggi"), voceBarra("Esercizi", "./#esercizi"), voceBarra("Quaderno", "quaderno.html#sommario", true));
+const vaiA = (vista, testo, peso, extra) => azione(testo, "vai", peso, Object.assign({"data-vista": vista}, extra || {}));
+// il titolo della vista (h1, dove va il fuoco); l'indice accanto alla lettura, da aperto, è un h2 senza fuoco
+const titolo = (testo, sotto, livello) => h("header", {class: "testa c-verdetto"},
+  livello === "h2" ? h("h2", {class: "t-titolo q-titolo"}, testo) : h("h1", {class: "t-titolo q-titolo", id: "q-titolo", tabindex: "-1"}, testo),
+  sotto ? h("p", {class: "t-nota", text: sotto}) : null);
+const indietro = () => largo.matches ? null : h("div", {class: "riga cima"}, vaiA("sommario", "‹ Quaderno", "quieta"));
+const nomeCap = l => str(l.titolo) || "Lezione del " + dCorta(l.data);
+const voceLista = (vista, tit, breve, meta, corrente, stato) => h("li", null, h("button", {type: "button", class: "c-voce", "data-act": "vai", "data-vista": vista,
+    "data-stato": stato || "in-attesa", "aria-current": corrente ? "page" : null},
+  h("span", {class: "c-voce__titolo"}, tit), breve ? h("span", {class: "c-voce__breve"}, breve) : null, meta ? h("span", {class: "c-voce__meta"}, meta) : null));
+/* un rimando fuori da una frase (domande, indice analitico, schemi): un link grande quanto un dito */
+const chip = (vista, testo) => h("a", {class: "q-chip", href: "#" + vista, "data-act": "vai", "data-vista": vista}, testo);
+const conteggio = n => h("span", {class: "c-conteggio", text: String(n)});
+const paragrafiN = n => n === 1 ? "1 paragrafo" : n + " paragrafi";
+
+/* i compiti di una lezione: le spunte restano su questo telefono (leggio-spunte), come nella 2.9.3 */
+function compiti(l){
+  const cs = arr(l.compiti);
+  if (!cs.length) return h("p", {class: "t-nota", text: "Nessun compito per questa lezione."});
+  return h("ul", {class: "q-compiti"}, cs.map((c, i) => {
+    const id = "q-c-" + l._n + "-" + i, fatto = compitoFatto(l, i);
+    const segni = [Number(c.metronomo) > 0 ? "metronomo " + Number(c.metronomo) : "", str(c.pagina) ? "p. " + str(c.pagina) : "", str(c.battute) ? "batt. " + str(c.battute) : ""].filter(Boolean).join(" · ");
+    return h("li", {class: fatto ? "fatto" : null},
+      h("input", {type: "checkbox", id, class: "q-spunta", "data-cap": l._n, "data-i": i, checked: fatto, disabled: !!c.fatto, "aria-describedby": segni ? id + "-s" : null}),
+      h("label", {for: id}, h("span", {text: str(c.testo)}), segni ? h("span", {class: "t-nota", id: id + "-s", text: segni}) : null));
+  }));
+}
+const quantiFatti = l => arr(l.compiti).filter((c, i) => compitoFatto(l, i)).length;
+function domandeEl(qs){
+  return h("ul", {class: "q-domande"}, qs.map(q => {
+    const w = paragrafoDellaDomanda(q), risolta = str(q.stato) === "risolta";
+    return h("li", null, h("p", {text: str(q.testo)}),
+      risolta && str(q.risposta) ? h("p", null, h("b", null, "Risposta: "), str(q.risposta)) : null,
+      w ? h("p", null, chip("par-" + w.num, "§" + w.num + " " + str(w.s.titolo))) : null);
+  }));
+}
+
+/* ---------- l'indice (a sinistra da aperto; da chiuso la schermata «Quaderno») ---------- */
+function corrente(){
+  const v = V.vista === "sommario" && largo.matches ? daLeggere() : V.vista;
+  const m = /^par-(\d+\.\d+)$/.exec(v), w = m ? paragrafo(m[1]) : null;
+  const mc = /^cap-(\d+)$/.exec(v), mp = /^parte-(\d+)$/.exec(v);
+  return { vista: v, par: w ? w.num : null, cap: w ? w.l._n : mc ? Number(mc[1]) : null, parte: mp ? Number(mp[1]) : w ? (parteDi(w.num) || {}).n : null };
+}
+function vistaIndice(el){
+  const ls = lezioni(), u = ultima(), L = largo.matches, c = corrente(), perArg = ordine() === "argomenti";
+  const nPar = paragrafi().length, agg = Q.info && Q.info.aggiornato ? " · aggiornato al " + dLunga(Q.info.aggiornato) : "";
+  const d = dov().vista, ripresa = !L && d && esiste(d) && !capitoloNuovo() ? d : null;
+  const aperte = domandeAperte();
+  const prossima = Q.info && toDate(Q.info.prossima_lezione) ? dGiorno(Q.info.prossima_lezione) : "";
+  // il sommario nell'ordine scelto: il capitolo (o la parte) che stai leggendo mostra i suoi paragrafi
+  const sottoLista = sez => h("ol", {class: "q-sotto"}, sez.map(w => h("li", null, h("button", {type: "button", class: "q-sotto__voce", "data-act": "vai",
+      "data-vista": "par-" + w.num, "aria-current": c.par === w.num ? "page" : null}, h("span", {class: "q-num", text: w.num}), h("span", {text: str(w.s.titolo)})))));
+  const sommario = perArg
+    ? h("ol", {class: "voci q-toc"}, parti().map(p => [voceLista("parte-" + p.n, romano(p.n) + ". " + p.titolo, paragrafiN(p.sez.length), null, c.vista === "parte-" + p.n),
+        L && c.parte === p.n ? h("li", {class: "q-toc__dentro"}, sottoLista(p.sez)) : null]))
+    : h("ol", {class: "voci q-toc"}, ls.map(l => [voceLista("cap-" + l._n, l._n + ". " + nomeCap(l), `${dCorta(l.data)} · ${paragrafiN(arr(l.sezioni).length)}`, null, c.vista === "cap-" + l._n),
+        L && c.cap === l._n ? h("li", {class: "q-toc__dentro"}, sottoLista(paragrafi().filter(w => w.l === l))) : null]));
+  metti(el,
+    barra(),
+    titolo("Quaderno", `${ls.length === 1 ? "1 capitolo" : ls.length + " capitoli"}, ${paragrafiN(nPar)}${agg}`, L ? "h2" : "h1"),
+    // dov'eri: la frase dice dove (con il titolo intero), il comando resta corto e in una riga
+    ripresa ? h("p", {class: "c-ripresa"}, "Eri qui: " + doveEriTesto(ripresa) + ".") : null,
+    ripresa ? h("div", {class: "comandi"}, vaiA(ripresa, riprendiDa(ripresa), "primaria", {class: "c-azione largo"})) : null,
+    u ? h("section", {class: "c-gruppo", "aria-labelledby": "q-ultima"},
+      h("h2", {class: "c-gruppo__titolo", id: "q-ultima"}, "Ultima lezione"),
+      h("ul", {class: "voci"}, voceLista("cap-" + u._n, u._n + ". " + nomeCap(u),
+        `${dLunga(u.data)} · ${paragrafiN(arr(u.sezioni).length)}${prossima ? " · prossima: " + prossima : ""}`, capitoloNuovo() ? "nuovo, da leggere" : null, false, capitoloNuovo() ? "tocca-a-te" : null)),
+      arr(u.compiti).length ? h("details", {class: "c-dettaglio q-compiti-box"},
+        h("summary", null, "Compiti", h("span", {class: "c-conteggio q-quanti", "data-cap": u._n, text: ` ${quantiFatti(u)} di ${arr(u.compiti).length} fatti`})), compiti(u)) : null) : null,
+    h("details", {class: "c-dettaglio"}, h("summary", null, "Da chiarire a lezione", h("span", {class: "c-conteggio", text: " " + aperte.length})),
+      aperte.length ? domandeEl(aperte) : h("p", {class: "t-nota", text: "Niente in sospeso."})),
+    haManuale() ? h("div", {class: "filtri", role: "group", "aria-label": "Ordine di lettura"},
+      scelta("Per lezione", "ordine", !perArg, {"data-ordine": "lezioni"}), scelta("Per argomento", "ordine", perArg, {"data-ordine": "argomenti"})) : null,
+    h("section", {class: "c-gruppo", "aria-labelledby": "q-som"},
+      h("h2", {class: "c-gruppo__titolo", id: "q-som"}, perArg ? "Parti" : "Capitoli", conteggio(perArg ? parti().length : ls.length)), sommario),
+    h("section", {class: "c-gruppo", "aria-labelledby": "q-altro"},
+      h("h2", {class: "c-gruppo__titolo", id: "q-altro"}, "Cercare e stampare"),
+      h("ul", {class: "voci"},
+        voceLista("indice", "Indice analitico", `${Q.argomenti.length} argomenti, con i paragrafi dove compaiono`, null, c.vista === "indice"),
+        SC.tavole().length ? voceLista("schemi", "Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare`, null, /^schema/.test(c.vista)) : null,
+        voceLista("stampa", "Stampa", "In bianco e nero, un capitolo alla volta o tutto", null, false))),
+    Q.percorso && str(Q.percorso.md) ? h("details", {class: "c-dettaglio"}, h("summary", null, "Com'è fatto questo quaderno"), md(Q.percorso.md)) : null);
+}
+/* «Riprendi dal §5.2»: il comando di dov'eri, corto; la frase sopra dice il resto. */
+function riprendiDa(vista){
+  let m = /^par-(\d+\.\d+)$/.exec(vista); if (m) return "Riprendi dal §" + m[1];
+  m = /^cap-(\d+)$/.exec(vista); if (m) return "Riprendi dal capitolo " + m[1];
+  m = /^parte-(\d+)$/.exec(vista); if (m) return "Riprendi dalla parte " + romano(Number(m[1]));
+  return "Riprendi";
+}
+function doveEriTesto(vista){
+  let m = /^cap-(\d+)$/.exec(vista); if (m){ const l = capitolo(Number(m[1])); return l ? "capitolo " + l._n + ", " + nomeCap(l) : vista; }
+  m = /^parte-(\d+)$/.exec(vista); if (m){ const p = parti().find(x => x.n === Number(m[1])); return p ? "parte " + romano(p.n) + ", " + p.titolo : vista; }
+  return etichetta(vista);
+}
+function etichetta(vista){
+  let m = /^par-(\d+\.\d+)$/.exec(vista); if (m){ const w = paragrafo(m[1]); return w ? "§" + w.num + " " + str(w.s.titolo) : vista; }
+  m = /^cap-(\d+)$/.exec(vista); if (m){ const l = capitolo(Number(m[1])); return l ? "capitolo " + l._n : vista; }
+  m = /^parte-(\d+)$/.exec(vista); if (m){ const p = parti().find(x => x.n === Number(m[1])); return p ? "parte " + romano(p.n) : vista; }
+  return vista;
+}
+
+/* ---------- un paragrafo ---------- */
+function vistaParagrafo(el, w){
+  const perArg = ordine() === "argomenti", p = perArg ? parteDi(w.num) : null;
+  const {prima, dopo} = vicini(w.num);
+  const dove = p ? `Parte ${romano(p.n)} · ${p.titolo} · dal capitolo ${w.l._n}` : `Capitolo ${w.l._n} · ${nomeCap(w.l)}`;
+  const {nodi, usati} = blocchi(w, {});
+  const sch = SC.schemiDelParagrafo(w.num).filter(t => !usati.has(t));
+  const qs = domandeAperte().filter(q => { const x = paragrafoDellaDomanda(q); return x && x.num === w.num; });
+  metti(el,
+    indietro(),
+    titolo(w.num + " " + str(w.s.titolo), dove),
+    rigaRipresa("par-" + w.num),
+    h("div", {class: "q-testo"}, nodi),
+    sch.length ? h("div", {class: "chiusi"}, sch.map(t => SC.riquadro(t))) : null,
+    qs.length ? h("div", {class: "q-chiedere"}, qs.map(q => h("p", null, h("b", null, "Da chiarire a lezione: "), str(q.testo)))) : null,
+    verifiche(w.s),
+    // in fondo, dopo la lettura: che cosa viene dopo (il titolo), poi i comandi brevi
+    h("nav", {class: "q-avanti", "aria-label": "Altri paragrafi"},
+      dopo ? h("p", {class: "q-avanti__dopo"}, h("span", {class: "q-avanti__et", text: "Dopo: "}), "§" + dopo.num + " " + str(dopo.s.titolo)) : null,
+      h("div", {class: "comandi"},
+        dopo ? vaiA("par-" + dopo.num, "Avanti ›", "primaria", {class: "c-azione largo", "data-storia": "sostituisci", "aria-label": "Avanti: " + dopo.num + " " + str(dopo.s.titolo)})
+          : vaiA("sommario", "Fine del quaderno: torna all'indice", "secondaria", {class: "c-azione largo"}),
+        prima ? vaiA("par-" + prima.num, "‹ §" + prima.num, "quieta", {class: "c-azione", "data-storia": "sostituisci", "aria-label": "Indietro: " + prima.num + " " + str(prima.s.titolo)}) : null)));
+  disegnaAbc(el);
+}
+
+/* ---------- un capitolo e una parte: l'apertura, con i suoi paragrafi ---------- */
+function vistaCapitolo(el, l){
+  const sez = paragrafi().filter(w => w.l === l), d = dov().vista, m = d ? /^par-(\d+\.\d+)$/.exec(d) : null;
+  const qui = m && sez.some(w => w.num === m[1]) ? m[1] : null;
+  const qs = arr(l.domande).map(id => Q.domande.find(q => q._id === id)).filter(q => q && str(q.stato) !== "risolta");
+  const prima = capitolo(l._n - 1), dopo = capitolo(l._n + 1);
+  metti(el,
+    indietro(),
+    titolo(nomeCap(l), `Capitolo ${l._n} · lezione del ${dLunga(l.data)}`),
+    rigaRipresa("cap-" + l._n),
+    sez.length ? h("div", {class: "comandi"}, vaiA("par-" + (qui || sez[0].num), qui ? "Riprendi dal §" + qui : "Leggi dal §" + sez[0].num, "primaria", {class: "c-azione largo"})) : null,
+    l.cornice ? md(l.cornice, {}, "q-cornice") : null,
+    sez.length ? h("ol", {class: "voci"}, sez.map(w => voceLista("par-" + w.num, w.num + " " + str(w.s.titolo), null, null, w.num === qui))) : null,
+    arr(l.riassunto).length ? h("details", {class: "c-dettaglio"}, h("summary", null, "Riassunto"),
+      h("div", {class: "q-schede"}, arr(l.riassunto).map(r => h("section", {class: "q-scheda"}, h("h3", {class: "t-titolo-3", text: str(r.titolo)}), md(r.md))))) : null,
+    h("details", {class: "c-dettaglio"}, h("summary", null, "Compiti e note della lezione"),
+      h("h3", {class: "t-titolo-3", text: "Compiti"}), compiti(l),
+      qs.length ? [h("h3", {class: "t-titolo-3", text: "Da chiarire a lezione"}), domandeEl(qs)] : null,
+      l.note ? [h("h3", {class: "t-titolo-3", text: "Note"}), h("p", {class: "t-corpo", text: str(l.note)})] : null,
+      l.fonte ? [h("h3", {class: "t-titolo-3", text: "Da dove viene il capitolo"}), h("p", {class: "t-corpo", text: str(l.fonte)})] : null),
+    (prima || dopo) ? h("nav", {class: "comandi q-pagine", "aria-label": "Altri capitoli"},
+      prima ? vaiA("cap-" + prima._n, "‹ Capitolo " + prima._n, "quieta", {"data-storia": "sostituisci"}) : null,
+      dopo ? vaiA("cap-" + dopo._n, "Capitolo " + dopo._n + " ›", "quieta", {"data-storia": "sostituisci"}) : null) : null);
+}
+function vistaParte(el, p){
+  const ps = parti(), prima = ps.find(x => x.n === p.n - 1), dopo = ps.find(x => x.n === p.n + 1);
+  const d = dov().vista, m = d ? /^par-(\d+\.\d+)$/.exec(d) : null, qui = m && p.sez.some(w => w.num === m[1]) ? m[1] : null;
+  metti(el,
+    indietro(),
+    titolo(p.titolo, `Parte ${romano(p.n)} · ${paragrafiN(p.sez.length)}`),
+    rigaRipresa("parte-" + p.n),
+    p.intro ? md(p.intro, {}, "q-cornice") : null,
+    h("div", {class: "comandi"}, vaiA("par-" + (qui || p.sez[0].num), qui ? "Riprendi dal §" + qui : "Leggi dal §" + p.sez[0].num, "primaria", {class: "c-azione largo"})),
+    h("ol", {class: "voci"}, p.sez.map(w => voceLista("par-" + w.num, w.num + " " + str(w.s.titolo), "dal capitolo " + w.l._n, null, w.num === qui))),
+    (prima || dopo) ? h("nav", {class: "comandi q-pagine", "aria-label": "Altre parti"},
+      prima ? vaiA("parte-" + prima.n, "‹ Parte " + romano(prima.n), "quieta", {"data-storia": "sostituisci"}) : null,
+      dopo ? vaiA("parte-" + dopo.n, "Parte " + romano(dopo.n) + " ›", "quieta", {"data-storia": "sostituisci"}) : null) : null);
+}
+
+/* ---------- indice analitico ---------- */
+function vistaIndiceAnalitico(el, o = {}){
+  const voci = Q.argomenti.slice().sort((a, b) => str(a.titolo).localeCompare(str(b.titolo), "it", {sensitivity: "base"}));
+  const lettere = new Map();
+  for (const a of voci){ const L = (str(a.titolo).normalize("NFD").replace(/[̀-ͯ]/g, "")[0] || "#").toUpperCase(); if (!lettere.has(L)) lettere.set(L, []); lettere.get(L).push(a); }
+  const corpo = h("div", {class: "q-analitico"}, [...lettere].map(([L, items]) => h("section", {class: "q-lettera"}, h("h2", {class: "t-titolo-3", text: L}),
+    items.map(a => { const refs = paragrafiDellArgomento(a._id); return h("div", {class: "q-voce"},
+      h("p", null, h("b", {text: str(a.titolo) || a._id}), a.area ? h("span", {class: "t-nota", text: " · " + str(a.area).toLowerCase()}) : null),
+      a.definizione ? h("p", {class: "q-def", text: str(a.definizione)}) : null,
+      refs.length ? h("p", {class: "q-refs"}, refs.map(r => o.carta ? h("span", {class: "q-ref-carta", text: "§" + r.num + " " + str(r.s.titolo)})
+        : chip("par-" + r.num, "§" + r.num + " " + str(r.s.titolo)))) : null); }))));
+  if (o.carta) return corpo;
+  metti(el, indietro(), titolo("Indice analitico", `${voci.length} argomenti in ordine alfabetico, con i paragrafi dove compaiono.`), corpo);
+}
+
+/* ---------- gli Schemi: la raccolta e uno schema ---------- */
+function vistaSchemi(el){
+  const gs = SC.gruppi().map(g => ({g, ts: SC.tavole().filter(t => t.gruppo === g.id)})).filter(x => x.ts.length);
+  metti(el, indietro(), titolo("Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare. Ognuno sta anche accanto ai paragrafi che spiega.`),
+    gs.map(({g, ts}) => h("section", {class: "c-gruppo", "aria-labelledby": "q-g-" + g.id}, h("h2", {class: "c-gruppo__titolo", id: "q-g-" + g.id}, g.titolo, conteggio(ts.length)),
+      h("ul", {class: "voci"}, ts.map(t => voceLista("schema-" + t.id, t.titolo, t.serve, null, false))))));
+}
+function vistaSchema(el, t){
+  const T = SC.inOrdine(), i = T.indexOf(t), prima = T[i - 1], dopo = T[i + 1];
+  const pars = SC.paragrafiDi(t).map(paragrafo).filter(Boolean).sort((a, b) => a.l._n - b.l._n || a.num.localeCompare(b.num, "it", {numeric: true}));
+  metti(el, indietro(), titolo(t.titolo, t.serve),
+    SC.inFigura(t),
+    pars.length ? h("div", {class: "schema__dove"}, h("span", {class: "t-nota", text: "Nel quaderno:"}),
+      pars.map(w => chip("par-" + w.num, "§" + w.num + " " + str(w.s.titolo)))) : null,
+    h("nav", {class: "comandi q-pagine", "aria-label": "Altri schemi"},
+      vaiA("schemi", "‹ Tutti gli schemi", "quieta"),
+      dopo ? vaiA("schema-" + dopo.id, "Schema dopo ›", "quieta", {"data-storia": "sostituisci", "aria-label": "Schema dopo: " + dopo.titolo})
+        : prima ? vaiA("schema-" + prima.id, "‹ Schema prima", "quieta", {"data-storia": "sostituisci", "aria-label": "Schema prima: " + prima.titolo}) : null));
+}
+
+/* ---------- la stampa: per capitoli, in bianco e nero ---------- */
+function corpoCapitolo(l){
+  const out = [h("header", {class: "q-c-testa"},
+    h("p", {class: "q-c-corsa"}, h("span", {text: "Capitolo " + l._n}), h("span", {text: dLunga(l.data)})),
+    h("h2", {class: "q-c-titolo", text: nomeCap(l)}),
+    l.cornice ? md(l.cornice, {carta: true}, "q-cornice") : null)];
+  if (arr(l.riassunto).length) out.push(h("section", {class: "q-riassunto"}, h("p", {class: "q-etichetta", text: "Riassunto"}),
+    h("div", {class: "q-schede"}, arr(l.riassunto).map(r => h("section", {class: "q-scheda"}, h("h4", {text: str(r.titolo)}), md(r.md, {carta: true}))))));
+  for (const w of paragrafi().filter(x => x.l === l)) out.push(h("section", {class: "q-sez"}, h("h3", {class: "q-sez__titolo"}, h("span", {class: "q-num", text: w.num}), " " + str(w.s.titolo)), blocchi(w, {carta: true}).nodi));
+  return out;
+}
+function vistaStampa(el, dx){
+  const ls = lezioni(), agg = Q.info && toDate(Q.info.aggiornato) ? "aggiornato al " + dLunga(Q.info.aggiornato) : "";
+  // di norma il capitolo dell'ultima lezione: dopo una lezione si stampa quello (il quaderno intero si stampa una volta)
+  if (!/^(tutto|agg|cap-\d+)$/.test(V.stampa) || (V.stampa.startsWith("cap-") && !capitolo(Number(V.stampa.slice(4))))) V.stampa = ls.length ? "cap-" + ls[ls.length - 1]._n : "tutto";
+  const cosa = V.stampa, piedi = [];
+  const foglio = (nome, piede, ...kids) => { if (piede) piedi.push([nome, piede]); return h("div", {class: "q-foglio", style: "page:" + nome}, ...kids); };
+  const sel = h("select", {id: "q-cosa", class: "q-scelta", "aria-label": "Che cosa stampare"},
+    h("option", {value: "tutto"}, "Tutto il quaderno"),
+    // l'ultima senza titolo, perché la casella chiusa la mostri intera (il titolo è nell'anteprima, sotto)
+    ls.map((l, i) => h("option", {value: "cap-" + l._n}, "Capitolo " + l._n + (i === ls.length - 1 ? ", ultima lezione" : ": " + nomeCap(l)))),
+    h("option", {value: "agg"}, "Sommario e indice aggiornati"));
+  sel.value = cosa;
+  const sommario = () => foglio("somm", "Sommario · " + agg, h("section", {class: "q-somm"},
+    h("header", {class: "q-c-testa"}, h("h2", {class: "q-c-titolo", text: "Sommario"}), agg ? h("p", {class: "q-agg", text: `Capitoli 1–${ls.length} · ${agg}`}) : null),
+    h("ol", null, ls.map(l => h("li", {class: "q-somm__cap"}, h("p", {class: "q-somm__t"}, h("span", {class: "q-num", text: String(l._n)}), " " + nomeCap(l)),
+      h("ul", null, arr(l.sezioni).map(s => h("li", null, h("span", {class: "q-num", text: str(s.num)}), " " + str(s.titolo)))))))));
+  const indice = () => foglio("ind", "Indice analitico · " + agg, h("section", {class: "q-ind"},
+    h("header", {class: "q-c-testa"}, h("h2", {class: "q-c-titolo", text: "Indice analitico"}), h("p", {class: "q-agg", text: "Gli argomenti in ordine alfabetico, con i paragrafi in cui compaiono." + (agg ? " " + agg[0].toUpperCase() + agg.slice(1) + "." : "")})),
+    vistaIndiceAnalitico(null, {carta: true})));
+  const cap = l => foglio("cap" + l._n, "Capitolo " + l._n + " · " + nomeCap(l), ...corpoCapitolo(l));
+  const carta = h("div", {class: "q-carta"});
+  if (cosa === "tutto"){
+    carta.append(h("section", {class: "q-copertina", style: "page:copertina"}, h("h1", {class: "q-copertina__t", text: "Quaderno di pianoforte"}), h("p", {class: "q-copertina__s", text: "Manuale costruito lezione dopo lezione"})));
+    if (Q.percorso && str(Q.percorso.md)) carta.append(foglio("pref", "Prefazione", h("header", {class: "q-c-testa"}, h("h2", {class: "q-c-titolo", text: str(Q.percorso.titolo) || "Prefazione"})), md(Q.percorso.md, {carta: true}, "q-cornice")));
+    carta.append(sommario()); ls.forEach(l => carta.append(cap(l))); carta.append(indice());
+  } else if (cosa === "agg") carta.append(sommario(), indice());
+  else carta.append(cap(capitolo(Number(cosa.slice(4)))));
+  const cssStr = x => '"' + str(x).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ") + '"';
+  $("#q-pagine").textContent = piedi.map(([n, p]) => `@page ${n}{@bottom-left{content:${cssStr(p)};font:8.5pt "B Literata Carta",Georgia,serif;color:#555;vertical-align:middle}}`).join("\n");
+  const comandi =
+    h("div", {class: "q-stampa-barra"},
+      h("div", {class: "riga cima"}, vaiA("sommario", "‹ Quaderno", "quieta")),
+      titolo("Stampa", "In bianco e nero, su fogli A4."),
+      h("p", {class: "t-corpo", text: "Dopo una lezione: stampa il capitolo nuovo, poi «Sommario e indice aggiornati», che prendono il posto dei fogli vecchi."}),
+      h("label", {class: "q-scelta-box"}, h("span", {class: "t-titolo-3", text: "Che cosa stampare"}), sel),
+      h("div", {class: "comandi"}, azione("Stampa", "stampa-ora", "primaria", {class: "c-azione largo"})),
+      h("p", {class: "t-nota", text: "Fuori dalla carta restano fonti e verifiche, compiti, punti da chiarire e Schemi da toccare: sono nell'app."}));
+  if (dx){ metti(el, comandi); metti(dx, carta); } else metti(el, comandi, carta);
+  disegnaAbc(carta, true);
+  // i caratteri della carta si caricano prima della stampa: senza, il primo foglio uscirebbe con un altro carattere
+  if (document.fonts && document.fonts.load) ["400", "700"].forEach(p => { document.fonts.load(`${p} 1em "B Literata Carta"`); document.fonts.load(`italic ${p} 1em "B Literata Carta"`); });
+}
+async function stampaOra(){
+  try { if (document.fonts){ await Promise.all(["400", "700"].flatMap(p => [document.fonts.load(`${p} 1em "B Literata Carta"`), document.fonts.load(`italic ${p} 1em "B Literata Carta"`)])); await document.fonts.ready; } } catch(e){}
+  await disegnaAbc($(".q-carta"), true);
+  setTimeout(() => window.print(), 120);
+}
+
+/* ---------- stati del quaderno chiuso ---------- */
+function vistaChiusa(el){
+  const s = Q.stato;
+  if (s === "chiave" || s === "errata"){
+    metti(el, barra(),
+      h("section", {class: "c-vuoto"},
+        h("header", {class: "testa c-verdetto"},
+          h("h1", {class: "t-titolo-2 q-titolo", id: "q-titolo", tabindex: "-1", text: s === "errata" ? "Questa chiave non apre il quaderno" : "Il quaderno è chiuso a chiave"}),
+          h("p", {text: "Apri il link con la chiave: il quaderno si apre da solo. Oppure incolla qui il link intero o la sola chiave; serve una volta sola su questo telefono."})),
+        h("label", {class: "q-chiave"}, h("span", {class: "t-nota", text: "Chiave del quaderno"}),
+          h("input", {type: "password", id: "q-chiave", class: "c-cerca", autocomplete: "off", autocapitalize: "off", spellcheck: "false"})),
+        azione("Apri il quaderno", "apri-chiave", "primaria"),
+        h("p", {class: "t-nota", text: "Senza il link: chiedilo a chi ti ha dato il quaderno."})));
+    return;
+  }
+  if (s === "rete"){
+    metti(el, barra(), h("section", {class: "c-vuoto"},
+      h("header", {class: "testa c-verdetto"},
+        h("h1", {class: "t-titolo-2 q-titolo", id: "q-titolo", tabindex: "-1", text: "Il quaderno non si è scaricato"}),
+        h("p", {text: "Serve la rete la prima volta; poi si apre anche senza. Riprovo da solo quando torna la rete."})),
+      azione("Riprova", "riprova", "primaria")));
+    return;
+  }
+  metti(el, barra(), h("section", {class: "c-vuoto"}, h("header", {class: "testa c-verdetto"}, h("h1", {class: "t-titolo-2", text: "Apro il quaderno…"}))));
+}
+
+/* ---------- disegno ---------- */
+function render(){
+  const sx = SX(), dx = DX(), L = largo.matches;
+  document.body.dataset.vista = V.vista === "stampa" ? "stampa" : "quaderno";
+  if (Q.stato !== "ready"){ vistaChiusa(sx); metti(dx); document.title = "Quaderno · Leggio del piano"; return; }
+  const v = V.vista;
+  if (v === "stampa"){ if (L) vistaStampa(sx, dx); else { vistaStampa(sx); metti(dx); } document.title = "Quaderno di pianoforte"; return; }
+  if (v === "sommario" && !L){ vistaIndice(sx); metti(dx); document.title = "Quaderno · Leggio del piano"; return; }
+  const lettura = L ? dx : sx;
+  if (L) vistaIndice(sx); else metti(dx);
+  disegnaLettura(lettura, v === "sommario" ? daLeggere() : v);
+}
+function disegnaLettura(el, v){
+  let m;
+  if ((m = /^par-(\d+\.\d+)$/.exec(v))){ const w = paragrafo(m[1]); if (w){ vistaParagrafo(el, w); document.title = "§" + w.num + " " + str(w.s.titolo) + " · Quaderno"; return; } }
+  if ((m = /^cap-(\d+)$/.exec(v))){ const l = capitolo(Number(m[1])); if (l){ vistaCapitolo(el, l); document.title = "Capitolo " + l._n + " · Quaderno"; return; } }
+  if ((m = /^parte-(\d+)$/.exec(v))){ const p = parti().find(x => x.n === Number(m[1])); if (p){ vistaParte(el, p); document.title = "Parte " + romano(p.n) + " · Quaderno"; return; } }
+  if (v === "indice"){ vistaIndiceAnalitico(el); document.title = "Indice analitico · Quaderno"; return; }
+  if (v === "schemi"){ vistaSchemi(el); document.title = "Gli Schemi · Quaderno"; return; }
+  if ((m = /^schema-(.+)$/.exec(v))){ const t = SC.tavola(m[1]); if (t){ vistaSchema(el, t); document.title = t.titolo + " · Schemi"; return; } }
+  const u = ultima();
+  if (u) vistaCapitolo(el, u); else metti(el, h("section", {class: "c-vuoto"}, h("h1", {class: "t-titolo-2", text: "Il primo capitolo arriva con la prossima lezione"})));
+}
+
+/* ---------- comandi ---------- */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-act]"); if (!t) return;
+  const act = t.dataset.act;
+  if (act === "vai"){ ev.preventDefault(); vai(t.dataset.vista, {storia: t.dataset.storia || "aggiungi"}); annuncia(t.textContent.trim()); }
+  else if (act === "ordine"){
+    const o = t.dataset.ordine; if (o === ordine()) return;
+    scegliOrdine(o); render(); annuncia(o === "argomenti" ? "Ordine per argomento" : "Ordine per lezione");
+  }
+  else if (act === "stampa-ora") stampaOra();
+  else if (act === "apri-chiave"){ const i = $("#q-chiave"); let k = i ? i.value.trim() : "";
+    const m = /[#&?]chiave=([^&#\s]+)/.exec(k); if (m){ try { k = decodeURIComponent(m[1]); } catch(e){ k = m[1]; } } // incollato il link intero: basta la chiave
+    if (k){ Q.stato = "loading"; render(); avvia(k); } else if (i) i.focus(); }
+  else if (act === "riprova"){ Q.stato = "loading"; render(); avvia(); }
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target && ev.target.id === "q-chiave"){ ev.preventDefault(); $("[data-act='apri-chiave']")?.click(); } });
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.matches("input.q-spunta")){
+    const l = capitolo(Number(t.dataset.cap)), i = Number(t.dataset.i);
+    if (!l) return;
+    if (!cambiaSpunta(l, i)){ t.checked = !t.checked; annuncia("Questa spunta non si salva su questo telefono"); return; }
+    const fatto = compitoFatto(l, i);
+    $$(`input.q-spunta[data-cap="${l._n}"][data-i="${i}"]`).forEach(x => { x.checked = fatto; x.closest("li")?.classList.toggle("fatto", fatto); });
+    $$(`.q-quanti[data-cap="${l._n}"]`).forEach(x => { x.textContent = ` ${quantiFatti(l)} di ${arr(l.compiti).length} fatti`; });
+    annuncia(fatto ? "Fatto" : "Da fare");
+  }
+  else if (t.id === "q-cosa"){ V.stampa = t.value; render(); }
+});
+// la notazione segue il tema; sulla carta è nera anche col telefono in scuro
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { SC.allineaInchiostro(); if (V.vista !== "stampa") disegnaAbc(document); }); } catch(e){}
+window.addEventListener("beforeprint", () => disegnaAbc(document, true));
+window.addEventListener("afterprint", () => { if (V.vista !== "stampa") disegnaAbc(document); });
+window.addEventListener("hashchange", () => { if (/chiave=/.test(location.hash)){ Q.stato = "loading"; render(); avvia(); } });
+window.addEventListener("online", () => { if (Q.stato === "rete"){ Q.stato = "loading"; render(); avvia(); } });
+
+/* ---------- apertura ---------- */
+async function avvia(scritta){
+  const H = location.hash.slice(1);
+  const chiesta = VISTA_RE.test(H) ? H : /chiave=/.test(H) ? "sommario" : null;
+  await apri(scritta);
+  if (Q.stato !== "ready"){ render(); const i = $("#q-chiave"); if (i) i.focus(); return; }
+  try { await SC.carica(); } catch(e){ /* senza le tavole il quaderno si legge lo stesso */ }
+  // senza un indirizzo preciso: da aperto l'indice e la lettura; da chiuso il paragrafo dove eri (o l'indice se c'è un capitolo nuovo)
+  let v = chiesta || (largo.matches ? "sommario" : daLeggere());
+  if (!largo.matches && !chiesta && capitoloNuovo()) v = "sommario";
+  if (!esiste(v)) v = "sommario";
+  const d = dov();
+  if (!chiesta && d.vista && esiste(d.vista) && !capitoloNuovo()) ripresa = {vista: d.vista, visto: d.visto};
+  vai(v, {storia: "sostituisci", fuoco: false, ripresa: true});
+}
+document.documentElement.dataset.versione = VERSIONE;
+render();
+avvia();
+if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || ["localhost", "127.0.0.1"].includes(location.hostname))){
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}

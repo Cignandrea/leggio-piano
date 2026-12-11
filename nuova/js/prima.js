@@ -3,14 +3,15 @@
    (se il conto è partito da un tocco sullo schermo, il telefono è ancora in mano: allora solo «Aspetta»).
    Un blocco mai fatto aspetta «Inizia», perché la prima volta si legge con calma come si fa (scelta dell'11/12/2026). */
 import { st, R } from "./stato.js";
-import { blocks, curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, repsOf, isGiro, isScale, giroOf, chordsOf, giroWin, bpmOf, estMin } from "./blocchi.js";
-import { sessione, numero, posizioni, finestraSu, nuovo } from "./flusso.js";
+import { blocks, curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, repsOf, isGiro, isScale, scSel, giroOf, chordsOf, giroWin, bpmOf, estMin } from "./blocchi.js";
+import { numero, posizioni, finestraSu, nuovo, posto, inEsercizio } from "./flusso.js";
 import { kbGrande } from "./tastiera.js";
 import { wi, fromWi, nomeDi } from "./teoria.js";
 import { h, $, azione, metti, annuncia } from "./dom.js";
-import { comeSiFa } from "./blocco.js";
+import { comeSiFa, indietro } from "./blocco.js";
 import { sceltaScala } from "./palco.js";
 import { nelTesto } from "./leggio.js";
+import { nelEsercizio } from "./schemi.js";
 
 export const ATTESA = 10; // secondi fra il tocco (o la fine del blocco prima) e l'attacco
 const secondi = n => n === 1 ? "secondo" : "secondi";
@@ -75,8 +76,8 @@ function parteEl(b){
   if (conto) return [h("p", {class: "parte", role: "timer"}, h("span", null, "Parte fra "), h("span", {class: "parte__n", id: "parte-n"}, String(s)), " ", h("span", {id: "parte-u"}, secondi(s))),
     h("div", {class: "comandi"}, azione("Aspetta", "aspetta"), azione("Inizia ora", "inizia-ora", "primaria")),
     h("p", {class: "suggerimento"}, R.conto.tocco ? "Appoggia il telefono: parte da solo." : "o tocca dove vuoi per aspettare")];
-  return [nuovo(b) ? h("p", {class: "t-corpo"}, "È la prima volta: leggi come si fa, poi «Inizia».") : null,
-    azione(iniziato(b) ? "Riprendi" : "Inizia", "inizia", "primaria", {class: "c-azione largo"}),
+  return [nuovo(b) ? h("p", {class: "t-corpo"}, "È la prima volta: leggi «Come si fa» qui sotto, poi «Inizia».") : null,
+    azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia", "primaria", {class: "c-azione largo"}),
     h("p", {class: "suggerimento"}, `Dopo il tocco hai ${ATTESA} secondi per appoggiare il telefono.`)];
 }
 export function aggiornaParte(){ const box = $("#parte-box"), b = curBlock(); if (box && b){ metti(box, parteEl(b)); adattaPrima(); } }
@@ -101,19 +102,22 @@ export function adattaPrima(){
    o.dx: da aperto, le tastiere vanno a destra, grandi; a sinistra restano le parole e il conto. */
 export function vistaPrima(el, o = {}){
   const b = curBlock(); if (!el || !b) return;
-  const N = sessione().length, fatto = !o.anteprima && R.dopo ? blocks().find(x => x.id === R.dopo) : null;
-  const kb = partenza(b), quanto = [`${numero(b)} di ${N} · `, h("span", {class: "c-dato", "data-certezza": "stimato"}, estMin(b) === 1 ? "1 minuto" : `${estMin(b)} minuti`)];
+  const es = inEsercizio(), fatto = !o.anteprima && !es && R.dopo ? blocks().find(x => x.id === R.dopo) : null;
+  const kb = partenza(b), quanto = [posto(b) ? posto(b) + " · " : "", h("span", {class: "c-dato", "data-certezza": "stimato"}, estMin(b) === 1 ? "1 minuto" : `${estMin(b)} minuti`)];
   const testa = [
-    o.anteprima ? h("p", {class: "t-nota"}, quanto) : h("div", {class: "riga cima"}, azione("‹ Oggi", "home", "quieta", {class: o.dx ? "c-azione" : "c-azione solo-stretto"}), h("p", {class: "t-nota"}, quanto)),
+    o.anteprima ? h("p", {class: "t-nota"}, quanto) : h("div", {class: "riga cima"}, indietro({class: o.dx ? "c-azione" : "c-azione solo-stretto"}), h("p", {class: "t-nota"}, quanto)),
     fatto ? h("p", {class: "fatto-prima"}, h("b", null, "Fatto: "), `${numero(fatto)}. ${fatto.titolo}`) : null,
+    es && R.ended && !R.conto ? h("p", {class: "fatto-prima"}, h("b", null, "Fatto. "), "Per ripeterlo, «Ancora»; per cambiare esercizio, «‹ Esercizi».") : null,
     R.ripresa && !o.anteprima ? h("p", {class: "c-ripresa"}, R.ripresa) : null,
     h("div", {class: "c-verdetto"}, h("h2", {class: "titolo-leggio c-verdetto__frase", id: o.anteprima ? null : "titolo-blocco", tabindex: "-1"}, b.titolo),
       h("p", {class: "parti"}, h("span", null, "parti da "), nelTesto(fasiOf(b)[phaseNow(b)], b))),
     isScale(b) ? sceltaScala(b) : null];
   const tastiere = kb.map(k => h("div", {class: "kb-mano"}, kb.length > 1 ? h("p", {class: "mano-et " + k.hd}, h("i", {"aria-hidden": "true"}), k.et) : null, svgIn("kb-box kb-prima", k.svg)));
   const parte = h("div", {class: "parte-box", id: "parte-box"}, parteEl(b));
-  const dopo = [h("p", {class: "t-corpo"}, b.scopo ? b.scopo + " " : "", h("span", {class: "t-nota"}, misura(b) + ".")), comeSiFa(b, false, !R.conto && nuovo(b))];
-  if (o.dx){ metti(el, h("div", {class: "prima-su"}, testa, dopo, parte)); metti(o.dx, h("div", {class: "prima-su prima-kb"}, tastiere)); } // da aperto «Come si fa» sta sopra il conto
+  const dopo = [h("p", {class: "t-corpo"}, b.scopo ? b.scopo + " " : "", h("span", {class: "t-nota"}, misura(b) + ".")), comeSiFa(b, false, !R.conto && nuovo(b)),
+    es ? nelEsercizio({...b, id: b._lib}, {ton: isScale(b) ? scSel(b).ton : null}) : null]; // gli Schemi dell'esercizio, chiusi sotto «Come si fa»
+  // il conto (con «Inizia») subito sotto il titolo anche da aperto: un «Come si fa» lungo, aperto la prima volta, non lo spinge sotto la piega
+  if (o.dx){ metti(el, h("div", {class: "prima-su"}, testa, parte), dopo); metti(o.dx, h("div", {class: "prima-su prima-kb"}, tastiere)); }
   else metti(el, h("div", {class: "prima-su"}, testa, tastiere, parte), dopo);
   requestAnimationFrame(adattaPrima);
 }

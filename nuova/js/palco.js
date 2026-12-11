@@ -23,7 +23,7 @@ export function aggiornaPalco(){}
 export function sceltaScala(b){
   const sel = scSel(b), fatte = (st.S.scalaFatte || {})[sk(b)] || [];
   const d = h("details", {class: "c-dettaglio scelta-scala"});
-  d.append(h("summary", null, h("span", {class: "scelta-scala__nome"}, tonNome(sel.ton)), h("span", {class: "t-nota"}, `${scArmatura(sel.ton)} · ${sel.ott === 1 ? "1 ottava" : "2 ottave"} · cambia`)));
+  d.append(h("summary", null, h("span", {class: "scelta-scala__nome"}, tonNome(sel.ton)), h("span", {class: "t-nota"}, `${scArmatura(sel.ton)} · ${sel.ott === 1 ? "1 ottava" : "2 ottave"} · `, h("span", {class: "cambia"}, "cambia"))));
   d.append(h("div", {class: "filtri", role: "group", "aria-label": "Scala"}, scTons(b).map(t => scelta(scala(t)[0].nome, "scton", t === sel.ton, {"data-v": t, "aria-label": `${scala(t)[0].nome} maggiore${fatte.includes(t) ? ", fatta oggi" : ""}`}))));
   d.append(h("div", {class: "filtri", role: "group", "aria-label": "Ottave"}, [1, 2].map(o => scelta(o === 1 ? "1 ottava" : "2 ottave", "scott", o === sel.ott, {"data-v": o}))));
   d.append(h("p", {class: "t-nota"}, fatte.length ? "Fatte oggi: " + fatte.map(t => scala(t)[0].nome).join(", ") + "." : "Nessuna scala fatta oggi."));

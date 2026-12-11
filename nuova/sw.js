@@ -1,21 +1,34 @@
 // Service worker del Leggio nuovo (cartella nuova/): una copia per l'uso senza rete.
-// Rete prima per la pagina e i dati (piano.json, esercizi.json), così le novità arrivano alla riapertura;
+// Rete prima per le pagine e i dati (piano.json, esercizi.json, pattern.json, il quaderno cifrato), così le novità arrivano alla riapertura;
 // cache prima per codice, stili e caratteri: codice e stili hanno la versione nell'indirizzo (?v=…),
 // quindi una versione nuova non trova mai in cache il codice di quella prima.
 // Il sito è condiviso con la vecchia app e con altre app: questo tocca solo le sue cache «nuova-leggio-»,
 // perché la vecchia app cancella le cache «leggio-» che non sono sue.
-const VERSION = '3.0.0-prova.2.1';
+const VERSION = '3.0.0-prova.4';
 const CACHE = `nuova-leggio-${VERSION}`;
 // versione: inizio (elenco scritto da strumenti/versione.py, mai a mano)
-const ASSETS = ['./', './index.html', './app.css?v=3.0.0-prova.2.1', './kit/b.css?v=3.0.0-prova.2.1',
-  './kit/base.css?v=3.0.0-prova.2.1', './fonts/b-literata-corsivo.woff2', './fonts/b-literata-tondo.woff2',
-  './fonts/b-segni-forte.woff2', './fonts/b-segni.woff2', './js/app.js?v=3.0.0-prova.2.1',
-  './js/blocchi.js?v=3.0.0-prova.2.1', './js/blocco.js?v=3.0.0-prova.2.1', './js/dati.js?v=3.0.0-prova.2.1',
-  './js/diario.js?v=3.0.0-prova.2.1', './js/dom.js?v=3.0.0-prova.2.1', './js/flusso.js?v=3.0.0-prova.2.1',
-  './js/leggio.js?v=3.0.0-prova.2.1', './js/motore.js?v=3.0.0-prova.2.1', './js/oggi.js?v=3.0.0-prova.2.1',
-  './js/palco.js?v=3.0.0-prova.2.1', './js/pausa.js?v=3.0.0-prova.2.1', './js/prima.js?v=3.0.0-prova.2.1',
-  './js/stato.js?v=3.0.0-prova.2.1', './js/suono.js?v=3.0.0-prova.2.1', './js/tastiera.js?v=3.0.0-prova.2.1',
-  './js/teoria.js?v=3.0.0-prova.2.1', '../piano.json', '../esercizi.json', '../icons/favicon-64.png'];
+const ASSETS = ['./', './index.html', './quaderno.html', './app.css?v=3.0.0-prova.4', './kit/b.css?v=3.0.0-prova.4',
+  './kit/base.css?v=3.0.0-prova.4', './quaderno.css?v=3.0.0-prova.4', './schemi.css?v=3.0.0-prova.4',
+  './fonts/b-literata-carta-corsivo-400.woff2', './fonts/b-literata-carta-corsivo-700.woff2',
+  './fonts/b-literata-carta-tondo-400.woff2', './fonts/b-literata-carta-tondo-700.woff2',
+  './fonts/b-literata-corsivo.woff2', './fonts/b-literata-tondo.woff2', './fonts/b-segni-forte.woff2',
+  './fonts/b-segni.woff2', './js/app.js?v=3.0.0-prova.4', './js/blocchi.js?v=3.0.0-prova.4',
+  './js/blocco.js?v=3.0.0-prova.4', './js/dati.js?v=3.0.0-prova.4', './js/diario.js?v=3.0.0-prova.4',
+  './js/dom.js?v=3.0.0-prova.4', './js/esercizi.js?v=3.0.0-prova.4', './js/flusso.js?v=3.0.0-prova.4',
+  './js/leggio.js?v=3.0.0-prova.4', './js/motore.js?v=3.0.0-prova.4', './js/oggi.js?v=3.0.0-prova.4',
+  './js/palco.js?v=3.0.0-prova.4', './js/pausa.js?v=3.0.0-prova.4', './js/prima.js?v=3.0.0-prova.4',
+  './js/q-dati.js?v=3.0.0-prova.4', './js/q-testo.js?v=3.0.0-prova.4', './js/quaderno.js?v=3.0.0-prova.4',
+  './js/schemi.js?v=3.0.0-prova.4', './js/stato.js?v=3.0.0-prova.4', './js/suono.js?v=3.0.0-prova.4',
+  './js/tastiera.js?v=3.0.0-prova.4', './js/teoria.js?v=3.0.0-prova.4', '../vendor/marked.min.js?v=3.0.0-prova.4',
+  '../vendor/purify.min.js?v=3.0.0-prova.4', '../vendor/abcjs-basic-min.js?v=3.0.0-prova.4',
+  '../pattern/nucleo.js?v=3.0.0-prova.4', '../pattern/grafico.js?v=3.0.0-prova.4',
+  '../pattern/motori/accordi-tonalita.js?v=3.0.0-prova.4', '../pattern/motori/circolo.js?v=3.0.0-prova.4',
+  '../pattern/motori/esercizi.js?v=3.0.0-prova.4', '../pattern/motori/forma-canzone.js?v=3.0.0-prova.4',
+  '../pattern/motori/giri.js?v=3.0.0-prova.4', '../pattern/motori/intervalli.js?v=3.0.0-prova.4',
+  '../pattern/motori/rigo.js?v=3.0.0-prova.4', '../pattern/motori/rivolto-vicino.js?v=3.0.0-prova.4',
+  '../pattern/motori/scale-dita.js?v=3.0.0-prova.4', '../pattern/motori/tempo.js?v=3.0.0-prova.4',
+  '../pattern/motori/triadi-rivolti.js?v=3.0.0-prova.4', '../piano.json', '../esercizi.json', '../pattern.json',
+  '../quaderno.cifrato.json', '../icons/favicon-64.png', '../icons/apple-touch-icon.png'];
 // versione: fine
 const nuovo = (u) => new Request(u, { cache: 'reload' });   // salta la cache HTTP del browser
 
@@ -50,7 +63,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((r) => r || fetch(req).then((res) => {
-    if (res.ok && url.pathname.includes('/nuova/')) { const copy = res.clone(); e.waitUntil(c.put(req, copy)); }
+    if (res.ok && (url.pathname.includes('/nuova/') || url.searchParams.has('v'))) { const copy = res.clone(); e.waitUntil(c.put(req, copy)); }
     return res;
   }))));
 });
