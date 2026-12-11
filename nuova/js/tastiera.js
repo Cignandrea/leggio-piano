@@ -46,7 +46,9 @@ export function kbStatic(lo, hi, marks, label, small){
    si prende anche un po' fuori dal suo bordo (6 unità per lato), perché è più stretto del dito. */
 export function tastoDa(svg, x, y){
   const ctm = svg.getScreenCTM(); if (!ctm) return null;
-  const p = new DOMPoint(x, y).matrixTransform(ctm.inverse()), lo = +svg.dataset.lo, hi = +svg.dataset.hi, g = geo(svg.dataset.small === "1");
+  const q = svg.dataset.g ? svg.dataset.g.split(",").map(Number) : null;
+  const p = new DOMPoint(x, y).matrixTransform(ctm.inverse()), lo = +svg.dataset.lo, hi = +svg.dataset.hi,
+    g = q ? {W: q[0], FT: q[1], H: q[2], BW: q[3], BH: q[4]} : geo(svg.dataset.small === "1");
   if (p.y < 0 || p.y > g.FT + g.H) return null;
   const i = Math.floor(p.x / g.W), bianco = fromWi(wi(lo) + i);
   if (p.y < g.FT + g.BH){
@@ -72,4 +74,75 @@ export function adatta(box, lo, hi, m, liscio){
   if (!stretta || m == null) return;
   const x = (wi(m) - wi(lo) + (isBlack(m) ? 1 : .5)) * LARGO_MIN, left = Math.max(0, Math.min(n * LARGO_MIN - w, x - w / 2));
   if (Math.abs(box.scrollLeft - left) > 2) box.scrollTo({left, behavior: liscio ? "smooth" : "auto"});
+}
+
+/* ---------- La tastiera grande: al leggio, prima del blocco e in pausa ----------
+   Tasti in proporzione, dita grandi, un punto sul do centrale e, al leggio, «do» sotto ogni do per sapere dove sei;
+   prima del blocco e in pausa anche i nomi delle note segnate (quelli dei tasti neri su una seconda riga, per non accavallarsi).
+   segni: [{m, f, h ("r"|"l"), k ("ora"|"poi"|"pos"), nome}]. Le misure sono unità del disegno: l'altezza dei tasti
+   si adatta allo spazio che c'è, così la tastiera prende tutta la larghezza senza uscire dallo schermo. */
+export const GRANDE = {W:52, H:196, BW:32, BH:120, FT:8, rB:23, rN:21, fB:31, fN:28, fNome:28, fDo:30};
+const opz = o => Object.assign({}, GRANDE, o);
+/* I nomi sotto i tasti: quelli dei tasti bianchi sulla prima riga; quelli dei neri sulla prima se c'è posto, altrimenti sulla seconda;
+   «do» (doNomi) sotto ogni do rimasto libero. Ritorna le etichette e quante righe servono. */
+function etichette(lo, hi, segni, G){
+  const out = [], x0 = m => (wi(m) - wi(lo)) * G.W, occ = [[], []], fatti = new Set();
+  const largo = (t, fs) => [...t].length * fs * .56 + 10;
+  const libero = (r, a, b) => occ[r].every(([c, d]) => b <= c || a >= d);
+  const metti = (m, testo, fs, cls, solo1) => {
+    const x = isBlack(m) ? x0(m - 1) + G.W : x0(m) + G.W / 2, w = largo(testo, fs), a = x - w / 2, b = x + w / 2;
+    const r = libero(0, a, b) ? 0 : !solo1 && libero(1, a, b) ? 1 : -1; if (r < 0) return;
+    occ[r].push([a, b]); out.push({x, testo, fs, cls, r}); fatti.add(m);
+  };
+  if (G.nomi){
+    const ns = segni.filter(g => g.m >= lo - 1 && g.m <= hi + 1);
+    ns.filter(g => !isBlack(g.m)).forEach(g => { if (!fatti.has(g.m)) metti(g.m, g.nome || nomeDi(g.m), G.fNome, "kb-nome"); });
+    ns.filter(g => isBlack(g.m)).forEach(g => { if (!fatti.has(g.m)) metti(g.m, g.nome || nomeDi(g.m), G.fNome, "kb-nome"); });
+  }
+  if (G.doNomi) for (let m = lo; m <= hi; m++) if (pc(m) === 0 && !fatti.has(m)) metti(m, "do", G.fDo, "kb-nome kb-do", true);
+  return {out, righe: out.some(e => e.r === 1) ? 2 : out.length ? 1 : 0};
+}
+const altoSotto = (lo, hi, segni, G) => { const r = etichette(lo, hi, segni, G).righe; return r ? r * (Math.max(G.fNome, G.fDo) + 8) + 8 : 0; };
+function tastiGrande(lo, hi, G){
+  const x0 = m => (wi(m) - wi(lo)) * G.W, n = wi(hi) - wi(lo) + 1;
+  let s = `<rect class="kb-feltro" x="0" y="0" width="${n * G.W}" height="${G.FT}"/>`;
+  for (let m = lo; m <= hi; m++) if (!isBlack(m)){
+    s += `<rect class="kb-b" x="${x0(m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}" rx="5"/>`;
+    if (m === 60) s += `<circle class="kb-dc" cx="${x0(m) + G.W / 2}" cy="${G.FT + G.H - 9}" r="5"/>`;
+  }
+  for (let m = lo - 1; m <= hi + 1; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}" rx="4"/>`;
+  return s;
+}
+function segniGrande(lo, hi, segni, G){
+  const x0 = m => (wi(m) - wi(lo)) * G.W, riga = Math.max(G.fNome, G.fDo) + 8, y1 = G.FT + G.H + riga;
+  let s = "";
+  for (const g of segni){
+    if (g.m < lo - 1 || g.m > hi + 1) continue;
+    const N = isBlack(g.m), r = N ? G.rN : G.rB, x = N ? x0(g.m - 1) + G.W : x0(g.m) + G.W / 2,
+      y = N ? G.FT + G.BH - r - 8 : G.FT + G.H - r - 16, h = g.h === "l" ? "l" : "r", k = g.k || "pos";
+    if (k === "ora" && h === "l") s += `<circle class="kb-alone" cx="${x}" cy="${y}" r="${r + 6}"/>`;
+    s += `<circle class="kb-segno ${h} ${k}" cx="${x}" cy="${y}" r="${r}"/>`;
+    if (g.f !== "" && g.f != null) s += `<text class="kb-dito ${k === "ora" ? "pieno" : h}" x="${x}" y="${y + 1}" style="font-size:${N ? G.fN : G.fB}px">${esc(g.f)}</text>`;
+  }
+  for (const e of etichette(lo, hi, segni, G).out) s += `<text class="${e.cls}" x="${e.x}" y="${y1 + e.r * riga}" style="font-size:${e.fs}px">${esc(e.testo)}</text>`;
+  return s;
+}
+export function kbGrande(lo, hi, segni, o = {}){
+  const G = opz(o), n = wi(hi) - wi(lo) + 1, alto = G.FT + G.H + altoSotto(lo, hi, segni, G);
+  return `<svg class="kb-grande${G.tocca ? " kb-tocca" : ""}" data-lo="${lo}" data-hi="${hi}" data-g="${[G.W, G.FT, G.H, G.BW, G.BH].join(",")}" viewBox="0 0 ${n * G.W} ${alto}" role="img" aria-label="${esc(G.label || "Tastiera")}"><g>${tastiGrande(lo, hi, G)}</g><g class="kb-segni">${segniGrande(lo, hi, segni, G)}</g></svg>`;
+}
+/* Disegna nel riquadro box. Con o.adatta l'altezza dei tasti viene dallo spazio del riquadro (tra o.Hmin e o.Hmax);
+   se finestra e misure non cambiano, si riscrivono solo i segni (a ogni colpo). */
+export function dipingiGrande(box, lo, hi, segni, o = {}){
+  const G = opz(o), n = wi(hi) - wi(lo) + 1;
+  if (G.adatta){
+    const w = box.clientWidth, hh = box.clientHeight;
+    if (w && hh){ const sc = w / (n * G.W), H = Math.round(Math.max(G.Hmin || 110, Math.min(G.Hmax || 320, hh / sc - G.FT - altoSotto(lo, hi, segni, G) - 2))); G.H = H; G.BH = Math.round(H * .61); }
+  }
+  const key = [lo, hi, G.H, G.BH, G.nomi ? 1 : 0, G.doNomi ? 1 : 0, etichette(lo, hi, segni, G).righe].join(":");
+  if (box.dataset.win !== key){ box.innerHTML = kbGrande(lo, hi, segni, G); box.dataset.win = key; }
+  else {
+    const g = box.querySelector(".kb-segni"); if (g) g.innerHTML = segniGrande(lo, hi, segni, G);
+    const sv = box.querySelector("svg"); if (sv && G.label) sv.setAttribute("aria-label", G.label);
+  }
 }

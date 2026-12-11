@@ -1,10 +1,18 @@
-/* app.css — solo disposizione. Ogni valore visivo viene dai token di «Piano e forte» (kit/b.css);
-   derivati qui, e dichiarati nella consegna: i colori della tastiera e il carattere dei segni ♯ ♭ ♮,
-   che Literata non ha (sottoinsieme di DejaVu Serif, fonts/LICENZA-segni.txt). */
+/* app.css — solo disposizione. Ogni valore visivo viene dai token di «Piano e forte» (kit/b.css).
+   Derivati qui, e dichiarati nella consegna:
+   - le misure al leggio (--l-*), salite lungo le stesse terze minori del kit (ogni grado è 6/5 del precedente),
+     finché le parole si leggono a 70 cm (stima): x di Literata = 0,507 del corpo;
+   - i colori della tastiera (--k-*);
+   - il carattere dei segni ♯ ♭ ♮, che Literata non ha (sottoinsieme di DejaVu Serif, fonts/LICENZA-segni.txt).
+   Al leggio non c'è un'azione principale: l'accento va al filo in mano, la fase di adesso (derivato da c-fuoco). */
 @font-face{font-family:"B Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+266D-266F;font-display:swap}
 @font-face{font-family:"B Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+266D-266F;font-display:swap}
 [data-ui="B"]{
   --f-testo:"B Literata","B Segni",Georgia,"Times New Roman",serif;
+  --l-1:2.8rem;      /* 45 px: il minimo da leggere dal leggio (x di 17,7′ d'arco) */
+  --l-2:3.36rem;     /* 54 px: la fase da chiuso (21′) */
+  --l-3:4.032rem;    /* 65 px: la fase da aperto (25′) */
+  --l-numero:5.8rem; /* 93 px: l'accordo e i cerchi grandi da aperto */
   /* tastiera: tasti veri, chiari anche in scuro (smorzati); le mani si distinguono per tratto, poi per colore */
   --k-bianco:light-dark(#FFFFFF,#D9D5CC);
   --k-nero:light-dark(#1B1B1D,#0B0C0D);
@@ -12,157 +20,202 @@
   --k-destra:#B3261E;    /* mano destra, «in rosso» nel quaderno: 6,4:1 sul tasto bianco */
   --k-sinistra:#0C6E8A;  /* mano sinistra, «in blu»: un blu petrolio, mai il blu dell'accento */
   --k-su-segno:#FFFFFF;
-  --k-disco:#FFFFFF;     /* fondo dei segni: il numero del dito resta sopra 5,8:1 anche in scuro, dove il tasto è smorzato */
+  --k-disco:#FFFFFF;     /* fondo dei segni: il numero del dito resta sopra 5,8:1 anche in scuro */
 }
 
-/* ---------- impianto: telefono chiuso, una colonna ---------- */
-body{padding-bottom:calc(var(--tocco) + var(--s-5) + env(safe-area-inset-bottom,0px))}
-.app{max-width:44rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
-.colonna{display:grid;gap:var(--s-5);align-content:start;min-width:0}
-body[data-vista="oggi"] .blocco{display:none}
-body:not([data-vista="oggi"]) .sessione{display:none}
-.mano{position:fixed;inset-inline:0;bottom:0;z-index:3;background:var(--c-sfondo);border-top:var(--b-linea) solid var(--c-linea);
-  padding:var(--s-2) var(--s-4) calc(var(--s-2) + env(safe-area-inset-bottom,0px))}
-.mano:empty{display:none}
-.comandi{display:flex;gap:var(--s-2);max-width:44rem;margin:0 auto}
-.comandi .c-azione{white-space:nowrap;min-width:0}
-.comandi .c-azione[data-peso="primaria"]{flex:1}
-@media (max-width:359px){ /* telefono molto stretto: i comandi restano su una riga, più compatti */
-  .comandi{gap:var(--s-1)}
-  .comandi .c-azione{padding-inline:var(--s-2);font-size:var(--t-nota)}
-}
-.mano-riga .c-etichetta{white-space:normal}
-@media (max-width:419px){ .se-c-e-posto{display:none} } /* «Fatto, avanti» diventa «Fatto» dove i tre comandi non ci stanno */
-
-/* ---------- Oggi ---------- */
-.sezioni .c-barra__voce{text-decoration:none}
-.sezioni{border-top:0;border-bottom:var(--b-linea) solid var(--c-linea);margin:calc(var(--s-4) * -1) calc(var(--s-4) * -1) 0}
-.testa{display:grid;gap:var(--s-1)}
-.voci{display:grid;gap:var(--s-2)}
-.c-voce__titolo{overflow-wrap:anywhere}
+/* ---------- impianto: da chiuso una colonna, da aperto due metà ---------- */
+.schermo{display:flex;flex-direction:column;gap:var(--s-5);max-width:44rem;margin:0 auto;min-height:100dvh;padding:var(--s-4) var(--s-4) var(--s-6)}
+.meta{display:flex;flex-direction:column;gap:var(--s-4);min-width:0}
+.meta:empty{display:none}
+.riga{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.spinto{margin-top:auto}
+.c-azione.largo{width:100%}
+.c-azione.sinistra{align-self:flex-start;padding-inline:0}
+.comandi{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.comandi > .c-azione{flex:1 1 8rem;min-width:0}
+.comandi--larghi > .c-azione{flex-basis:12rem}
+.cima{min-height:var(--tocco)}
+.cima .c-azione{padding-inline:0}
+.cima .t-nota{margin-inline-start:auto}
+.suggerimento{font-size:var(--t-nota);color:var(--c-testo-quieto);text-align:center}
 .chiusi{display:grid;gap:var(--s-3)}
-.c-dettaglio > summary{min-height:var(--tocco);display:flex;align-items:center;gap:var(--s-2);cursor:pointer;font-weight:var(--d-mf,var(--p-forte))}
+.c-dettaglio > summary{min-height:var(--tocco);display:flex;align-items:center;gap:var(--s-2);cursor:pointer;font-weight:var(--d-mf)}
 .c-dettaglio[open] > summary{margin-bottom:var(--s-3)}
 .c-dettaglio > * + *{margin-top:var(--s-3)}
+.filtri{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+
+/* ---------- al leggio: quattro cose grandi ---------- */
+body[data-vista="leggio"] .schermo{height:100dvh;min-height:0;overflow:hidden;gap:var(--s-4);padding-bottom:var(--s-4)}
+body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0}
+.c-verdetto .fase{font:var(--d-f) var(--l-2)/1.05 var(--f-testo);letter-spacing:-.012em;text-wrap:balance}
+.fase-ora{border-block-start:var(--tr-ff) solid var(--c-accento);padding-block-start:var(--s-2)}
+.conta-riga{align-items:center;flex-wrap:wrap}
+.conta{font:var(--d-mf) var(--l-1)/1.1 var(--f-numeri);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.conta b{font-weight:var(--d-ff)}
+.conta span{font-weight:var(--d-p);color:var(--c-testo-quieto)}
+.poi{font:var(--d-p) var(--l-1)/1.1 var(--f-testo);color:var(--c-testo-quieto);text-wrap:balance;padding-top:var(--s-2);border-top:var(--tr-pp) solid var(--c-linea)}
+.poi span{font-weight:var(--d-p);color:var(--c-testo-quieto)}
+.poi.poi--forte{color:var(--c-testo);font-weight:var(--d-f);border-top:var(--tr-f) solid var(--c-testo)}
+.battiti{display:flex;gap:var(--s-2);flex:none}
+.battiti i{display:grid;place-items:center;width:2.25rem;height:2.25rem;border:var(--b-forte) solid var(--c-testo-quieto);border-radius:50%;
+  font:var(--d-ff) 1.6rem/1 var(--f-numeri);font-style:normal;color:var(--c-testo)}
+.battiti i.acceso{background:var(--c-testo);border-color:var(--c-testo);color:var(--c-sfondo)}
+.battiti.conto i{width:3.36rem;height:3.36rem;font-size:2.2rem}
+.lampo{background:var(--c-testo);color:var(--c-sfondo);box-shadow:0 0 0 var(--s-2) var(--c-testo)}
+.lampo span{color:inherit}
+.tastiere{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:var(--s-3)}
+.kb-mano{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
+.tastiere .kb-mano{flex:1 1 0;min-height:0}
+.tastiere .kb-box{flex:1 1 0;min-height:0}
+.tastiere .kb-box svg{display:block;width:100%;height:100%}
+.mano-et{display:flex;align-items:center;gap:var(--s-2);font:var(--d-mf) var(--t-titolo-3)/1.2 var(--f-testo)}
+.mano-et i{display:inline-block;width:var(--s-5);border-top:4px solid var(--k-destra)}
+.mano-et.l i{border-top:4px dashed var(--k-sinistra)}
+.accordo{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.accordo__sigla{font:var(--d-ff) var(--l-numero)/1 var(--f-testo);letter-spacing:-.02em;white-space:nowrap}
+.accordo__dx{display:grid;justify-items:end;gap:var(--s-1);text-align:end;min-width:0}
+.accordo__nome{font:var(--d-mf) var(--l-1)/1.05 var(--f-testo);color:var(--c-testo-quieto);text-wrap:balance}
+.accordo .poi{border-top:0;padding-top:0}
+.accordo .poi.poi--forte{border-top:var(--tr-f) solid var(--c-testo);padding-top:var(--s-1)}
+.pausa-box{display:grid;gap:var(--s-1)}
+.pausa-tocco{min-height:3.5rem;font-size:var(--t-titolo-2)}
+
+/* ---------- prima del blocco ---------- */
+.c-verdetto:has(.parti){gap:var(--s-2)}
+.c-verdetto .titolo-leggio{font:var(--d-f) var(--l-1)/1.08 var(--f-testo);letter-spacing:-.01em;text-wrap:balance}
+.parti{font:var(--d-p) var(--l-1)/1.15 var(--f-testo);text-wrap:balance}
+.parti span{color:var(--c-testo-quieto)}
+.prima-su{flex:none;display:flex;flex-direction:column;gap:var(--s-4);min-height:calc(100dvh - var(--s-4) - var(--s-6))}
+.prima-su .parte-box{margin-top:auto}
+.prima-kb{justify-content:center;gap:var(--s-5)}
+.parte-box{display:grid;gap:var(--s-3)}
+.parte{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.25em;font:var(--d-mf) var(--l-1)/1.1 var(--f-testo)}
+.parte__n{font-weight:var(--d-ff);font-variant-numeric:tabular-nums lining-nums}
+.fatto-prima{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:baseline;padding-top:var(--s-2);border-top:var(--tr-mp) solid var(--c-testo-quieto);color:var(--c-testo-quieto)}
+.fatto-prima b{font-weight:var(--d-f);color:var(--c-testo)}
+.kb-prima svg,.kb-pausa svg{display:block;width:100%;height:auto;max-height:15rem}
+.scelta-scala > summary{flex-wrap:wrap;column-gap:var(--s-3)}
+.scelta-scala__nome{font-size:var(--t-titolo-3)}
+
+/* ---------- in pausa ---------- */
+.tempo{display:flex;align-items:center;gap:var(--s-3)}
+.tempo__valore{display:flex;align-items:baseline;gap:var(--s-1);min-width:7.5em;justify-content:center}
+.tempo__v{font:var(--d-f) var(--t-titolo-2)/1 var(--f-numeri);font-variant-numeric:tabular-nums lining-nums}
+.interruttori{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s-2) var(--s-4)}
+.interruttori > p{font-weight:var(--d-mf)}
+.interruttori .c-filtro{white-space:normal;text-align:start}
+.posizioni{display:grid;gap:var(--s-2)}
+.posizioni li{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:var(--s-3);padding-top:var(--s-2);border-top:var(--tr-pp) solid var(--c-linea)}
+.posizioni li[aria-current]{border-top:var(--tr-f) solid var(--c-testo);font-weight:var(--d-f)}
+.posizioni .n{color:var(--c-testo-quieto);font-variant-numeric:tabular-nums}
+.posizioni .dita{font-variant-numeric:tabular-nums lining-nums;letter-spacing:.08em}
+.accordo-pausa{font-size:var(--t-titolo-3)}
+.accordo-pausa b{font-weight:var(--d-ff);font-size:var(--t-titolo-2)}
+.gruppo-nav{justify-content:flex-start}
+.fasi__lista{display:grid;gap:var(--s-2)}
+
+/* ---------- Oggi ---------- */
+.sezioni{margin:calc(var(--s-4) * -1) calc(var(--s-4) * -1) 0;border-top:0;border-bottom:var(--b-linea) solid var(--c-linea)}
+.sezioni .c-barra__voce{text-decoration:none}
+.testa{display:grid;gap:var(--s-1)}
+.riassunto{display:grid;gap:var(--s-2)}
+.voci{display:grid;gap:var(--s-2)}
+.voci .c-voce{width:100%}
+.c-voce__titolo{overflow-wrap:anywhere}
+.avanzamento{display:flex;gap:3px}
+.avanzamento i{flex:1;height:.5rem;background:var(--b-filo-c)}
+.avanzamento i.fatto{background:var(--c-testo)}
+.avanzamento i.ora{background:transparent;box-shadow:inset 0 0 0 2px var(--c-testo)}
 .sezioni-spiega{display:grid;gap:var(--s-3)}
-.sezioni-spiega dt{font-weight:var(--d-mf,var(--p-forte))}
+.sezioni-spiega dt{font-weight:var(--d-mf)}
 .sezioni-spiega dd{margin:0}
 .diario{display:grid;gap:var(--s-3)}
 .versione a{color:inherit}
 .testo-copia{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t-nota)}
 
-/* ---------- il blocco ---------- */
-.cima{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:var(--tocco)}
-.cima .c-azione{padding-inline:0}
-.cima .t-nota{margin-inline-start:auto}
-.blocco{row-gap:var(--s-4)}
-.titolo-blocco{font-weight:var(--d-mf,var(--p-forte))}
-.cima + .titolo-blocco{margin-top:calc(var(--s-4) * -1)}
-.ora{grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:var(--s-4);row-gap:var(--s-1)}
-.ora #fase-poi{grid-column:1}
-.ora .volte{grid-column:2;grid-row:1 / span 2;display:flex;align-items:baseline;gap:var(--s-2);justify-self:end;white-space:nowrap}
-.ora.senza-fase .volte{grid-column:1;grid-row:1;justify-self:start}
-.ora .volte .t-numero{font-size:var(--t-titolo-1)}
-.volte__di{font-size:var(--t-titolo-3)}
-.ora .c-azione[data-peso="quieta"]{grid-column:1 / -1;justify-self:start;padding-inline:0}
-.palco{position:relative;display:grid;gap:var(--s-4);min-width:0}
-.palco > div{display:grid;gap:var(--s-4);min-width:0}
+/* ---------- blocchi da leggere e fine ---------- */
 .come{display:grid;gap:var(--s-3)}
-.come.aperto{gap:var(--s-4)}
-.filtri{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
-.scelta-scala > summary{flex-wrap:wrap;column-gap:var(--s-3)}
-.scelta-scala__nome{font-size:var(--t-titolo-3)}
-.spunto{min-height:calc(var(--t-corpo) * var(--i-testo) * 2);font-weight:var(--d-mp,var(--p-normale))}
-.spunto.acceso{font-weight:var(--d-f,var(--p-forte))}
-.mano-riga{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap}
-.mano-nome{display:flex;align-items:center;gap:var(--s-2);font-weight:var(--d-mf,var(--p-forte))}
-.mano-segno{display:inline-block;width:var(--s-5);height:0;border-top:var(--b-forte) solid var(--k-destra)}
-.mano-nome.l .mano-segno{border-top:calc(var(--b-forte) + 1px) dashed var(--k-sinistra)}
-.mano-nome.r .mano-segno{border-top-width:calc(var(--b-forte) + 1px)}
-.gruppo-nav{display:flex;align-items:center;gap:var(--s-1)}
-.tempo{display:grid;gap:var(--s-3)}
-.tempo__bpm{display:flex;align-items:center;gap:var(--s-3)}
-.tempo__valore{display:flex;align-items:baseline;gap:var(--s-1);min-width:7.5em;justify-content:center;font-variant-numeric:tabular-nums}
-.fasi__lista{display:grid;gap:var(--s-2)}
-.c-fatto .c-azione{flex:none}
+.palco{display:grid;gap:var(--s-4);min-width:0}
+.palco > div{display:grid;gap:var(--s-4);min-width:0}
+.elenco{display:grid;gap:var(--s-3)}
+.elenco__gruppo{font-weight:var(--d-mf)}
+.elenco__voci{display:grid;gap:var(--s-2);padding-inline-start:var(--s-5);list-style:decimal}
+.elenco__voci li::marker{font-weight:var(--d-mf)}
+.valuta{display:grid;gap:var(--s-2)}
+.valuta__nome{font-weight:var(--d-mf)}
+.nota{min-height:calc(var(--tocco) * 2);padding-block:var(--s-2);resize:vertical}
+.messaggio{display:grid;gap:var(--s-3)}
 
-/* la tastiera: scorre da sola se non entra (tastiera.js) */
+/* la tastiera piccola (quiz, accordi sospesi): scorre da sola se non entra (tastiera.js) */
 .kb{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
 .kb svg{display:block;width:100%;height:auto;margin-inline:auto;user-select:none;-webkit-user-select:none}
-.kb-feltro{fill:var(--k-nero)}
+.kb-box svg{user-select:none;-webkit-user-select:none}
 .kb-tocca{cursor:pointer}
+.kb-feltro{fill:var(--k-nero)}
 .kb-b{fill:var(--k-bianco);stroke:var(--k-bordo);stroke-width:1.2}
 .kb-n{fill:var(--k-nero)}
 .kb-dc{fill:var(--k-bordo);pointer-events:none}
-.kb-nome{fill:var(--c-testo-quieto);font:var(--d-p,400) 15px var(--f-testo);text-anchor:middle}
-.kb-nome.forte{fill:var(--c-testo);font-weight:var(--d-f,700);font-size:16px}
-.kb-nome.su-feltro{fill:var(--k-su-segno);font-weight:var(--d-mf,600);font-size:14px}
+.kb-nome{fill:var(--c-testo-quieto);font:var(--d-p) 15px var(--f-testo);text-anchor:middle}
+.kb-nome.forte{fill:var(--c-testo);font-weight:var(--d-f);font-size:16px}
+.kb-nome.su-feltro{fill:var(--k-su-segno);font-weight:var(--d-mf);font-size:14px}
+.kb-grande .kb-nome{fill:var(--c-testo);font-weight:var(--d-mf)}
+.kb-grande .kb-do{fill:var(--c-testo-quieto);font-weight:var(--d-p)}
 .kb-segno{fill:var(--k-disco);stroke-width:1.75}
 .kb-segno.r{stroke:var(--k-destra)}
 .kb-segno.l{stroke:var(--k-sinistra);stroke-dasharray:5 3}
 .kb-segno.poi{stroke-width:4}
 .kb-segno.ora.r{fill:var(--k-destra)}
 .kb-segno.ora.l{fill:var(--k-sinistra)}
+.kb-grande .kb-segno{stroke-width:2.5}
+.kb-grande .kb-segno.l{stroke-dasharray:7 4}
+.kb-grande .kb-segno.poi{stroke-width:6}
 .kb-alone{fill:none;stroke:var(--k-sinistra);stroke-width:2;stroke-dasharray:5 3}
-.kb-dito{font:var(--d-f,700) 17px var(--f-testo);text-anchor:middle;dominant-baseline:central}
+.kb-grande .kb-alone{stroke-width:3;stroke-dasharray:7 4}
+.kb-dito{font:var(--d-f) 17px var(--f-testo);text-anchor:middle;dominant-baseline:central}
+.kb-grande .kb-dito{font-weight:var(--d-ff);font-family:var(--f-numeri)}
 .kb-dito.r{fill:var(--k-destra)}
 .kb-dito.l{fill:var(--k-sinistra)}
 .kb-dito.pieno{fill:var(--k-su-segno)}
-
-/* sequenze: le note del gruppo, i giri */
 .seq{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.seq .passo{display:grid;justify-items:center;min-width:var(--tocco);padding:var(--s-1) var(--s-2);border-top:var(--tr-pp,1px) solid var(--c-linea)}
-.seq .passo[aria-current="true"]{border-top:var(--tr-f,4px) solid var(--c-testo);font-weight:var(--d-f,700)}
+.seq .passo{display:grid;justify-items:center;min-width:var(--tocco);padding:var(--s-1) var(--s-2);border-top:var(--tr-pp) solid var(--c-linea)}
+.seq .passo[aria-current="true"]{border-top:var(--tr-f) solid var(--c-testo);font-weight:var(--d-f)}
 .seq .passo.fuori{border-top-style:dashed}
-.seq .passo.dopo{color:var(--c-testo-quieto)}
-.seq .passo.dopo.acceso{color:var(--c-testo)}
 .seq .dita{font-size:var(--t-nota);color:var(--c-testo-quieto);display:flex;gap:var(--s-1)}
-.seq .dito.l{text-decoration:underline dashed;text-underline-offset:3px}
-
-/* giro di accordi */
-.accordo{display:grid;gap:var(--s-1);padding-top:var(--s-2);border-top:var(--tr-mp,2px) solid var(--c-testo-quieto)}
-.accordo.cambia{border-top:var(--tr-f,4px) solid var(--c-testo)}
-.accordo__ora{display:flex;align-items:baseline;gap:var(--s-3);flex-wrap:wrap}
-.accordo__sigla{font:var(--d-ff,860) var(--t-titolo-1)/1 var(--f-titoli)}
-.accordo__poi{display:flex;align-items:center;gap:var(--s-3)}
-.battiti{display:inline-flex;gap:var(--s-1)}
-.battiti i{display:block;width:var(--s-3);height:var(--s-3);border:var(--b-forte) solid var(--c-testo-quieto);border-radius:var(--r-pieno)}
-.battiti i.acceso{background:var(--c-testo);border-color:var(--c-testo)}
+.battiti-metro{display:inline-flex;gap:var(--s-1)}
 .metro{display:flex;align-items:center;gap:var(--s-4)}
-
-/* quiz dei gradi */
 .quiz{display:grid;gap:var(--s-3)}
-.quiz__grado{font:var(--d-ff,860) var(--t-numero)/1 var(--f-numeri)}
+.quiz__grado{font:var(--d-ff) var(--t-numero)/1 var(--f-numeri)}
 .tabella{overflow-x:auto}
 .tabella table{border-collapse:collapse;width:100%}
 .tabella th,.tabella td{text-align:start;padding:var(--s-1) var(--s-2);border-bottom:var(--b-linea) solid var(--c-linea)}
-
-/* il conteggio d'attacco copre le volte, la tastiera resta libera (gancio nuovo); il lampo segna ciò che è appena cambiato */
-.volte{position:relative}
-.c-attacco{position:absolute;inset:calc(var(--s-1) * -1);z-index:2;display:grid;place-items:center;
-  background:var(--c-testo);color:var(--c-sfondo);font:var(--d-ff,860) var(--t-titolo-1)/1 var(--f-numeri)}
-.c-attacco[hidden]{display:none}
-.lampo{background:var(--c-testo);color:var(--c-sfondo);box-shadow:0 0 0 var(--s-1) var(--c-testo)}
-
-/* un testo che contiene un elenco numerato */
-.elenco{display:grid;gap:var(--s-3)}
-.elenco__gruppo{font-weight:var(--d-mf,600)}
-.elenco__voci{display:grid;gap:var(--s-2);margin:0;padding-inline-start:var(--s-5);list-style:decimal}
-.elenco__voci li::marker{font-weight:var(--d-mf,600)}
-
-.nota{min-height:calc(var(--tocco) * 2);padding-block:var(--s-2);resize:vertical}
-.valuta{display:grid;gap:var(--s-2)}
-.messaggio{display:grid;gap:var(--s-3)}
+.c-fatto .c-azione{flex:none}
 
 /* ---------- telefono aperto e schermi larghi: due metà, la piega nello spazio fra le due ---------- */
 @media (min-width:760px){
-  body{padding-bottom:0}
-  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s-5);max-width:84rem;padding:0;height:100dvh}
-  .colonna{display:grid !important;height:100dvh;overflow-y:auto;padding:var(--s-4) var(--s-4) var(--s-6)}
-  .blocco{padding-bottom:calc(var(--tocco) + var(--s-6) + env(safe-area-inset-bottom,0px))}
+  .schermo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:3rem;max-width:84rem;
+    height:100dvh;min-height:0;padding:0 var(--s-5)}
+  .schermo > .meta{height:100dvh;overflow-y:auto;padding-block:var(--s-4) var(--s-6)}
+  .meta:empty{display:flex}
+  body[data-vista="leggio"] .schermo{padding:0 var(--s-5);column-gap:3rem}
+  body[data-vista="leggio"] .schermo > .meta{overflow:hidden;padding-block:var(--s-4)}
   .sezioni{margin-top:calc(var(--s-4) * -1)}
-  .mano{inset-inline-start:calc((100vw - min(100vw, 84rem)) / 2 + (min(100vw, 84rem) + var(--s-5)) / 2);inset-inline-end:calc((100vw - min(100vw, 84rem)) / 2)}
   [data-ui="B"] .solo-stretto{display:none}
-  .cima{display:none}                 /* da aperto la lista a sinistra dice già dove sei */
-  .cima + .titolo-blocco{margin-top:0}
+  .c-verdetto .fase{font-size:var(--l-3)}
+  .conta{font-size:var(--l-2)}
+  body[data-vista="leggio"] .conta-riga{flex-direction:column;align-items:flex-start;gap:var(--s-5)}
+  body[data-vista="leggio"] .battiti{gap:var(--s-4);width:100%;max-width:calc(4 * var(--l-numero) + 3 * var(--s-4))}
+  body[data-vista="leggio"] .battiti i{flex:1 1 0;width:auto;height:auto;aspect-ratio:1;max-width:var(--l-numero);border-width:3px;font-size:var(--l-2)}
+  .battiti.conto i{width:4rem;height:4rem;font-size:2.6rem}
+}
+
+/* ---------- schermi piccoli (sotto i 380 px, o bassi): al leggio parole un grado sotto, perché la tastiera resti leggibile ---------- */
+@media (max-width:380px), (max-height:620px) and (max-width:759px){
+  body[data-vista="leggio"] .c-verdetto .fase{font-size:var(--l-1)}
+  body[data-vista="leggio"] .conta{font-size:2.1rem}
+  body[data-vista="leggio"] .poi{font-size:1.75rem}
+  body[data-vista="leggio"] .tastiere{min-height:7.5rem}
+  body[data-vista="leggio"] .tastiere:has(.kb-mano + .kb-mano){min-height:12rem}
+  body[data-vista="leggio"] .meta{gap:var(--s-3)}
+  body[data-vista="leggio"] .accordo__sigla{font-size:3.4rem}
+  body[data-vista="leggio"] .accordo__nome{font-size:1.5rem}
 }

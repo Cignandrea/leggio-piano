@@ -6,7 +6,7 @@
 import { st } from "./stato.js";
 import { clone } from "./teoria.js";
 
-export const VERSIONE = "3.0.0-prova.1";
+export const VERSIONE = "3.0.0-prova.2";
 export const LS = "leggio-v2", LS_PLAN = "leggio-piano-cache", LS_DIARY = "leggio-diario", LS_COPIED = "leggio-copiato-fino",
   LS_LIB = "leggio-esercizi-cache", LS_NUOVA = "leggio-nuova";
 

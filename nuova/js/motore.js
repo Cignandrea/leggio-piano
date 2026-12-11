@@ -1,6 +1,8 @@
 /* motore.js — il tempo al piano: conteggio d'attacco, metronomo con le note guida, giri di accordi, volte e fasi.
    Portato dal Leggio 2.9.3 senza cambiare il comportamento (pianificazione in anticipo sull'orologio dell'audio,
-   salto se il sistema rallenta il timer, ripartenza dopo ogni volta). La pagina si aggiorna attraverso ui. */
+   salto se il sistema rallenta il timer, ripartenza dopo ogni volta). La pagina si aggiorna attraverso ui.
+   Aggiunto nella 3.0: ui.colpo, che a ogni colpo dice alla pagina quanti colpi mancano alla fine della volta
+   (i cerchi al leggio e il preavviso del cambio di fase). Suoni e tempi restano quelli di prima. */
 import { st, R } from "./stato.js";
 import { curBlock, curFig, groupOf, bpmOf, valOf, giroOf, chordsOf, sameRh, isFig, isGiro, isMetro, hasBeat,
   fasiOf, phaseNow, repsOf, targetOf, isScale, sk, scSel, addPlayed } from "./blocchi.js";
@@ -15,6 +17,7 @@ export const ui = {
   metroLibero(){},      // (acceso): il pulsante del metronomo libero
   tempoSuonato(){},     // i minuti al piano, ogni due secondi
   bloccoFinito(){},     // un blocco è finito: il diario si scrive da solo
+  colpo(){},            // (n, resta): il colpo n della volta (da 0) e quanti colpi restano, compreso questo
 };
 
 export function metroStop(){ if (R.metro){ clearInterval(R.metro.timer); R.metro = null; } clearTimeout(R.restartT); R.step = -1; }
@@ -39,6 +42,7 @@ export function metroStart(countIn){
           const gg = g, first = k === 0;
           later(next, () => { if (first) ui.attacco(null); st.S.group[b.id] = gg; R.step = pos; ui.kb(); });
         } else if (st.S.snd.clic) click(next, false);
+        { const n = k * v + sub, resta = total * v - n; later(next, () => ui.colpo(n, resta)); }
         sub = sub + 1 >= v ? 0 : sub + 1;
       }
       next += beat;
@@ -70,8 +74,8 @@ export function giroStart(countIn){
             ch.bass.forEach(n => tone(n.m, next, g.quarti ? q : d, 0.17));
           } else if (g.quarti) ch.bass.forEach(n => tone(n.m, next, q, 0.17));
         }
-        const ii = idx, first = k === 0;
-        later(next, () => { if (first) ui.attacco(null); st.S.giroPos[b.id] = ii; R.step = bb; ui.giro(); });
+        const ii = idx, first = k === 0, n = k, resta = seq.length - k;
+        later(next, () => { if (first) ui.attacco(null); st.S.giroPos[b.id] = ii; R.step = bb; ui.giro(); ui.colpo(n, resta); });
       }
       next += beat;
     }

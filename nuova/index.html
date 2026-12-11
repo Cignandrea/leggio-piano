@@ -2,7 +2,7 @@
 <html lang="it" data-ui="B">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leggio del piano</title>
 <meta name="description" content="Il Leggio del piano: la sessione di esercizi preparata dopo ogni lezione, con tastiera, metronomo e diario.">
 <meta name="color-scheme" content="light dark">
@@ -16,11 +16,7 @@
 <script type="module" src="js/app.js"></script>
 </head>
 <body data-vista="oggi">
-<div class="app">
-  <section class="colonna sessione" id="sessione" aria-label="Oggi"></section>
-  <section class="colonna blocco" id="blocco" aria-label="Il blocco al piano"></section>
-</div>
-<div class="mano" id="mano"></div>
+<main class="schermo" id="schermo"><div class="meta" id="sx"></div><div class="meta" id="dx"></div></main>
 <p class="sr" id="annuncio" aria-live="polite"></p>
 <noscript><p class="c-avviso" data-tono="errore"><strong>Non parte:</strong> il Leggio ha bisogno di JavaScript.</p></noscript>
 </body>
