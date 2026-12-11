@@ -1,16 +1,22 @@
 // Service worker del Leggio nuovo (cartella nuova/): una copia per l'uso senza rete.
 // Rete prima per la pagina e i dati (piano.json, esercizi.json), così le novità arrivano alla riapertura;
-// cache prima per codice, stili e caratteri, che cambiano solo con la versione.
+// cache prima per codice, stili e caratteri: codice e stili hanno la versione nell'indirizzo (?v=…),
+// quindi una versione nuova non trova mai in cache il codice di quella prima.
 // Il sito è condiviso con la vecchia app e con altre app: questo tocca solo le sue cache «nuova-leggio-»,
 // perché la vecchia app cancella le cache «leggio-» che non sono sue.
-const VERSION = '3.0.0-prova.2';
+const VERSION = '3.0.0-prova.2.1';
 const CACHE = `nuova-leggio-${VERSION}`;
-const ASSETS = ['./', './index.html', './app.css', './kit/base.css', './kit/b.css',
-  './fonts/b-literata-tondo.woff2', './fonts/b-literata-corsivo.woff2', './fonts/b-segni.woff2', './fonts/b-segni-forte.woff2',
-  './js/app.js', './js/stato.js', './js/dati.js', './js/diario.js', './js/teoria.js', './js/blocchi.js', './js/suono.js',
-  './js/tastiera.js', './js/motore.js', './js/dom.js', './js/palco.js', './js/blocco.js', './js/oggi.js',
-  './js/flusso.js', './js/leggio.js', './js/prima.js', './js/pausa.js',
-  '../piano.json', '../esercizi.json', '../icons/favicon-64.png'];
+// versione: inizio (elenco scritto da strumenti/versione.py, mai a mano)
+const ASSETS = ['./', './index.html', './app.css?v=3.0.0-prova.2.1', './kit/b.css?v=3.0.0-prova.2.1',
+  './kit/base.css?v=3.0.0-prova.2.1', './fonts/b-literata-corsivo.woff2', './fonts/b-literata-tondo.woff2',
+  './fonts/b-segni-forte.woff2', './fonts/b-segni.woff2', './js/app.js?v=3.0.0-prova.2.1',
+  './js/blocchi.js?v=3.0.0-prova.2.1', './js/blocco.js?v=3.0.0-prova.2.1', './js/dati.js?v=3.0.0-prova.2.1',
+  './js/diario.js?v=3.0.0-prova.2.1', './js/dom.js?v=3.0.0-prova.2.1', './js/flusso.js?v=3.0.0-prova.2.1',
+  './js/leggio.js?v=3.0.0-prova.2.1', './js/motore.js?v=3.0.0-prova.2.1', './js/oggi.js?v=3.0.0-prova.2.1',
+  './js/palco.js?v=3.0.0-prova.2.1', './js/pausa.js?v=3.0.0-prova.2.1', './js/prima.js?v=3.0.0-prova.2.1',
+  './js/stato.js?v=3.0.0-prova.2.1', './js/suono.js?v=3.0.0-prova.2.1', './js/tastiera.js?v=3.0.0-prova.2.1',
+  './js/teoria.js?v=3.0.0-prova.2.1', '../piano.json', '../esercizi.json', '../icons/favicon-64.png'];
+// versione: fine
 const nuovo = (u) => new Request(u, { cache: 'reload' });   // salta la cache HTTP del browser
 
 async function curaCache() {
