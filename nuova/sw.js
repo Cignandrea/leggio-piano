@@ -4,30 +4,30 @@
 // quindi una versione nuova non trova mai in cache il codice di quella prima.
 // Il sito è condiviso con la vecchia app e con altre app: questo tocca solo le sue cache «nuova-leggio-»,
 // perché la vecchia app cancella le cache «leggio-» che non sono sue.
-const VERSION = '3.0.0-prova.4';
+const VERSION = '3.0.0-prova.5';
 const CACHE = `nuova-leggio-${VERSION}`;
 // versione: inizio (elenco scritto da strumenti/versione.py, mai a mano)
-const ASSETS = ['./', './index.html', './quaderno.html', './app.css?v=3.0.0-prova.4', './kit/b.css?v=3.0.0-prova.4',
-  './kit/base.css?v=3.0.0-prova.4', './quaderno.css?v=3.0.0-prova.4', './schemi.css?v=3.0.0-prova.4',
+const ASSETS = ['./', './index.html', './quaderno.html', './app.css?v=3.0.0-prova.5', './kit/b.css?v=3.0.0-prova.5',
+  './kit/base.css?v=3.0.0-prova.5', './quaderno.css?v=3.0.0-prova.5', './schemi.css?v=3.0.0-prova.5',
   './fonts/b-literata-carta-corsivo-400.woff2', './fonts/b-literata-carta-corsivo-700.woff2',
   './fonts/b-literata-carta-tondo-400.woff2', './fonts/b-literata-carta-tondo-700.woff2',
   './fonts/b-literata-corsivo.woff2', './fonts/b-literata-tondo.woff2', './fonts/b-segni-forte.woff2',
-  './fonts/b-segni.woff2', './js/app.js?v=3.0.0-prova.4', './js/blocchi.js?v=3.0.0-prova.4',
-  './js/blocco.js?v=3.0.0-prova.4', './js/dati.js?v=3.0.0-prova.4', './js/diario.js?v=3.0.0-prova.4',
-  './js/dom.js?v=3.0.0-prova.4', './js/esercizi.js?v=3.0.0-prova.4', './js/flusso.js?v=3.0.0-prova.4',
-  './js/leggio.js?v=3.0.0-prova.4', './js/motore.js?v=3.0.0-prova.4', './js/oggi.js?v=3.0.0-prova.4',
-  './js/palco.js?v=3.0.0-prova.4', './js/pausa.js?v=3.0.0-prova.4', './js/prima.js?v=3.0.0-prova.4',
-  './js/q-dati.js?v=3.0.0-prova.4', './js/q-testo.js?v=3.0.0-prova.4', './js/quaderno.js?v=3.0.0-prova.4',
-  './js/schemi.js?v=3.0.0-prova.4', './js/stato.js?v=3.0.0-prova.4', './js/suono.js?v=3.0.0-prova.4',
-  './js/tastiera.js?v=3.0.0-prova.4', './js/teoria.js?v=3.0.0-prova.4', '../vendor/marked.min.js?v=3.0.0-prova.4',
-  '../vendor/purify.min.js?v=3.0.0-prova.4', '../vendor/abcjs-basic-min.js?v=3.0.0-prova.4',
-  '../pattern/nucleo.js?v=3.0.0-prova.4', '../pattern/grafico.js?v=3.0.0-prova.4',
-  '../pattern/motori/accordi-tonalita.js?v=3.0.0-prova.4', '../pattern/motori/circolo.js?v=3.0.0-prova.4',
-  '../pattern/motori/esercizi.js?v=3.0.0-prova.4', '../pattern/motori/forma-canzone.js?v=3.0.0-prova.4',
-  '../pattern/motori/giri.js?v=3.0.0-prova.4', '../pattern/motori/intervalli.js?v=3.0.0-prova.4',
-  '../pattern/motori/rigo.js?v=3.0.0-prova.4', '../pattern/motori/rivolto-vicino.js?v=3.0.0-prova.4',
-  '../pattern/motori/scale-dita.js?v=3.0.0-prova.4', '../pattern/motori/tempo.js?v=3.0.0-prova.4',
-  '../pattern/motori/triadi-rivolti.js?v=3.0.0-prova.4', '../piano.json', '../esercizi.json', '../pattern.json',
+  './fonts/b-segni.woff2', './js/app.js?v=3.0.0-prova.5', './js/blocchi.js?v=3.0.0-prova.5',
+  './js/blocco.js?v=3.0.0-prova.5', './js/dati.js?v=3.0.0-prova.5', './js/diario.js?v=3.0.0-prova.5',
+  './js/dom.js?v=3.0.0-prova.5', './js/esercizi.js?v=3.0.0-prova.5', './js/flusso.js?v=3.0.0-prova.5',
+  './js/leggio.js?v=3.0.0-prova.5', './js/motore.js?v=3.0.0-prova.5', './js/oggi.js?v=3.0.0-prova.5',
+  './js/palco.js?v=3.0.0-prova.5', './js/pausa.js?v=3.0.0-prova.5', './js/prima.js?v=3.0.0-prova.5',
+  './js/q-dati.js?v=3.0.0-prova.5', './js/q-testo.js?v=3.0.0-prova.5', './js/quaderno.js?v=3.0.0-prova.5',
+  './js/schemi.js?v=3.0.0-prova.5', './js/stato.js?v=3.0.0-prova.5', './js/suono.js?v=3.0.0-prova.5',
+  './js/tastiera.js?v=3.0.0-prova.5', './js/teoria.js?v=3.0.0-prova.5', '../vendor/marked.min.js?v=3.0.0-prova.5',
+  '../vendor/purify.min.js?v=3.0.0-prova.5', '../vendor/abcjs-basic-min.js?v=3.0.0-prova.5',
+  '../pattern/nucleo.js?v=3.0.0-prova.5', '../pattern/grafico.js?v=3.0.0-prova.5',
+  '../pattern/motori/accordi-tonalita.js?v=3.0.0-prova.5', '../pattern/motori/circolo.js?v=3.0.0-prova.5',
+  '../pattern/motori/esercizi.js?v=3.0.0-prova.5', '../pattern/motori/forma-canzone.js?v=3.0.0-prova.5',
+  '../pattern/motori/giri.js?v=3.0.0-prova.5', '../pattern/motori/intervalli.js?v=3.0.0-prova.5',
+  '../pattern/motori/rigo.js?v=3.0.0-prova.5', '../pattern/motori/rivolto-vicino.js?v=3.0.0-prova.5',
+  '../pattern/motori/scale-dita.js?v=3.0.0-prova.5', '../pattern/motori/tempo.js?v=3.0.0-prova.5',
+  '../pattern/motori/triadi-rivolti.js?v=3.0.0-prova.5', '../piano.json', '../esercizi.json', '../pattern.json',
   '../quaderno.cifrato.json', '../icons/favicon-64.png', '../icons/apple-touch-icon.png'];
 // versione: fine
 const nuovo = (u) => new Request(u, { cache: 'reload' });   // salta la cache HTTP del browser

@@ -1,17 +1,18 @@
-/* Tema B — «Piano e forte»
-   Concetto: una voce sola che va dal pianissimo al fortissimo. Ciò che conta suona più forte,
-   il resto respira in battute; un solo sforzando per schermata.
+/* Tema B — «Piano e forte», nella forma «Strumento» (dal 12/12/2026; la forma di prima, «Partitura», resta nella versione precedente del brand book)
+   Concetto: una voce sola che va dal pianissimo al fortissimo, suonata su uno strumento. Ciò che conta suona più forte,
+   ciò che va insieme sta sulla stessa tavola; un solo sforzando per schermata.
    Regola che genera tutto:
-   1. DINAMICA — sei gradi (pp p mp mf f ff). Ogni grado è una terna inseparabile:
-      peso del carattere + inchiostro + spessore del tratto. Stati, urgenze, gravità e grado di
-      verità sono gradi della stessa scala: mai un colore da solo.
-   2. BATTUTA — il tempo è una riga di testo (28 px). Ogni spazio è una suddivisione del tempo
-      (1/8, 1/4, 3/8, 1/2, 1, 2). Gli elenchi si contano in quattro: dopo ogni quarta voce,
-      una pausa di un tempo intero.
-   3. REGISTRO — le misure del testo salgono per terze minori (6:5) dal corpo di 18 px.
-   4. METRONOMO 104 — i movimenti durano una croma (288 ms) o una semicroma (144 ms).
-   5. SFORZANDO — l'unico colore d'accento segna la sola cosa su cui agire adesso.
-   Smussato solo ciò che si tocca; il resto ha spigoli vivi.
+   1. DINAMICA — sei gradi (pp p mp mf f ff). Ogni grado è una terna inseparabile: peso del carattere + inchiostro + segno
+      (lo spessore di un filetto, o il tondo: pieno, vuoto, spuntato). Stati, urgenze, gravità e grado di verità sono gradi
+      della stessa scala: mai un colore da solo.
+   2. CROMA — la griglia è la croma, 8 px; la semicroma, 4 px, solo per i dettagli fini. Ogni spazio è un numero intero
+      di semicrome: 4, 8, 12, 16, 20, 24, 32.
+   3. TAVOLE — ciò che va insieme sta su una tavola (c-superficie, angoli di 20 px); dentro la tavola la cosa di adesso
+      e ciò che si sceglie stanno un grado più chiari (c-superficie-2, angoli di 12 px). Niente ombre né bordi decorativi.
+   4. REGISTRO — le misure del testo salgono per terze minori (6:5) dal corpo di 18 px, arrotondate al pixel pari: 15, 18, 22, 26, 32.
+   5. METRONOMO 104 — i movimenti durano una croma (288 ms) o una semicroma (144 ms).
+   6. SFORZANDO — l'unico colore d'accento segna la sola cosa su cui agire adesso.
+   Niente spigoli vivi: i comandi hanno angoli di 16 px, le scelte e i segni sono tondi.
    Carattere: Literata (OFL), una sola famiglia variabile, tondo e corsivo, con il segno «≈» aggiunto.
    Fonte unica: i token qui sotto, uno per riga con il suo uso nel commento, generano tokens.json (kit/kit.py). */
 @font-face{font-family:"B Literata";src:url("../fonts/b-literata-tondo.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
@@ -22,15 +23,15 @@
    «Testo su:» e «Segno su:» elencano i fondi su cui un colore deve leggersi: kit.py controlla 4,5:1 e 3:1, in chiaro e in scuro. */
 [data-ui="B"]{
   /* colori: antracite caldo e avorio spento; un solo accento, il blu di Prussia */
-  --c-sfondo:light-dark(#F5F4F0,#161719);       /* Fondo della pagina; testo del fatto e del filtro attivo. Testo su: c-testo. */
-  --c-superficie:light-dark(#ECEAE4,#1F2124);   /* Fondo di ciò che si stacca: filo in mano, avviso, dettaglio, frase. */
-  --c-superficie-2:light-dark(#E1DED6,#2A2D31); /* Fondo delle etichette. */
-  --c-testo:light-dark(#1B1B1D,#ECEAE5);        /* Inchiostro: testo e filetti forti. Testo su: c-sfondo, c-superficie, c-superficie-2. */
-  --c-testo-quieto:light-dark(#57554F,#A8A59E); /* Note, conteggi, asserito, voci ferme. Testo su: c-sfondo, c-superficie, c-superficie-2. */
-  --c-linea:light-dark(#85817A,#77736C);        /* Linee che separano: la barra, i divisori fra zone. */
-  --c-bordo:light-dark(#7D7972,#7E7A73);        /* Bordo dei controlli: cerca, filtri. Segno su: c-sfondo, c-superficie. */
-  --b-filo-c:light-dark(#D3CFC6,#35373B);       /* Filo divisorio muto, sotto 3:1 apposta: vuoto, legenda, voci ferme. */
-  --c-accento:light-dark(#1453A8,#86BEF4);      /* Sforzando, uno per schermata: l'azione principale o, se non c'è, il filo in mano. Segno su: c-sfondo, c-superficie. */
+  --c-sfondo:light-dark(#F5F4F0,#161719);       /* Fondo della pagina; testo del fatto, della scelta fatta e del tondo di adesso. Testo su: c-testo. */
+  --c-superficie:light-dark(#ECEAE4,#1F2124);   /* Fondo delle tavole: ciò che va insieme (una lista, un dettaglio, un avviso, la barra). */
+  --c-superficie-2:light-dark(#E1DED6,#2A2D31); /* Dentro una tavola: la riga di adesso, i tasselli, le scelte, i tondi in attesa; fondo delle etichette e dei comandi secondari. */
+  --c-testo:light-dark(#1B1B1D,#ECEAE5);        /* Inchiostro: testo, il tondo di adesso, la scelta fatta. Testo su: c-sfondo, c-superficie, c-superficie-2. */
+  --c-testo-quieto:light-dark(#57554F,#A8A59E); /* Note, conteggi, asserito, voci ferme e fatte. Testo su: c-sfondo, c-superficie, c-superficie-2. */
+  --c-linea:light-dark(#85817A,#77736C);        /* Linee che separano due zone, dove una tavola non basta. */
+  --c-bordo:light-dark(#7D7972,#7E7A73);        /* Bordo dei campi da scrivere: cerca, nota. Segno su: c-sfondo, c-superficie. */
+  --b-filo-c:light-dark(#D3CFC6,#35373B);       /* Filo muto fra le righe di una tavola, sotto 3:1 apposta. */
+  --c-accento:light-dark(#1453A8,#86BEF4);      /* Sforzando, uno per schermata: l'azione principale o, se non c'è, la cosa in mano. Segno su: c-sfondo, c-superficie, c-superficie-2. */
   --c-su-accento:light-dark(#FFFFFF,#0E1114);   /* Testo sull'accento. Testo su: c-accento. */
   --c-bene:light-dark(#2D6A2E,#7DCB86);         /* Esito riuscito. Testo su: c-sfondo, c-superficie. */
   --c-attenzione:light-dark(#845800,#E6B44C);   /* Scadenza vicina, attenzione. Testo su: c-sfondo, c-superficie. */
@@ -38,18 +39,18 @@
   --c-fuoco:var(--c-testo);                     /* Fuoco da tastiera: 3 px a 3 px dal bordo. Segno su: c-sfondo, c-superficie, c-superficie-2. */
 
   /* dinamica: sei gradi; ogni grado lega un peso del carattere (d-) a uno spessore del filetto (tr-) */
-  --d-pp:300;   /* Pianissimo: voci ferme e chiuse, conteggi. */
-  --d-p:400;    /* Piano: testo corrente, note, dato stimato e asserito, comandi quieti. */
-  --d-mp:460;   /* Mezzopiano: voci in attesa, etichette, dato verificato, titolo del vuoto. */
-  --d-mf:580;   /* Mezzoforte: titoli di sezione, di gruppo e delle voci, comandi, fatto. */
-  --d-f:700;    /* Forte: titolo, verdetto, tocca a te, filo in mano accanto alla sua azione, scadenza vicina, azione principale, filtro attivo. */
+  --d-pp:300;   /* Pianissimo: conteggi. */
+  --d-p:400;    /* Piano: testo corrente, note, dato stimato e asserito, comandi quieti, voci ferme e fatte. */
+  --d-mp:460;   /* Mezzopiano: voci in attesa, etichette, scelte, dato verificato, titolo del vuoto. */
+  --d-mf:580;   /* Mezzoforte: titoli delle tavole e dei gruppi, titoli delle voci, comandi. */
+  --d-f:700;    /* Forte: titoli della pagina e del dettaglio, verdetto, la cosa di adesso, azione principale, scelta fatta, voce corrente della barra, scadenza vicina. */
   --d-ff:860;   /* Fortissimo: il numero del verdetto, scadenza passata. */
-  --tr-pp:1px;  /* Filetto pianissimo: voci ferme e chiuse. */
+  --tr-pp:1px;  /* Filetto pianissimo: il filo fra le righe di una tavola. */
   --tr-p:1px;   /* Filetto piano: avviso informativo. */
-  --tr-mp:2px;  /* Filetto mezzopiano: voci in attesa, ripresa, avviso riuscito. */
-  --tr-mf:3px;  /* Filetto mezzoforte: frase da dire. */
-  --tr-f:4px;   /* Filetto forte: tocca a te, filo in mano accanto alla sua azione, dettaglio, voce corrente della barra, avviso di attenzione. */
-  --tr-ff:7px;  /* Filetto fortissimo: il filo in mano senza azione principale (con l'accento), errore. */
+  --tr-mp:2px;  /* Filetto mezzopiano: anello d'accento della cosa in mano, il giorno di oggi, avviso riuscito. */
+  --tr-mf:3px;  /* Filetto mezzoforte: bordo del campo col fuoco. */
+  --tr-f:4px;   /* Filetto forte: avviso di attenzione. */
+  --tr-ff:7px;  /* Filetto fortissimo: errore. */
 
   /* caratteri: una voce sola */
   --f-testo:"B Literata",Georgia,"Times New Roman",serif; /* Una voce sola: titoli, testo, comandi, numeri. */
@@ -57,36 +58,38 @@
   --f-numeri:var(--f-testo);                              /* Numeri: la stessa voce, cifre tabulari. */
   --f-mono:ui-monospace,"Cascadia Code",Consolas,monospace; /* Solo codice. */
 
-  /* registro: terze minori (6:5) dal corpo */
-  --t-nota:.9375rem;                                 /* 15 px: note, etichette, conteggi, legenda. */
-  --t-corpo:1.125rem;                                /* 18 px: il corpo, da cui le misure salgono per terze minori. */
-  --t-titolo-3:1.35rem;                              /* 21,6 px: titolo di gruppo. */
-  --t-titolo-2:1.62rem;                              /* 25,9 px: frase del verdetto, titolo di sezione. */
-  --t-titolo-1:clamp(1.944rem,1.5rem + 2vw,2.8rem);  /* Da 31 a 45 px secondo lo schermo: il titolo della pagina. */
-  --t-numero:clamp(3.36rem,2.4rem + 5vw,5.8rem);     /* Da 54 a 93 px secondo lo schermo: il numero del verdetto. */
-  --p-normale:var(--d-p);                            /* Peso normale del contratto: il grado piano. */
-  --p-forte:var(--d-f);                              /* Peso forte del contratto: il grado forte. */
-  --i-testo:1.5556;                                  /* Interlinea del corpo: 28 px su 18, un tempo. */
-  --i-titoli:1.1;                                    /* Interlinea dei titoli. */
-  --riga:66ch;                                       /* Riga di testo al più 66 caratteri. */
+  /* registro: terze minori (6:5) dal corpo, arrotondate al pixel pari */
+  --t-nota:.9375rem;    /* 15 px: note, etichette, conteggi, legenda, la riga sotto un titolo, le voci della barra. */
+  --t-corpo:1.125rem;   /* 18 px: il corpo e i titoli delle tavole; da qui le misure salgono per terze minori. */
+  --t-voce:1.0625rem;   /* 17 px: il titolo di una riga d'elenco, un gradino sotto il corpo, perché titolo e minuti stiano su una riga a telefono chiuso. */
+  --t-titolo-3:1.375rem; /* 22 px: la cosa di adesso, il titolo del vuoto, un sottotitolo dentro la pagina. */
+  --t-titolo-2:1.625rem; /* 26 px: titolo di un dettaglio (un esercizio, un paragrafo), frase del verdetto. */
+  --t-titolo-1:2rem;     /* 32 px: il titolo di una sezione. */
+  --t-numero:5rem;       /* 80 px: il numero del verdetto. */
+  --p-normale:var(--d-p); /* Peso normale del contratto: il grado piano. */
+  --p-forte:var(--d-f);   /* Peso forte del contratto: il grado forte. */
+  --i-testo:1.5556;       /* Interlinea del corpo: 28 px su 18. */
+  --i-titoli:1.25;        /* Interlinea dei titoli: 40 px su 32. */
+  --riga:66ch;            /* Riga di testo al più 66 caratteri. */
 
-  /* battuta: il tempo e le sue suddivisioni */
-  --tempo:1.75rem;                        /* Il tempo: una riga di corpo, 28 px; è la pausa dopo ogni quarta voce e ogni spazio ne è una suddivisione. */
-  --s-1:calc(var(--tempo) / 8);           /* Biscroma, 1/8 di tempo: il passo più piccolo, fra le righe della frase. */
-  --s-2:calc(var(--tempo) / 4);           /* Semicroma, 1/4: fra le parti di una riga, ai lati delle etichette. */
-  --s-3:calc(var(--tempo) * 3 / 8);       /* Semicroma puntata, 3/8: dentro avvisi e ripresa, fra titolo e conteggio. */
-  --s-4:calc(var(--tempo) / 2);           /* Croma, 1/2: margini interni delle voci, fra le voci di un gruppo. */
-  --s-5:var(--tempo);                     /* Semiminima, un tempo: il respiro sotto il verdetto, i margini del dettaglio. */
-  --s-6:calc(var(--tempo) * 2);           /* Minima, due tempi: fra le sezioni, dentro il vuoto. */
-  --tocco:48px;                           /* Misura di ciò che si tocca: si punta a 48 px, mai sotto 44. */
+  /* croma: la griglia e le sue durate */
+  --croma:.5rem;                     /* La croma, 8 px: la griglia di ogni spazio. */
+  --s-1:calc(var(--croma) / 2);      /* Semicroma, 4 px: il passo più piccolo, fra le righe di una voce. */
+  --s-2:var(--croma);                /* Croma, 8 px: fra le parti di una riga, fra pillole e scelte vicine. */
+  --s-3:calc(var(--croma) * 3 / 2);  /* Croma puntata, 12 px: fra un titolo e la sua riga, dentro le righe di una tavola. */
+  --s-4:calc(var(--croma) * 2);      /* Semiminima, 16 px: margini delle righe, fra due tavole. */
+  --s-5:calc(var(--croma) * 3);      /* Semiminima puntata, 24 px: margini della pagina da chiuso, prima di un gruppo. */
+  --s-6:calc(var(--croma) * 4);      /* Minima, 32 px: fra le sezioni, margini della pagina da aperto. */
+  --tocco:48px;                      /* Misura di ciò che si tocca: si punta a 48 px, mai sotto 44. */
 
-  /* forma: smussato solo ciò che si tocca */
-  --r-1:4px;       /* Smusso di ciò che si tocca: azioni, filtri, cerca. */
-  --r-2:0px;       /* Spigolo vivo: voci, avvisi, etichette, superfici. */
-  --r-pieno:4px;   /* Il tondo pieno del contratto: qui non esiste, resta uno smusso di 4 px. */
-  --b-linea:1px;   /* Bordo sottile del contratto. */
-  --b-forte:2px;   /* Bordo forte del contratto: azioni, cerca. */
-  --ombra-1:none;  /* Niente ombre: separano i filetti. */
+  /* forma: niente spigoli vivi */
+  --r-1:16px;      /* Comandi: azioni e campi. */
+  --r-2:20px;      /* Tavole: le superfici che raggruppano. */
+  --r-3:12px;      /* Dentro una tavola: la riga di adesso, i tasselli, le scelte a griglia, gli avvisi. */
+  --r-pieno:999px; /* Tondo pieno: scelte e filtri, etichette, «‹ indietro», la voce corrente della barra, i tondi. */
+  --b-linea:1px;   /* Bordo sottile del contratto: i campi. */
+  --b-forte:2px;   /* Bordo forte del contratto: il comando dentro il fatto. */
+  --ombra-1:none;  /* Niente ombre: separano le tavole. */
 
   /* metronomo 104 */
   --m-rapido:144ms;                  /* Semicroma: passaggio del puntatore, pressione. */
@@ -101,62 +104,55 @@
 [data-ui="B"] :focus-visible{outline:3px solid var(--c-fuoco);outline-offset:3px}
 
 /* ---------- ruoli di testo: registro × dinamica ---------- */
-[data-ui="B"] .t-titolo{font-weight:var(--d-f);letter-spacing:-.012em} /* Il titolo della pagina, uno solo. «Fili da riprendere» */
-[data-ui="B"] .t-titolo-2{font-weight:var(--d-mf);letter-spacing:-.006em} /* Titolo di sezione e frase del verdetto. «Che cosa tocca a te» */
-[data-ui="B"] .t-titolo-3{font-weight:var(--d-mf);line-height:1.3} /* Titolo di gruppo, di vuoto, di dettaglio. «In attesa di altri» */
-[data-ui="B"] .t-sopratitolo{font-size:var(--t-nota);font-weight:var(--d-p);color:var(--c-testo-quieto);letter-spacing:0;text-transform:none} /* Riga sopra un titolo: di che cosa si parla. «Il registro» */
-[data-ui="B"] .t-corpo{font-weight:var(--d-p)} /* Testo corrente, al più 66 caratteri per riga. «Il filo resta qui finché non lo chiudi.» */
-[data-ui="B"] .t-nota{font-weight:var(--d-p);color:var(--c-testo-quieto);line-height:1.5} /* Note, aggiornato quando, spiegazioni brevi. «Aggiornato oggi alle 9:40» */
-[data-ui="B"] .t-numero{font-weight:var(--d-ff);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums} /* Il numero del verdetto: uno per schermata. «3» */
+[data-ui="B"] .t-titolo{font-weight:var(--d-f);letter-spacing:-.012em} /* Il titolo di una sezione, uno per schermata. «Verso la lezione 8» */
+[data-ui="B"] .t-titolo-2{font-weight:var(--d-f);letter-spacing:-.008em} /* Titolo di un dettaglio e frase del verdetto. «Terzo esercizio: il dito perno» */
+[data-ui="B"] .t-titolo-3{font-weight:var(--d-mf);line-height:1.3} /* La cosa di adesso, il titolo del vuoto, un sottotitolo. «Terzo esercizio: il dito perno» */
+[data-ui="B"] .t-sopratitolo{font-size:var(--t-nota);font-weight:var(--d-p);color:var(--c-testo-quieto);letter-spacing:0;text-transform:none} /* Riga sopra un titolo: di che cosa si parla. «Capitolo 6 · 28 novembre» */
+[data-ui="B"] .t-corpo{font-weight:var(--d-p)} /* Testo corrente, al più 66 caratteri per riga. «Allontanare le dita da un dito che resta fermo.» */
+[data-ui="B"] .t-nota{font-weight:var(--d-p);color:var(--c-testo-quieto);line-height:1.3334} /* Note, la riga sotto un titolo, spiegazioni brevi. «8 esercizi · ≈ 11 minuti» */
+[data-ui="B"] .t-numero{font-weight:var(--d-ff);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums} /* Il numero del verdetto: uno per schermata. «8» */
 
-/* ---------- verdetto: ff sul numero, f sulla frase, poi un tempo di respiro ---------- */
-[data-ui="B"] .c-verdetto{gap:var(--s-5)}
-[data-ui="B"] .c-verdetto .t-numero{line-height:.9}
-[data-ui="B"] .c-verdetto__frase{font-weight:var(--d-f);letter-spacing:-.006em}
+/* ---------- verdetto: ff sul numero, f sulla frase ---------- */
+[data-ui="B"] .c-verdetto{gap:var(--s-2)}
+[data-ui="B"] .c-verdetto .t-numero{line-height:.95}
+[data-ui="B"] .c-verdetto__frase{font-weight:var(--d-f);letter-spacing:-.008em}
 
-/* ---------- ripresa: dov'eri ---------- */
-[data-ui="B"] .c-ripresa{font-size:var(--t-corpo);background:transparent;border-radius:0;
-  padding:var(--s-3) 0 0;border-block-start:var(--tr-mp) solid var(--c-testo-quieto)}
+/* ---------- ripresa: dov'eri, su una tavoletta ---------- */
+[data-ui="B"] .c-ripresa{font-size:var(--t-nota);line-height:1.3334;background:var(--c-superficie);color:var(--c-testo);border:0;
+  border-radius:var(--r-3);padding:var(--s-3) var(--s-4)}
 
-/* ---------- gruppi: il conteggio è un numero, non una nota ---------- */
-[data-ui="B"] .c-gruppo{gap:var(--s-4)}
-[data-ui="B"] .c-gruppo__titolo{font-weight:var(--d-mf);gap:var(--s-3)}
+/* ---------- gruppi: un'etichetta sopra la sua tavola; il conteggio è un numero ---------- */
+[data-ui="B"] .c-gruppo{gap:var(--s-2)}
+[data-ui="B"] .c-gruppo__titolo{font-size:var(--t-nota);line-height:1.6;font-weight:var(--d-mf);color:var(--c-testo-quieto);gap:var(--s-2);padding-inline:var(--s-1)}
 /* il gruppo suona alla dinamica della sua voce più forte */
-[data-ui="B"] .c-gruppo:has(.c-voce[data-stato="congelato"]) .c-gruppo__titolo,
-[data-ui="B"] .c-gruppo:has(.c-voce[data-stato="chiuso"]) .c-gruppo__titolo{font-weight:var(--d-p);color:var(--c-testo-quieto)}
-[data-ui="B"] .c-gruppo:has(.c-voce[data-stato="in-attesa"]) .c-gruppo__titolo{font-weight:var(--d-mp);color:var(--c-testo)}
+[data-ui="B"] .c-gruppo:has(.c-voce[data-stato="in-attesa"]) .c-gruppo__titolo{font-weight:var(--d-mf);color:var(--c-testo-quieto)}
 [data-ui="B"] .c-gruppo:has(.c-voce[data-stato="tocca-a-te"]) .c-gruppo__titolo{font-weight:var(--d-f);color:var(--c-testo)}
 [data-ui="B"] .c-conteggio{font-weight:var(--d-pp);color:var(--c-testo-quieto);font-variant-numeric:tabular-nums lining-nums}
 
-/* ---------- voce: la dinamica dice chi deve muoversi ---------- */
-[data-ui="B"] .c-voce{--tr:var(--tr-mp);--tr-c:var(--c-testo-quieto);--peso:var(--d-mf);
-  background:transparent;border:0;border-radius:0;box-shadow:none;
-  border-block-start:var(--tr) solid var(--tr-c);
-  padding:calc(var(--s-4) + 8px - var(--tr)) var(--s-4) var(--s-4);
-  gap:var(--s-2);transition:background-color var(--m-rapido) var(--m-curva)}
-[data-ui="B"] button.c-voce:hover,[data-ui="B"] a.c-voce:hover{background:var(--c-superficie)}
-[data-ui="B"] .c-voce__titolo{font-weight:var(--peso);font-size:var(--t-corpo);line-height:1.35}
-[data-ui="B"] .c-voce__breve{font-weight:var(--d-p)}
-[data-ui="B"] .c-voce__meta{gap:var(--s-2) var(--s-4);align-items:baseline}
-[data-ui="B"] .c-voce[data-stato="tocca-a-te"]{--tr:var(--tr-f);--tr-c:var(--c-testo);--peso:var(--d-f)}
-[data-ui="B"] .c-voce[data-stato="in-attesa"]{--tr:var(--tr-mp);--tr-c:var(--c-testo-quieto);--peso:var(--d-mp)}
-[data-ui="B"] .c-voce[data-stato="congelato"],[data-ui="B"] .c-voce[data-stato="chiuso"]{--tr:var(--tr-pp);--tr-c:var(--b-filo-c);--peso:var(--d-pp)}
+/* ---------- voci: le righe di una tavola; la dinamica dice chi deve muoversi ----------
+   Un elenco di voci è una tavola; fra due righe un filo muto, rientrato quanto il testo. */
+[data-ui="B"] :is(ol,ul):has(> li > .c-voce){background:var(--c-superficie);border-radius:var(--r-2);padding:var(--s-1)}
+[data-ui="B"] .c-voce{--peso:var(--d-mf);position:relative;background:transparent;border:0;border-radius:var(--r-3);box-shadow:none;
+  padding:var(--s-3) var(--s-4);min-height:calc(var(--tocco) + var(--s-2));gap:var(--s-1);align-content:center;
+  transition:background-color var(--m-rapido) var(--m-curva)}
+[data-ui="B"] li + li > .c-voce::before{content:"";position:absolute;inset:0 var(--s-4) auto;height:var(--tr-pp);background:var(--b-filo-c)}
+[data-ui="B"] li:has(> .c-voce:is([aria-current],[aria-pressed="true"],:hover)) + li > .c-voce::before,
+[data-ui="B"] li + li > .c-voce:is([aria-current],[aria-pressed="true"],:hover)::before{display:none}
+[data-ui="B"] button.c-voce:hover,[data-ui="B"] a.c-voce:hover{background:var(--c-superficie-2)}
+[data-ui="B"] .c-voce__titolo{font-weight:var(--peso);font-size:var(--t-voce);line-height:1.353}
+[data-ui="B"] .c-voce__breve{font-weight:var(--d-p);font-size:var(--t-nota);line-height:1.3334;color:var(--c-testo-quieto)}
+[data-ui="B"] .c-voce__meta{gap:var(--s-1) var(--s-3);align-items:baseline}
+[data-ui="B"] .c-voce[data-stato="tocca-a-te"]{--peso:var(--d-f)}
+[data-ui="B"] .c-voce[data-stato="in-attesa"]{--peso:var(--d-mp)}
+[data-ui="B"] .c-voce[data-stato="congelato"],[data-ui="B"] .c-voce[data-stato="chiuso"]{--peso:var(--d-p)}
 [data-ui="B"] .c-voce[data-stato="congelato"] .c-voce__titolo,[data-ui="B"] .c-voce[data-stato="congelato"] .c-voce__breve,
 [data-ui="B"] .c-voce[data-stato="chiuso"] .c-voce__titolo,[data-ui="B"] .c-voce[data-stato="chiuso"] .c-voce__breve{color:var(--c-testo-quieto)}
 [data-ui="B"] .c-voce[data-stato="congelato"] .c-voce__meta *,[data-ui="B"] .c-voce[data-stato="chiuso"] .c-voce__meta *{color:var(--c-testo-quieto);font-weight:var(--d-p)}
-[data-ui="B"] .c-voce[data-stato="chiuso"] .c-voce__titolo{text-decoration:line-through;text-decoration-thickness:1px}
-/* sforzando: la voce su cui sei, se nella pagina non c'è un'azione principale */
-[data-ui="B"] .c-voce[aria-current="true"],[data-ui="B"] .c-voce[aria-current="page"]{--tr:var(--tr-ff);--tr-c:var(--c-accento);
-  background:var(--c-superficie);border-color:var(--c-accento);box-shadow:none}
-/* accento unico: con un'azione principale nella pagina l'accento resta a lei e il filo in mano passa all'inchiostro, al forte;
-   forte d'inchiostro anche il passo corrente (aria-current="step") e la voce scelta in un elenco (aria-pressed) */
-[data-ui="B"]:has(.c-azione[data-peso="primaria"]:not([hidden])) .c-voce[aria-current="true"],
-[data-ui="B"]:has(.c-azione[data-peso="primaria"]:not([hidden])) .c-voce[aria-current="page"],
-[data-ui="B"] .c-voce[aria-current="step"],[data-ui="B"] .c-voce[aria-pressed="true"]{--tr:var(--tr-f);--tr-c:var(--c-testo);--peso:var(--d-f);
-  background:var(--c-superficie);border-color:var(--c-testo);box-shadow:none}
-/* si conta in quattro: dopo ogni quarta voce, un tempo di pausa */
-[data-ui="B"] .c-voce:nth-child(4n of .c-voce):not(:last-child),
-[data-ui="B"] :nth-child(4n of :has(> .c-voce)):not(:last-child){margin-block-end:var(--tempo)}
+/* la voce di adesso, il passo corrente, la voce scelta: un grado più chiara, al forte */
+[data-ui="B"] .c-voce:is([aria-current="true"],[aria-current="page"],[aria-current="step"],[aria-pressed="true"]){--peso:var(--d-f);background:var(--c-superficie-2)}
+/* sforzando: la voce in mano prende l'anello d'accento solo se nella pagina non c'è un'azione principale */
+[data-ui="B"] .c-voce:is([aria-current="true"],[aria-current="page"]){box-shadow:inset 0 0 0 var(--tr-mp) var(--c-accento)}
+[data-ui="B"]:has(.c-azione[data-peso="primaria"]:not([hidden])) .c-voce:is([aria-current="true"],[aria-current="page"]){box-shadow:none}
 
 /* ---------- grado di verità: la forma sta nella base (≈ davanti; corsivo e (?) dopo); qui la finitura ----------
    verificato = tenuto (un grado sopra il testo) · stimato e asserito = sotto voce, con il segno in mezzoforte */
@@ -167,7 +163,7 @@
 [data-ui="B"] .c-dato[data-certezza="asserito"]{font-weight:var(--d-p);color:var(--c-testo-quieto)}
 [data-ui="B"] .c-dato[data-certezza="asserito"]::after{font-weight:var(--d-mf)}
 [data-ui="B"] .c-legenda{gap:var(--s-2) var(--s-5);font-size:var(--t-nota);color:var(--c-testo-quieto);
-  padding-block:var(--s-3);border-block:1px solid var(--b-filo-c)}
+  background:var(--c-superficie);border:0;border-radius:var(--r-3);padding:var(--s-2) var(--s-4)}
 
 /* ---------- scadenze: urgenza = dinamica + colore, mai il colore da solo ---------- */
 [data-ui="B"] .c-scadenza{font-variant-numeric:tabular-nums lining-nums}
@@ -175,82 +171,91 @@
 [data-ui="B"] .c-scadenza[data-urgenza="vicina"]{color:var(--c-attenzione);font-weight:var(--d-f)}
 [data-ui="B"] .c-scadenza[data-urgenza="lontana"]{color:var(--c-testo-quieto);font-weight:var(--d-p)}
 
-/* ---------- etichette: non si toccano, quindi spigoli vivi ---------- */
-[data-ui="B"] .c-etichetta{border:0;border-radius:0;background:var(--c-superficie-2);color:var(--c-testo);
-  padding:1px var(--s-2);font-weight:var(--d-mp);line-height:1.45}
+/* ---------- etichette: pillole che non si toccano ---------- */
+[data-ui="B"] .c-etichetta{border:0;border-radius:var(--r-pieno);background:var(--c-superficie-2);color:var(--c-testo);
+  min-height:2rem;padding:var(--s-1) var(--s-3);font-weight:var(--d-mp);line-height:1.3334;font-variant-numeric:tabular-nums lining-nums}
 [data-ui="B"] .c-etichetta[data-tipo="chi"]{font-weight:var(--d-f)}
 [data-ui="B"] .c-etichetta[data-tipo="stato"],[data-ui="B"] .c-etichetta[data-tipo="casa"]{font-weight:var(--d-p);color:var(--c-testo-quieto)}
 
-/* ---------- comandi: smussati, grandi, uno solo in sforzando ---------- */
-[data-ui="B"] .c-azione{border-radius:var(--r-1);border:var(--b-forte) solid var(--c-testo);color:var(--c-testo);
-  padding:0 calc(var(--tempo) * .75);font-weight:var(--d-mf);letter-spacing:0;
+/* ---------- comandi: tavolette da toccare, uno solo in sforzando ---------- */
+[data-ui="B"] .c-azione{border:0;border-radius:var(--r-1);background:var(--c-superficie-2);color:var(--c-testo);
+  padding:0 var(--s-5);font-weight:var(--d-mf);letter-spacing:0;
   transition:background-color var(--m-rapido) var(--m-curva),color var(--m-rapido) var(--m-curva)}
-[data-ui="B"] .c-azione:hover{background:var(--c-superficie)}
-[data-ui="B"] .c-azione[data-peso="primaria"]{background:var(--c-accento);border-color:var(--c-accento);color:var(--c-su-accento);font-weight:var(--d-f)}
+[data-ui="B"] .c-azione:hover{background:color-mix(in oklab,var(--c-superficie-2) 88%,var(--c-testo))}
+[data-ui="B"] .c-azione[data-peso="primaria"]{background:var(--c-accento);color:var(--c-su-accento);font-weight:var(--d-f);
+  min-height:calc(var(--tocco) + var(--s-2))}
 [data-ui="B"] .c-azione[data-peso="primaria"]:hover{background:color-mix(in oklab,var(--c-accento) 86%,var(--c-testo))}
-[data-ui="B"] .c-azione[data-peso="quieta"]{border-color:transparent;font-weight:var(--d-p);color:var(--c-testo);
-  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;padding-inline:var(--s-4)}
+[data-ui="B"] .c-azione[data-peso="quieta"]{background:transparent;font-weight:var(--d-p);color:var(--c-testo);
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;padding-inline:var(--s-2)}
 [data-ui="B"] .c-azione[data-peso="quieta"]:hover{background:transparent;text-decoration-thickness:2px}
 [data-ui="B"] .c-azione:active{transform:translateY(1px)}
 
-/* ---------- filtri e ricerca ---------- */
-[data-ui="B"] .c-filtro{border-radius:var(--r-1);border:1px solid var(--c-bordo);color:var(--c-testo);font-weight:var(--d-p);
+/* ---------- scelte e ricerca: pillole; la scelta fatta è inchiostro rovesciato ---------- */
+[data-ui="B"] .c-filtro{border:0;border-radius:var(--r-pieno);background:var(--c-superficie-2);color:var(--c-testo);font-weight:var(--d-mp);
   padding:0 var(--s-4);transition:background-color var(--m-rapido) var(--m-curva)}
-[data-ui="B"] .c-filtro:hover{background:var(--c-superficie)}
-[data-ui="B"] .c-filtro[aria-pressed="true"]{background:var(--c-testo);color:var(--c-sfondo);border-color:var(--c-testo);font-weight:var(--d-f)}
-[data-ui="B"] .c-cerca{border-radius:var(--r-1);border:var(--b-forte) solid var(--c-bordo);background:var(--c-sfondo);
+[data-ui="B"] .c-filtro:hover{background:color-mix(in oklab,var(--c-superficie-2) 88%,var(--c-testo))}
+[data-ui="B"] .c-filtro[aria-pressed="true"]{background:var(--c-testo);color:var(--c-sfondo);font-weight:var(--d-f)}
+[data-ui="B"] .c-cerca{border-radius:var(--r-3);border:var(--b-linea) solid var(--c-bordo);background:var(--c-sfondo);
   font-size:var(--t-corpo);padding:0 var(--s-4)}
-[data-ui="B"] .c-cerca:focus-visible{border-color:var(--c-testo)}
+[data-ui="B"] .c-cerca:focus-visible{border-color:var(--c-testo);box-shadow:inset 0 0 0 calc(var(--tr-mf) - var(--b-linea)) var(--c-testo);outline-offset:2px}
 
-/* ---------- la frase da dire: è parlato, sta tra virgolette ---------- */
-[data-ui="B"] .c-frase{background:var(--c-superficie);border:0;border-radius:0;border-block-start:var(--tr-mf) solid var(--c-testo);
-  padding:var(--s-3) var(--s-4) var(--s-4);display:grid;gap:var(--s-1)}
+/* ---------- la frase da dire: è parlato, sta tra virgolette, su una tavoletta ---------- */
+[data-ui="B"] .c-frase{background:var(--c-superficie-2);border:0;border-radius:var(--r-3);
+  padding:var(--s-3) var(--s-4);display:grid;gap:var(--s-1)}
 [data-ui="B"] .c-frase .t-nota{color:var(--c-testo-quieto)}
 
-/* ---------- dettaglio ---------- */
-[data-ui="B"] .c-dettaglio{background:var(--c-superficie);border:0;border-radius:0;border-block-start:var(--tr-f) solid var(--c-testo);
-  padding:var(--s-5) var(--s-5) var(--s-5)}
-[data-ui="B"] .c-dettaglio .c-frase{background:var(--c-sfondo)}
+/* ---------- dettaglio: una tavola ---------- */
+[data-ui="B"] .c-dettaglio{background:var(--c-superficie);border:0;border-radius:var(--r-2);padding:var(--s-4) calc(var(--s-4) + var(--s-1))}
 [data-ui="B"] .c-dettaglio dt{color:var(--c-testo-quieto)}
 [data-ui="B"] .c-dettaglio dd{color:var(--c-testo)}
 
-/* ---------- barra ---------- */
-[data-ui="B"] .c-barra{background:var(--c-sfondo);border-top:1px solid var(--c-linea);gap:0}
-[data-ui="B"] .c-barra__voce{font-size:var(--t-corpo);color:var(--c-testo-quieto);font-weight:var(--d-p);
+/* ---------- barra: le sezioni in basso, su una tavola; la corrente sta in una pillola ---------- */
+[data-ui="B"] .c-barra{background:var(--c-superficie);border:0;gap:0;padding:0 var(--s-2) var(--s-2)}
+[data-ui="B"] .c-barra__voce{min-height:calc(var(--tocco) + var(--s-4));font-size:var(--t-nota);color:var(--c-testo-quieto);font-weight:var(--d-mp);
   transition:color var(--m-rapido) var(--m-curva)}
 [data-ui="B"] .c-barra__voce:hover{color:var(--c-testo)}
-[data-ui="B"] .c-barra__voce[aria-current="true"],[data-ui="B"] .c-barra__voce[aria-current="page"]{color:var(--c-testo);
-  font-weight:var(--d-f);box-shadow:inset 0 var(--tr-f) 0 var(--c-testo)}
+[data-ui="B"] .c-barra__voce > *{display:inline-flex;align-items:center;min-height:2.25rem;padding:0 calc(var(--s-4) + var(--s-1));border-radius:var(--r-pieno)}
+[data-ui="B"] .c-barra__voce[aria-current="true"],[data-ui="B"] .c-barra__voce[aria-current="page"]{color:var(--c-testo);font-weight:var(--d-f);box-shadow:none}
+[data-ui="B"] .c-barra__voce:is([aria-current="true"],[aria-current="page"]) > *{background:var(--c-superficie-2)}
+[data-ui="B"] .c-barra__voce:is([aria-current="true"],[aria-current="page"]):not(:has(> *)){background:var(--c-superficie-2);border-radius:var(--r-pieno)}
 
-/* ---------- avvisi: la gravità è uno spessore ---------- */
-[data-ui="B"] .c-avviso{--tr:var(--tr-p);--tr-c:var(--c-testo-quieto);border:0;border-radius:0;background:var(--c-superficie);
-  border-block-start:var(--tr) solid var(--tr-c);padding:calc(var(--s-3) + 8px - var(--tr)) var(--s-4) var(--s-3)}
+/* ---------- avvisi: una tavoletta; la gravità è lo spessore della fascia in alto ---------- */
+[data-ui="B"] .c-avviso{--tr:var(--tr-p);--tr-c:var(--c-testo-quieto);border:0;border-radius:var(--r-3);background:var(--c-superficie);
+  box-shadow:inset 0 var(--tr) 0 var(--tr-c);padding:calc(var(--s-3) + var(--tr)) var(--s-4) var(--s-3)}
 [data-ui="B"] .c-avviso[data-tono="bene"]{--tr:var(--tr-mp);--tr-c:var(--c-bene)}
 [data-ui="B"] .c-avviso[data-tono="attenzione"]{--tr:var(--tr-f);--tr-c:var(--c-attenzione)}
 [data-ui="B"] .c-avviso[data-tono="errore"]{--tr:var(--tr-ff);--tr-c:var(--c-errore);font-weight:var(--d-mf)}
 [data-ui="B"] .c-avviso strong{font-weight:var(--d-f)}
+[data-ui="B"] .c-dettaglio .c-avviso{background:var(--c-superficie-2)} /* dentro una superficie resta un oggetto: un gradino più chiaro */
 
 /* ---------- fatto: l'inchiostro si rovescia ---------- */
-[data-ui="B"] .c-fatto{border-radius:0;background:var(--c-testo);color:var(--c-sfondo);font-weight:var(--d-mf);
+[data-ui="B"] .c-fatto{border-radius:var(--r-1);background:var(--c-testo);color:var(--c-sfondo);font-weight:var(--d-mf);
   padding:var(--s-2) var(--s-2) var(--s-2) var(--s-5)}
-[data-ui="B"] .c-fatto .c-azione{border-color:currentColor;color:inherit;background:transparent}
+[data-ui="B"] .c-fatto .c-azione{background:transparent;color:inherit;box-shadow:inset 0 0 0 var(--b-forte) currentColor}
 [data-ui="B"] .c-fatto .c-azione:hover{background:color-mix(in oklab,currentColor 14%,transparent)}
 
-/* ---------- vuoto: una pausa, non un riquadro ---------- */
-[data-ui="B"] .c-vuoto{border:0;border-block:1px solid var(--b-filo-c);border-radius:0;padding:var(--s-6) var(--s-4);
+/* ---------- vuoto: una tavola che dice perché e che cosa fare ---------- */
+[data-ui="B"] .c-vuoto{border:0;border-radius:var(--r-2);background:var(--c-superficie);padding:var(--s-6) var(--s-5);
   color:var(--c-testo-quieto);display:grid;gap:var(--s-2)}
 [data-ui="B"] .c-vuoto .t-titolo-3{color:var(--c-testo);font-weight:var(--d-mp)}
 
 @media (prefers-reduced-motion:reduce){[data-ui="B"] .c-azione:active{transform:none}}
 
+/* ---------- stampa: le tavole diventano riquadri a filo sottile, senza fondo ---------- */
+@media print{
+  [data-ui="B"] :is(.c-dettaglio,.c-vuoto,.c-avviso,.c-ripresa,.c-frase,.c-legenda,.c-etichetta,.c-fuoco),
+  [data-ui="B"] :is(ol,ul):has(> li > .c-voce){background:transparent;border:var(--b-linea) solid var(--c-linea);box-shadow:none}
+  [data-ui="B"] .c-voce:is([aria-current],[aria-pressed="true"]){background:transparent;box-shadow:inset 0 0 0 var(--b-forte) var(--c-testo)}
+}
+
 /* =====================================================================
-   Ganci dello scheletro UX 1 «Il filo in mano». Stessa regola: dinamica, battuta, un solo sforzando.
+   Ganci dello scheletro UX 1 «Il filo in mano». Stessa regola: dinamica, croma, tavole, un solo sforzando.
    ===================================================================== */
 
-/* ux1 · il filo in mano: forte d'inchiostro, perché l'accento va alla sua azione principale; sforzando solo se l'azione non c'è */
-[data-ui="B"] .c-fuoco{border:0;border-radius:0;background:var(--c-sfondo);
-  border-block-start:var(--tr-ff) solid var(--c-accento);padding:var(--s-4) var(--s-4) var(--s-5)}
-[data-ui="B"]:has(.c-azione[data-peso="primaria"]:not([hidden])) .c-fuoco{border-block-start:var(--tr-f) solid var(--c-testo)}
+/* ux1 · il filo in mano: una tavola; l'anello d'accento solo se la sua azione principale non c'è */
+[data-ui="B"] .c-fuoco{border:0;border-radius:var(--r-2);background:var(--c-superficie);
+  box-shadow:inset 0 0 0 var(--tr-mp) var(--c-accento);padding:calc(var(--s-4) + var(--s-1))}
+[data-ui="B"]:has(.c-azione[data-peso="primaria"]:not([hidden])) .c-fuoco{box-shadow:none}
 [data-ui="B"] .c-fuoco__perche{font-weight:var(--d-f);color:var(--c-testo)}
-[data-ui="B"] .c-fuoco .c-frase{background:var(--c-superficie)}
+[data-ui="B"] .c-fuoco .c-frase{background:var(--c-superficie-2)}
 [data-ui="B"] .c-mano{background:var(--c-sfondo);border-color:var(--c-linea)}

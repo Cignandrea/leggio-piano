@@ -85,10 +85,14 @@ export function posizioni(F, h){
 export const primeNote = (F, p, h) => F.groups[p.g].steps[p.da].filter(n => n.h === h);
 
 /* ---------- La finestra ferma ----------
-   n tasti bianchi; parte dalla prima posizione della fase e si sposta solo quando una posizione,
+   Se tutte le posizioni della fase stanno in max tasti bianchi (con un tasto d'aria per lato), la finestra le abbraccia
+   tutte, centrata, e non si muove per tutta la fase: almeno n tasti, così i segni restano grandi.
+   Altrimenti n tasti; parte dalla prima posizione della fase e si sposta solo quando una posizione,
    con le note da cui comincia la posizione dopo, non ci sta più. gruppi: per ogni posizione, i suoi tasti (midi). */
 export const bordi = ms => [Math.min(...ms.map(wi)), Math.max(...ms.map(m => wi(m) + (isBlack(m) ? 1 : 0)))];
-export function finestraFase(gruppi, k, n = 10){
+export function finestraFase(gruppi, k, n = 7, max = 10){
+  const tutti = gruppi.flat(), [l0, h0] = bordi(tutti);
+  if (h0 - l0 + 3 <= max) return finestraSu(tutti, n);
   n = Math.max(n, ...gruppi.map(ms => { const [l, h] = bordi(ms); return h - l + 3; }));
   let a = bordi(gruppi[0])[0] - 1;
   for (let i = 1; i <= Math.min(k, gruppi.length - 1); i++){

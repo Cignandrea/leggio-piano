@@ -1,13 +1,13 @@
 /* app.js — il Leggio rifatto dalla scena d'uso: il telefono sul leggio, le mani sui tasti.
    Una sessione va avanti da sola: prima del blocco (10 secondi per mettere le mani), l'attacco, mentre suoni, il blocco dopo.
    Le mani lasciano i tasti solo per la pausa (un tocco dove vuoi, la barra spaziatrice o un pedale) e per i blocchi da leggere.
-   Schermate (R.modo): oggi, esercizi, prima, leggio, pausa, mano (un blocco da leggere), fine.
+   Schermate (R.modo): oggi, lezione e altro (le due pagine di Oggi), esercizi, prima, leggio, pausa, mano (un blocco da leggere), fine.
    Un esercizio aperto da Esercizi si suona con le stesse schermate (st.LIB_SEL, S.lib), come nella 2.9.3.
    Da chiuso una colonna; da aperto due metà, con la piega nello spazio fra le due.
    I dati restano quelli della 2.9.3: S.view vale «oggi», «blocco» o «fine», così la vecchia app li legge come prima. */
 import { st, R } from "./stato.js";
 import { LS, caricaStato, salva, salvaSubito, pianoDallaCache, aggiornaPiano, leggiDiario, cambiataAltrove, testoPerClaude, segnaCopiato,
-  copiaDeiDati, carry, leggiDoveEri, scriviDoveEri, oggi, libById } from "./dati.js";
+  copiaDeiDati, carry, leggiDoveEri, scriviDoveEri, oggi, libById, VERSIONE } from "./dati.js";
 import { blocks, curBlock, curFig, blockComplete, phaseNow, fasiOf, targetOf, countOf, repsOf, hasBeat, isScale, scSel, sk, groupOf, bpmOf,
   qz, newRound, quizTime } from "./blocchi.js";
 import { ui, start, pause, metroStop, freeMetro, onPhaseChange, blockEnded, wake } from "./motore.js";
@@ -20,16 +20,18 @@ import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cam
 import { vistaEsercizi } from "./esercizi.js";
 import { clone } from "./teoria.js";
 import { vistaLeggio, aggiornaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
-import { vistaPrima, avviaConto, fermaConto, aggiornaParte, adattaPrima, iniziato } from "./prima.js";
+import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato } from "./prima.js";
 import { vistaPausa } from "./pausa.js";
 import { vistaMano } from "./blocco.js";
-import { vistaSessione, vistaVuota, vistaFine, finitaAnteprima, aggiornaTempo } from "./oggi.js";
+import { vistaSessione, vistaVuota, vistaFine, vistaLezione, vistaAltro, finitaAnteprima, aggiornaTempo } from "./oggi.js";
 import { scriviDiario } from "./diario.js";
 import { smontaTutti } from "./schemi.js";
+document.documentElement.dataset.versione = VERSIONE; // la versione caricata, leggibile anche dalle prove
 
 const largo = matchMedia("(min-width: 760px)");
 const SX = () => $("#sx"), DX = () => $("#dx");
-const vistaSalvata = () => R.modo === "oggi" ? "oggi" : R.modo === "fine" ? "fine" : R.modo === "esercizi" && !st.LIB_SEL ? "esercizi" : "blocco";
+const PAGINE = {lezione: vistaLezione, altro: vistaAltro}; // le pagine di Oggi: per la vecchia app sei in Oggi
+const vistaSalvata = () => R.modo === "oggi" || PAGINE[R.modo] ? "oggi" : R.modo === "fine" ? "fine" : R.modo === "esercizi" && !st.LIB_SEL ? "esercizi" : "blocco";
 
 /* ---------- Disegno ---------- */
 function render(){
@@ -46,12 +48,16 @@ function render(){
       else if (hasBeat(blocks()[j])) vistaPrima(dx, {anteprima: true});
       else vistaMano(dx, null, {anteprima: true});
       break; }
+    case "lezione": case "altro": // da aperto Oggi resta a sinistra, con la riga della pagina segnata; la pagina sta a destra
+      if (L){ vistaSessione(sx, riprendiDa(), {compatta: true, pagina: R.modo}); PAGINE[R.modo](dx, {largo: true}); }
+      else { PAGINE[R.modo](sx); metti(dx); }
+      break;
     case "esercizi": vistaEsercizi(sx, dx, L); break;
     case "prima": if (L) vistaPrima(sx, {dx}); else { vistaPrima(sx); metti(dx); } break;
     case "leggio": vistaLeggio(sx, dx, L); break;
     case "pausa": vistaPausa(sx, dx, L); break;
-    case "mano": vistaMano(sx, dx); break;
-    case "fine": vistaFine(sx, dx); break;
+    case "mano": if (L) vistaMano(sx, dx); else { vistaMano(sx, null); metti(dx); } break;
+    case "fine": if (L) vistaFine(sx, dx); else { vistaFine(sx, null); metti(dx); } break;
   }
 }
 /* Dov'eri: il blocco in mano se non è finito, altrimenti il primo da fare (-1 se sono tutti fatti). */
@@ -89,14 +95,14 @@ function go(modo, i, o = {}){
   fermaConto();
   const suonava = R.running; R.modo = modo; if (suonava) pause(); metroStop(); freeMetro(false);
   const S = st.S;
-  if ((modo === "oggi" || modo === "fine") && st.LIB_SEL) chiudiEsercizio();
+  if ((modo === "oggi" || modo === "fine" || PAGINE[modo]) && st.LIB_SEL) chiudiEsercizio();
   if (typeof i === "number") S.cur = Math.max(0, Math.min(blocks().length - 1, i));
   if (modo === "oggi"){ const j = riprendiDa(); if (j >= 0) S.cur = j; }
   S.view = vistaSalvata();
   const b = curBlock(); R.ended = !!o.finito || blockComplete(b); R.phase = b ? phaseNow(b) : -1; R.step = -1; R.colpo = null; R.ripresa = null;
   salva(); render();
   window.scrollTo({top: 0}); $$(".meta").forEach(x => { x.scrollTop = 0; });
-  const t = $((modo === "oggi" && !largo.matches) || (modo === "esercizi" && !st.LIB_SEL) ? "#titolo" : "#titolo-blocco"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
+  const t = $(modo === "oggi" || (modo === "esercizi" && !st.LIB_SEL) ? "#titolo" : "#titolo-blocco"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
 }
 /* Apre un blocco: quelli a tempo da «prima del blocco» (con il conto, se richiesto), quelli da leggere sulla loro schermata. */
 function apri(i, conto){
@@ -120,8 +126,11 @@ function avanti(){
   const nb = blocks()[j];
   apri(j, hasBeat(nb) && !nuovo(nb));
 }
-/* «Aspetta» o un tocco dove vuoi: il conto si ferma e il blocco aspetta «Inizia» (si cambia solo il riquadro del conto). */
-function aspetta(){ fermaConto(); aggiornaParte(); annuncia("In attesa"); }
+/* «Aspetta» o un tocco dove vuoi: il conto si ferma e il blocco aspetta «Inizia»: la schermata torna da leggere, con «Inizia» in basso. */
+function aspetta(){
+  fermaConto(); render(); annuncia("In attesa");
+  const t = $(".piede [data-act=inizia]"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
+}
 function diario(){ const t = scriviDiario(); if (t){ const s = $("#dstat"); if (s) s.textContent = `Salvato nel diario alle ${t}.`; } }
 
 /* ---------- I ganci del motore ---------- */
@@ -161,6 +170,7 @@ document.addEventListener("click", ev => {
     case "aspetta": aspetta(); break;
     case "open": R.dopo = null; audio(); apri(+t.dataset.i, false); break;
     case "home": R.dopo = null; go("oggi"); break;
+    case "lezione": case "altro": R.dopo = null; go(act); break;
     case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); break;
     case "lib": R.dopo = null; if (!apriEsercizio(t.dataset.id)) break; audio();
       if (largo.matches && R.modo === "esercizi"){ S.view = vistaSalvata(); salva(); render(); annuncia(st.LIB_SEL.titolo); } else apri(0, false); break;
@@ -210,9 +220,10 @@ document.addEventListener("click", ev => {
       const blob = new Blob([JSON.stringify(copiaDeiDati(), null, 2)], {type: "application/json"}), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = `leggio-dati-${oggi()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       const s = $("#stato-dati"); if (s) s.textContent = `Copia salvata nei download: leggio-dati-${oggi()}.json.`; break; }
-    case "reset": { azzerato = JSON.stringify(S); fermaConto(); pause(); st.S = carry(S); salvaSubito(); normalizza(); render();
-      const s = $("#stato-dati"); if (s){ s.replaceChildren("La sessione di oggi è azzerata. ", azione("Annulla", "annulla-reset", "secondaria")); s.closest("details").open = true; } break; }
-    case "annulla-reset": if (azzerato){ st.S = JSON.parse(azzerato); azzerato = null; salvaSubito(); normalizza(); render(); const s = $("#stato-dati"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; s.closest("details").open = true; } } break;
+    case "reset": { const m = R.modo; azzerato = JSON.stringify(S); fermaConto(); pause(); st.S = carry(S); salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
+      const s = $("#stato-dati"); if (s){ s.replaceChildren("La sessione di oggi è azzerata. ", azione("Annulla", "annulla-reset", "secondaria")); const d = s.closest("details"); if (d) d.open = true; } break; }
+    case "annulla-reset": if (azzerato){ const m = R.modo; st.S = JSON.parse(azzerato); azzerato = null; salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
+      const s = $("#stato-dati"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; const d = s.closest("details"); if (d) d.open = true; } } break;
     case "riprova": R.carica = !st.PLAN; render(); aggiornaPiano().then(() => { R.carica = false; normalizza(); render(); }); break;
   }
 });

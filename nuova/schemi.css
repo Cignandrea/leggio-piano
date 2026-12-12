@@ -5,7 +5,9 @@
    Derivati, dichiarati nella consegna:
    - i quattro colori dei tipi di accordo (--c-magg, --c-min, --c-dim, --c-aum) e il fondo dei vicini (--vicino), presi dagli
      Schemi della 2.9.3: sono un secondo segnale accanto alla sigla e al nome, mai l'unico;
-   - --t-xs sale da 12 a 14 px, il minimo delle Regole d'uso. */
+   - --t-xs sale da 12 a 14 px, il minimo delle Regole d'uso.
+   Forma «Strumento» (12/12): il disegno sta su una tavola (dentro un riquadro chiuso, sulla tavola del riquadro), le scelte
+   sono scelte segmentate, gli accordi sono tessere con in cima la fascia del loro tipo, i comandi sono pieni e senza bordo. */
 [data-ui="B"]{
   --paper:var(--c-sfondo); --surface:var(--c-superficie); --ink:var(--c-testo); --ink-2:var(--c-testo-quieto);
   --rule:var(--c-linea); --wash:var(--c-superficie-2); --ebony:var(--c-testo); --ebony-ink:var(--c-sfondo);
@@ -15,12 +17,15 @@
   --c-magg:light-dark(#A8620C,#E3A04A); --c-min:light-dark(#1C7A6E,#4FC2B1); --c-dim:light-dark(#6B4E9B,#B49BE0);
   --c-aum:light-dark(#4F6470,#9DB3C0); --vicino:light-dark(#E9D9B4,#4A3D22);
   --f-disp:var(--f-testo); --f-body:var(--f-testo);
-  --t-xs:.875rem; --t-s:.875rem; --t-m:1rem; --t-l:1.25rem; --t-xl:1.875rem;
+  --t-xs:var(--t-nota); --t-s:var(--t-nota); --t-m:1rem; --t-l:1.25rem; --t-xl:1.875rem; /* niente testi sotto i 15 px della scala */
 }
 
 /* ---------- il riquadro ---------- */
 .schema{min-width:0}
-.schema > summary{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding-block:var(--s-2)}
+/* titolo e riga sotto a sinistra, «›» a destra a metà altezza: lo stesso disegno degli altri dettagli */
+.schema > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3);row-gap:0;align-items:center;padding-block:var(--s-2)}
+.schema > summary > *{grid-column:1}
+.schema > summary::after{grid-column:2;grid-row:1 / span 3;align-self:center}
 .schema__titolo{font-weight:var(--d-mf)}
 .schema__serve{font-weight:var(--d-p);color:var(--c-testo-quieto);font-size:var(--t-nota)}
 .schema__alla{font-size:var(--t-corpo)}
@@ -28,19 +33,22 @@
 .schema__dove{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
 .schema--figura{display:grid;gap:var(--s-3)}
 .schema .pt{display:flex;flex-direction:column;gap:var(--s-3)}
-.schema .pt-graf{background:var(--c-sfondo);border:var(--b-linea) solid var(--c-linea);border-radius:var(--r-2);padding:var(--s-3) var(--s-2);display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+.schema .pt-graf{background:var(--c-superficie);border:0;border-radius:var(--r-2);padding:var(--s-4) var(--s-3);display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2) 0 0}
 .schema .pt-comandi{display:flex;flex-direction:column;gap:var(--s-3)}
 .schema .pt-comandi:empty{display:none}
 .schema .pt-com{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
 .schema .pt-com-l{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto)}
-.schema .pt-lettura{line-height:1.45;padding:var(--s-2) var(--s-3);background:var(--c-superficie-2);min-height:var(--tocco);text-wrap:pretty}
+.schema .pt-lettura{line-height:1.45;padding:var(--s-3) var(--s-4);background:var(--c-superficie-2);border-radius:var(--r-3);min-height:var(--tocco);text-wrap:pretty}
 .schema .pt-lettura b{font-weight:var(--d-f)}
 .schema .muted{color:var(--c-testo-quieto)}
 .schema .vuoto{display:flex;flex-direction:column;gap:var(--s-3);align-items:flex-start}
-.schema .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--tocco);padding:0 var(--s-3);border-radius:var(--r-1);border:var(--b-forte) solid var(--c-bordo);background:transparent;color:var(--c-testo);font:var(--d-mf) var(--t-nota)/1.1 var(--f-testo);cursor:pointer;touch-action:manipulation}
-.schema .scelta{display:grid;gap:var(--s-1)}
+.schema .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--tocco);padding:0 var(--s-4);border-radius:var(--r-1);border:0;background:var(--c-superficie-2);color:var(--c-testo);font:var(--d-mf) var(--t-nota)/1.1 var(--f-testo);cursor:pointer;touch-action:manipulation}
+.schema .btn:hover{background:color-mix(in oklab,var(--c-superficie-2) 86%,var(--c-testo))}
+.schema .scelta{display:grid;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-3);background:var(--c-superficie-2)}
 .schema .scelta.libera{display:flex;flex-wrap:wrap}
-.schema .scelta button{appearance:none;min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-1);border-radius:var(--r-1);border:var(--b-linea) solid var(--c-bordo);background:transparent;color:var(--c-testo);font:var(--d-mf) 1rem/1 var(--f-testo);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.schema .scelta button{appearance:none;min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-1);border-radius:calc(var(--r-3) - var(--s-1));border:0;background:transparent;color:var(--c-testo);font:var(--d-mf) 1rem/1 var(--f-testo);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.schema .scelta button:hover:not([aria-pressed="true"]){background:color-mix(in oklab,var(--c-superficie-2) 86%,var(--c-testo))}
 .schema .scelta.libera button{flex:1 1 auto;padding:0 var(--s-3)}
 .schema .scelta button[aria-pressed="true"]{background:var(--c-testo);color:var(--c-sfondo);border-color:var(--c-testo);font-weight:var(--d-f)}
 .schema .pt-riga{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
@@ -58,7 +66,7 @@
 .schema .pt-leg-i.c-passo{width:16px;height:8px;background:transparent;border:2px solid var(--warn);border-bottom:0;border-radius:10px 10px 0 0}
 .schema .pt-leg-i.c-pollice{width:14px;height:14px;background:transparent;border:2.5px solid var(--ink-2)}
 .schema .pt-leg-i.c-scelto{background:var(--ebony)} .schema .pt-leg-i.c-vicino{background:var(--vicino);border:1px solid var(--warn)}
-.schema .pt-sotto{display:flex;flex-direction:column;gap:var(--s-3);border-top:var(--b-linea) solid var(--c-linea);padding-top:var(--s-3)}
+.schema .pt-sotto{display:flex;flex-direction:column;gap:var(--s-3);padding-top:var(--s-2)}
 .schema .pt-pezzo{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
 .schema .pt-pezzo-t{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto);padding:0 var(--s-1)}
 .schema .pt-fam{font-size:var(--t-nota);color:var(--c-testo-quieto);text-align:center}
@@ -106,7 +114,7 @@
 .schema .f-nome{fill:var(--ink);font:600 15px var(--f-body)}
 .schema .f-etic{font:600 14px var(--f-body)} .schema .f-etic.c-d{fill:var(--mk-r)} .schema .f-etic.c-s{fill:var(--mk-l)}
 .schema .g-fila{margin-top:-4px}
-.schema .gi-linea{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .schema .gi-punta{fill:var(--ink-2)} .schema .gi-fondo{fill:var(--c-sfondo)} .schema .gi-testo{fill:var(--ink-2);font:600 14px var(--f-body)}
+.schema .gi-linea{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .schema .gi-punta{fill:var(--ink-2)} .schema .gi-fondo{fill:var(--c-superficie)} .schema .gi-testo{fill:var(--ink-2);font:600 14px var(--f-body)}
 .schema .acc.corta{min-height:84px}
 .schema .c-spicchio{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .schema .c-est{fill:var(--c-sfondo);stroke:var(--c-linea);stroke-width:1}
@@ -125,7 +133,7 @@
 .schema .g-rigo{display:flex;justify-content:center;min-height:124px;color:var(--ink)}
 .schema .g-rigo svg{max-width:100%;height:auto}
 .schema .griglia{display:grid;gap:var(--s-2)}
-.schema .acc{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;min-width:0;padding:var(--s-2) var(--s-1);border-radius:var(--r-1);border:var(--b-linea) solid var(--c-linea);border-top:4px solid var(--tipo,var(--ink));background:var(--c-sfondo);color:var(--ink);font-family:var(--f-body);cursor:pointer;touch-action:manipulation}
+.schema .acc{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;min-width:0;padding:calc(var(--s-2) + 4px) var(--s-1) var(--s-2);border-radius:var(--r-3);border:0;box-shadow:inset 0 4px 0 var(--tipo,var(--ink));background:var(--c-superficie-2);color:var(--ink);font-family:var(--f-body);cursor:pointer;touch-action:manipulation}
 .schema .acc[data-tipo="magg"]{--tipo:var(--c-magg)} .schema .acc[data-tipo="min"]{--tipo:var(--c-min)} .schema .acc[data-tipo="dim"]{--tipo:var(--c-dim)} .schema .acc[data-tipo="aum"]{--tipo:var(--c-aum)}
 .schema .acc-testa{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 2px}
 .schema .acc-grado{font:700 var(--t-xs)/1 var(--f-body);color:var(--ink-2)}
@@ -133,7 +141,8 @@
 .schema .acc-sigla{font:800 26px/1.1 var(--f-disp);letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
 .schema .acc-nome{font:600 var(--t-s)/1.2 var(--f-body)}
 .schema .acc-tipo{font:600 var(--t-xs)/1.2 var(--f-body);color:var(--ink)}
-.schema .acc[aria-pressed="true"]{background:var(--tipo);border-color:var(--tipo);color:light-dark(#FFFFFF,#101214)}
+/* l'accordo scelto si accende come ogni scelta (inchiostro pieno); il colore del tipo resta nella fascia in alto: un solo accento per schermata */
+.schema .acc[aria-pressed="true"]{background:var(--c-testo);color:var(--c-sfondo)}
 .schema .acc[aria-pressed="true"] .acc-grado,.schema .acc[aria-pressed="true"] .acc-tipo{color:inherit}
 .schema .acc[aria-pressed="true"] .acc-fam{color:inherit;border-color:currentColor}
 .schema :focus-visible{outline:3px solid var(--c-fuoco);outline-offset:3px}
@@ -141,3 +150,6 @@
 
 /* Gli Schemi di un esercizio (js/schemi.js, nelEsercizio): finché le tavole non arrivano, o se non ce ne sono, non si vede niente. */
 .schemi-esercizio:empty{display:none}
+
+/* a 320 px le tessere degli accordi in tre colonne: «maggiore» resta dentro la sua tessera (la griglia dei motori ne chiede quattro) */
+@media (max-width:380px){ .schema .griglia:has(> .acc){grid-template-columns:repeat(3,minmax(0,1fr))!important} }

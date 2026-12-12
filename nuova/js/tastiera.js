@@ -53,7 +53,7 @@ export function tastoDa(svg, x, y){
   const i = Math.floor(p.x / g.W), bianco = fromWi(wi(lo) + i);
   if (p.y < g.FT + g.BH){
     for (const [bordo, m] of [[(i + 1) * g.W, bianco + 1], [i * g.W, bianco - 1]])
-      if (isBlack(m) && m >= lo - 1 && m <= hi + 1 && Math.abs(p.x - bordo) <= g.BW / 2 + 6) return m;
+      if (isBlack(m) && (q ? m > lo && m < hi : m >= lo - 1 && m <= hi + 1) && Math.abs(p.x - bordo) <= g.BW / 2 + 6) return m; // la grande non ha mezzi neri ai bordi
   }
   return bianco >= lo && bianco <= hi ? bianco : null;
 }
@@ -81,8 +81,23 @@ export function adatta(box, lo, hi, m, liscio){
    prima del blocco e in pausa anche i nomi delle note segnate (quelli dei tasti neri su una seconda riga, per non accavallarsi).
    segni: [{m, f, h ("r"|"l"), k ("ora"|"poi"|"pos"), nome}]. Le misure sono unità del disegno: l'altezza dei tasti
    si adatta allo spazio che c'è, così la tastiera prende tutta la larghezza senza uscire dallo schermo. */
-export const GRANDE = {W:52, H:196, BW:32, BH:120, FT:8, rB:23, rN:21, fB:31, fN:28, fNome:28, fDo:30};
-const opz = o => Object.assign({}, GRANDE, o);
+export const GRANDE = {W:52, H:196, BW:32, BH:120, FT:8, rB:19, rN:17, fB:31, fN:28, fNome:28, fDo:26, basso:16};
+/* La tastiera da tenere in mano (prima del blocco, in pausa, nella libreria): segni più piccoli, che non toccano i neri,
+   e i nomi delle note quieti, perché non pesino quanto il titolo. Al leggio e nel conto resta GRANDE. */
+export const VICINO = {H:104, BH:62, rB:14, rN:12, fB:20, fN:18, fNome:17, fDo:16, basso:10, vicino:true};
+/* i neri si fermano sopra i segni dei bianchi, con 8 unità d'aria: un disco non copre mai un tasto nero */
+const neriSopra = G => { G.BH = Math.min(G.BH, G.H - 2 * G.rB - G.basso - 8); return G; };
+const opz = o => neriSopra(Object.assign({}, GRANDE, o));
+/* VICINO è misurata su una finestra di 7 tasti bianchi. In una finestra più larga (un giro di accordi) ogni tasto
+   si vede più stretto: segni, nomi e altezza crescono con la finestra, fino alle misure di GRANDE, e sullo schermo
+   restano della stessa misura. */
+const MISURE = ["H", "BH", "rB", "rN", "fB", "fN", "fNome", "fDo", "basso"];
+function perFinestra(G, n){
+  if (!G.vicino || n <= 7) return G;
+  const k = n / 7;
+  for (const p of MISURE) G[p] = Math.min(GRANDE[p], Math.round(G[p] * k * 10) / 10);
+  return neriSopra(G);
+}
 /* I nomi sotto i tasti: quelli dei tasti bianchi sulla prima riga; quelli dei neri sulla prima se c'è posto, altrimenti sulla seconda;
    «do» (doNomi) sotto ogni do rimasto libero. Ritorna le etichette e quante righe servono. */
 function etichette(lo, hi, segni, G){
@@ -103,15 +118,23 @@ function etichette(lo, hi, segni, G){
   return {out, righe: out.some(e => e.r === 1) ? 2 : out.length ? 1 : 0};
 }
 const altoSotto = (lo, hi, segni, G) => { const r = etichette(lo, hi, segni, G).righe; return r ? r * (Math.max(G.fNome, G.fDo) + 8) + 8 : 0; };
-function tastiGrande(lo, hi, G){
+function tastiGrande(lo, hi, segni, G){
   const x0 = m => (wi(m) - wi(lo)) * G.W, n = wi(hi) - wi(lo) + 1;
   let s = `<rect class="kb-feltro" x="0" y="0" width="${n * G.W}" height="${G.FT}"/>`;
   for (let m = lo; m <= hi; m++) if (!isBlack(m)){
     s += `<rect class="kb-b" x="${x0(m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}" rx="5"/>`;
     if (m === 60) s += `<circle class="kb-dc" cx="${x0(m) + G.W / 2}" cy="${G.FT + G.H - 9}" r="5"/>`;
   }
-  for (let m = lo - 1; m <= hi + 1; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}" rx="4"/>`;
+  s += `<g class="kb-tinte">${tinte(lo, hi, segni, G)}</g>`;
+  // ai bordi niente mezzi neri: la finestra comincia e finisce su un tasto bianco intero
+  for (let m = lo + 1; m < hi; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}" rx="4"/>`;
   return s;
+}
+/* il tasto bianco della nota di adesso, tinto col colore della mano: un segnale in più, oltre al disco pieno (sotto i neri) */
+function tinte(lo, hi, segni, G){
+  const x0 = m => (wi(m) - wi(lo)) * G.W;
+  return segni.filter(g => g.k === "ora" && !isBlack(g.m) && g.m >= lo && g.m <= hi)
+    .map(g => `<rect class="kb-tinta ${g.h === "l" ? "l" : "r"}" x="${x0(g.m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}" rx="5"/>`).join("");
 }
 function segniGrande(lo, hi, segni, G){
   const x0 = m => (wi(m) - wi(lo)) * G.W, riga = Math.max(G.fNome, G.fDo) + 8, y1 = G.FT + G.H + riga;
@@ -119,7 +142,8 @@ function segniGrande(lo, hi, segni, G){
   for (const g of segni){
     if (g.m < lo - 1 || g.m > hi + 1) continue;
     const N = isBlack(g.m), r = N ? G.rN : G.rB, x = N ? x0(g.m - 1) + G.W : x0(g.m) + G.W / 2,
-      y = N ? G.FT + G.BH - r - 8 : G.FT + G.H - r - 16, h = g.h === "l" ? "l" : "r", k = g.k || "pos";
+      y = N ? G.FT + G.BH - r - 8 : G.FT + G.H - r - G.basso, h = g.h === "l" ? "l" : "r", k = g.k || "pos";
+    if (k === "ora" && N) s += `<rect class="kb-tinta-n ${h}" x="${x0(g.m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}" rx="4"/>`;
     if (k === "ora" && h === "l") s += `<circle class="kb-alone" cx="${x}" cy="${y}" r="${r + 6}"/>`;
     s += `<circle class="kb-segno ${h} ${k}" cx="${x}" cy="${y}" r="${r}"/>`;
     if (g.f !== "" && g.f != null) s += `<text class="kb-dito ${k === "ora" ? "pieno" : h}" x="${x}" y="${y + 1}" style="font-size:${N ? G.fN : G.fB}px">${esc(g.f)}</text>`;
@@ -128,21 +152,23 @@ function segniGrande(lo, hi, segni, G){
   return s;
 }
 export function kbGrande(lo, hi, segni, o = {}){
-  const G = opz(o), n = wi(hi) - wi(lo) + 1, alto = G.FT + G.H + altoSotto(lo, hi, segni, G);
-  return `<svg class="kb-grande${G.tocca ? " kb-tocca" : ""}" data-lo="${lo}" data-hi="${hi}" data-g="${[G.W, G.FT, G.H, G.BW, G.BH].join(",")}" viewBox="0 0 ${n * G.W} ${alto}" role="img" aria-label="${esc(G.label || "Tastiera")}"><g>${tastiGrande(lo, hi, G)}</g><g class="kb-segni">${segniGrande(lo, hi, segni, G)}</g></svg>`;
+  const n = wi(hi) - wi(lo) + 1, G = perFinestra(opz(o), n), alto = G.FT + G.H + altoSotto(lo, hi, segni, G);
+  return `<svg class="kb-grande${G.vicino ? " kb-vicino" : ""}${G.tocca ? " kb-tocca" : ""}" data-lo="${lo}" data-hi="${hi}" data-g="${[G.W, G.FT, G.H, G.BW, G.BH].join(",")}" viewBox="0 0 ${n * G.W} ${alto}" role="img" aria-label="${esc(G.label || "Tastiera")}"><g>${tastiGrande(lo, hi, segni, G)}</g><g class="kb-segni">${segniGrande(lo, hi, segni, G)}</g></svg>`;
 }
-/* Disegna nel riquadro box. Con o.adatta l'altezza dei tasti viene dallo spazio del riquadro (tra o.Hmin e o.Hmax);
+/* Disegna nel riquadro box. Con o.adatta l'altezza dei tasti viene dallo spazio del riquadro, o da o.alto se il riquadro
+   abbraccia il disegno (tra o.Hmin e o.Hmax);
    se finestra e misure non cambiano, si riscrivono solo i segni (a ogni colpo). */
 export function dipingiGrande(box, lo, hi, segni, o = {}){
-  const G = opz(o), n = wi(hi) - wi(lo) + 1;
+  const n = wi(hi) - wi(lo) + 1, G = perFinestra(opz(o), n);
   if (G.adatta){
-    const w = box.clientWidth, hh = box.clientHeight;
-    if (w && hh){ const sc = w / (n * G.W), H = Math.round(Math.max(G.Hmin || 110, Math.min(G.Hmax || 320, hh / sc - G.FT - altoSotto(lo, hi, segni, G) - 2))); G.H = H; G.BH = Math.round(H * .61); }
+    const w = box.clientWidth, hh = G.alto || box.clientHeight;
+    if (w && hh){ const sc = w / (n * G.W), H = Math.round(Math.max(G.Hmin || 110, Math.min(G.Hmax || 320, hh / sc - G.FT - altoSotto(lo, hi, segni, G) - 2))); G.H = H; G.BH = Math.round(H * .61); neriSopra(G); }
   }
   const key = [lo, hi, G.H, G.BH, G.nomi ? 1 : 0, G.doNomi ? 1 : 0, etichette(lo, hi, segni, G).righe].join(":");
   if (box.dataset.win !== key){ box.innerHTML = kbGrande(lo, hi, segni, G); box.dataset.win = key; }
   else {
     const g = box.querySelector(".kb-segni"); if (g) g.innerHTML = segniGrande(lo, hi, segni, G);
+    const t = box.querySelector(".kb-tinte"); if (t) t.innerHTML = tinte(lo, hi, segni, G);
     const sv = box.querySelector("svg"); if (sv && G.label) sv.setAttribute("aria-label", G.label);
   }
 }

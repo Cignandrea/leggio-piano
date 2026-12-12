@@ -1,14 +1,16 @@
-/* blocco.js — i pezzi di un blocco che si leggono: «Come si fa», il testo con gli elenchi numerati, le fasi;
-   e la schermata dei blocchi da leggere (senza metronomo): titolo, testo intero, «Occhio», da dove vengono, «Fatto».
-   Da aperto il testo sta a sinistra, l'«Occhio» e «Fatto» a destra. */
+/* blocco.js — i pezzi di un blocco che si leggono: «Come si fa», il testo con gli elenchi numerati, le fasi, il ritorno;
+   e la schermata dei blocchi da leggere (senza metronomo): titolo, scopo, testo, «Occhio», lo strumento, «Fatto» fisso in basso.
+   Da aperto il testo sta a sinistra; lo strumento, l'«Occhio» e «Fatto» a destra. */
 import { st, R } from "./stato.js";
 import { curBlock, fasiOf, phaseNow, targetOf, countOf, isQuiz, isGiro, isMetro } from "./blocchi.js";
 import { posto, inEsercizio } from "./flusso.js";
-import { h, $, azione, metti } from "./dom.js";
+import { h, azione, metti, tondo, tavola, pillole, testoRiga } from "./dom.js";
 import { palco, aggiornaPalco, filaEl, tempoEl } from "./palco.js";
 import { nelEsercizio } from "./schemi.js";
 
 const volteDi = N => N === 1 ? "volta" : "volte";
+/* La riga in cima alle schermate di un blocco: «‹ Oggi» (o «‹ Esercizi») a sinistra, a destra dove sei. */
+export const cima = (...kids) => h("div", {class: "cima"}, ...kids);
 
 /* L'avviso è un'avvertenza vera («Attenzione:»), salvo le soluzioni («Soluzioni: …»): quelle si scoprono a richiesta,
    perché il testo dell'esercizio chiede di controllarle solo dopo aver risposto. */
@@ -18,32 +20,34 @@ function avvisoEl(t){
   return h("p", {class: "c-avviso", "data-tono": "attenzione"}, h("strong", null, "Attenzione: "), t);
 }
 /* «Lezione 4 · §4.7»: il paragrafo citato si apre nel quaderno. */
-function rifEl(t){
+export function rifEl(t){
   const out = []; let i = 0;
   for (const m of String(t).matchAll(/§(\d+\.\d+)/g)){
-    out.push(t.slice(i, m.index), h("a", {class: "rimando", href: "quaderno.html#par-" + m[1], "aria-label": "Apri il " + m[0] + " nel quaderno"}, m[0])); i = m.index + m[0].length;
+    const tra = t.slice(i, m.index);
+    /* tra due rimandi la virgola non serve: ogni rimando ha già il suo spazio da toccare */
+    out.push(i && /^\s*,\s*$/.test(tra) ? "" : tra, h("a", {class: "rimando", href: "quaderno.html#par-" + m[1], "aria-label": "Apri il " + m[0] + " nel quaderno"}, m[0])); i = m.index + m[0].length;
   }
   out.push(t.slice(i));
-  return h("p", {class: "t-nota"}, out.filter(x => x !== ""));
+  return h("p", {class: "t-nota rif"}, out.filter(x => x !== ""));
 }
+const occhioEl = t => h("p", {class: "t-corpo occhio"}, h("strong", null, "Occhio: "), t);
 
-/* ---------- Come si fa ---------- */
-export function comeSiFa(b, aperto, apriDettaglio){
+/* ---------- Come si fa ----------
+   Una tavola: aperta la prima volta (apri) e sempre da aperto a fianco della tastiera; chiusa, con «›», le altre volte. */
+export function comeSiFa(b, apri){
   const corpo = [
-    b.scopo && !aperto ? h("p", {class: "t-corpo come__scopo"}, b.scopo) : null,
     b.testo ? testoEl(b.testo) : null,
-    b.occhio ? h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), b.occhio) : null,
+    b.occhio ? occhioEl(b.occhio) : null,
     isGiro(b) ? h("p", {class: "t-nota"}, "Sotto ogni accordo c'è il suo grado nella tonalità; «fuori» vuol dire fuori dalla scala.") : null,
     b.avviso ? avvisoEl(b.avviso) : null,
     b.rif ? rifEl(b.rif) : null];
-  if (aperto) return h("div", {class: "come aperto"}, corpo);
   if (!corpo.some(Boolean)) return null;
-  return h("details", {class: "c-dettaglio come", open: apriDettaglio ? true : null}, h("summary", null, "Come si fa"), corpo);
+  return h("details", {class: "c-dettaglio come", open: apri ? true : null}, h("summary", null, "Come si fa"), corpo);
 }
 
 /* ---------- Un testo con dentro un elenco numerato ----------
-   «1. … 2. … 3. …» si presenta come elenco: le stesse parole, una voce per riga. Una frase breve dopo l'ultima domanda
-   di una voce («Dalle lezioni prima.») è il titolo del gruppo che segue. */
+   «1. … 2. … 3. …» si presenta come elenco: le stesse parole, una voce per riga, il numero in un tondo. Una frase breve
+   dopo l'ultima domanda di una voce («Dalle lezioni prima.») è il titolo del gruppo che segue. */
 function voci(t){
   const parti = String(t || "").split(/\s+(?=\d{1,2}\.\s)/), testa = /^\d{1,2}\.\s/.test(parti[0]) ? null : parti.shift();
   const v = parti.map(x => ({n: parseInt(x, 10), t: x.replace(/^\d{1,2}\.\s+/, "")}));
@@ -60,45 +64,49 @@ export function testoEl(t){
   });
   const titolo = x => x ? h("p", {class: "elenco__gruppo"}, x.replace(/[.:]\s*$/, "")) : null;
   return h("div", {class: "elenco"}, gruppi.filter(g => g.voci.length).map(g => [titolo(g.titolo),
-    h("ol", {class: "elenco__voci", start: g.voci[0].n}, g.voci.map(v => h("li", {class: "t-corpo"}, v.t)))]).flat());
+    h("ol", {class: "elenco__voci", start: g.voci[0].n}, g.voci.map(v => h("li", null, tondo(v.n, "passo", {"aria-hidden": "true"}), h("span", {class: "t-corpo"}, v.t))))]).flat());
 }
 
-/* ---------- Le fasi, in pausa: chiuse, si tocca quella da cui ripartire ---------- */
+/* ---------- Le fasi, in pausa: una tavola, si tocca quella da cui ripartire ---------- */
 export function fasiEl(b){
   const F = fasiOf(b); if (F.length < 2) return null;
   const i = phaseNow(b), fatte = F.filter((f, j) => countOf(b, j) >= targetOf(b, f)).length;
-  return h("details", {class: "c-dettaglio fasi", id: "fasi"}, h("summary", null, `Le fasi: ${fatte} di ${F.length} fatte`),
-    h("ol", {class: "fasi__lista"}, F.map((f, j) => { const N = targetOf(b, f), c = Math.min(countOf(b, j), N);
-      return h("li", null, h("button", {type: "button", class: "c-voce", "data-act": "phase", "data-i": j,
-          "data-stato": c >= N ? "chiuso" : j === i ? null : "in-attesa", "aria-current": j === i ? "step" : null},
-        h("span", {class: "c-voce__titolo"}, f.nome || `Fase ${j + 1}`), h("span", {class: "c-voce__meta"}, h("span", null, `${c} di ${N} ${volteDi(N)}`)))); })));
+  return h("section", {class: "c-gruppo fasi", id: "fasi", "aria-labelledby": "fasi-t"},
+    h("h2", {class: "c-gruppo__titolo", id: "fasi-t"}, h("span", null, "Le fasi"), h("span", {class: "c-conteggio"}, `${fatte} di ${F.length} fatte`)),
+    h("ol", {class: "voci fasi__lista"}, F.map((f, j) => { const N = targetOf(b, f), c = Math.min(countOf(b, j), N), fatta = c >= N;
+      return h("li", null, h("button", {type: "button", class: "c-voce riga-voce", "data-act": "phase", "data-i": j,
+          "data-stato": fatta && j !== i ? "chiuso" : j === i ? "tocca-a-te" : "in-attesa", "aria-current": j === i ? "step" : null},
+        tondo(j + 1, fatta ? "fatto" : j === i ? "adesso" : "attesa", {"aria-hidden": "true"}),
+        testoRiga(f.nome || `Fase ${j + 1}`, h("span", null, `${c} di ${N} ${volteDi(N)}`)))); })));
 }
 
-/* Il comando per tornare indietro: a Oggi dalla sessione, a Esercizi da un esercizio aperto lì. */
-export const indietro = extra => inEsercizio() ? azione("‹ Esercizi", "esercizi", "quieta", extra) : azione("‹ Oggi", "home", "quieta", extra);
+/* Il ritorno: una pillola in alto a sinistra, a Oggi dalla sessione, a Esercizi da un esercizio aperto lì. */
+export const indietro = extra => {
+  const x = Object.assign({}, extra || {}, {class: "c-azione indietro" + (extra && extra.class ? " " + extra.class : "")});
+  return inEsercizio() ? azione("‹ Esercizi", "esercizi", "secondaria", x) : azione("‹ Oggi", "home", "secondaria", x);
+};
 
 /* ---------- La schermata di un blocco da leggere ----------
-   o.anteprima: dentro Oggi da aperto, tutto in una colonna e senza «‹ Oggi». */
+   o.anteprima: dentro Oggi o Esercizi da aperto, tutto in una colonna e senza il ritorno. */
 export function vistaMano(sx, dx, o = {}){
   const b = curBlock(); if (!b || !sx) return;
-  const S = st.S, fatto = !!S.done[b.id], w = palco(b);
+  const S = st.S, fatto = !!S.done[b.id], w = palco(b), es = inEsercizio();
   const testa = [
-    o.anteprima ? (posto(b) ? h("p", {class: "t-nota"}, posto(b)) : null)
-      : h("div", {class: "riga cima"}, indietro(), posto(b) ? h("p", {class: "t-nota"}, posto(b)) : null),
-    h("div", {class: "c-verdetto"}, h("h2", {class: "c-verdetto__frase", id: "titolo-blocco", tabindex: "-1"}, b.titolo)),
+    o.anteprima ? (posto(b) ? pillole([posto(b)]) : null) : cima(indietro(), posto(b) ? h("p", {class: "t-nota"}, posto(b)) : null),
     R.ripresa && !o.anteprima ? h("p", {class: "c-ripresa"}, R.ripresa) : null,
-    b.scopo ? h("p", {class: "t-corpo come__scopo"}, b.scopo) : null,
+    // da dove viene («Lezione 4 · §4.7») sta col titolo, come nella tavola di adesso: è un dato del blocco, non un pezzo a sé
+    h("header", {class: "testa-blocco c-verdetto"}, h("h2", {class: "t-titolo-2", id: o.anteprima ? "titolo-anteprima" : "titolo-blocco", tabindex: "-1"}, b.titolo),
+      b.scopo ? h("p", {class: "t-corpo"}, b.scopo) : null, b.rif ? rifEl(b.rif) : null),
     b.testo ? testoEl(b.testo) : null];
   const lato = [
-    b.occhio ? h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), b.occhio) : null,
+    b.occhio ? occhioEl(b.occhio) : null,
     b.avviso ? avvisoEl(b.avviso) : null,
-    b.rif ? rifEl(b.rif) : null,
-    w ? h("section", {class: "palco", id: "palco", "aria-label": isQuiz(b) ? "Il quiz" : isMetro(b) ? "Il metronomo" : "Da ascoltare"}, w) : null,
-    isMetro(b) ? tempoEl(b, null, false) : null,
+    w ? tavola({class: "palco", id: "palco", "aria-label": isQuiz(b) ? "Il quiz" : isMetro(b) ? "Il metronomo" : "Da ascoltare"}, null,
+      isMetro(b) ? tempoEl(b, null, false) : null, w) : null,
     b.fila ? filaEl(b) : null,
-    inEsercizio() ? nelEsercizio({...b, id: b._lib}) : null,
+    es ? nelEsercizio({...b, id: b._lib}) : null,
     fatto ? h("p", {class: "c-fatto", role: "status"}, "Fatto.") : null,
-    h("div", {class: "spinto"}, inEsercizio()
+    h("div", {class: "piede"}, es
       ? (fatto ? azione("‹ Esercizi", "esercizi", "primaria", {class: "c-azione largo", "aria-label": "Fatto: torna agli esercizi"})
         : azione("Fatto", "fatto", "primaria", {class: "c-azione largo", "aria-label": "Fatto: segna l'esercizio come fatto oggi"}))
       : azione(fatto ? "Avanti" : "Fatto", "fatto", "primaria", {class: "c-azione largo", "aria-label": fatto ? "Avanti, al blocco dopo" : "Fatto: segna il blocco e vai avanti"}))];

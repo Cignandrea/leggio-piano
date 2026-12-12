@@ -3,13 +3,15 @@
    - Si legge un paragrafo per volta, con figure e Schemi dentro e le fonti chiuse sotto; in fondo il paragrafo dopo,
      nell'ordine scelto («Per lezione» o «Per argomento»).
    - Si riapre sul paragrafo dove eri rimasto; se è arrivato un capitolo nuovo, si apre sull'indice con quello in cima.
-   - Da chiuso una colonna: il paragrafo a tutta larghezza e l'indice dietro «‹ Quaderno». Da aperto l'indice a sinistra
-     e il paragrafo a destra.
+   - Da chiuso una colonna: il paragrafo a tutta larghezza e l'indice dietro «‹ Quaderno». Da aperto, accanto a un paragrafo,
+     a sinistra i paragrafi del suo capitolo (o della sua parte) e «‹ Capitoli» per l'indice; accanto al resto, l'indice.
+   - Forma «Strumento» (scelta del 12/12): le liste sono tavole, il paragrafo e il capitolo portano sopra il titolo le pillole
+     di dove sono (§ e capitolo), la barra delle sezioni sta in fondo come nel resto del Leggio.
    - La stampa segue i capitoli (scelta del 5/12): tutto il quaderno, un capitolo, oppure sommario e indice; in bianco e nero,
      con caratteri statici.
    Indirizzi: #sommario, #cap-N, #par-N.K, #parte-N, #indice, #schemi, #schema-<id>, #stampa e il link del maestro #chiave=…
    Dati: quelli della 2.9.3 (q-dati.js); di nuovo solo «dov'eri» in leggio-nuova.quaderno. */
-import { $, $$, h, azione, scelta, annuncia, metti } from "./dom.js";
+import { $, $$, h, azione, annuncia, metti, segmenti, intere } from "./dom.js";
 import { VERSIONE, leggiDoveEri, scriviDoveEri } from "./dati.js";
 import { Q, apri, str, arr, lezioni, capitolo, ultima, paragrafi, paragrafo, parti, haManuale, parteDi, domandeAperte,
   paragrafoDellaDomanda, paragrafiDellArgomento, ordine, scegliOrdine, vicini, cambiaSpunta, compitoFatto, dLunga, dCorta, dGiorno,
@@ -81,19 +83,28 @@ window.addEventListener("popstate", () => { const v = location.hash.slice(1); va
 largo.addEventListener("change", () => render());
 
 /* ---------- pezzi comuni ---------- */
-const voceBarra = (t, href, cur) => h("a", {class: "c-barra__voce", href, "aria-current": cur ? "page" : null}, t);
+// il testo dentro uno span, come in Oggi: la voce attiva è una pillola attorno alla parola, non tutta la cella
+const voceBarra = (t, href, cur) => h("a", {class: "c-barra__voce", href, "aria-current": cur ? "page" : null}, h("span", null, t));
 const barra = () => h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
   voceBarra("Oggi", "./#oggi"), voceBarra("Esercizi", "./#esercizi"), voceBarra("Quaderno", "quaderno.html#sommario", true));
 const vaiA = (vista, testo, peso, extra) => azione(testo, "vai", peso, Object.assign({"data-vista": vista}, extra || {}));
 // il titolo della vista (h1, dove va il fuoco); l'indice accanto alla lettura, da aperto, è un h2 senza fuoco
-const titolo = (testo, sotto, livello) => h("header", {class: "testa c-verdetto"},
+const titolo = (testo, sotto, livello) => h("header", {class: livello === "h2" ? "testa" : "testa c-verdetto"},
   livello === "h2" ? h("h2", {class: "t-titolo q-titolo"}, testo) : h("h1", {class: "t-titolo q-titolo", id: "q-titolo", tabindex: "-1"}, testo),
   sotto ? h("p", {class: "t-nota", text: sotto}) : null);
-const indietro = () => largo.matches ? null : h("div", {class: "riga cima"}, vaiA("sommario", "‹ Quaderno", "quieta"));
+// il ritorno: una pillola in cima, da chiuso (da aperto l'indice o la lista stanno già a sinistra)
+const ritorno = (testo, vista) => h("div", {class: "cima"}, vaiA(vista, testo, "secondaria", {class: "c-azione indietro"}));
+const indietro = () => largo.matches ? null : ritorno("‹ Quaderno", "sommario");
+/* le pillole di dove sta ciò che leggi (§, capitolo, parte), sopra il titolo; quelle che il titolo ripete non si leggono due volte */
+const dove = (...ps) => h("p", {class: "pillole q-dove"}, ps.filter(Boolean).map(([t, ripete]) => h("span", {class: "c-etichetta", "aria-hidden": ripete ? "true" : null}, t)));
 const nomeCap = l => str(l.titolo) || "Lezione del " + dCorta(l.data);
+/* una riga con il numero in colonna (capitoli, parti, paragrafi): il numero quieto a sinistra, il titolo e sotto la riga breve */
+const voceNum = (vista, num, tit, breve, corrente, stato) => h("li", null, h("button", {type: "button", class: "c-voce q-voce-num", "data-act": "vai", "data-vista": vista,
+    "data-stato": stato || "in-attesa", "aria-current": corrente ? "page" : null},
+  h("span", {class: "q-num", text: num}), h("span", {class: "c-voce__titolo"}, intere(tit)), breve ? h("span", {class: "c-voce__breve", text: breve}) : null));
 const voceLista = (vista, tit, breve, meta, corrente, stato) => h("li", null, h("button", {type: "button", class: "c-voce", "data-act": "vai", "data-vista": vista,
     "data-stato": stato || "in-attesa", "aria-current": corrente ? "page" : null},
-  h("span", {class: "c-voce__titolo"}, tit), breve ? h("span", {class: "c-voce__breve"}, breve) : null, meta ? h("span", {class: "c-voce__meta"}, meta) : null));
+  h("span", {class: "c-voce__titolo"}, typeof tit === "string" ? intere(tit) : tit), breve ? h("span", {class: "c-voce__breve"}, breve) : null, meta ? h("span", {class: "c-voce__meta"}, meta) : null));
 /* un rimando fuori da una frase (domande, indice analitico, schemi): un link grande quanto un dito */
 const chip = (vista, testo) => h("a", {class: "q-chip", href: "#" + vista, "data-act": "vai", "data-vista": vista}, testo);
 const conteggio = n => h("span", {class: "c-conteggio", text: String(n)});
@@ -134,30 +145,26 @@ function vistaIndice(el){
   const d = dov().vista, ripresa = !L && d && esiste(d) && !capitoloNuovo() ? d : null;
   const aperte = domandeAperte();
   const prossima = Q.info && toDate(Q.info.prossima_lezione) ? dGiorno(Q.info.prossima_lezione) : "";
-  // il sommario nell'ordine scelto: il capitolo (o la parte) che stai leggendo mostra i suoi paragrafi
-  const sottoLista = sez => h("ol", {class: "q-sotto"}, sez.map(w => h("li", null, h("button", {type: "button", class: "q-sotto__voce", "data-act": "vai",
-      "data-vista": "par-" + w.num, "aria-current": c.par === w.num ? "page" : null}, h("span", {class: "q-num", text: w.num}), h("span", {text: str(w.s.titolo)})))));
+  // il sommario nell'ordine scelto, con il numero in colonna; da aperto è segnato il capitolo (o la parte) che stai leggendo
   const sommario = perArg
-    ? h("ol", {class: "voci q-toc"}, parti().map(p => [voceLista("parte-" + p.n, romano(p.n) + ". " + p.titolo, paragrafiN(p.sez.length), null, c.vista === "parte-" + p.n),
-        L && c.parte === p.n ? h("li", {class: "q-toc__dentro"}, sottoLista(p.sez)) : null]))
-    : h("ol", {class: "voci q-toc"}, ls.map(l => [voceLista("cap-" + l._n, l._n + ". " + nomeCap(l), `${dCorta(l.data)} · ${paragrafiN(arr(l.sezioni).length)}`, null, c.vista === "cap-" + l._n),
-        L && c.cap === l._n ? h("li", {class: "q-toc__dentro"}, sottoLista(paragrafi().filter(w => w.l === l))) : null]));
+    ? h("ol", {class: "voci q-toc"}, parti().map(p => voceNum("parte-" + p.n, romano(p.n), p.titolo, paragrafiN(p.sez.length), L && c.parte === p.n)))
+    : h("ol", {class: "voci q-toc"}, ls.map(l => voceNum("cap-" + l._n, String(l._n), nomeCap(l), `${dCorta(l.data)} · ${paragrafiN(arr(l.sezioni).length)}`, L && c.cap === l._n)));
   metti(el,
-    barra(),
     titolo("Quaderno", `${ls.length === 1 ? "1 capitolo" : ls.length + " capitoli"}, ${paragrafiN(nPar)}${agg}`, L ? "h2" : "h1"),
     // dov'eri: la frase dice dove (con il titolo intero), il comando resta corto e in una riga
     ripresa ? h("p", {class: "c-ripresa"}, "Eri qui: " + doveEriTesto(ripresa) + ".") : null,
     ripresa ? h("div", {class: "comandi"}, vaiA(ripresa, riprendiDa(ripresa), "primaria", {class: "c-azione largo"})) : null,
     u ? h("section", {class: "c-gruppo", "aria-labelledby": "q-ultima"},
       h("h2", {class: "c-gruppo__titolo", id: "q-ultima"}, "Ultima lezione"),
-      h("ul", {class: "voci"}, voceLista("cap-" + u._n, u._n + ". " + nomeCap(u),
-        `${dLunga(u.data)} · ${paragrafiN(arr(u.sezioni).length)}${prossima ? " · prossima: " + prossima : ""}`, capitoloNuovo() ? "nuovo, da leggere" : null, false, capitoloNuovo() ? "tocca-a-te" : null)),
+      h("ul", {class: "voci"}, voceNum("cap-" + u._n, String(u._n), nomeCap(u),
+        `${capitoloNuovo() ? "nuovo, da leggere · " : ""}${dLunga(u.data)} · ${paragrafiN(arr(u.sezioni).length)}${prossima ? " · prossima: " + prossima : ""}`, false, capitoloNuovo() ? "tocca-a-te" : null)),
       arr(u.compiti).length ? h("details", {class: "c-dettaglio q-compiti-box"},
         h("summary", null, "Compiti", h("span", {class: "c-conteggio q-quanti", "data-cap": u._n, text: ` ${quantiFatti(u)} di ${arr(u.compiti).length} fatti`})), compiti(u)) : null) : null,
     h("details", {class: "c-dettaglio"}, h("summary", null, "Da chiarire a lezione", h("span", {class: "c-conteggio", text: " " + aperte.length})),
       aperte.length ? domandeEl(aperte) : h("p", {class: "t-nota", text: "Niente in sospeso."})),
-    haManuale() ? h("div", {class: "filtri", role: "group", "aria-label": "Ordine di lettura"},
-      scelta("Per lezione", "ordine", !perArg, {"data-ordine": "lezioni"}), scelta("Per argomento", "ordine", perArg, {"data-ordine": "argomenti"})) : null,
+    // l'ordine di lettura: una scelta segmentata, subito sopra la lista che cambia
+    haManuale() ? segmenti("Ordine di lettura", [["lezioni", "Per lezione"], ["argomenti", "Per argomento"]].map(([k, t]) =>
+      h("button", {type: "button", class: "segmento", "data-act": "ordine", "data-ordine": k, "aria-pressed": (k === "argomenti") === perArg ? "true" : "false"}, t)), {class: "segmenti q-ordine"}) : null,
     h("section", {class: "c-gruppo", "aria-labelledby": "q-som"},
       h("h2", {class: "c-gruppo__titolo", id: "q-som"}, perArg ? "Parti" : "Capitoli", conteggio(perArg ? parti().length : ls.length)), sommario),
     h("section", {class: "c-gruppo", "aria-labelledby": "q-altro"},
@@ -166,7 +173,20 @@ function vistaIndice(el){
         voceLista("indice", "Indice analitico", `${Q.argomenti.length} argomenti, con i paragrafi dove compaiono`, null, c.vista === "indice"),
         SC.tavole().length ? voceLista("schemi", "Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare`, null, /^schema/.test(c.vista)) : null,
         voceLista("stampa", "Stampa", "In bianco e nero, un capitolo alla volta o tutto", null, false))),
-    Q.percorso && str(Q.percorso.md) ? h("details", {class: "c-dettaglio"}, h("summary", null, "Com'è fatto questo quaderno"), md(Q.percorso.md)) : null);
+    Q.percorso && str(Q.percorso.md) ? h("details", {class: "c-dettaglio"}, h("summary", null, "Com'è fatto questo quaderno"), md(Q.percorso.md)) : null,
+    barra());
+}
+/* ---------- da aperto, accanto a un paragrafo: i paragrafi del suo capitolo (o della sua parte) ---------- */
+function vistaAccanto(el, w){
+  const perArg = ordine() === "argomenti", p = perArg ? parteDi(w.num) : null;
+  const sez = p ? p.sez : paragrafi().filter(x => x.l === w.l);
+  metti(el,
+    ritorno(perArg ? "‹ Parti" : "‹ Capitoli", "sommario"),
+    h("header", {class: "testa"},
+      h("p", {class: "t-nota", text: p ? `Parte ${romano(p.n)} · ${paragrafiN(sez.length)}` : `Capitolo ${w.l._n} · ${dCorta(w.l.data)}`}),
+      h("h2", {class: "t-titolo-3 q-titolo", text: p ? p.titolo : nomeCap(w.l)})),
+    h("ol", {class: "voci q-toc"}, sez.map(x => voceNum("par-" + x.num, x.num, str(x.s.titolo), p && x.l !== w.l ? "dal capitolo " + x.l._n : null, x.num === w.num))),
+    barra());
 }
 /* «Riprendi dal §5.2»: il comando di dov'eri, corto; la frase sopra dice il resto. */
 function riprendiDa(vista){
@@ -191,13 +211,16 @@ function etichetta(vista){
 function vistaParagrafo(el, w){
   const perArg = ordine() === "argomenti", p = perArg ? parteDi(w.num) : null;
   const {prima, dopo} = vicini(w.num);
-  const dove = p ? `Parte ${romano(p.n)} · ${p.titolo} · dal capitolo ${w.l._n}` : `Capitolo ${w.l._n} · ${nomeCap(w.l)}`;
   const {nodi, usati} = blocchi(w, {});
   const sch = SC.schemiDelParagrafo(w.num).filter(t => !usati.has(t));
   const qs = domandeAperte().filter(q => { const x = paragrafoDellaDomanda(q); return x && x.num === w.num; });
   metti(el,
     indietro(),
-    titolo(w.num + " " + str(w.s.titolo), dove),
+    // sopra il titolo dove sta il paragrafo; il numero è anche nel titolo (per il lettore di schermo e per l'indirizzo)
+    h("header", {class: "testa q-testa c-verdetto"},
+      dove(["§" + w.num, true], p ? ["Parte " + romano(p.n)] : ["Capitolo " + w.l._n], p ? ["dal capitolo " + w.l._n] : null),
+      // il titolo di un paragrafo è una frase: a 26 px, così la prima schermata resta al testo (il capitolo tiene i 32)
+      h("h1", {class: "t-titolo-2 q-titolo", id: "q-titolo", tabindex: "-1"}, h("span", {class: "sr", text: w.num + " "}), intere(str(w.s.titolo)))),
     rigaRipresa("par-" + w.num),
     h("div", {class: "q-testo"}, nodi),
     sch.length ? h("div", {class: "chiusi"}, sch.map(t => SC.riquadro(t))) : null,
@@ -221,11 +244,12 @@ function vistaCapitolo(el, l){
   const prima = capitolo(l._n - 1), dopo = capitolo(l._n + 1);
   metti(el,
     indietro(),
-    titolo(nomeCap(l), `Capitolo ${l._n} · lezione del ${dLunga(l.data)}`),
+    h("header", {class: "testa q-testa c-verdetto"}, dove(["Capitolo " + l._n], ["lezione del " + dLunga(l.data)]),
+      h("h1", {class: "t-titolo q-titolo", id: "q-titolo", tabindex: "-1"}, intere(nomeCap(l)))),
     rigaRipresa("cap-" + l._n),
     sez.length ? h("div", {class: "comandi"}, vaiA("par-" + (qui || sez[0].num), qui ? "Riprendi dal §" + qui : "Leggi dal §" + sez[0].num, "primaria", {class: "c-azione largo"})) : null,
     l.cornice ? md(l.cornice, {}, "q-cornice") : null,
-    sez.length ? h("ol", {class: "voci"}, sez.map(w => voceLista("par-" + w.num, w.num + " " + str(w.s.titolo), null, null, w.num === qui))) : null,
+    sez.length ? h("ol", {class: "voci q-toc"}, sez.map(w => voceNum("par-" + w.num, w.num, str(w.s.titolo), null, w.num === qui))) : null,
     arr(l.riassunto).length ? h("details", {class: "c-dettaglio"}, h("summary", null, "Riassunto"),
       h("div", {class: "q-schede"}, arr(l.riassunto).map(r => h("section", {class: "q-scheda"}, h("h3", {class: "t-titolo-3", text: str(r.titolo)}), md(r.md))))) : null,
     h("details", {class: "c-dettaglio"}, h("summary", null, "Compiti e note della lezione"),
@@ -242,11 +266,12 @@ function vistaParte(el, p){
   const d = dov().vista, m = d ? /^par-(\d+\.\d+)$/.exec(d) : null, qui = m && p.sez.some(w => w.num === m[1]) ? m[1] : null;
   metti(el,
     indietro(),
-    titolo(p.titolo, `Parte ${romano(p.n)} · ${paragrafiN(p.sez.length)}`),
+    h("header", {class: "testa q-testa c-verdetto"}, dove(["Parte " + romano(p.n)], [paragrafiN(p.sez.length)]),
+      h("h1", {class: "t-titolo q-titolo", id: "q-titolo", tabindex: "-1"}, intere(p.titolo))),
     rigaRipresa("parte-" + p.n),
     p.intro ? md(p.intro, {}, "q-cornice") : null,
     h("div", {class: "comandi"}, vaiA("par-" + (qui || p.sez[0].num), qui ? "Riprendi dal §" + qui : "Leggi dal §" + p.sez[0].num, "primaria", {class: "c-azione largo"})),
-    h("ol", {class: "voci"}, p.sez.map(w => voceLista("par-" + w.num, w.num + " " + str(w.s.titolo), "dal capitolo " + w.l._n, null, w.num === qui))),
+    h("ol", {class: "voci q-toc"}, p.sez.map(w => voceNum("par-" + w.num, w.num, str(w.s.titolo), "dal capitolo " + w.l._n, w.num === qui))),
     (prima || dopo) ? h("nav", {class: "comandi q-pagine", "aria-label": "Altre parti"},
       prima ? vaiA("parte-" + prima.n, "‹ Parte " + romano(prima.n), "quieta", {"data-storia": "sostituisci"}) : null,
       dopo ? vaiA("parte-" + dopo.n, "Parte " + romano(dopo.n) + " ›", "quieta", {"data-storia": "sostituisci"}) : null) : null);
@@ -271,7 +296,7 @@ function vistaIndiceAnalitico(el, o = {}){
 function vistaSchemi(el){
   const gs = SC.gruppi().map(g => ({g, ts: SC.tavole().filter(t => t.gruppo === g.id)})).filter(x => x.ts.length);
   metti(el, indietro(), titolo("Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare. Ognuno sta anche accanto ai paragrafi che spiega.`),
-    gs.map(({g, ts}) => h("section", {class: "c-gruppo", "aria-labelledby": "q-g-" + g.id}, h("h2", {class: "c-gruppo__titolo", id: "q-g-" + g.id}, g.titolo, conteggio(ts.length)),
+    gs.map(({g, ts}) => h("section", {class: "c-gruppo gruppo-lungo", "aria-labelledby": "q-g-" + g.id}, h("h2", {class: "c-gruppo__titolo", id: "q-g-" + g.id}, g.titolo, conteggio(ts.length)),
       h("ul", {class: "voci"}, ts.map(t => voceLista("schema-" + t.id, t.titolo, t.serve, null, false))))));
 }
 function vistaSchema(el, t){
@@ -304,7 +329,7 @@ function vistaStampa(el, dx){
   if (!/^(tutto|agg|cap-\d+)$/.test(V.stampa) || (V.stampa.startsWith("cap-") && !capitolo(Number(V.stampa.slice(4))))) V.stampa = ls.length ? "cap-" + ls[ls.length - 1]._n : "tutto";
   const cosa = V.stampa, piedi = [];
   const foglio = (nome, piede, ...kids) => { if (piede) piedi.push([nome, piede]); return h("div", {class: "q-foglio", style: "page:" + nome}, ...kids); };
-  const sel = h("select", {id: "q-cosa", class: "q-scelta", "aria-label": "Che cosa stampare"},
+  const sel = h("select", {id: "q-cosa", class: "q-scelta", "aria-describedby": "q-cosa-aiuto"},
     h("option", {value: "tutto"}, "Tutto il quaderno"),
     // l'ultima senza titolo, perché la casella chiusa la mostri intera (il titolo è nell'anteprima, sotto)
     ls.map((l, i) => h("option", {value: "cap-" + l._n}, "Capitolo " + l._n + (i === ls.length - 1 ? ", ultima lezione" : ": " + nomeCap(l)))),
@@ -329,10 +354,11 @@ function vistaStampa(el, dx){
   $("#q-pagine").textContent = piedi.map(([n, p]) => `@page ${n}{@bottom-left{content:${cssStr(p)};font:8.5pt "B Literata Carta",Georgia,serif;color:#555;vertical-align:middle}}`).join("\n");
   const comandi =
     h("div", {class: "q-stampa-barra"},
-      h("div", {class: "riga cima"}, vaiA("sommario", "‹ Quaderno", "quieta")),
+      ritorno("‹ Quaderno", "sommario"),
       titolo("Stampa", "In bianco e nero, su fogli A4."),
-      h("p", {class: "t-corpo", text: "Dopo una lezione: stampa il capitolo nuovo, poi «Sommario e indice aggiornati», che prendono il posto dei fogli vecchi."}),
-      h("label", {class: "q-scelta-box"}, h("span", {class: "t-titolo-3", text: "Che cosa stampare"}), sel),
+      // la scelta subito sotto il titolo, il consiglio sotto la casella: così «Stampa» sta in alto anche da aperto e ruotato
+      h("div", {class: "q-scelta-box"}, h("label", {class: "t-titolo-3", for: "q-cosa", text: "Che cosa stampare"}), sel,
+        h("p", {class: "t-nota", id: "q-cosa-aiuto", text: "Dopo una lezione: il capitolo nuovo, poi «Sommario e indice aggiornati», che prendono il posto dei fogli vecchi."})),
       h("div", {class: "comandi"}, azione("Stampa", "stampa-ora", "primaria", {class: "c-azione largo"})),
       h("p", {class: "t-nota", text: "Fuori dalla carta restano fonti e verifiche, compiti, punti da chiarire e Schemi da toccare: sono nell'app."}));
   if (dx){ metti(el, comandi); metti(dx, carta); } else metti(el, comandi, carta);
@@ -350,7 +376,7 @@ async function stampaOra(){
 function vistaChiusa(el){
   const s = Q.stato;
   if (s === "chiave" || s === "errata"){
-    metti(el, barra(),
+    metti(el,
       h("section", {class: "c-vuoto"},
         h("header", {class: "testa c-verdetto"},
           h("h1", {class: "t-titolo-2 q-titolo", id: "q-titolo", tabindex: "-1", text: s === "errata" ? "Questa chiave non apre il quaderno" : "Il quaderno è chiuso a chiave"}),
@@ -358,30 +384,36 @@ function vistaChiusa(el){
         h("label", {class: "q-chiave"}, h("span", {class: "t-nota", text: "Chiave del quaderno"}),
           h("input", {type: "password", id: "q-chiave", class: "c-cerca", autocomplete: "off", autocapitalize: "off", spellcheck: "false"})),
         azione("Apri il quaderno", "apri-chiave", "primaria"),
-        h("p", {class: "t-nota", text: "Senza il link: chiedilo a chi ti ha dato il quaderno."})));
+        h("p", {class: "t-nota", text: "Senza il link: chiedilo a chi ti ha dato il quaderno."})), barra());
     return;
   }
   if (s === "rete"){
-    metti(el, barra(), h("section", {class: "c-vuoto"},
+    metti(el, h("section", {class: "c-vuoto"},
       h("header", {class: "testa c-verdetto"},
         h("h1", {class: "t-titolo-2 q-titolo", id: "q-titolo", tabindex: "-1", text: "Il quaderno non si è scaricato"}),
         h("p", {text: "Serve la rete la prima volta; poi si apre anche senza. Riprovo da solo quando torna la rete."})),
-      azione("Riprova", "riprova", "primaria")));
+      azione("Riprova", "riprova", "primaria")), barra());
     return;
   }
-  metti(el, barra(), h("section", {class: "c-vuoto"}, h("header", {class: "testa c-verdetto"}, h("h1", {class: "t-titolo-2", text: "Apro il quaderno…"}))));
+  metti(el, h("section", {class: "c-vuoto"}, h("header", {class: "testa c-verdetto"}, h("h1", {class: "t-titolo-2", text: "Apro il quaderno…"}))), barra());
 }
 
 /* ---------- disegno ---------- */
 function render(){
   const sx = SX(), dx = DX(), L = largo.matches;
   document.body.dataset.vista = V.vista === "stampa" ? "stampa" : "quaderno";
-  if (Q.stato !== "ready"){ vistaChiusa(sx); metti(dx); document.title = "Quaderno · Leggio del piano"; return; }
+  if (Q.stato !== "ready"){ sx.dataset.lato = "chiuso"; vistaChiusa(sx); metti(dx); document.title = "Quaderno · Leggio del piano"; return; }
   const v = V.vista;
-  if (v === "stampa"){ if (L) vistaStampa(sx, dx); else { vistaStampa(sx); metti(dx); } document.title = "Quaderno di pianoforte"; return; }
+  if (v === "stampa"){ sx.dataset.lato = "stampa"; if (L) vistaStampa(sx, dx); else { vistaStampa(sx); metti(dx); } document.title = "Quaderno di pianoforte"; return; }
   if (v === "sommario" && !L){ vistaIndice(sx); metti(dx); document.title = "Quaderno · Leggio del piano"; return; }
-  const lettura = L ? dx : sx;
-  if (L) vistaIndice(sx); else metti(dx);
+  const lettura = L ? dx : sx, mp = /^par-(\d+\.\d+)$/.exec(v), wp = mp ? paragrafo(mp[1]) : null;
+  if (L){
+    // se a sinistra cambia che cosa c'è (l'indice o i paragrafi di un capitolo), si riparte dall'alto
+    const lato = wp ? (ordine() === "argomenti" ? "parte-" + ((parteDi(wp.num) || {}).n || 0) : "cap-" + wp.l._n) : "indice", cambia = sx.dataset.lato !== lato;
+    sx.dataset.lato = lato;
+    if (wp) vistaAccanto(sx, wp); else vistaIndice(sx);
+    if (cambia) sx.scrollTop = 0;
+  } else { sx.dataset.lato = ""; metti(dx); }
   disegnaLettura(lettura, v === "sommario" ? daLeggere() : v);
 }
 function disegnaLettura(el, v){
@@ -439,8 +471,9 @@ async function avvia(scritta){
   await apri(scritta);
   if (Q.stato !== "ready"){ render(); const i = $("#q-chiave"); if (i) i.focus(); return; }
   try { await SC.carica(); } catch(e){ /* senza le tavole il quaderno si legge lo stesso */ }
-  // senza un indirizzo preciso: da aperto l'indice e la lettura; da chiuso il paragrafo dove eri (o l'indice se c'è un capitolo nuovo)
-  let v = chiesta || (largo.matches ? "sommario" : daLeggere());
+  // senza un indirizzo preciso: il paragrafo dove eri (da aperto con i paragrafi del suo capitolo accanto);
+  // da chiuso, se c'è un capitolo nuovo, l'indice con quello in cima
+  let v = chiesta || daLeggere();
   if (!largo.matches && !chiesta && capitoloNuovo()) v = "sommario";
   if (!esiste(v)) v = "sommario";
   const d = dov();

@@ -1,7 +1,8 @@
-/* leggio.js — mentre suoni: quattro cose grandi (la fase, il conto, la tastiera, il poi) e la pausa.
-   Da chiuso una colonna; da aperto a sinistra il tempo (il conto, i cerchi, il poi), a destra che cosa suonare
-   (la fase, la tastiera, la pausa); nel giro a sinistra il basso e a destra l'accordo, come le mani.
+/* leggio.js — mentre suoni, nella forma «Strumento»: la fase, la volta in una pillola, la tastiera su una tavola,
+   il battito a blocchi (quello di adesso è l'unico accento della schermata) e che cosa viene poi.
+   Da chiuso una colonna; da aperto a sinistra le parole (fase, volta, accordo, poi), a destra la tastiera e il battito.
    La tastiera mostra solo la posizione della mano di adesso, in una finestra che non scorre a ogni nota.
+   Un tocco dove vuoi mette in pausa: lo dice l'ultima riga, che è anche il comando per la tastiera e il lettore di schermo.
    Si aggiorna a ogni colpo attraverso i ganci del motore (kb, giro, colpo, attacco, conta). */
 import { st, R } from "./stato.js";
 import { curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, countOf, isGiro, giroOf, chordsOf, giroWin, sameRh } from "./blocchi.js";
@@ -24,7 +25,7 @@ export function conta(b){
   if (F.length > 1) return {cosa: "fase", n: i + 1, di: F.length};
   return null;
 }
-export const contaEl = (c, id) => h("p", {class: "conta", id}, c ? [h("span", null, c.cosa + " "), h("b", null, String(c.n)), ` di ${c.di}`] : null);
+export const contaEl = (c, id) => h("p", {class: "conta volta", id, hidden: c ? null : true}, c ? [h("span", null, c.cosa), " ", h("b", null, `${c.n} di ${c.di}`)] : null);
 /* Che cosa viene dopo la volta di adesso. */
 export function poi(b){
   const F = fasiOf(b), i = phaseNow(b), resta = targetOf(b, F[i]) - countOf(b, i) - 1;
@@ -76,67 +77,75 @@ function giro(b, hd){
 /* ---------- La schermata ---------- */
 export function vistaLeggio(sx, dx, largo){
   const b = curBlock(), gi = isGiro(b), F = gi ? null : curFig(), mani = gi ? ["r", "l"] : F.hands;
-  const fase = h("div", {class: "c-verdetto fase-ora"}, h("p", {class: "fase c-verdetto__frase", id: "fase"}, nomeFase(b)));
-  const riga = h("div", {class: "riga conta-riga"}, contaEl(conta(b), "conta"), h("div", {class: "battiti", id: "battiti", "aria-hidden": "true"}));
+  const fase = h("h1", {class: "fase", id: "fase"}, nomeFase(b));
+  const volta = contaEl(conta(b), "conta");
   const poiEl = h("p", {class: "poi", id: "poi"});
-  const accordo = gi ? h("div", {class: "accordo", id: "accordo"}, h("span", {class: "accordo__sigla", id: "sigla"}),
-    h("div", {class: "accordo__dx"}, h("p", {class: "accordo__nome", id: "accordo-nome"}), poiEl)) : null;
+  const accordo = gi ? h("div", {class: "accordo", id: "accordo"}, h("span", {class: "accordo__sigla", id: "sigla"}), h("p", {class: "accordo__nome", id: "accordo-nome"})) : null;
   const kb = hd => h("div", {class: "kb-mano"},
     mani.length > 1 ? h("p", {class: "mano-et " + hd}, h("i", {"aria-hidden": "true"}), gi ? (hd === "r" ? "destra, l'accordo" : "sinistra, il basso") : MANO[hd]) : null,
     h("div", {class: "kb-box", "data-mano": hd}));
-  const pausa = h("div", {class: "spinto pausa-box"}, azione("Pausa", "pausa", "secondaria", {class: "c-azione largo pausa-tocco"}),
-    h("p", {class: "suggerimento"}, "o tocca dove vuoi · spazio · pedale"));
+  const battitiEl = h("div", {class: "battiti battiti--leggio", id: "battiti", "aria-hidden": "true"});
+  // la tastiera e il battito stanno insieme, al centro dello spazio che resta
+  const tastiere = h("div", {class: "tastiere-area"}, h("div", {class: "tavola tastiere"}, (mani.length > 1 ? ["r", "l"] : mani).map(kb)), battitiEl);
+  const tocco = h("button", {type: "button", class: "tocco-pausa", "data-act": "pausa"}, "Tocca lo schermo per la pausa");
   if (!largo){
-    metti(sx, fase, riga, accordo, h("div", {class: "tastiere"}, mani.map(kb)), gi ? null : h("div", {class: "poi-box"}, poiEl), pausa);
+    metti(sx, h("div", {class: "leggio-testa c-verdetto"}, fase, volta), accordo, tastiere, poiEl, tocco);
     metti(dx);
-  } else if (gi){
-    metti(sx, fase, riga, h("div", {class: "tastiere"}, kb("l")));
-    metti(dx, accordo, h("div", {class: "tastiere"}, kb("r")), pausa);
   } else {
-    metti(sx, riga, mani.length > 1 ? h("div", {class: "tastiere"}, kb("l")) : null, h("div", {class: "spinto poi-box"}, poiEl));
-    metti(dx, fase, h("div", {class: "tastiere"}, kb(mani.length > 1 ? "r" : mani[0])), pausa);
+    metti(sx, h("div", {class: "leggio-parole"}, h("div", {class: "leggio-testa c-verdetto"}, fase, volta), accordo, poiEl), tocco);
+    metti(dx, tastiere);
   }
   requestAnimationFrame(aggiornaLeggio);
 }
 
-/* A ogni colpo: i segni della tastiera, il conto, i cerchi, il poi. */
+/* L'altezza che ogni tastiera può prendere: lo spazio della tastiera e del battito, tolti il battito, i margini della tavola
+   e le etichette, diviso fra le mani. Così la tavola abbraccia la tastiera e la tastiera prende tutto il posto che c'è, senza uscire. */
+function altoTastiera(){
+  const area = $(".tastiere-area"), card = $(".tastiere"), bt = $("#battiti"); if (!area || !card) return 0;
+  const cs = getComputedStyle(card), n = card.querySelectorAll(".kb-box").length || 1;
+  const sotto = bt ? bt.getBoundingClientRect().height + (parseFloat(getComputedStyle(area).rowGap) || 0) : 0;
+  const et = [...card.querySelectorAll(".mano-et")].reduce((a, x) => a + x.getBoundingClientRect().height + (parseFloat(getComputedStyle(x.parentNode).rowGap) || 0), 0);
+  return Math.max(0, (area.clientHeight - sotto - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) * (n - 1) - et) / n);
+}
+/* A ogni colpo: i segni della tastiera, il conto, il battito, il poi. */
 export function aggiornaLeggio(){
   const b = curBlock(); if (!b || R.modo !== "leggio" || !$("#battiti")) return;
-  const gi = isGiro(b), avviso = preavviso(b);
+  const gi = isGiro(b), avviso = preavviso(b), alto = altoTastiera();
   if (gi){
     let ch = null;
     ["r", "l"].forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
       const t = giro(b, hd); ch = t.ch;
-      dipingiGrande(box, t.lo, t.hi, t.segni, {doNomi: true, adatta: true, Hmax: 300, label: hd === "r" ? `Mano destra: ${t.ch.nome}` : `Mano sinistra, il basso: ${t.ch.bass.map(n => n.nome).join(" e ")}`}); });
+      dipingiGrande(box, t.lo, t.hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 300, label: hd === "r" ? `Mano destra: ${t.ch.nome}` : `Mano sinistra, il basso: ${t.ch.bass.map(n => n.nome).join(" e ")}`}); });
     const g = giroOf(b), C = chordsOf(g), i = (st.S.giroPos[b.id] || 0) % C.length, nx = C[i + 1];
     const tiene = ch.slash && i > 0 && sameRh(C[i - 1], ch);
     $("#sigla").textContent = ch.disp;
     $("#accordo-nome").textContent = tiene ? `solo il basso: ${ch.bass[0].nome}` : ch.nome;
     const dopo = poi(b), p = $("#poi"); // a fine giro: da capo se resta un'altra volta, altrimenti la fase dopo o la fine
-    p.replaceChildren(h("span", null, "poi "), nx ? nx.disp : /^ancora/.test(dopo) ? `da capo, ${C[0].disp}` : dopo);
+    p.replaceChildren("poi ", nx ? nx.disp : /^ancora/.test(dopo) ? `da capo, ${C[0].disp}` : dopo);
     p.classList.toggle("poi--forte", avviso);
   } else {
     const F = curFig(); if (!F) return;
     F.hands.forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
-      const t = figura(b, F, hd), [lo, hi] = finestraFigura(F, hd, t.k, 10);
-      dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, Hmax: 320, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
-    const p = $("#poi"); p.replaceChildren(h("span", null, "poi "), poi(b)); p.classList.toggle("poi--forte", avviso);
+      const t = figura(b, F, hd), [lo, hi] = finestraFigura(F, hd, t.k, 7);
+      dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 320, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
+    const p = $("#poi"); p.replaceChildren("poi ", poi(b)); p.classList.toggle("poi--forte", avviso);
   }
   battiti(b, avviso);
 }
-/* I cerchi: all'attacco si riempiono 1, 2, 3, 4; mentre suoni si accende il colpo; nel preavviso contano 4, 3, 2, 1. */
+/* Il battito a blocchi, con il numero sempre scritto: all'attacco si accendono 1, 2, 3, 4 (quelli passati restano in inchiostro);
+   mentre suoni si accende il colpo; nel preavviso, l'ultima battuta prima di una fase nuova, contano 4, 3, 2, 1. */
 function battiti(b, avviso){
   const el = $("#battiti"); if (!el) return;
-  let n = 4, acceso = j => false, nome = () => "", modo = "";
-  if (attaccoN){ modo = "conto"; acceso = j => j < attaccoN; nome = j => String(j + 1); }
-  else if (avviso){ modo = "conto giu"; const r = R.colpo.resta; acceso = j => j <= 4 - r; nome = j => String(4 - j); }
+  let n = 4, stato = j => "", nome = j => String(j + 1), modo = "";
+  if (attaccoN){ modo = "attacco"; stato = j => j === attaccoN - 1 ? "acceso" : j < attaccoN - 1 ? "passato" : ""; }
+  else if (avviso){ modo = "giu"; const r = R.colpo.resta, k = 4 - r; nome = j => String(4 - j); stato = j => j === k ? "acceso" : j < k ? "passato" : ""; }
   else if (R.running && R.colpo){
-    if (isGiro(b)){ const C = chordsOf(giroOf(b)), ch = C[(st.S.giroPos[b.id] || 0) % C.length]; n = ch.beats; acceso = j => j === R.step; }
-    else { const c = R.colpo.n % 4; acceso = j => j === c; }
+    if (isGiro(b)){ const C = chordsOf(giroOf(b)), ch = C[(st.S.giroPos[b.id] || 0) % C.length]; n = ch.beats; stato = j => j === R.step ? "acceso" : ""; }
+    else { const c = R.colpo.n % 4; stato = j => j === c ? "acceso" : ""; }
   }
   if (el.children.length !== n) el.replaceChildren(...Array.from({length: n}, () => h("i")));
-  el.className = "battiti" + (modo ? " " + modo : "");
-  [...el.children].forEach((x, j) => { x.classList.toggle("acceso", acceso(j)); const t = nome(j); if (x.textContent !== t) x.textContent = t; });
+  el.className = "battiti battiti--leggio" + (modo ? " " + modo : "");
+  [...el.children].forEach((x, j) => { const s = stato(j); x.classList.toggle("acceso", s === "acceso"); x.classList.toggle("passato", s === "passato"); const t = nome(j); if (x.textContent !== t) x.textContent = t; });
 }
 export function colpo(n, resta){ R.colpo = {n, resta}; if (R.modo === "leggio") aggiornaLeggio(); }
 /* Il conto e il poi dopo una volta; il lampo su ciò che è appena cambiato (una volta finita, una fase nuova). */

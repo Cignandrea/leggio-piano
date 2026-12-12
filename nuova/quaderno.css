@@ -5,7 +5,9 @@
      (strumenti/caratteri-carta.py), perché dai caratteri variabili alcune stampanti lasciano le lettere vuote;
    - nelle figure la mano «in rosso» è piena e quella «in blu» è tratteggiata, anche sullo schermo (come al leggio);
    - --q-rosso, il rosso delle parole (il grado nelle griglie, «in rosso il grado»): il rosso della mano destra in chiaro (5,9:1),
-     schiarito in scuro (7,4:1), perché sul fondo scuro il rosso dei tasti scende sotto 3:1. */
+     schiarito in scuro (7,4:1), perché sul fondo scuro il rosso dei tasti scende sotto 3:1.
+   Forma «Strumento» (12/12), solo sullo schermo: figure, tabelle, esempi, approfondimenti e note stanno su tavole;
+   nella griglia ogni battuta è una tessera. L'anteprima della stampa (.q-carta) e la carta restano come prima. */
 [data-ui="B"]{--q-rosso:light-dark(#B3261E,#F08A80)}
 @font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-400.woff2") format("woff2");font-weight:100 549;font-style:normal;font-display:block}
 @font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-700.woff2") format("woff2");font-weight:550 1000;font-style:normal;font-display:block}
@@ -13,19 +15,19 @@
 @font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-corsivo-700.woff2") format("woff2");font-weight:550 1000;font-style:italic;font-display:block}
 
 /* ---------- l'indice ---------- */
-.q-toc{list-style:none;margin:0;padding:0}
-.q-toc__dentro{padding-inline-start:var(--s-3)}
-.q-sotto{list-style:none;margin:0;padding:0;display:grid}
-.q-sotto__voce{appearance:none;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:var(--s-2);align-items:baseline;width:100%;min-height:var(--tocco);
-  padding:var(--s-2) 0;border:0;border-block-start:var(--tr-pp) solid var(--b-filo-c);background:none;color:var(--c-testo);font:var(--d-p) var(--t-corpo)/1.35 var(--f-testo);text-align:start;cursor:pointer}
-.q-sotto__voce[aria-current="page"]{font-weight:var(--d-f);border-block-start:var(--tr-f) solid var(--c-testo)}
+.q-toc{list-style:none;margin:0}
 .q-num{font-variant-numeric:tabular-nums lining-nums;color:var(--c-testo-quieto)}
-.q-sotto__voce[aria-current="page"] .q-num{color:var(--c-testo)}
-.c-voce[aria-current="page"]{--tr:var(--tr-f);--tr-c:var(--c-testo);--peso:var(--d-f)}
+/* le righe con il numero in colonna: numero quieto, titolo e riga breve allineati dopo; il filetto parte dal titolo */
+[data-ui="B"] .q-voce-num{grid-template-columns:2.75rem minmax(0,1fr);column-gap:var(--s-2);align-items:baseline}
+.q-voce-num > .q-num{grid-row:1 / span 2;font-size:var(--t-nota);font-weight:var(--d-mp)}
+.q-voce-num > :not(.q-num){grid-column:2}
+.q-voce-num[aria-current] > .q-num{color:var(--c-testo);font-weight:var(--d-f)}
+[data-ui="B"] li + li > .q-voce-num::before{inset-inline-start:calc(var(--s-4) + 2.75rem + var(--s-2))}
+.q-testa,.q-testa.c-verdetto{display:grid;gap:var(--s-3);margin-bottom:var(--s-2)} /* 24 px fino al testo: il titolo sta col suo testo, ma respira */
 .q-compiti{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-1)}
 .q-compiti li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);align-items:start}
 .q-compiti label{display:grid;gap:2px;min-height:var(--tocco);padding-block:var(--s-2);cursor:pointer}
-.q-compiti li.fatto label > span:first-child{color:var(--c-testo-quieto);text-decoration:line-through;text-decoration-thickness:1px}
+.q-compiti li.fatto label > span:first-child{color:var(--c-testo-quieto)}
 .q-spunta{width:24px;height:24px;margin:var(--s-3) 0 0;accent-color:var(--c-testo)}
 .q-domande{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
 .q-domande li{display:grid;gap:var(--s-1);padding-block-start:var(--s-2);border-block-start:var(--tr-pp) solid var(--b-filo-c)}
@@ -43,8 +45,9 @@
 .q-md blockquote{margin:0;padding-inline-start:var(--s-3);border-inline-start:var(--tr-mp) solid var(--c-testo-quieto)}
 .q-cornice{font-size:var(--t-titolo-3);line-height:1.5}
 .q-ref{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
-.q-chip{display:inline-flex;align-items:center;min-height:var(--tocco);padding:var(--s-1) var(--s-3);border:var(--b-linea) solid var(--c-bordo);border-radius:var(--r-1);
+.q-chip{display:inline-flex;align-items:center;min-height:var(--tocco);padding:var(--s-1) var(--s-4);border:0;border-radius:var(--r-1);background:var(--c-superficie-2);
   color:var(--c-testo);text-decoration:none;font-weight:var(--d-mp);line-height:1.25}
+.q-chip:hover{background:color-mix(in oklab,var(--c-superficie-2) 86%,var(--c-testo))}
 .q-refs{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 .q-tab{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%}
 .q-tab table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums lining-nums}
@@ -89,7 +92,7 @@
 .q-verifiche__lista{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
 .q-verifiche__lista li{display:grid;gap:var(--s-1);font-size:var(--t-nota)}
 .q-metodo{font-weight:var(--d-mf);color:var(--c-testo-quieto)}
-.q-avanti{display:grid;gap:var(--s-2);margin-block-start:var(--s-3);padding-block-start:var(--s-3);border-block-start:var(--tr-pp) solid var(--c-linea)}
+.q-avanti{display:grid;gap:var(--s-3);margin-block-start:var(--s-4)}
 .q-avanti__dopo{text-wrap:pretty}
 .q-avanti__et{color:var(--c-testo-quieto)}
 .q-pagine{justify-content:space-between}
@@ -117,17 +120,50 @@
 /* quaderno chiuso (o non scaricato): il titolo in inchiostro, perché è la cosa da leggere; chiave e comando in una colonna sola, al centro */
 [data-ui="B"] .c-vuoto .q-titolo{color:var(--c-testo)}
 .c-vuoto .q-chiave,.c-vuoto > .c-azione{margin-inline:auto;width:100%;max-width:24rem}
+/* tre gruppi: che cosa succede (titolo e spiegazione), la chiave col suo comando, la nota; fra i gruppi 24 px, dentro 8 */
+.c-vuoto > .testa{display:grid;gap:var(--s-2)}
+.c-vuoto > .q-chiave{margin-top:var(--s-4);gap:var(--s-2)}
+.c-vuoto > .q-chiave + .c-azione{margin-top:var(--s-2)}
 
 /* Testo da leggere, anche se secondario (didascalie, punti da chiarire, fonti): sullo schermo almeno il corpo, 16 px;
    si distingue per colore e peso. Sulla carta restano le misure della carta. */
 @media screen{.q-fig figcaption,.q-chiedere,.q-verifiche__lista li{font-size:var(--t-corpo)}}
 
+/* ---------- forma «Strumento» sullo schermo: le cose da guardare stanno su tavole ---------- */
+@media screen{
+  .q-testo > .q-fig:not(.q-fig--schema),.q-testo .q-tab,.q-testo > :is(.q-oltre,.q-esempio,.q-nota),.q-chiedere{
+    background:var(--c-superficie);border:0;border-radius:var(--r-2);padding:var(--s-4) calc(var(--s-4) + var(--s-1))}
+  .q-testo :is(.q-oltre,.q-esempio,.q-nota) :is(.q-tab,.q-fig){background:none;padding:0;border-radius:0}
+  .q-testo .q-oltre__titolo,.q-testo .q-nota__tipo{font-weight:var(--d-mf)}
+  .q-testo .q-tab th,.q-testo .q-tab td{padding:var(--s-2) var(--s-3) var(--s-2) 0;border-bottom:var(--tr-pp) solid var(--b-filo-c)}
+  .q-testo .q-tab th{border-bottom:var(--tr-mp) solid var(--c-testo-quieto)}
+  .q-testo .q-tab tr:last-child td{border-bottom:0}
+  .q-chiedere{gap:var(--s-3)}
+  /* la griglia: una tessera per battuta, il numero in alto a sinistra, sotto il grado (in rosso) e la sigla */
+  .q-testo .q-griglia{gap:var(--s-4)}
+  .q-testo .q-g-riga{gap:var(--s-2)}
+  .q-testo .q-g-et{font-weight:var(--d-p);color:var(--c-testo-quieto)}
+  .q-testo .q-g-batt{gap:var(--s-2);border:0}
+  .q-testo .q-g-b{border:0;border-radius:var(--r-3);background:var(--c-superficie);min-height:4.25rem}
+  .q-testo .q-g-n{inset-block-start:var(--s-1);inset-inline-start:var(--s-2)}
+  .q-testo .q-g-acc{padding:var(--s-4) 2px var(--s-2)}
+  .q-testo .q-g-b.due .q-g-acc + .q-g-acc{border-inline-start:var(--b-linea) dashed var(--c-linea);margin-block:var(--s-3)}
+  /* sullo schermo la cornice del capitolo è testo da leggere come il resto: al corpo */
+  .q-cornice:not(.q-carta .q-cornice){font-size:var(--t-corpo);line-height:1.6}
+  /* da aperto, la riga di ciò che leggi si porta in vista senza finire sotto la barra delle sezioni */
+  #sx .c-voce[aria-current]{scroll-margin-block:var(--s-5) 6rem}
+}
+
 /* ---------- la stampa sullo schermo: un'anteprima su carta ---------- */
 .q-stampa-barra{display:grid;gap:var(--s-4)}
 .q-scelta-box{display:grid;gap:var(--s-2)}
-.q-scelta{width:100%;min-height:var(--tocco);padding:0 var(--s-3);border:var(--b-forte) solid var(--c-bordo);border-radius:var(--r-1);background:var(--c-sfondo);color:var(--c-testo);font:var(--d-mp) var(--t-corpo)/1.2 var(--f-testo);max-width:100%}
+.q-scelta{width:100%;min-height:calc(var(--tocco) + var(--s-2));padding:0 var(--s-4);border:0;border-radius:var(--r-1);background:var(--c-superficie);color:var(--c-testo);font:var(--d-mp) var(--t-corpo)/1.2 var(--f-testo);max-width:100%}
 .q-carta{color-scheme:light;background:#FFFFFF;color:#111111;padding:clamp(1rem,5vw,3rem);display:grid;gap:2rem;border:var(--b-linea) solid var(--c-linea);
-  --c-testo:#111111;--c-testo-quieto:#444444;--c-linea:#BBBBBB;--b-filo-c:#DDDDDD;--c-superficie:#F2F2F2;--k-destra:#111111;--k-sinistra:#111111}
+  --c-testo:#111111;--c-testo-quieto:#444444;--c-linea:#BBBBBB;--b-filo-c:#DDDDDD;--c-superficie:#F2F2F2;--k-destra:#111111;--k-sinistra:#111111;
+  /* la carta tiene le misure della prova.4: la forma B (spazi di 8 px, titoli arrotondati) è dello schermo, e i fogli nuovi
+     devono uguagliare quelli già stampati */
+  --s-1:.21875rem;--s-2:.4375rem;--s-3:.65625rem;--s-4:.875rem;--s-5:1.75rem;--s-6:3.5rem;--t-titolo-3:1.35rem;--t-titolo-2:1.62rem}
+.q-carta .t-nota{line-height:1.5}
 .q-carta .q-md,.q-carta .q-cornice{max-width:none}
 .q-foglio{display:grid;gap:2rem}
 .q-copertina{display:grid;gap:.6rem;align-content:center;justify-items:center;min-height:16rem;text-align:center}
@@ -171,6 +207,8 @@
   .sezioni,.c-barra,.cima,.q-avanti,.q-pagine,.q-stampa-barra,details,.schema,.comandi,#annuncio{display:none!important}
   .schermo,body[data-vista="stampa"] .schermo{display:block;max-width:none;height:auto;min-height:0;padding:0}
   .schermo > .meta{height:auto;overflow:visible;padding:0;display:block}
+  /* la pagina A4 è più larga di 760 px: i margini delle due metà del telefono aperto non entrano nella carta */
+  .schermo > #sx,.schermo > #dx{padding:0}
   /* fuori dalla stampa: l'indice, se accanto c'è un paragrafo (telefono aperto) */
   body[data-vista="quaderno"] #sx:has(+ #dx:not(:empty)){display:none}
   .q-carta{border:0;padding:0;display:block;background:none}
