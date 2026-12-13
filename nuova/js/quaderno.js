@@ -15,7 +15,7 @@ import { $, $$, h, azione, annuncia, metti, segmenti, intere } from "./dom.js";
 import { VERSIONE, leggiDoveEri, scriviDoveEri } from "./dati.js";
 import { Q, apri, str, arr, lezioni, capitolo, ultima, paragrafi, paragrafo, parti, haManuale, parteDi, domandeAperte,
   paragrafoDellaDomanda, paragrafiDellArgomento, ordine, scegliOrdine, vicini, cambiaSpunta, compitoFatto, dLunga, dCorta, dGiorno,
-  romano, toDate } from "./q-dati.js";
+  romano, toDate, chiaveDaTesto } from "./q-dati.js";
 import { md, blocchi, verifiche, disegnaAbc, ricco } from "./q-testo.js";
 import * as SC from "./schemi.js";
 
@@ -438,8 +438,7 @@ document.addEventListener("click", ev => {
     scegliOrdine(o); render(); annuncia(o === "argomenti" ? "Ordine per argomento" : "Ordine per lezione");
   }
   else if (act === "stampa-ora") stampaOra();
-  else if (act === "apri-chiave"){ const i = $("#q-chiave"); let k = i ? i.value.trim() : "";
-    const m = /[#&?]chiave=([^&#\s]+)/.exec(k); if (m){ try { k = decodeURIComponent(m[1]); } catch(e){ k = m[1]; } } // incollato il link intero: basta la chiave
+  else if (act === "apri-chiave"){ const i = $("#q-chiave"), k = chiaveDaTesto(i ? i.value : ""); // incollato il link intero: basta la chiave
     if (k){ Q.stato = "loading"; render(); avvia(k); } else if (i) i.focus(); }
   else if (act === "riprova"){ Q.stato = "loading"; render(); avvia(); }
 });

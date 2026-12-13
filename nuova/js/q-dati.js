@@ -21,6 +21,15 @@ export function chiaveDaIndirizzo(){
   try { history.replaceState(null, "", location.pathname + location.search + "#sommario"); } catch(e){}
   return m[1];
 }
+/* Dal testo incollato alla chiave. Va bene il link intero, anche dentro un messaggio, con un punto in fondo o fra «»;
+   va bene la sola chiave, anche spezzata da un a capo o chiusa fra virgolette. La chiave è fatta di lettere, cifre, «-» e «_»
+   (così la legge anche chiaveDaIndirizzo): quello che le sta attorno si toglie. Un testo fatto in un altro modo passa com'è. */
+export function chiaveDaTesto(t){
+  const s = str(t).trim(), m = /[#&?]chiave=([^&#\s]+)/.exec(s);
+  if (m){ let k = m[1]; try { k = decodeURIComponent(k); } catch(e){} const c = /^[A-Za-z0-9_-]+/.exec(k); return c ? c[0] : k; }
+  const c = /^[^A-Za-z0-9_-]*([A-Za-z0-9_-]+)[^A-Za-z0-9_-]*$/.exec(s.replace(/\s+/g, ""));
+  return c ? c[1] : s;
+}
 const salvata = () => { try { return localStorage.getItem(LS_K) || ""; } catch(e){ return ""; } };
 function inProva(k){ try { if (k) sessionStorage.setItem(SS_K, k); else sessionStorage.removeItem(SS_K); } catch(e){} Q.candidata = k || ""; }
 const inProvaOra = () => { if (Q.candidata) return Q.candidata; try { return sessionStorage.getItem(SS_K) || ""; } catch(e){ return ""; } };
