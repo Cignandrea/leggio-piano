@@ -12,7 +12,7 @@ import { kbGrande, VICINO } from "./tastiera.js";
 import { wi, fromWi, nomeDi } from "./teoria.js";
 import { h, $, azione, metti, annuncia, tondo, pillole, segmenti } from "./dom.js";
 import { comeSiFa, indietro, cima } from "./blocco.js";
-import { sceltaScala } from "./palco.js";
+import { sceltaScala, tempoEl } from "./palco.js";
 import { nelTesto } from "./leggio.js";
 import { nelEsercizio } from "./schemi.js";
 
@@ -43,10 +43,11 @@ export const iniziato = b => repsOf(b).some(x => x > 0) || (st.S.group[b.id] || 
 
 /* ---------- Le parole ---------- */
 const volte = n => n === 1 ? "1 volta" : `${n} volte`;
+const alMinuto = b => `${bpmOf(b)} al minuto`, minuti = b => estMin(b) === 1 ? "1 minuto" : `${estMin(b)} minuti`;
 /* Le pillole: quante fasi, quante volte, a che velocità. */
 export function misure(b){
   const F = fasiOf(b), N = F.map(f => targetOf(b, f)), uguali = N.every(x => x === N[0]);
-  return [F.length > 1 ? `${F.length} fasi` : null, F.length > 1 ? (uguali ? volte(N[0]) + " ciascuna" : volte(N.reduce((a, x) => a + x, 0)) + " in tutto") : volte(N[0]), `${bpmOf(b)} al minuto`];
+  return [F.length > 1 ? `${F.length} fasi` : null, F.length > 1 ? (uguali ? volte(N[0]) + " ciascuna" : volte(N.reduce((a, x) => a + x, 0)) + " in tutto") : volte(N[0]), alMinuto(b)];
 }
 export const misura = b => misure(b).filter(Boolean).join(" · ");
 
@@ -105,7 +106,16 @@ function fattoEl(es){
   if (es && R.ended && !R.conto) return h("p", {class: "c-ripresa fatto-prima"}, tondo(0, "fatto", {"aria-hidden": "true"}), h("span", null, h("b", null, "Fatto. "), "Per ripeterlo, «Ancora»; per cambiare esercizio, «‹ Esercizi»."));
   return null;
 }
-const quanto = b => [posto(b) ? posto(b) + " · " : "", h("span", {class: "c-dato", "data-certezza": "stimato"}, estMin(b) === 1 ? "1 minuto" : `${estMin(b)} minuti`)];
+const quanto = b => [posto(b) ? posto(b) + " · " : "", h("span", {class: "c-dato", "data-certezza": "stimato", id: "stima-blocco"}, minuti(b))];
+/* Il tempo si sceglie anche prima di partire (nella vecchia app «Più lento» e «Più veloce» stavano accanto ad «Avvia»):
+   chiuso, con lo stesso nome e gli stessi comandi della pausa. Cambiato il tempo, la pillola e la stima dei minuti
+   seguono senza ridisegnare la schermata, così il fuoco resta su «−» e «+». */
+const tempoPrima = b => h("details", {class: "c-dettaglio tempo-prima"}, h("summary", null, "Tempo"), tempoEl(b, isGiro(b) ? null : curFig(), false));
+export function aggiornaMisure(b){
+  const p = $("#bpm-pillola"), q = $("#stima-blocco");
+  if (p) p.textContent = alMinuto(b);
+  if (q) q.textContent = minuti(b);
+}
 
 /* ---------- La schermata ----------
    o.anteprima: dentro Oggi o Esercizi, da aperto (senza il ritorno e senza la riga del blocco finito), sempre da leggere.
@@ -140,13 +150,14 @@ function vistaLettura(el, b, o){
     R.ripresa && !o.anteprima ? h("p", {class: "c-ripresa"}, R.ripresa) : null,
     h("header", {class: "testa-blocco c-verdetto"}, h("h2", {class: "t-titolo-2", id: o.anteprima ? "titolo-anteprima" : "titolo-blocco", tabindex: "-1"}, b.titolo),
       b.scopo ? h("p", {class: "t-corpo"}, b.scopo) : null),
-    pillole([o.anteprima ? posto(b) : null, ...misure(b)]),
+    pillole([o.anteprima ? posto(b) : null, ...misure(b).slice(0, -1), h("span", {id: "bpm-pillola"}, alMinuto(b))]),
     isScale(b) ? sceltaScala(b, true) : null];
   const kb = tavolaTastiera(b, {fasi: true, grande: !!o.dx});
   const come = [comeSiFa(b, prima || !!o.dx), es ? nelEsercizio({...b, id: b._lib}, {ton: isScale(b) ? scSel(b).ton : null}) : null]; // gli Schemi dell'esercizio, sotto «Come si fa»
   const piede = h("div", {class: "piede"}, azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia", "primaria", {class: "c-azione largo"}),
     h("p", {class: "suggerimento"}, `Dopo il tocco hai ${ATTESA} secondi per appoggiare il telefono.`));
-  if (o.dx){ metti(el, testa, come, piede); metti(o.dx, h("div", {class: "prima-kb"}, kb)); }
-  else if (o.anteprima) metti(el, testa, come, kb, piede); // accanto alla lista: prima il testo, poi la figura, come nel mockup
-  else metti(el, testa, kb, come, piede);
+  const tempo = tempoPrima(b);
+  if (o.dx){ metti(el, testa, tempo, come, piede); metti(o.dx, h("div", {class: "prima-kb"}, kb)); }
+  else if (o.anteprima) metti(el, testa, tempo, come, kb, piede); // accanto alla lista: prima il testo, poi la figura, come nel mockup
+  else metti(el, testa, kb, tempo, come, piede);
 }

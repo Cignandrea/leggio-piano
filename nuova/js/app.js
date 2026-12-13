@@ -20,7 +20,7 @@ import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cam
 import { vistaEsercizi } from "./esercizi.js";
 import { clone } from "./teoria.js";
 import { vistaLeggio, aggiornaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
-import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato } from "./prima.js";
+import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato, aggiornaMisure } from "./prima.js";
 import { vistaPausa } from "./pausa.js";
 import { vistaMano } from "./blocco.js";
 import { vistaSessione, vistaVuota, vistaFine, vistaLezione, vistaAltro, finitaAnteprima, aggiornaTempo } from "./oggi.js";
@@ -198,9 +198,9 @@ function tocco(ev){
       { const now = scSel(b); annuncia(`${tonNome(now.ton)}, ${now.ott === 1 ? "una ottava" : "due ottave"}`); const d = $(".scelta-scala"); if (d) d.open = true; } break; }
     case "grp": { const F = curFig(); S.group[b.id] = (groupOf(b, F) + (+t.dataset.d) + F.groups.length) % F.groups.length; salva(); render(); break; }
     case "bpm": case "bpmset": S.bpm[sk(b)] = Math.max(30, Math.min(176, act === "bpm" ? bpmOf(b) + (+t.dataset.d) : (+t.dataset.v || 60)));
-      { const v = $("#bpmv"); if (v) v.textContent = S.bpm[sk(b)]; $$("#passi [data-act=bpmset]").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === S.bpm[sk(b)]))); } salva(); break;
+      { const v = $("#bpmv"); if (v) v.textContent = S.bpm[sk(b)]; $$("#passi [data-act=bpmset]").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === S.bpm[sk(b)]))); } aggiornaMisure(b); salva(); break;
     case "metro": freeMetro(!(R.metro && R.metro.free)); break;
-    case "valore": S.vsel[sk(b)] = +t.dataset.v; t.parentNode.querySelectorAll("[data-act=valore]").forEach(x => x.setAttribute("aria-pressed", String(x === t))); salva(); break;
+    case "valore": S.vsel[sk(b)] = +t.dataset.v; t.parentNode.querySelectorAll("[data-act=valore]").forEach(x => x.setAttribute("aria-pressed", String(x === t))); aggiornaMisure(b); salva(); break;
     case "snd": { const k = t.dataset.k; S.snd[k] = !S.snd[k]; $$(`[data-act="snd"][data-k="${k}"]`).forEach(x => x.setAttribute("aria-pressed", String(S.snd[k]))); salva(); break; }
     case "prova": prova(); break;
     case "fila": if (t.dataset.v === "1"){ S.fila[b.id] = (S.fila[b.id] || 0) + 1; S.best[b.id] = Math.max(S.best[b.id] || 0, S.fila[b.id]); } else S.fila[b.id] = 0; salva(); { const f = $("#fila"); if (f) f.replaceWith(filaEl(b)); } break;
