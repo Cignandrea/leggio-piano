@@ -78,7 +78,7 @@ function chiudiEsercizio(){
 }
 function normalizza(){
   const S = st.S;
-  if (!st.PLAN){ R.modo = "oggi"; return; }
+  if (!st.PLAN){ R.modo = S.view === "esercizi" ? "esercizi" : "oggi"; return; } // la sezione chiesta resta: si apre quando la sessione arriva
   if (!S.lib && st.LIB_SEL) st.LIB_SEL = null; // l'ha chiuso la vecchia app
   if (S.lib && (!st.LIB_SEL || st.LIB_SEL._lib !== S.lib)){ const e = libById(S.lib); if (e && S.view === "blocco"){ st.LIB_SEL = selDi(e); S.cur = 0; } else chiudiEsercizio(); }
   if (S.view === "esercizi"){ if (st.LIB_SEL) chiudiEsercizio(); R.modo = "esercizi"; R.phase = -1; R.ended = false; R.step = -1; return; }
@@ -132,6 +132,14 @@ function aspetta(){
   const t = $(".piede [data-act=inizia]"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
 }
 function diario(){ const t = scriviDiario(); if (t){ const s = $("#dstat"); if (s) s.textContent = `Salvato nel diario alle ${t}.`; } }
+/* La sessione dalla rete. Se manca (la prima apertura senza rete) si riprova con «Riprova», toccando una sezione, quando la rete
+   torna e quando si torna sulla pagina: senza ricaricare. Mentre arriva, la schermata lo dice. */
+let inArrivo = false;
+function riprova(){
+  if (inArrivo) return; inArrivo = true;
+  R.carica = !st.PLAN; if (R.carica) render();
+  aggiornaPiano().then(() => { inArrivo = false; R.carica = false; if (R.running || R.conto) return; normalizza(); render(); });
+}
 
 /* ---------- I ganci del motore ---------- */
 /* Il motore dice quando parte o si ferma: la schermata segue (si suona → al leggio; ci si ferma → in pausa). */
@@ -169,9 +177,9 @@ document.addEventListener("click", ev => {
     case "inizia-ora": fermaConto(); audio(); start(); break;
     case "aspetta": aspetta(); break;
     case "open": R.dopo = null; audio(); apri(+t.dataset.i, false); break;
-    case "home": R.dopo = null; go("oggi"); break;
+    case "home": R.dopo = null; go("oggi"); if (!st.PLAN) riprova(); break;
     case "lezione": case "altro": R.dopo = null; go(act); break;
-    case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); break;
+    case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); if (!st.PLAN) riprova(); break;
     case "lib": R.dopo = null; if (!apriEsercizio(t.dataset.id)) break; audio();
       if (largo.matches && R.modo === "esercizi"){ S.view = vistaSalvata(); salva(); render(); annuncia(st.LIB_SEL.titolo); } else apri(0, false); break;
     case "fine": R.dopo = null; go("fine"); break;
@@ -224,7 +232,7 @@ document.addEventListener("click", ev => {
       const s = $("#stato-dati"); if (s){ s.replaceChildren("La sessione di oggi è azzerata. ", azione("Annulla", "annulla-reset", "secondaria")); const d = s.closest("details"); if (d) d.open = true; } break; }
     case "annulla-reset": if (azzerato){ const m = R.modo; st.S = JSON.parse(azzerato); azzerato = null; salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
       const s = $("#stato-dati"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; const d = s.closest("details"); if (d) d.open = true; } } break;
-    case "riprova": R.carica = !st.PLAN; render(); aggiornaPiano().then(() => { R.carica = false; normalizza(); render(); }); break;
+    case "riprova": riprova(); break;
   }
 });
 let notaT = null;
@@ -254,8 +262,10 @@ document.addEventListener("toggle", () => { if (R.modo === "prima" || R.modo ===
 function rileggi(){ if (R.running || R.conto || !cambiataAltrove()) return; caricaStato(); st.DIARIO = leggiDiario(); normalizza(); render(); }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden"){ if (R.conto) aspetta(); }
+  else if (!st.PLAN) riprova();
   else rileggi();
 });
+window.addEventListener("online", () => { if (!st.PLAN) riprova(); });
 window.addEventListener("storage", e => { if (e.key === LS) rileggi(); });
 window.addEventListener("pagehide", () => { salvaSubito(); scriviDoveEri({visto: new Date().toISOString(), giorno: st.S.day, vista: R.modo, blocco: st.S.cur}); });
 
@@ -283,8 +293,8 @@ window.addEventListener("hashchange", () => { // gli stessi indirizzi scritti a 
   }
 }
 render();
-R.carica = !st.PLAN; if (R.carica) render();
-aggiornaPiano().then(({cambiato}) => { const eraVuota = R.carica; R.carica = false; if (R.running || R.conto) return; if (cambiato || eraVuota || st.PLAN_ERR || !st.PLAN){ normalizza(); render(); } });
+if (!st.PLAN) riprova(); // la prima volta la sessione arriva dalla rete
+else { inArrivo = true; aggiornaPiano().then(({cambiato}) => { inArrivo = false; if (R.running || R.conto) return; if (cambiato || st.PLAN_ERR){ normalizza(); render(); } }); }
 if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || ["localhost", "127.0.0.1"].includes(location.hostname))){
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }

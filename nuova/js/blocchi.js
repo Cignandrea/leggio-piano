@@ -2,8 +2,9 @@
    Portato dal Leggio 2.9.3; lo stato vive in st (stato.js), così lo condividono la sessione e, poi, gli esercizi. */
 import { st } from "./stato.js";
 import { wi, fromWi, wUp, isBlack, midiOf, parseChord, scala, scDita, SC_TON, scOk, clone } from "./teoria.js";
-export const blocks = () => st.LIB_SEL ? [st.LIB_SEL] : st.PLAN.blocchi;
-export const allBlocks = () => st.PLAN.blocchi.concat(st.LIB && Array.isArray(st.LIB.esercizi) ? st.LIB.esercizi : []);
+/* Senza la sessione (la prima apertura senza rete) non ci sono blocchi: i comandi devono rispondere lo stesso. */
+export const blocks = () => st.LIB_SEL ? [st.LIB_SEL] : st.PLAN ? st.PLAN.blocchi : [];
+export const allBlocks = () => (st.PLAN ? st.PLAN.blocchi : []).concat(st.LIB && Array.isArray(st.LIB.esercizi) ? st.LIB.esercizi : []);
 export const curBlock = () => blocks()[st.S.cur] || null;
 export const fasiOf = b => (b.fasi && b.fasi.length) ? b.fasi : [{nome: ""}];
 export const sk = b => b._lib || b.id;

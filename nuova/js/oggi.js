@@ -165,12 +165,12 @@ export function finitaAnteprima(el){
 /* Senza sessione: mentre arriva dalla rete «Carico…»; se non arriva, l'avviso e «Riprova». */
 export function vistaVuota(el){
   if (!el) return;
-  const carica = !!R.carica;
+  const carica = !!R.carica, es = R.modo === "esercizi"; // la sezione chiesta si apre da sola quando arriva la sessione
   metti(el, h("header", {class: "testa c-verdetto"}, h("h1", {class: "t-titolo", id: "titolo", tabindex: "-1"}, "Leggio del piano")),
-    h("div", {class: "c-vuoto", role: "status"}, h("p", {class: "t-titolo-3"}, carica ? "Carico la sessione di oggi…" : "La sessione non si è caricata"),
-      h("p", null, "Serve la rete la prima volta: poi il Leggio funziona anche senza.")),
+    h("div", {class: "c-vuoto", role: "status"}, h("p", {class: "t-titolo-3"}, carica ? (es ? "Carico gli esercizi…" : "Carico la sessione di oggi…") : es ? "Gli esercizi non si sono caricati" : "La sessione non si è caricata"),
+      h("p", null, "Serve la rete la prima volta: poi il Leggio funziona anche senza.", carica ? null : " Riprovo da solo quando torna la rete.")),
     carica ? null : azione("Riprova", "riprova", "primaria", {class: "c-azione largo"}),
-    sezioni());
+    sezioni(es ? "esercizi" : "oggi"));
 }
 
 /* ---------- Per la lezione: le domande da chiarire e il messaggio per il maestro ----------
