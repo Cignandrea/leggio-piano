@@ -163,7 +163,7 @@ function copia(testo, bottone, riserva, fatto){
   const seleziona = () => { const box = $(riserva); if (box){ box.textContent = testo; box.hidden = false; const r = document.createRange(); r.selectNodeContents(box); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } if (bottone) bottone.textContent = "Selezionato: copialo"; };
   try { navigator.clipboard.writeText(testo).then(() => { if (bottone) bottone.textContent = "Copiato"; if (fatto) fatto(); }, seleziona); } catch(e){ seleziona(); }
 }
-document.addEventListener("click", ev => {
+function tocco(ev){
   if (R.modo === "leggio"){ ev.preventDefault(); pause(); return; } // al leggio ogni tocco mette in pausa, anche sul bottone
   const t = ev.target.closest("[data-act]");
   if (R.modo === "prima" && R.conto && !t){ if (R.conto.tocco) return; aspetta(); if (ev.target.closest("svg.kb-tocca, a")) return; } // dal leggio un tocco dove vuoi ferma il conto
@@ -234,6 +234,23 @@ document.addEventListener("click", ev => {
       const s = $("#stato-dati"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; const d = s.closest("details"); if (d) d.open = true; } } break;
     case "riprova": riprova(); break;
   }
+}
+/* Il secondo tocco di un doppio tocco cade nello stesso punto, dove ora può esserci un altro comando: «Fatto» del blocco dopo,
+   un voto della fine, la risposta di una domanda, «Riprendi» appena messa la pausa. Per mezzo secondo, nello stesso punto, vale
+   solo lo stesso comando sulla stessa schermata: così «›», «+» e i tasti della tastiera si ripetono in fretta come prima.
+   Vale per il dito e per il mouse (detail > 0); i comandi dati dalla tastiera non hanno un punto e passano sempre. */
+const DOPPIO_MS = 500, DOPPIO_PX = 40;
+let ultimoTocco = null;
+const schermata = () => `${R.modo}|${st.S.cur}|${st.LIB_SEL ? st.LIB_SEL.id : ""}`;
+const comandoDi = el => { const c = el && el.closest ? el.closest("[data-act], a[href], summary") : null; return c ? `${c.tagName}|${c.getAttribute("href") || ""}|${JSON.stringify(c.dataset)}` : ""; };
+document.addEventListener("click", ev => {
+  if (!(ev.detail > 0)){ tocco(ev); return; }
+  const u = ultimoTocco, ora = performance.now(), cmd = comandoDi(ev.target);
+  if (u && ora - u.t < DOPPIO_MS && Math.hypot(ev.clientX - u.x, ev.clientY - u.y) < DOPPIO_PX && (u.schermata !== schermata() || u.cmd !== cmd)){
+    ev.preventDefault(); ev.stopPropagation(); return; }
+  const prima = schermata();
+  tocco(ev);
+  ultimoTocco = {t: ora, x: ev.clientX, y: ev.clientY, schermata: prima, cmd};
 });
 let notaT = null;
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "nota"){ st.S.nota = ev.target.value; salva(); clearTimeout(notaT); notaT = setTimeout(diario, 900); } });
