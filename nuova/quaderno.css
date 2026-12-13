@@ -216,6 +216,8 @@
   .q-foglio,.q-sez,.q-md,.q-c-testa,.q-riassunto,.q-oltre,.q-esempio,.q-schede,.q-analitico,.q-somm ol{display:block}
   .q-foglio > .q-sez + .q-sez{margin-top:1.6rem}
   .q-foglio{break-before:page}
+  .schermo > .meta:empty,.schermo > .meta:not(:has(> :not(.q-stampa-barra))){display:none!important}
+  .q-carta > :first-child{break-before:auto}
   .q-copertina{min-height:235mm;break-after:page}
   .q-copertina__t{font-size:30pt}
   .q-riassunto,.q-oltre{box-decoration-break:clone;-webkit-box-decoration-break:clone}

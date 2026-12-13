@@ -246,10 +246,11 @@ function vistaParagrafo(el, w){
     verifiche(w.s),
     // in fondo, dopo la lettura: che cosa viene dopo (il titolo), poi i comandi brevi
     h("nav", {class: "q-avanti", "aria-label": "Altri paragrafi"},
-      dopo ? h("p", {class: "q-avanti__dopo"}, h("span", {class: "q-avanti__et", text: "Dopo: "}), "§" + dopo.num + " " + str(dopo.s.titolo)) : null,
+      dopo ? h("p", {class: "q-avanti__dopo"}, h("span", {class: "q-avanti__et", text: "Dopo: "}), "§" + dopo.num + " " + str(dopo.s.titolo))
+        : h("p", {class: "q-avanti__dopo"}, h("span", {class: "q-avanti__et", text: "Fine del quaderno."})),
       h("div", {class: "comandi"},
         dopo ? vaiA("par-" + dopo.num, "Avanti ›", "primaria", {class: "c-azione largo", "data-storia": "sostituisci", "aria-label": "Avanti: " + dopo.num + " " + str(dopo.s.titolo)})
-          : vaiA("sommario", "Fine del quaderno: torna all'indice", "secondaria", {class: "c-azione largo"}),
+          : vaiA("sommario", "Torna all'indice", "secondaria", {class: "c-azione largo"}),
         prima ? vaiA("par-" + prima.num, "‹ §" + prima.num, "quieta", {class: "c-azione", "data-storia": "sostituisci", "aria-label": "Indietro: " + prima.num + " " + str(prima.s.titolo)}) : null)));
   disegnaAbc(el);
 }
