@@ -45,6 +45,7 @@ export function carica(){
     dati = d; return d;
   })().finally(() => { caricando = null; }));
 }
+export const caricate = () => !!dati; // false finché pattern.json non è arrivato (la prima volta serve la rete)
 export const tavole = () => (dati && Array.isArray(dati.tavole) ? dati.tavole : []);
 export const gruppi = () => (dati && Array.isArray(dati.gruppi) ? dati.gruppi : []);
 export const tavola = id => tavole().find(t => t.id === id) || null;

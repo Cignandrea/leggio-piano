@@ -63,7 +63,23 @@ function daLeggere(){
 }
 
 /* ---------- navigazione ---------- */
+/* Gli Schemi arrivano dopo il quaderno: se la rete manca proprio lì, il quaderno si legge lo stesso e gli Schemi si riprovano
+   (con «Riprova», quando torna la rete, quando la pagina torna in vista, quando si apre la loro raccolta).
+   Lo schema chiesto intanto si tiene da parte: appena arrivano, si apre quello. */
+let schemiInArrivo = null, schemaAtteso = null;
+function riprovaSchemi(){
+  if (SC.caricate()) return Promise.resolve(true);
+  return schemiInArrivo || (schemiInArrivo = SC.carica().then(() => {
+    const v = schemaAtteso && esiste(schemaAtteso) ? schemaAtteso : null; schemaAtteso = null;
+    if (Q.stato !== "ready") return true;
+    if (v && V.vista === "schemi") vai(v, {storia: "sostituisci"});
+    else if (V.vista === "schemi" || V.vista === "sommario") render();
+    return true;
+  }, () => false).finally(() => { schemiInArrivo = null; }));
+}
 function vai(vista, o = {}){
+  if (Q.stato === "ready" && /^schema-/.test(vista) && VISTA_RE.test(vista) && !SC.caricate()){ schemaAtteso = vista; vista = "schemi"; }
+  else if (vista !== "schemi") schemaAtteso = null;
   if (!VISTA_RE.test(vista) || (Q.stato === "ready" && !esiste(vista))) vista = "sommario";
   SC.smontaTutti();
   if (!o.ripresa) ripresa = null;
@@ -72,6 +88,7 @@ function vai(vista, o = {}){
   try { if (o.storia === "sostituisci") history.replaceState(null, "", url); else if (o.storia !== "niente") history.pushState(null, "", url); } catch(e){}
   if (Q.stato === "ready" && vista !== "sommario") ricorda(vista);
   render();
+  if (Q.stato === "ready" && vista === "schemi" && !SC.caricate()) riprovaSchemi();
   requestAnimationFrame(() => {
     const L = largo.matches;
     if (o.scorri !== false){ if (L){ DX().scrollTop = 0; if (vista === "stampa") SX().scrollTop = 0; } else window.scrollTo(0, 0); }
@@ -171,7 +188,8 @@ function vistaIndice(el){
       h("h2", {class: "c-gruppo__titolo", id: "q-altro"}, "Cercare e stampare"),
       h("ul", {class: "voci"},
         voceLista("indice", "Indice analitico", `${Q.argomenti.length} argomenti, con i paragrafi dove compaiono`, null, c.vista === "indice"),
-        SC.tavole().length ? voceLista("schemi", "Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare`, null, /^schema/.test(c.vista)) : null,
+        !SC.caricate() ? voceLista("schemi", "Gli Schemi", "Non scaricati: serve la rete", null, /^schema/.test(c.vista))
+          : SC.tavole().length ? voceLista("schemi", "Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare`, null, /^schema/.test(c.vista)) : null,
         voceLista("stampa", "Stampa", "In bianco e nero, un capitolo alla volta o tutto", null, false))),
     Q.percorso && str(Q.percorso.md) ? h("details", {class: "c-dettaglio"}, h("summary", null, "Com'è fatto questo quaderno"), md(Q.percorso.md)) : null,
     barra());
@@ -294,6 +312,11 @@ function vistaIndiceAnalitico(el, o = {}){
 
 /* ---------- gli Schemi: la raccolta e uno schema ---------- */
 function vistaSchemi(el){
+  if (!SC.caricate()){
+    metti(el, indietro(), titolo("Gli Schemi", "Non si sono scaricati: serve la rete la prima volta, poi si aprono anche senza. Riprovo da solo quando torna la rete."),
+      h("div", {class: "comandi"}, azione("Riprova", "riprova-schemi", "primaria")), h("p", {class: "t-nota", id: "schemi-esito", role: "status"}));
+    return;
+  }
   const gs = SC.gruppi().map(g => ({g, ts: SC.tavole().filter(t => t.gruppo === g.id)})).filter(x => x.ts.length);
   metti(el, indietro(), titolo("Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare. Ognuno sta anche accanto ai paragrafi che spiega.`),
     gs.map(({g, ts}) => h("section", {class: "c-gruppo gruppo-lungo", "aria-labelledby": "q-g-" + g.id}, h("h2", {class: "c-gruppo__titolo", id: "q-g-" + g.id}, g.titolo, conteggio(ts.length)),
@@ -441,6 +464,10 @@ document.addEventListener("click", ev => {
   else if (act === "apri-chiave"){ const i = $("#q-chiave"), k = chiaveDaTesto(i ? i.value : ""); // incollato il link intero: basta la chiave
     if (k){ Q.stato = "loading"; render(); avvia(k); } else if (i) i.focus(); }
   else if (act === "riprova"){ Q.stato = "loading"; render(); avvia(); }
+  else if (act === "riprova-schemi"){
+    const esito = $("#schemi-esito"); t.disabled = true; t.textContent = "Riprovo…"; if (esito) esito.textContent = "";
+    riprovaSchemi().then(ok => { if (ok || !t.isConnected) return; t.disabled = false; t.textContent = "Riprova"; if (esito) esito.textContent = "Ancora niente: manca la rete."; });
+  }
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target && ev.target.id === "q-chiave"){ ev.preventDefault(); $("[data-act='apri-chiave']")?.click(); } });
 document.addEventListener("change", ev => {
@@ -461,7 +488,8 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () =
 window.addEventListener("beforeprint", () => disegnaAbc(document, true));
 window.addEventListener("afterprint", () => { if (V.vista !== "stampa") disegnaAbc(document); });
 window.addEventListener("hashchange", () => { if (/chiave=/.test(location.hash)){ Q.stato = "loading"; render(); avvia(); } });
-window.addEventListener("online", () => { if (Q.stato === "rete"){ Q.stato = "loading"; render(); avvia(); } });
+window.addEventListener("online", () => { if (Q.stato === "rete"){ Q.stato = "loading"; render(); avvia(); } else if (Q.stato === "ready") riprovaSchemi(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Q.stato === "ready") riprovaSchemi(); });
 
 /* ---------- apertura ---------- */
 async function avvia(scritta){
@@ -474,7 +502,7 @@ async function avvia(scritta){
   // da chiuso, se c'è un capitolo nuovo, l'indice con quello in cima
   let v = chiesta || daLeggere();
   if (!largo.matches && !chiesta && capitoloNuovo()) v = "sommario";
-  if (!esiste(v)) v = "sommario";
+  if (!esiste(v) && !(/^schema-/.test(v) && !SC.caricate())) v = "sommario";
   const d = dov();
   if (!chiesta && d.vista && esiste(d.vista) && !capitoloNuovo()) ripresa = {vista: d.vista, visto: d.visto};
   vai(v, {storia: "sostituisci", fuoco: false, ripresa: true});
