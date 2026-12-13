@@ -26,6 +26,37 @@ export function carry(o){ // ciò che resta da un giorno all'altro: tempi, durat
   if (o.quiz) Object.keys(o.quiz).forEach(k => { const q = o.quiz[k]; if (q && Array.isArray(q.err)) s.quiz[k] = {err:q.err}; });
   return s;
 }
+/* ---------- Dati rovinati ----------
+   Un campo conosciuto col tipo sbagliato (una scrittura interrotta, un valore messo a mano) fermerebbe l'app all'apertura.
+   Quel campo riparte dal suo valore di base e, dentro le tabelle, esce solo la voce che non si legge: il resto della giornata
+   resta, e resta com'è ogni campo che la nuova app non conosce. */
+const oggetto = x => !!x && typeof x === "object" && !Array.isArray(x);
+const numero = x => typeof x === "number" && Number.isFinite(x);
+const testo = x => typeof x === "string";
+const intero = x => Number.isInteger(x) && x >= 0;
+const FORMA = { // per ogni tabella della giornata: quando una sua voce si legge
+  el: numero, fila: numero, best: numero, bpm: x => numero(x) && x >= 20 && x <= 300, vsel: numero, played: numero, ph: intero, giroPos: intero, group: intero,
+  rep: Array.isArray, qerr: Array.isArray, scalaFatte: Array.isArray, gusto: testo, gview: testo, val: testo, scala: oggetto, done: () => true,
+  quiz: q => oggetto(q) && Array.isArray(q.err) && (q.queue == null || (Array.isArray(q.queue) && q.queue.every(intero))) && (q.done == null || Array.isArray(q.done)),
+};
+export function sana(S){
+  const base = fresh();
+  for (const k of Object.keys(FORMA)){
+    if (!oggetto(S[k])){ S[k] = base[k]; continue; }
+    for (const id of Object.keys(S[k])) if (!FORMA[k](S[k][id])) delete S[k][id];
+  }
+  for (const k of ["rep", "qerr"]) for (const id of Object.keys(S[k])) S[k][id] = S[k][id].map(x => numero(x) && x > 0 ? x : 0);
+  for (const id of Object.keys(S.scalaFatte)) S.scalaFatte[id] = S.scalaFatte[id].filter(testo);
+  for (const id of Object.keys(S.quiz)) S.quiz[id].err = S.quiz[id].err.map(x => numero(x) && x > 0 ? x : 0);
+  if (!oggetto(S.snd)) S.snd = base.snd;
+  if (!testo(S.view)) S.view = "oggi";
+  if (!testo(S.nota)) S.nota = "";
+  const c = testo(S.cur) && S.cur.trim() !== "" ? Number(S.cur) : S.cur; S.cur = intero(c) ? c : 0;
+  if ("curOggi" in S && !intero(S.curOggi)) delete S.curOggi;
+  if (S.lib != null && !testo(S.lib)) S.lib = null;
+  for (const k of ["sessionId", "savedAt"]) if (S[k] != null && !testo(S[k])) S[k] = null;
+  return S;
+}
 let saveT = null, scritto = null;
 /* Legge la giornata. Un campo che la nuova app non conosce resta com'è e torna sul telefono a ogni salvataggio. */
 export function caricaStato(){
@@ -33,9 +64,11 @@ export function caricaStato(){
   try {
     raw = localStorage.getItem(LS);
     const o = JSON.parse(raw || "null");
-    if (o && (o.day === oggi() || o.day === ymd(new Date()))) { S = Object.assign(fresh(), o); S.day = oggi(); }
-    else if (o) S = carry(o);
-  } catch(e){}
+    if (oggetto(o)){
+      if (o.day === oggi() || o.day === ymd(new Date())){ S = Object.assign(fresh(), o); S.day = oggi(); } else S = carry(o);
+      sana(S);
+    }
+  } catch(e){ S = fresh(); }
   st.S = S; scritto = raw;
   return S;
 }
@@ -85,7 +118,7 @@ export async function aggiornaPiano(){
 }
 
 /* ---------- Il diario (leggio-diario): una voce per sessione, la più recente prima, al più 300 ---------- */
-export function leggiDiario(){ try { const a = JSON.parse(localStorage.getItem(LS_DIARY) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+export function leggiDiario(){ try { const a = JSON.parse(localStorage.getItem(LS_DIARY) || "[]"); return Array.isArray(a) ? a.filter(oggetto) : []; } catch(e){ return []; } } // una voce che non si legge non conta
 export function scriviSessione(doc){
   const a = leggiDiario().filter(x => x.id !== doc.id); a.push(doc);
   a.sort((x, y) => String(y.data).localeCompare(String(x.data)));
