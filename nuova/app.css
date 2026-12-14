@@ -36,6 +36,11 @@
 .meta:has(> .sezioni:last-child, > .piede:last-child){padding-bottom:0}
 .sezioni{position:sticky;bottom:0;z-index:3;margin:auto calc(var(--s-5) * -1) 0;padding-bottom:max(var(--s-2),env(safe-area-inset-bottom))}
 .sezioni .c-barra__voce{text-decoration:none}
+/* Le tre voci restano intere anche in una finestra stretta (il testo ingrandito dal telefono la restringe): un terzo della barra
+   ciascuna, e la pillola attorno alla parola si stringe prima che la parola esca (2,75em è metà di «Quaderno» in grassetto). */
+.sezioni{container-type:inline-size}
+[data-ui="B"] .sezioni .c-barra__voce{flex:1 1 0;min-width:0;padding:0}
+[data-ui="B"] .sezioni .c-barra__voce > *{padding-inline:clamp(var(--s-1),calc(100cqw / 6 - 2.75em),calc(var(--s-4) + var(--s-1)))}
 .piede{position:sticky;bottom:0;z-index:2;display:grid;gap:var(--s-2);margin:auto calc(var(--s-5) * -1) 0;
   padding:var(--s-3) var(--s-5) max(var(--s-4),env(safe-area-inset-bottom));background:var(--c-sfondo)}
 /* ciò che scorre sotto il piede sfuma invece di essere tagliato di netto */
@@ -181,6 +186,9 @@ details.scelta-scala > summary{flex-wrap:wrap;column-gap:var(--s-3)}
 .parte-box .comandi > .c-azione{flex-basis:7rem} /* «Aspetta» e «Inizia ora» stanno sulla stessa riga anche a 320 px */
 
 /* ---------- al leggio: la fase, la volta, la tastiera, il battito, il poi ---------- */
+/* Il leggio sta sempre in una schermata. Quando le parole non lasciano il suo posto alla tastiera (finestra piccola, testo
+   ingrandito dal telefono, un nome di fase lungo), leggio.js abbassa --l-zoom e tutte le misure in rem scendono insieme. */
+html:has(> body[data-vista="leggio"]){font-size:calc(100% * var(--l-zoom,1))}
 body[data-vista="leggio"] .schermo{height:100dvh;min-height:0;overflow:hidden}
 body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0;padding-block:var(--s-5) 0;gap:var(--s-5)}
 .leggio-testa,.leggio-testa.c-verdetto{display:grid;gap:var(--s-3);justify-items:start}

@@ -19,7 +19,7 @@ import { playSus, battito, metroLibero, filaEl } from "./palco.js";
 import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cambiaGuida } from "./flusso.js";
 import { vistaEsercizi } from "./esercizi.js";
 import { clone } from "./teoria.js";
-import { vistaLeggio, aggiornaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
+import { vistaLeggio, aggiornaLeggio, adattaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
 import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato, aggiornaMisure } from "./prima.js";
 import { vistaPausa } from "./pausa.js";
 import { vistaMano } from "./blocco.js";
@@ -272,7 +272,7 @@ document.addEventListener("keydown", ev => {
 });
 largo.addEventListener("change", render);
 let rid = null;
-window.addEventListener("resize", () => { clearTimeout(rid); rid = setTimeout(() => { if (R.modo === "leggio"){ $$(".kb-box").forEach(x => { delete x.dataset.win; }); aggiornaLeggio(); } else adattaPrima(); }, 150); });
+window.addEventListener("resize", () => { clearTimeout(rid); rid = setTimeout(() => { if (R.modo === "leggio") adattaLeggio(); else adattaPrima(); }, 150); });
 document.addEventListener("toggle", () => { if (R.modo === "prima" || R.modo === "oggi") adattaPrima(); }, true); // aperta la scelta della scala: il conto resta in vista
 
 /* ---------- Un'altra pagina (la vecchia app) ha scritto la giornata: si rilegge ---------- */

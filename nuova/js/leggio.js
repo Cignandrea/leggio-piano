@@ -95,7 +95,37 @@ export function vistaLeggio(sx, dx, largo){
     metti(sx, h("div", {class: "leggio-parole"}, h("div", {class: "leggio-testa c-verdetto"}, fase, volta), accordo, poiEl), tocco);
     metti(dx, tastiere);
   }
-  requestAnimationFrame(aggiornaLeggio);
+  requestAnimationFrame(adattaLeggio);
+}
+
+/* ---------- Tutto in una schermata ----------
+   Il leggio non scorre: fase, volta, tastiera, battito e «poi» devono stare insieme nello schermo. Se non ci stanno (finestra
+   piccola: Chrome su Android, quando il telefono ingrandisce il testo, ingrandisce la pagina e la finestra si restringe; oppure
+   un nome di fase lungo), le misure in rem scendono tutte insieme di quanto basta, attraverso --l-zoom (app.css), finché nessuna
+   colonna esce dallo schermo e la tastiera ha la sua altezza minima. Si rifà all'ingresso, quando cambia la finestra, quando
+   cambiano fase e volta, e a un colpo solo se qualcosa ha smesso di starci. */
+const ZOOM_MIN = .4;
+let adattando = false, arreso = false; // arreso: nemmeno al minimo ci sta, e non si riprova a ogni colpo
+const sta = el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+const ciSta = () => $$(".schermo > .meta, .tastiere-area, .tastiere").every(sta);
+function zoom(k){
+  const r = document.documentElement;
+  if (k >= 1) r.style.removeProperty("--l-zoom"); else r.style.setProperty("--l-zoom", String(k));
+  $$(".kb-box").forEach(x => { delete x.dataset.win; });
+  aggiornaLeggio();
+}
+export function adattaLeggio(){
+  if (R.modo !== "leggio" || !$("#battiti") || adattando) return;
+  adattando = true;
+  try {
+    zoom(1);
+    if (!ciSta()){
+      let lo = ZOOM_MIN, hi = 1;
+      for (let i = 0; i < 6; i++){ const k = (lo + hi) / 2; zoom(k); if (ciSta()) lo = k; else hi = k; }
+      zoom(Math.floor(lo * 100) / 100);
+    }
+    arreso = !ciSta();
+  } finally { adattando = false; }
 }
 
 /* L'altezza che ogni tastiera può prendere: lo spazio della tastiera e del battito, tolti il battito, i margini della tavola
@@ -107,30 +137,32 @@ function altoTastiera(){
   const et = [...card.querySelectorAll(".mano-et")].reduce((a, x) => a + x.getBoundingClientRect().height + (parseFloat(getComputedStyle(x.parentNode).rowGap) || 0), 0);
   return Math.max(0, (area.clientHeight - sotto - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) * (n - 1) - et) / n);
 }
-/* A ogni colpo: i segni della tastiera, il conto, il battito, il poi. */
+/* A ogni colpo: il conto, il battito, il poi, e per ultimi i segni della tastiera. Prima le parole e il battito, poi la tastiera:
+   l'altezza che le resta dipende da loro (alla prima volta il «poi» e il battito sono ancora vuoti, e una tastiera misurata
+   prima di riempirli uscirebbe dallo schermo di quanto sono alti). */
 export function aggiornaLeggio(){
   const b = curBlock(); if (!b || R.modo !== "leggio" || !$("#battiti")) return;
-  const gi = isGiro(b), avviso = preavviso(b), alto = altoTastiera();
+  const gi = isGiro(b), avviso = preavviso(b), F = gi ? null : curFig();
+  if (!gi && !F) return;
+  const p = $("#poi");
   if (gi){
-    let ch = null;
-    ["r", "l"].forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
-      const t = giro(b, hd); ch = t.ch;
-      dipingiGrande(box, t.lo, t.hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 300, label: hd === "r" ? `Mano destra: ${t.ch.nome}` : `Mano sinistra, il basso: ${t.ch.bass.map(n => n.nome).join(" e ")}`}); });
-    const g = giroOf(b), C = chordsOf(g), i = (st.S.giroPos[b.id] || 0) % C.length, nx = C[i + 1];
+    const C = chordsOf(giroOf(b)), i = (st.S.giroPos[b.id] || 0) % C.length, ch = C[i], nx = C[i + 1];
     const tiene = ch.slash && i > 0 && sameRh(C[i - 1], ch);
     $("#sigla").textContent = ch.disp;
     $("#accordo-nome").textContent = tiene ? `solo il basso: ${ch.bass[0].nome}` : ch.nome;
-    const dopo = poi(b), p = $("#poi"); // a fine giro: da capo se resta un'altra volta, altrimenti la fase dopo o la fine
+    const dopo = poi(b); // a fine giro: da capo se resta un'altra volta, altrimenti la fase dopo o la fine
     p.replaceChildren("poi ", nx ? nx.disp : /^ancora/.test(dopo) ? `da capo, ${C[0].disp}` : dopo);
-    p.classList.toggle("poi--forte", avviso);
-  } else {
-    const F = curFig(); if (!F) return;
-    F.hands.forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
-      const t = figura(b, F, hd), [lo, hi] = finestraFigura(F, hd, t.k, 7);
-      dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 320, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
-    const p = $("#poi"); p.replaceChildren("poi ", poi(b)); p.classList.toggle("poi--forte", avviso);
-  }
+  } else p.replaceChildren("poi ", poi(b));
+  p.classList.toggle("poi--forte", avviso);
   battiti(b, avviso);
+  const alto = altoTastiera();
+  if (gi) ["r", "l"].forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
+    const t = giro(b, hd);
+    dipingiGrande(box, t.lo, t.hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 300, label: hd === "r" ? `Mano destra: ${t.ch.nome}` : `Mano sinistra, il basso: ${t.ch.bass.map(n => n.nome).join(" e ")}`}); });
+  else F.hands.forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
+    const t = figura(b, F, hd), [lo, hi] = finestraFigura(F, hd, t.k, 7);
+    dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 320, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
+  if (!adattando && !arreso && !ciSta()) adattaLeggio(); // un «poi» più lungo o un accordo col nome lungo: si rifà la misura
 }
 /* Il battito a blocchi, con il numero sempre scritto: all'attacco si accendono 1, 2, 3, 4 (quelli passati restano in inchiostro);
    mentre suoni si accende il colpo; nel preavviso, l'ultima battuta prima di una fase nuova, contano 4, 3, 2, 1. */
@@ -153,7 +185,7 @@ export function aggiornaConta(){
   const b = curBlock(), el = $("#conta"); if (!b || !el) return;
   R.colpo = null; el.replaceWith(contaEl(conta(b), "conta"));
   const f = $("#fase"); if (f) f.textContent = nomeFase(b);
-  aggiornaLeggio();
+  adattaLeggio();
 }
 export function attaccoLeggio(text, tipo, ms){
   clearTimeout(R.pillT);
