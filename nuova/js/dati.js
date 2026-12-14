@@ -78,7 +78,7 @@ export function salva(){ clearTimeout(saveT); saveT = setTimeout(salvaSubito, 12
 export function cambiataAltrove(){ try { const t = localStorage.getItem(LS); return t !== null && t !== scritto; } catch(e){ return false; } }
 
 /* ---------- Dov'eri (chiave nuova) ---------- */
-export function leggiDoveEri(){ try { const o = JSON.parse(localStorage.getItem(LS_NUOVA) || "null"); return o && typeof o === "object" ? o : {}; } catch(e){ return {}; } }
+export function leggiDoveEri(){ try { const o = JSON.parse(localStorage.getItem(LS_NUOVA) || "null"); return oggetto(o) ? o : {}; } catch(e){ return {}; } }
 export function scriviDoveEri(o){ try { localStorage.setItem(LS_NUOVA, JSON.stringify(Object.assign(leggiDoveEri(), o))); } catch(e){} }
 
 /* ---------- La sessione: piano.json richiama gli esercizi di esercizi.json ---------- */

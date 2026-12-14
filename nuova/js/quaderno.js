@@ -93,12 +93,11 @@ function vai(vista, o = {}){
     const L = largo.matches;
     if (o.scorri !== false){ if (L){ DX().scrollTop = 0; if (vista === "stampa") SX().scrollTop = 0; } else window.scrollTo(0, 0); }
     const voce = L && SX().dataset.lato !== "indice" ? $("#sx [aria-current='page']") : null; if (voce) voce.scrollIntoView({block: "nearest"});
-    tabelleLarghe(document);
     const t = $("#q-titolo"); if (t && o.fuoco !== false){ try { t.focus({preventScroll: true}); } catch(e){} }
   });
 }
 window.addEventListener("popstate", () => { const v = location.hash.slice(1); vai(VISTA_RE.test(v) ? v : "sommario", {storia: "niente"}); });
-largo.addEventListener("change", () => { render(); requestAnimationFrame(() => tabelleLarghe(document)); });
+largo.addEventListener("change", () => render());
 window.addEventListener("resize", () => tabelleLarghe(document));
 try { document.fonts.ready.then(() => tabelleLarghe(document)); } catch(e){}
 
@@ -294,8 +293,8 @@ function vistaCapitolo(el, l){
     compitiBox(l),
     (qs.length || l.note || l.fonte) ? h("details", {class: "c-dettaglio"}, h("summary", null, "Note della lezione"),
       qs.length ? [h("h3", {class: "t-titolo-3", text: "Da chiarire a lezione"}), domandeEl(qs)] : null,
-      l.note ? [h("h3", {class: "t-titolo-3", text: "Note"}), h("p", {class: "t-corpo", text: str(l.note)})] : null,
-      l.fonte ? [h("h3", {class: "t-titolo-3", text: "Da dove viene il capitolo"}), h("p", {class: "t-corpo", text: str(l.fonte)})] : null) : null,
+      l.note ? [h("h3", {class: "t-titolo-3", text: "Note"}), md(l.note)] : null,
+      l.fonte ? [h("h3", {class: "t-titolo-3", text: "Da dove viene il capitolo"}), md(l.fonte)] : null) : null,
     (prima || dopo) ? h("nav", {class: "comandi q-pagine", "aria-label": "Altri capitoli"},
       prima ? vaiA("cap-" + prima._n, "‹ Capitolo " + prima._n, "quieta", {"data-storia": "sostituisci"}) : null,
       dopo ? vaiA("cap-" + dopo._n, "Capitolo " + dopo._n + " ›", "quieta", {"data-storia": "sostituisci", "data-verso": "dopo"}) : null) : null);
@@ -443,7 +442,10 @@ function vistaChiusa(el){
 }
 
 /* ---------- disegno ---------- */
-function render(){
+/* Dopo ogni disegno le tabelle larghe si rimisurano (scorrono di lato, prima colonna ferma): anche quando cambia solo l'ordine
+   di lettura o arrivano gli Schemi, senza passare da vai(). */
+function render(){ disegna(); requestAnimationFrame(() => tabelleLarghe(document)); }
+function disegna(){
   const sx = SX(), dx = DX(), L = largo.matches;
   document.body.dataset.vista = V.vista === "stampa" ? "stampa" : "quaderno";
   if (Q.stato !== "ready"){ sx.dataset.lato = "chiuso"; vistaChiusa(sx); metti(dx); document.title = "Quaderno · Leggio del piano"; return; }

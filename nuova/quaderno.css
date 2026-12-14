@@ -31,7 +31,14 @@
 .q-compiti li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);align-items:start}
 .q-compiti label{display:grid;gap:2px;min-height:var(--tocco);padding-block:var(--s-2);cursor:pointer;font-size:var(--t-voce);line-height:1.4}
 .q-compiti li.fatto label > span:first-child{color:var(--c-testo-quieto)}
-.q-spunta{width:24px;height:24px;margin:var(--s-3) 0 0;accent-color:var(--c-testo)}
+/* La casella segue il tema: bordo e segno d'inchiostro sulla pagina, non la casella bianca del sistema. */
+.q-spunta{appearance:none;-webkit-appearance:none;display:grid;place-content:center;width:24px;height:24px;margin:var(--s-3) 0 0;
+  border:var(--b-forte) solid var(--c-testo);border-radius:calc(var(--r-3) / 2);background:transparent;cursor:pointer}
+.q-spunta::before{content:"";width:14px;height:14px;transform:scale(0);background:var(--c-sfondo);clip-path:polygon(12% 46%,0 62%,40% 100%,100% 18%,86% 6%,38% 70%)}
+.q-spunta:checked{background:var(--c-testo)}
+.q-spunta:checked::before{transform:scale(1)}
+.q-spunta:disabled{opacity:.55;cursor:default}
+@media (forced-colors:active){.q-spunta{appearance:auto;-webkit-appearance:auto}.q-spunta::before{content:none}}
 .q-domande{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
 .q-domande li{display:grid;gap:var(--s-1);padding-block-start:var(--s-2);border-block-start:var(--tr-pp) solid var(--b-filo-c)}
 
@@ -51,7 +58,13 @@
 .q-md blockquote{margin:0;padding-inline-start:var(--s-3);border-inline-start:var(--tr-mp) solid var(--c-testo-quieto)}
 .q-cornice{line-height:1.6} /* l'introduzione di un capitolo è testo da leggere come il resto: al corpo, sullo schermo e sulla carta */
 .q-ref{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
-.q-chip{display:inline-flex;align-items:center;min-height:var(--tocco);padding:var(--s-1) var(--s-4);border:0;border-radius:var(--r-1);background:var(--c-superficie-2);
+/* I link verso l'esterno (le fonti) seguono il tema: inchiostro e sottolineatura come i rimandi, non il blu del browser.
+   Nell'anteprima della stampa come sulla carta: senza sottolineatura. */
+@media screen{
+  .q-md a:not([class]){color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+  .q-carta .q-md a:not([class]){text-decoration:none}
+}
+.q-chip{display:inline-flex;align-items:center;min-height:var(--tocco);padding:var(--s-2) var(--s-4);border:0;border-radius:var(--r-1);background:var(--c-superficie-2);
   color:var(--c-testo);text-decoration:none;font-weight:var(--d-mp);line-height:1.25}
 .q-chip:hover{background:color-mix(in oklab,var(--c-superficie-2) 86%,var(--c-testo))}
 .q-refs{display:flex;flex-wrap:wrap;gap:var(--s-2)}
@@ -197,6 +210,11 @@
 .q-stampa-barra{display:grid;gap:var(--s-4)}
 .q-scelta-box{display:grid;gap:var(--s-2)}
 .q-scelta{width:100%;min-height:calc(var(--tocco) + var(--s-2));padding:0 var(--s-4);border:0;border-radius:var(--r-1);background:var(--c-superficie);color:var(--c-testo);font:var(--d-mp) var(--t-corpo)/1.2 var(--f-testo);max-width:100%}
+/* La scelta senza la veste del sistema: il testo comincia dove comincia l'imbottitura (il browser, alla sua, aggiunge 4 px) e la
+   freccia, d'inchiostro, finisce dove finisce l'imbottitura. Il menu che si apre resta quello del telefono. */
+.q-scelta{appearance:none;-webkit-appearance:none;padding-inline-end:calc(var(--g-pad,var(--s-4)) + var(--s-5));
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - var(--g-pad,var(--s-4)) - 6px) 50%,calc(100% - var(--g-pad,var(--s-4))) 50%;background-size:6px 6px;background-repeat:no-repeat}
 .q-carta{color-scheme:light;background:#FFFFFF;color:#111111;padding:clamp(1rem,5vw,3rem);display:grid;gap:2rem;border:var(--b-linea) solid var(--c-linea);
   --c-testo:#111111;--c-testo-quieto:#444444;--c-linea:#BBBBBB;--b-filo-c:#DDDDDD;--c-superficie:#F2F2F2;--k-destra:#111111;--k-sinistra:#111111;
   /* la carta tiene le misure della prova.4: la forma B (spazi di 8 px, titoli arrotondati) è dello schermo, e i fogli nuovi

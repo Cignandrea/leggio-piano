@@ -108,10 +108,13 @@ export function vicini(num){
 }
 
 /* ---------- compiti ---------- */
-export function spunte(){ try { return JSON.parse(localStorage.getItem(LS_SP) || "{}") || {}; } catch(e){ return {}; } }
-export const spuntato = (l, i) => { const s = spunte()[l._id]; return !!(s && s[i]); };
+/* Come nella 2.9.3: {lezione: [vero, falso, …]}. Una memoria di un'altra forma (rovinata) vale vuota, e una lezione che non è
+   un elenco riparte da capo: così una spunta non resta mai a metà. */
+const forma = x => !!x && typeof x === "object";
+export function spunte(){ try { const s = JSON.parse(localStorage.getItem(LS_SP) || "{}"); return forma(s) && !Array.isArray(s) ? s : {}; } catch(e){ return {}; } }
+export const spuntato = (l, i) => { const s = spunte()[l._id]; return !!(forma(s) && s[i]); };
 export function cambiaSpunta(l, i){
-  const s = spunte(); const a = s[l._id] || (s[l._id] = []); a[i] = !a[i];
+  const s = spunte(); const a = forma(s[l._id]) ? s[l._id] : (s[l._id] = []); a[i] = !a[i];
   try { localStorage.setItem(LS_SP, JSON.stringify(s)); return true; } catch(e){ return false; }
 }
 export const compitoFatto = (l, i) => !!arr(l.compiti)[i]?.fatto || spuntato(l, i);
