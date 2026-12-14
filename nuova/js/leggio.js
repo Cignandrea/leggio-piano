@@ -114,11 +114,15 @@ function zoom(k){
   $$(".kb-box").forEach(x => { delete x.dataset.win; });
   aggiornaLeggio();
 }
+/* Prima di rimpicciolire tutto insieme si prova lo «stretto» (app.css): meno spazio fra i gruppi, la volta e il battito più
+   piccoli, la fase al minimo da leggere. L'accordo, il «poi» e le tastiere restano a misura piena. */
+const stretto = si => { if (si) document.body.dataset.stretto = ""; else delete document.body.dataset.stretto; };
 export function adattaLeggio(){
   if (R.modo !== "leggio" || !$("#battiti") || adattando) return;
   adattando = true;
   try {
-    zoom(1);
+    stretto(false); zoom(1);
+    if (!ciSta()){ stretto(true); zoom(1); }
     if (!ciSta()){
       let lo = ZOOM_MIN, hi = 1;
       for (let i = 0; i < 6; i++){ const k = (lo + hi) / 2; zoom(k); if (ciSta()) lo = k; else hi = k; }

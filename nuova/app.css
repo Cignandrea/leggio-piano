@@ -185,6 +185,18 @@ details.scelta-scala > summary{flex-wrap:wrap;column-gap:var(--s-3)}
 /* il numero che scende è il punto da guardare: grande quanto l'accordo al leggio */
 .parte__n{font-weight:var(--d-ff);font-size:var(--l-numero);line-height:1;font-variant-numeric:tabular-nums lining-nums}
 .parte-box .comandi > .c-azione{flex-basis:7rem} /* «Aspetta» e «Inizia ora» stanno sulla stessa riga anche a 320 px */
+/* Nel conto, a una colonna, la pagina finisce col conto: niente margine in fondo da scorrere. */
+@media (max-width:759px){.meta:has(> .prima-su.conto){padding-bottom:0}}
+/* Stretto, nel conto: se titolo, tastiere e conto non stanno nella prima schermata nemmeno con le tastiere al minimo (il giro con due
+   tastiere sul telefono chiuso), il titolo scende di un grado e gli spazi si stringono. Lo mette prima.js (data-stretto) solo se
+   serve, a una colonna. */
+@media (max-width:759px){
+  .prima-su.conto[data-stretto]{gap:var(--s-3)}
+  .prima-su.conto[data-stretto] .titolo-leggio{font-size:var(--t-titolo-1)}
+  .prima-su.conto[data-stretto] .kb-tavola{padding:var(--s-2);gap:var(--s-2)}
+  .prima-su.conto[data-stretto] .kb-mano{gap:var(--s-1)}
+  .prima-su.conto[data-stretto] .parte-box{padding-bottom:var(--s-2)}
+}
 
 /* ---------- al leggio: la fase, la volta, la tastiera, il battito, il poi ---------- */
 /* Il leggio sta sempre in una schermata. Quando le parole non lasciano il suo posto alla tastiera (finestra piccola, testo
@@ -219,6 +231,19 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0;padding-block:var(--s
 .accordo{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 var(--s-4)}
 .accordo__sigla{font:var(--d-ff) var(--l-2)/1 var(--f-testo);letter-spacing:-.02em;white-space:nowrap}
 .accordo__nome{font:var(--d-mf) var(--t-titolo-1)/1.1 var(--f-testo);color:var(--c-testo-quieto);text-wrap:balance}
+
+/* Stretto: quando al leggio non ci sta tutto (il giro con due tastiere sul telefono chiuso), prima di rimpicciolire tutto insieme
+   si stringe ciò che suonando non si legge: gli spazi, la volta, il battito; la fase scende al minimo da leggere (45 px).
+   L'accordo, il «poi» e le tastiere restano a misura piena. Lo mette leggio.js (data-stretto) solo se serve, e vale a una colonna
+   sugli schermi che non sono già «piccoli» (quelli hanno la loro regola più sotto). */
+@media (min-width:381px) and (max-width:759px) and (min-height:621px){
+  body[data-vista="leggio"][data-stretto] .meta{padding-top:var(--s-4);gap:var(--s-4)}
+  body[data-vista="leggio"][data-stretto] .tastiere-area{gap:var(--s-3)}
+  body[data-vista="leggio"][data-stretto] .tastiere{padding:var(--s-2);gap:var(--s-2)}
+  body[data-vista="leggio"][data-stretto] .fase{font-size:var(--l-1)}
+  body[data-vista="leggio"][data-stretto] .volta{font-size:var(--t-titolo-1);padding-block:var(--s-1) calc(var(--s-1) + 2px)}
+  body[data-vista="leggio"][data-stretto] .battiti i{height:3.75rem}
+}
 
 /* ---------- in pausa ---------- */
 .tempo{display:grid;gap:var(--s-4)}

@@ -86,16 +86,23 @@ function tavolaTastiera(b, o = {}){
 
 /* ---------- Tutto in una schermata, nel conto ----------
    Il titolo, la tastiera da cui partire e il conto devono stare insieme nella prima schermata: se non ci stanno,
-   le tastiere si rimpiccioliscono, ma non oltre metà della loro misura (numeri e nomi restano sopra i 14 px). */
+   le tastiere si rimpiccioliscono, ma non oltre metà della loro misura (numeri e nomi restano sopra i 14 px).
+   Se non basta (il giro con due tastiere sul telefono chiuso), il conto si fa «stretto» (app.css): il titolo scende di un grado,
+   gli spazi si stringono, e le tastiere riprendono il posto che resta. */
+function stringiTastiere(su, svgs){ // vero se alla fine la colonna sta nella piega
+  svgs.forEach(x => { x.style.maxHeight = ""; });
+  const piega = parseFloat(getComputedStyle(su).minHeight) || innerHeight, troppo = su.getBoundingClientRect().height - piega;
+  if (troppo <= 1) return true;
+  const alti = svgs.map(x => x.getBoundingClientRect().height), tot = alti.reduce((a, x) => a + x, 0);
+  const minimi = svgs.map(x => Math.ceil(x.viewBox.baseVal.height * .52)), f = Math.max(0, tot - troppo - 2) / tot; if (f >= 1) return true;
+  svgs.forEach((x, i) => { x.style.maxHeight = Math.max(minimi[i], Math.floor(alti[i] * f)) + "px"; });
+  return su.getBoundingClientRect().height - piega <= 1;
+}
 export function adattaPrima(){
   document.querySelectorAll(".prima-su").forEach(su => {
     const svgs = [...su.querySelectorAll(".kb-prima svg")]; if (!svgs.length) return;
-    svgs.forEach(x => { x.style.maxHeight = ""; });
-    const piega = parseFloat(getComputedStyle(su).minHeight) || innerHeight, troppo = su.getBoundingClientRect().height - piega;
-    if (troppo <= 1) return;
-    const alti = svgs.map(x => x.getBoundingClientRect().height), tot = alti.reduce((a, x) => a + x, 0);
-    const minimi = svgs.map(x => Math.ceil(x.viewBox.baseVal.height * .52)), f = Math.max(0, tot - troppo - 2) / tot; if (f >= 1) return;
-    svgs.forEach((x, i) => { x.style.maxHeight = Math.max(minimi[i], Math.floor(alti[i] * f)) + "px"; });
+    delete su.dataset.stretto;
+    if (!stringiTastiere(su, svgs) && su.classList.contains("conto")){ su.dataset.stretto = ""; stringiTastiere(su, svgs); }
   });
 }
 
