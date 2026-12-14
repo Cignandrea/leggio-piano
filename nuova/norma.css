@@ -109,8 +109,9 @@
 .q-compiti li{grid-template-columns:var(--g-rientro) minmax(0,1fr);gap:var(--g-rientro)}
 
 /* ---------- 5. gli oggetti larghi: figure e griglie usano la larghezza delle tavole; le loro scritte stanno sul filo ---------- */
-[data-vista="quaderno"] .q-testo > :is(.q-fig,.q-griglia){margin-inline:calc(var(--g-sporge,0px) * -1)}
-[data-vista="quaderno"] .q-testo > .q-fig > figcaption,[data-vista="quaderno"] .q-testo > .q-griglia > :is(.q-g-tit,p){margin-inline:var(--g-sporge,0px)}
+/* la figura che è uno schema da toccare resta sul filo: a sporgere sono i suoi pezzi (il disegno, il comando, la riga che legge), come sopra */
+[data-vista="quaderno"] .q-testo > :is(.q-fig:not(.q-fig--schema),.q-griglia){margin-inline:calc(var(--g-sporge,0px) * -1)}
+[data-vista="quaderno"] .q-testo > .q-fig:not(.q-fig--schema) > figcaption,[data-vista="quaderno"] .q-testo > .q-griglia > :is(.q-g-tit,p){margin-inline:var(--g-sporge,0px)}
 [data-vista="quaderno"] .q-testo > .q-griglia .q-g-et{padding-inline:var(--g-sporge,0px)}
 /* una tabella comincia sul filo; a destra può arrivare al bordo delle tavole, e oltre scorre di lato */
 [data-vista="quaderno"] .q-testo > .q-md > .q-tab{margin-inline-end:calc(var(--g-sporge,0px) * -1)}
