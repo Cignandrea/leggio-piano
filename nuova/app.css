@@ -27,22 +27,23 @@
   --tondo:1.5rem;        /* 24 px: il tondo di una riga (come nel mockup approvato) */
 }
 
-/* ---------- impianto: da chiuso una colonna, margini di 24; la barra delle sezioni e «Inizia» fissi in basso ---------- */
-.schermo{display:flex;flex-direction:column;max-width:44rem;margin:0 auto;min-height:100dvh;padding:0 var(--s-5)}
+/* ---------- impianto: da chiuso una colonna; la barra delle sezioni e «Inizia» fissi in basso.
+   I margini di lato e la larghezza della pagina non stanno qui: li dà norma.css, per tutte le schermate ---------- */
+.schermo{display:flex;flex-direction:column;margin:0 auto;min-height:100dvh}
 .meta{display:flex;flex-direction:column;gap:var(--s-4);min-width:0;padding-block:var(--s-6)}
 #sx{flex:1 0 auto}
 .meta:empty{display:none}
 .meta:has(> .cima:first-child, > .prima-su:first-child){padding-top:var(--s-3)}
 .meta:has(> .sezioni:last-child, > .piede:last-child){padding-bottom:0}
-.sezioni{position:sticky;bottom:0;z-index:3;margin:auto calc(var(--s-5) * -1) 0;padding-bottom:max(var(--s-2),env(safe-area-inset-bottom))}
+.sezioni{position:sticky;bottom:0;z-index:3;margin-block:auto 0;padding-bottom:max(var(--s-2),env(safe-area-inset-bottom))}
 .sezioni .c-barra__voce{text-decoration:none}
 /* Le tre voci restano intere anche in una finestra stretta (il testo ingrandito dal telefono la restringe): un terzo della barra
    ciascuna, e la pillola attorno alla parola si stringe prima che la parola esca (2,75em è metà di «Quaderno» in grassetto). */
 .sezioni{container-type:inline-size}
 [data-ui="B"] .sezioni .c-barra__voce{flex:1 1 0;min-width:0;padding:0}
 [data-ui="B"] .sezioni .c-barra__voce > *{padding-inline:clamp(var(--s-1),calc(100cqw / 6 - 2.75em),calc(var(--s-4) + var(--s-1)))}
-.piede{position:sticky;bottom:0;z-index:2;display:grid;gap:var(--s-2);margin:auto calc(var(--s-5) * -1) 0;
-  padding:var(--s-3) var(--s-5) max(var(--s-4),env(safe-area-inset-bottom));background:var(--c-sfondo)}
+.piede{position:sticky;bottom:0;z-index:2;display:grid;gap:var(--s-2);margin-block:auto 0;
+  padding-block:var(--s-3) max(var(--s-4),env(safe-area-inset-bottom));background:var(--c-sfondo)}
 /* ciò che scorre sotto il piede sfuma invece di essere tagliato di netto */
 .piede::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:var(--s-5);background:linear-gradient(transparent,var(--c-sfondo));pointer-events:none}
 .cima{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:var(--tocco)}
@@ -60,7 +61,7 @@
 .testa.c-verdetto{gap:var(--s-1)} /* il gancio del verdetto (regole d'uso) non cambia gli spazi della testa */
 .testa .avanzamento{margin-top:var(--s-3)}
 .testa-blocco{display:grid;gap:var(--s-2)}
-.versione{margin-top:var(--s-2);padding-inline:var(--s-1)}
+.versione{margin-top:var(--s-2)}
 .versione a{color:inherit;text-underline-offset:.2em}
 
 /* ---------- i pezzi della forma ---------- */
@@ -71,7 +72,7 @@
 .fatti-oggi > summary{gap:var(--s-2)}
 /* le righe di un dettaglio aperto (i fatti di oggi, i blocchi fatti nella fine) stanno nella sua superficie, larghe quasi quanto lui:
    così titolo e stato restano su una riga, come in Oggi */
-[data-ui="B"] :is(.fatti-oggi, .fatti-fine) > ol.voci{background:none;padding:0;margin-inline:calc(var(--s-4) * -1)}
+[data-ui="B"] :is(.fatti-oggi, .fatti-fine) > ol.voci{background:none;padding:0}
 /* nei blocchi fatti della fine lo stato lo dicono il tondo e la parola («fatto», «non fatto»): una riga segnata non diventa una lastra
    in neretto, così otto blocchi fatti restano un elenco come in Oggi, con i filetti */
 [data-ui="B"] .fatti-fine .c-voce[aria-pressed="true"]:not(:hover){background:none;--peso:var(--d-mf)}
@@ -105,7 +106,6 @@
 /* titolo e minuti: se il titolo non sta, va a capo lui e i minuti restano a destra, a metà altezza */
 .riga-voce__testo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--s-2);min-width:0}
 .riga-voce .c-voce__meta{text-align:end;white-space:nowrap}
-[data-ui="B"] li + li > .riga-voce::before{inset-inline-start:calc(var(--s-4) + var(--tondo) + var(--s-3))}
 .voci .c-voce{width:100%}
 .c-voce__titolo{overflow-wrap:anywhere}
 /* la riga che apre una pagina: titolo, una riga sotto, «›» */
@@ -280,7 +280,6 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0;padding-block:var(--s
 .valuta + .valuta{margin-top:var(--s-2)}
 [data-ui="B"] .nota{min-height:calc(var(--tocco) * 2);padding-block:var(--s-2);resize:vertical}
 .vuoto-scelta{margin-block:auto}
-.area__riga{padding-inline:var(--s-1)}
 
 /* la tastiera piccola (quiz, accordi sospesi): scorre da sola se non entra (tastiera.js) */
 .kb{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
@@ -323,18 +322,13 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0;padding-block:var(--s
 .kb-dito.l{fill:var(--k-sinistra)}
 .kb-dito.pieno{fill:var(--k-su-segno)}
 
-/* ---------- telefono aperto e schermi larghi: due metà, la piega nello spazio fra le due (24 + 24) ---------- */
+/* ---------- telefono aperto e schermi larghi: due metà, la piega nello spazio fra le due (i margini li dà norma.css) ---------- */
 @media (min-width:760px){
-  .schermo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:84rem;height:100dvh;min-height:0;padding:0}
+  .schermo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100dvh;min-height:0}
   .schermo > .meta{height:100dvh;overflow-y:auto;overscroll-behavior:contain}
-  #sx{padding-inline:var(--s-6) var(--s-5)}
   /* se a sinistra si comincia col ritorno, anche la destra comincia alla sua altezza: le due metà partono dalla stessa linea */
   .schermo:has(> #sx > .cima:first-child) > #dx{padding-top:var(--s-3)}
-  #dx{padding-inline:var(--s-5) var(--s-6)}
   .meta:empty{display:flex}
-  .sezioni{margin-inline:calc(var(--s-6) * -1) calc(var(--s-5) * -1)}
-  #sx > .piede{margin-inline:calc(var(--s-6) * -1) calc(var(--s-5) * -1);padding-inline:var(--s-6) var(--s-5)}
-  #dx > .piede{margin-inline:calc(var(--s-5) * -1) calc(var(--s-6) * -1);padding-inline:var(--s-5) var(--s-6)}
   #dx > .prima-kb{margin-block:auto}
   .prima-su.conto{min-height:calc(100dvh - var(--s-3) - var(--s-6))}
   .prima-su.prima-kb{justify-content:center;min-height:calc(100dvh - var(--s-6) * 2)}
@@ -350,15 +344,9 @@ body[data-vista="leggio"] .meta{flex:1 1 auto;min-height:0;padding-block:var(--s
   body[data-vista="leggio"] .battiti i{height:5rem;font-size:2.5rem}
 }
 
-/* ---------- schermi stretti (sotto i 380 px): margini di un grado più stretti, perché il testo delle righe non vada a capo ---------- */
+/* ---------- schermi stretti (sotto i 380 px): le tavole un grado più basse (i margini di lato li dà norma.css) ---------- */
 @media (max-width:380px){
-  .schermo{padding-inline:var(--s-4)}
-  .sezioni,.piede{margin-inline:calc(var(--s-4) * -1)}
-  .piede{padding-inline:var(--s-4)}
-  .tavola{padding:var(--s-4)}
-  [data-ui="B"] .c-voce{padding-inline:var(--s-3)}
-  [data-ui="B"] li + li > .c-voce::before{inset-inline:var(--s-3)}
-  [data-ui="B"] li + li > .riga-voce::before{inset-inline-start:calc(var(--s-3) + var(--tondo) + var(--s-3))}
+  .tavola{padding-block:var(--s-4)}
 }
 .passo-tempo__valore .t-nota{white-space:nowrap}
 

@@ -1,0 +1,17 @@
+/* tema.css — il tema: la regola 2 della «Norma del Leggio», approvata il 14/12/2026.
+   Quattro scelte: Automatico (segue il telefono), Chiaro, Scuro, Seppia. La scelta sta su <html data-modo>, messa da tema.js
+   prima del primo disegno; senza l'attributo vale Automatico. «chiaro» e «scuro» sono già nel kit (kit/base.css).
+   Qui c'è «Seppia»: un terzo fondo, giallino come la carta. È un tema chiaro: stessi ruoli e stessi passi di chiarezza del
+   Chiaro, tinta 87 (quella dei lettori: Firefox #F4ECD8, Wikipedia #F8F1E3, Readium #FAF4E8). Ogni testo e ogni segno tiene
+   almeno il contrasto che ha nel Chiaro; l'inchiostro, che più scuro di così non va, resta a 15.3:1 sul fondo.
+   I valori vengono da un calcolo (seppia.py, fuori dal repository): non si ritoccano a mano, si rifà il conto.
+   Solo sullo schermo: la carta resta nera su bianco. I tasti bianchi e i colori delle mani non cambiano col tema. */
+@media screen{
+  [data-ui="B"][data-modo="seppia"]{color-scheme:light;
+    --c-sfondo:#F5ECD6;--c-superficie:#ECE2CA;--c-superficie-2:#E2D6BB;--c-testo:#1D150F;--c-testo-quieto:#594F44;--c-linea:#877A6A;--c-bordo:#7E7363;--b-filo-c:#D3C7AB;--c-accento:#0E4EA3;--c-su-accento:#FFFFFF;--c-bene:#28652A;--c-attenzione:#7D5407;--c-errore:#A71B34;
+    --q-rosso:#AD1F19;--k-bordo:#877A6A;--c-magg:#A35D01;--c-min:#14756A;--c-dim:#674996;--c-aum:#4B5F6B;--vicino:#E9D099}
+}
+/* la scelta del tema (in Oggi sotto «Altro» e nell'indice del quaderno): quattro scelte in fila; in una colonna stretta due e due */
+.scelta-tema{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:479px),(min-width:760px) and (max-width:959px){.scelta-tema{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.scelta-tema{display:none}}

@@ -13,7 +13,7 @@ import { blocks, curBlock, curFig, blockComplete, phaseNow, fasiOf, targetOf, co
 import { ui, start, pause, metroStop, freeMetro, onPhaseChange, blockEnded, wake } from "./motore.js";
 import { audio, chord, tone, prova, suStatoSuono } from "./suono.js";
 import { triade, tonNome } from "./teoria.js";
-import { $, $$, h, azione, annuncia, metti } from "./dom.js";
+import { $, $$, h, azione, annuncia, metti, cambiaTema } from "./dom.js";
 import { tastoDa } from "./tastiera.js";
 import { playSus, battito, metroLibero, filaEl } from "./palco.js";
 import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cambiaGuida } from "./flusso.js";
@@ -224,6 +224,7 @@ function tocco(ev){
     case "rate": { const nt = $("#nota"); if (nt) S.nota = nt.value; S.val[t.dataset.id] = t.dataset.v; salva(); diario(); render(); break; }
     case "perclaude": { diario(); const {txt, last} = testoPerClaude(); copia(txt, t, R.modo === "fine" ? "#pctext" : "#pctext-oggi", () => segnaCopiato(last)); break; }
     case "copia": copia(st.PLAN.messaggio, t, "#msgtext"); break;
+    case "tema": cambiaTema(t.dataset.valore); break;
     case "copia-dati": {
       const blob = new Blob([JSON.stringify(copiaDeiDati(), null, 2)], {type: "application/json"}), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = `leggio-dati-${oggi()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

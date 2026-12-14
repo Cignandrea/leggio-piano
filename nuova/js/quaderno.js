@@ -11,7 +11,7 @@
      con caratteri statici.
    Indirizzi: #sommario, #cap-N, #par-N.K, #parte-N, #indice, #schemi, #schema-<id>, #stampa e il link del maestro #chiave=…
    Dati: quelli della 2.9.3 (q-dati.js); di nuovo solo «dov'eri» in leggio-nuova.quaderno. */
-import { $, $$, h, azione, annuncia, metti, segmenti, intere } from "./dom.js";
+import { $, $$, h, azione, annuncia, metti, segmenti, intere, sceltaTema, cambiaTema } from "./dom.js";
 import { VERSIONE, leggiDoveEri, scriviDoveEri } from "./dati.js";
 import { Q, apri, str, arr, lezioni, capitolo, ultima, paragrafi, paragrafo, parti, haManuale, parteDi, domandeAperte,
   paragrafoDellaDomanda, paragrafiDellArgomento, ordine, scegliOrdine, vicini, cambiaSpunta, compitoFatto, dLunga, dCorta, dGiorno,
@@ -203,6 +203,8 @@ function vistaIndice(el){
         !SC.caricate() ? voceLista("schemi", "Gli Schemi", "Non scaricati: serve la rete", null, /^schema/.test(c.vista))
           : SC.tavole().length ? voceLista("schemi", "Gli Schemi", `${SC.tavole().length} schemi da toccare e ascoltare`, null, /^schema/.test(c.vista)) : null,
         voceLista("stampa", "Stampa", "In bianco e nero, un capitolo alla volta o tutto", null, false))),
+    // la scelta del tema: la stessa di Oggi sotto «Altro»
+    h("section", {class: "c-gruppo", "aria-labelledby": "q-tema"}, h("h2", {class: "c-gruppo__titolo", id: "q-tema"}, "Tema"), sceltaTema()),
     Q.percorso && str(Q.percorso.md) ? h("details", {class: "c-dettaglio"}, h("summary", null, "Com'è fatto questo quaderno"), md(Q.percorso.md)) : null,
     barra());
 }
@@ -296,7 +298,7 @@ function vistaCapitolo(el, l){
       l.fonte ? [h("h3", {class: "t-titolo-3", text: "Da dove viene il capitolo"}), h("p", {class: "t-corpo", text: str(l.fonte)})] : null) : null,
     (prima || dopo) ? h("nav", {class: "comandi q-pagine", "aria-label": "Altri capitoli"},
       prima ? vaiA("cap-" + prima._n, "‹ Capitolo " + prima._n, "quieta", {"data-storia": "sostituisci"}) : null,
-      dopo ? vaiA("cap-" + dopo._n, "Capitolo " + dopo._n + " ›", "quieta", {"data-storia": "sostituisci"}) : null) : null);
+      dopo ? vaiA("cap-" + dopo._n, "Capitolo " + dopo._n + " ›", "quieta", {"data-storia": "sostituisci", "data-verso": "dopo"}) : null) : null);
 }
 function vistaParte(el, p){
   const ps = parti(), prima = ps.find(x => x.n === p.n - 1), dopo = ps.find(x => x.n === p.n + 1);
@@ -311,7 +313,7 @@ function vistaParte(el, p){
     h("ol", {class: "voci q-toc"}, p.sez.map(w => voceNum("par-" + w.num, w.num, str(w.s.titolo), "dal capitolo " + w.l._n, w.num === qui))),
     (prima || dopo) ? h("nav", {class: "comandi q-pagine", "aria-label": "Altre parti"},
       prima ? vaiA("parte-" + prima.n, "‹ Parte " + romano(prima.n), "quieta", {"data-storia": "sostituisci"}) : null,
-      dopo ? vaiA("parte-" + dopo.n, "Parte " + romano(dopo.n) + " ›", "quieta", {"data-storia": "sostituisci"}) : null) : null);
+      dopo ? vaiA("parte-" + dopo.n, "Parte " + romano(dopo.n) + " ›", "quieta", {"data-storia": "sostituisci", "data-verso": "dopo"}) : null) : null);
 }
 
 /* ---------- indice analitico ---------- */
@@ -350,7 +352,7 @@ function vistaSchema(el, t){
       pars.map(w => chip("par-" + w.num, "§" + w.num + " " + str(w.s.titolo)))) : null,
     h("nav", {class: "comandi q-pagine", "aria-label": "Altri schemi"},
       vaiA("schemi", "‹ Tutti gli schemi", "quieta"),
-      dopo ? vaiA("schema-" + dopo.id, "Schema dopo ›", "quieta", {"data-storia": "sostituisci", "aria-label": "Schema dopo: " + dopo.titolo})
+      dopo ? vaiA("schema-" + dopo.id, "Schema dopo ›", "quieta", {"data-storia": "sostituisci", "data-verso": "dopo", "aria-label": "Schema dopo: " + dopo.titolo})
         : prima ? vaiA("schema-" + prima.id, "‹ Schema prima", "quieta", {"data-storia": "sostituisci", "aria-label": "Schema prima: " + prima.titolo}) : null));
 }
 
@@ -479,6 +481,7 @@ document.addEventListener("click", ev => {
     const o = t.dataset.ordine; if (o === ordine()) return;
     scegliOrdine(o); render(); annuncia(o === "argomenti" ? "Ordine per argomento" : "Ordine per lezione");
   }
+  else if (act === "tema") cambiaTema(t.dataset.valore);
   else if (act === "stampa-ora") stampaOra();
   else if (act === "apri-chiave"){ const i = $("#q-chiave"), k = chiaveDaTesto(i ? i.value : ""); // incollato il link intero: basta la chiave
     if (k){ Q.stato = "loading"; render(); avvia(k); } else if (i) i.focus(); }
@@ -508,8 +511,11 @@ document.addEventListener("change", ev => {
   }
   else if (t.id === "q-cosa"){ V.stampa = t.value; render(); }
 });
-// la notazione segue il tema; sulla carta è nera anche col telefono in scuro
-try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { SC.allineaInchiostro(); if (V.vista !== "stampa") disegnaAbc(document); }); } catch(e){}
+// la notazione segue il tema, quello del telefono e quello scelto a mano (tema.js lo dice con «leggio-tema»);
+// sulla carta è nera anche col telefono in scuro
+const cambiaInchiostro = () => { SC.allineaInchiostro(); if (V.vista !== "stampa") disegnaAbc(document); };
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", cambiaInchiostro); } catch(e){}
+document.addEventListener("leggio-tema", cambiaInchiostro);
 window.addEventListener("beforeprint", () => disegnaAbc(document, true));
 window.addEventListener("afterprint", () => { if (V.vista !== "stampa") disegnaAbc(document); });
 window.addEventListener("hashchange", () => { if (/chiave=/.test(location.hash)){ Q.stato = "loading"; render(); avvia(); } });

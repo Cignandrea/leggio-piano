@@ -49,6 +49,19 @@ export const tavola = (attrs, titolo, ...kids) => h("section", Object.assign({},
   titolo ? (typeof titolo === "string" ? h("h2", {class: "tavola__titolo"}, titolo) : titolo) : null, ...kids);
 /* Le scelte segmentate: una fila di scelte su un fondo c-superficie-2; la scelta fatta è inchiostro rovesciato. */
 export const segmenti = (etichetta, scelte, extra) => h("div", Object.assign({class: "segmenti", role: "group", "aria-label": etichetta}, extra || {}), scelte);
+/* La scelta del tema (regola 2 della norma): Automatico, Chiaro, Scuro, Seppia; una sola vale. La legge, la applica e la scrive
+   tema.js, caricato in testa alla pagina: qui c'è il comando, uguale in Oggi sotto «Altro» e nell'indice del quaderno. */
+const TEMI = [["auto", "Automatico"], ["chiaro", "Chiaro"], ["scuro", "Scuro"], ["seppia", "Seppia"]];
+export function sceltaTema(){
+  const ora = window.LeggioTema ? window.LeggioTema.scelto() : "auto";
+  return [segmenti("Tema", TEMI.map(([k, n]) => segmento(n, "tema", k === ora, {"data-valore": k})), {class: "segmenti scelta-tema"}),
+    h("p", {class: "t-nota"}, "Automatico segue il telefono. Seppia è il fondo giallino, come la carta.")];
+}
+export function cambiaTema(v){
+  if (!window.LeggioTema) return;
+  const t = window.LeggioTema.scegli(v), n = TEMI.find(x => x[0] === t);
+  annuncia("Tema: " + (n ? n[1] : "Automatico") + ".");
+}
 /* Le pillole che non si toccano (c-etichetta): i fatti di un esercizio, il paragrafo e il capitolo. */
 /* Il testo di una riga col tondo: il titolo a sinistra e, a destra, i minuti o lo stato. A 554 px stanno su una riga
    (titolo a 17 px, t-voce); dove non stanno, il titolo va a capo e i minuti restano a destra, centrati sulla riga. */

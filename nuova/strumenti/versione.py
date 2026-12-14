@@ -14,7 +14,8 @@ può più essere preso per quello nuovo, qualunque service worker stia risponden
 Dove scrive:
   js/dati.js     export const VERSIONE = "…"   (la versione mostrata nell'app; è la fonte)
   sw.js          const VERSION = '…' e l'elenco ASSETS fra «// versione: inizio» e «// versione: fine»
-                 (pagine, stili, caratteri, moduli, il codice della radice che si usa così com'è, i dati)
+                 (pagine, stili, caratteri, il codice in testa alla pagina, moduli, il codice della radice che si usa
+                 così com'è, i dati)
   *.html         ogni href/src locale con ?v=…, e la mappa degli import (<script type="importmap">)
 """
 import json, re, sys
@@ -42,6 +43,11 @@ def moduli():
     return sorted(p.name for p in (QUI / "js").glob("*.js"))
 
 
+def testa():
+    """Il codice caricato in testa alla pagina, fuori dai moduli (tema.js: il tema va messo prima del primo disegno)."""
+    return sorted(p.name for p in QUI.glob("*.js") if p.name != "sw.js")
+
+
 def stili():
     return sorted(str(p.relative_to(QUI)) for p in QUI.rglob("*.css"))
 
@@ -59,6 +65,7 @@ def assets(v):
     righe = ["'./'"] + [f"'./{p.name}'" for p in pagine()]
     righe += [f"'./{s}?v={v}'" for s in stili()]
     righe += [f"'./{f.relative_to(QUI)}'" for f in sorted((QUI / "fonts").glob("*.woff2"))]
+    righe += [f"'./{t}?v={v}'" for t in testa()]
     righe += [f"'./js/{m}?v={v}'" for m in moduli()]
     righe += [f"'{f}?v={v}'" for f in esterni()]
     righe += [f"'{f}'" for f in FUORI]

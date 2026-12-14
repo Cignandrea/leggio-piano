@@ -9,7 +9,7 @@ import { blocks, estMin, hasBeat, isGiro } from "./blocchi.js";
 import { minutiDi, studyNow, ymd, VERSIONE } from "./dati.js";
 import { secondiSuonati } from "./diario.js";
 import { sessione, numero, lezione, fattiSessione, tuttiFatti } from "./flusso.js";
-import { h, $, azione, scelta, metti, tondo, tavola, segmenti, testoRiga } from "./dom.js";
+import { h, $, azione, scelta, metti, tondo, tavola, segmenti, testoRiga, sceltaTema } from "./dom.js";
 import { GUSTO } from "./palco.js";
 import { testoEl, vociNumerate, rifEl, cima } from "./blocco.js";
 import { ATTESA } from "./prima.js";
@@ -192,7 +192,7 @@ export function vistaLezione(el, o = {}){
         : h("p", {class: "t-nota"}, "Compare qui quando a «Com'è andata?» rispondi «Bene» a tutto.")) : null);
 }
 
-/* ---------- Altro: suono e comandi, la sessione, il diario, i dati, come funziona ---------- */
+/* ---------- Altro: suono e comandi, il tema, la sessione, il diario, i dati, come funziona ---------- */
 export function vistaAltro(el, o = {}){
   if (!el) return;
   const P = st.PLAN;
@@ -203,6 +203,7 @@ export function vistaAltro(el, o = {}){
       h("div", {class: "filtri", role: "group", "aria-label": "Suono"}, scelta("Note guida", "snd", !!st.S.snd.note, {"data-k": "note"}), scelta("Clic", "snd", !!st.S.snd.clic, {"data-k": "clic"})),
       h("div", {class: "riga-comandi"}, azione("Prova il suono", "prova"), h("p", {class: "t-nota", id: "stato-suono", "aria-live": "polite"}, "Il suono parte al primo tocco.")),
       h("p", {class: "t-corpo"}, "Mentre suoni: un tocco dove vuoi, la barra spaziatrice, Invio, le frecce o un pedale (pagina su e giù) mettono in pausa; in pausa e prima del blocco gli stessi tasti fanno partire.")),
+    tavola({"aria-labelledby": "alt-tema"}, h("h2", {class: "tavola__titolo", id: "alt-tema"}, "Tema"), sceltaTema()),
     P.fonte || P.quando || (P.valuta || []).length ? tavola({"aria-labelledby": "alt-sess"}, h("h2", {class: "tavola__titolo", id: "alt-sess"}, "Questa sessione"),
       P.quando ? h("p", {class: "t-nota"}, `${P.lezione || "La sessione"}: ${P.quando}.`) : null,
       P.fonte ? h("p", {class: "t-corpo"}, P.fonte) : null,
