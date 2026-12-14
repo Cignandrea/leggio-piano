@@ -128,7 +128,6 @@ export function vistaSessione(el, adesso, o = {}){
     settimanaEl(),
     lez ? rigaApri("Per la lezione", lez, "lezione", o.pagina === "lezione") : null,
     rigaApri("Altro", "Suono e comandi, sessione, diario, dati, guida", "altro", o.pagina === "altro"),
-    h("p", {class: "t-nota versione"}, "Leggio nuovo, in prova · ", h("a", {href: "../"}, "torna alla versione di prima")),
     sezioni()];
   const testa = [
     h("header", {class: "testa c-verdetto"}, h("h1", {class: "t-titolo", id: "titolo", tabindex: "-1"}, P.lezione || "La sessione di oggi"),

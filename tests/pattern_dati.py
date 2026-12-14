@@ -3,7 +3,7 @@
 - spia delle parole vietate (regola 3 di pattern/LEGGIMI.md): nessun termine di matematica nei testi di pattern.json
   né nelle scritte dei motori e dei disegni comuni;
 - voce impersonale e nessun nome di persona;
-- il service worker elenca tutti e soli i file che esistono.
+- il service worker della nuova app (nuova/sw.js, scritto da nuova/strumenti/versione.py) elenca tutti i motori e solo file che esistono.
 Uso: python3 tests/pattern_dati.py   (con LEGGIO_CHIAVE controlla anche che i paragrafi citati esistano nel quaderno)."""
 import hashlib, json, os, pathlib, re, sys
 
@@ -50,15 +50,18 @@ def problemi(dati, repo=REPO, paragrafi=None):
     if not isinstance(gr, list) or not gr or not all(isinstance(g, dict) and g.get("id") and g.get("titolo") for g in gr): P.append("«gruppi» mancante o senza id e titolo")
     gruppi = {g.get("id") for g in gr or [] if isinstance(g, dict)}
     DIS = disegni(repo)
-    sw = (repo / "sw.js").read_text(encoding="utf-8")
-    mm = re.search(r"const MOTORI = \[([^\]]*)\]", sw); in_sw = set(re.findall(r"'([a-z0-9-]+)'", mm.group(1))) if mm else set()
-    for f in ("pattern.html", "pattern.json", "pattern/nucleo.js", "pattern/grafico.js", "vendor/abcjs-basic-min.js"):
-        if f"'./{f}'" not in sw: P.append(f"sw.js: manca ./{f} tra i file per l'uso senza rete")
+    # l'elenco per l'uso senza rete: quello della nuova app (gli Schemi stanno nel quaderno e negli esercizi), senza il «?v=…»
+    sw = (repo / "nuova" / "sw.js").read_text(encoding="utf-8")
+    ma = re.search(r"const ASSETS = \[(.*?)\];", sw, re.S)
+    elenco = {re.sub(r"\?.*$", "", u) for u in re.findall(r"'(\.\.?/[^']*)'", ma.group(1))} if ma else set()
+    in_sw = {m.group(1) for m in (re.fullmatch(r"\.\./pattern/motori/([a-z0-9-]+)\.js", u) for u in elenco) if m}
+    for f in ("pattern.json", "pattern/nucleo.js", "pattern/grafico.js", "vendor/abcjs-basic-min.js"):
+        if f"../{f}" not in elenco: P.append(f"nuova/sw.js: manca ../{f} tra i file per l'uso senza rete")
     # il service worker installa tutto o niente: un file elencato che non esiste bloccherebbe ogni aggiornamento dell'app
-    for u in re.findall(r"'\./([^'$]+)'", sw):
-        if u and not (repo / u).exists(): P.append(f"sw.js elenca ./{u}, che non esiste: l'app non si aggiornerebbe più")
+    for u in sorted(elenco):
+        if u != "./" and not (repo / "nuova" / u).exists(): P.append(f"nuova/sw.js elenca {u}, che non esiste: l'app non si aggiornerebbe più")
     su_disco = {f.stem for f in (repo / "pattern" / "motori").glob("*.js")}
-    if in_sw != su_disco: P.append(f"sw.js: l'elenco MOTORI non coincide con i file in pattern/motori ({sorted(in_sw ^ su_disco)})")
+    if in_sw != su_disco: P.append(f"nuova/sw.js: i motori in elenco non coincidono con i file in pattern/motori ({sorted(in_sw ^ su_disco)}): si rifà con nuova/strumenti/versione.py")
     # spia delle parole vietate: testi generali e gruppi
     for x in [dati.get("intro", ""), dati.get("nota", "")] + [g.get("titolo", "") for g in gr or [] if isinstance(g, dict)]:
         for w in parole_vietate(x): P.append(f"testo generale: parola vietata «{w}»")
@@ -77,7 +80,7 @@ def problemi(dati, repo=REPO, paragrafi=None):
         if "param" in t and not isinstance(t["param"], dict): P.append(f"{i}: «param» deve essere un oggetto")
         m = str(t.get("motore", ""))
         if not re.fullmatch(r"[a-z0-9-]+", m) or not (repo / "pattern" / "motori" / f"{m}.js").exists(): P.append(f"{i}: il motore «{m}» non esiste")
-        elif m not in in_sw: P.append(f"{i}: sw.js non ha «{m}» nell'elenco MOTORI (senza rete la tavola non si aprirebbe)")
+        elif m not in in_sw: P.append(f"{i}: nuova/sw.js non ha il motore «{m}» in elenco (senza rete lo schema non si aprirebbe)")
         if m and not (repo / "tests" / "pattern" / f"{m}.test.js").exists(): P.append(f"{i}: il motore «{m}» non ha una prova in tests/pattern/")
         for p in t.get("par", []):
             if not re.fullmatch(r"\d+\.\d+", str(p)): P.append(f"{i}: paragrafo «{p}» scritto male")

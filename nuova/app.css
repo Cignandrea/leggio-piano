@@ -61,8 +61,6 @@
 .testa.c-verdetto{gap:var(--s-1)} /* il gancio del verdetto (regole d'uso) non cambia gli spazi della testa */
 .testa .avanzamento{margin-top:var(--s-3)}
 .testa-blocco{display:grid;gap:var(--s-2)}
-.versione{margin-top:var(--s-2)}
-.versione a{color:inherit;text-underline-offset:.2em}
 
 /* ---------- i pezzi della forma ---------- */
 .tavola{display:grid;gap:var(--s-3);min-width:0;background:var(--c-superficie);border-radius:var(--r-2);padding:calc(var(--s-4) + var(--s-1))}

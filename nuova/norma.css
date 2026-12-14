@@ -90,6 +90,13 @@
 .schema :is(.pt-graf,.scelta,.pt-lettura,.pt-riga,.rg-frecce){margin-inline:calc(var(--g-sporge,0px) * -1)}
 .schema :is(.pt-graf,.scelta,.pt-lettura) > *{--g-sporge:0px;--g-imbottito:var(--g-rientro)}
 .schema :is(.pt-graf,.pt-lettura){padding-inline:var(--g-imbottito,var(--s-4))}
+/* in una colonna stretta il disegno di uno schema usa tutta la larghezza delle tavole, come le figure del quaderno (regola 1,
+   gli oggetti larghi), anche nei pezzi sotto il disegno; legende, schede e righe di testo restano sul filo. Sul filo, a 360 px
+   le scritte dei disegni scendevano a 11,5 px; così restano sopra i 12. Nelle colonne normali il disegno resta sul filo. */
+@media (max-width:479px),(min-width:760px) and (max-width:959px){
+  .schema--figura .pt-graf{--g-graf:var(--g-imbottito,var(--s-4))}
+  .schema--figura :is(.pt-graf,.pt-pezzo) > svg.g-svg{width:calc(100% + var(--g-graf) * 2);margin-inline:calc(var(--g-graf) * -1)}
+}
 .schema .ascolta{padding-inline-start:var(--g-imbottito,var(--s-3))}
 .schema .pt-pezzo-t{padding-inline:0}
 

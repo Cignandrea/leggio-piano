@@ -1,36 +1,17 @@
-// Service worker del Leggio: cache versionata per l'uso offline.
-// Rete prima per le pagine e i dati (piano, esercizi, tavole di Pattern, quaderno cifrato), così le novità arrivano alla riapertura;
-// cache prima per icone, librerie e manifest.
-// L'origine cignandrea.github.io è condivisa con le altre app dell'account: si toccano solo le cache «leggio-».
-const VERSION = '2.9.3';
+// Service worker della radice del Leggio.
+// Dalla 3.0.0 l'app vive in nuova/, con il suo service worker (nuova/sw.js). Alla radice restano tre pagine che portano lì
+// (index, quaderno, pattern): l'icona sul telefono e i link salvati aprono ancora questi indirizzi, e devono rispondere
+// anche senza rete. Questo service worker tiene solo quelle pagine, il manifest e le icone; tutto il resto non passa di qui.
+// All'avvio cancella le copie della vecchia app (le cache «leggio-» che non sono la sua). L'origine cignandrea.github.io è
+// condivisa con altre app dell'account: le loro cache, e le «nuova-leggio-» della nuova app, restano dove sono.
+// Lo registrano le pagine della nuova app (nuova/js/app.js e nuova/js/quaderno.js), perché quelle della radice ripartono subito.
+const VERSION = 'porta-1';
 const CACHE = `leggio-${VERSION}`;
-// I motori di Pattern: uno per file in pattern/motori/, una riga ciascuno (così più tavole nuove si aggiungono senza toccarsi).
-const MOTORI = [
-  'accordi-tonalita',
-  'circolo',
-  'esercizi',
-  'forma-canzone',
-  'giri',
-  'intervalli',
-  'rigo',
-  'rivolto-vicino',
-  'scale-dita',
-  'tempo',
-  'triadi-rivolti',
-];
-const ASSETS = ['./', './index.html', './quaderno.html', './pattern.html', './piano.json', './esercizi.json', './pattern.json', './quaderno.cifrato.json', './manifest.webmanifest',
-  './pattern/nucleo.js', './pattern/grafico.js', ...MOTORI.map((m) => `./pattern/motori/${m}.js`),
-  './vendor/marked.min.js', './vendor/purify.min.js', './vendor/abcjs-basic-min.js',
+const ASSETS = ['./index.html', './quaderno.html', './pattern.html', './manifest.webmanifest',
   './icons/favicon-64.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const nuovo = (u) => new Request(u, { cache: 'reload' });   // salta la cache HTTP del browser
-
-// Se un'altra app dello stesso sito ha svuotato la nostra cache, la si riempie di nuovo alla prima apertura in rete.
-async function curaCache() {
-  const c = await caches.open(CACHE);
-  const ci = new Set((await c.keys()).map((r) => r.url));
-  const manca = ASSETS.map((u) => new URL(u, self.registration.scope).href).filter((u) => !ci.has(u));
-  await Promise.all(manca.map((u) => c.add(nuovo(u)).catch(() => {})));
-}
+const BASE = new URL('./', self.location.href).pathname;      // la cartella di questo file: la radice del Leggio
+const MIEI = new Set(ASSETS.map((u) => new URL(u, self.location.href).pathname));
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map(nuovo))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
@@ -42,23 +23,16 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  const p = url.pathname;
-  const pagina = req.mode === 'navigate';
-  const fresh = pagina || p.endsWith('/') || p.endsWith('.html') || p.endsWith('.json');
-  if (fresh) {
-    // la chiave di cache ignora #… e ?…; per le pagine usa il percorso, così index e quaderno restano distinti
-    const key = url.origin + (p.endsWith('/') ? p + 'index.html' : p);
-    const rete = pagina ? fetch(key, { cache: 'no-cache' }) : fetch(req);
-    e.respondWith(rete.then((res) => {
+  const p = url.pathname === BASE ? BASE + 'index.html' : url.pathname;
+  if (!MIEI.has(p)) return;   // la nuova app, i dati e ogni altra cosa: li serve la rete, o il service worker di nuova/
+  const key = url.origin + p; // la chiave di cache ignora #… e ?…
+  if (p.endsWith('.html')) {
+    // le pagine prima dalla rete, così un cambio arriva alla riapertura; senza rete, la copia
+    e.respondWith(fetch(key, { cache: 'no-cache' }).then((res) => {
       if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(key, copy))); }
       return res;
-    }).catch(() => caches.open(CACHE).then((c) => c.match(key).then((r) => r || (pagina ? c.match(new URL('./index.html', self.registration.scope).href) : null)))
-      .then((r) => r || Response.error())));
-    if (pagina) e.waitUntil(rete.then(curaCache, () => {}));
+    }).catch(() => caches.open(CACHE).then((c) => c.match(key)).then((r) => r || Response.error())));
     return;
   }
-  e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((r) => r || fetch(req).then((res) => {
-    if (res.ok) { const copy = res.clone(); e.waitUntil(c.put(req, copy)); }
-    return res;
-  }))));
+  e.respondWith(caches.open(CACHE).then((c) => c.match(key)).then((r) => r || fetch(req)));
 });

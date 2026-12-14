@@ -1,4 +1,4 @@
-"""Prova dei dati dell'esercizio «Tutte le scale» (widget «scale» di index.html).
+"""Prova dei dati dell'esercizio «Tutte le scale» (widget «scale» dell'app: nuova/js/blocchi.js e nuova/js/teoria.js).
 Uso: python3 tests/scale_dati.py            → controlli sui dati veri
      python3 tests/scale_dati.py --spie     → in più guasta i dati apposta: ogni spia deve diventare rossa
 
@@ -9,7 +9,7 @@ Che cosa confronta, e con che cosa:
   C. le dita su due ottave calcolate dall'app (scDita)            ↔  una tabella scritta a mano qui sotto (RIF2), più le regole della mano
   D. le sequenze suonate (buildFig)                               ↔  la forma attesa: sale e scende, parallelo a un'ottava, contrario a specchio
   E. la riga dell'armatura (scArmatura)                           ↔  music21
-Le funzioni dell'app sono estratte dal sorgente di index.html ed eseguite con node: si prova il codice pubblicato, non una copia."""
+Le funzioni dell'app sono i moduli pubblicati (nuova/js/), caricati da node con tests/moduli_app.js: si prova il codice vero, non una copia."""
 import copy, json, pathlib, subprocess, sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -46,34 +46,25 @@ RIF2 = {
 NODE = r"""
 const fs = require("fs"), path = require("path");
 const REPO = process.argv[1];
-const src = fs.readFileSync(path.join(REPO, "index.html"), "utf8").split("\n");
-const riga = (re) => { const i = src.findIndex((l) => re.test(l)); if (i < 0) throw new Error("in index.html manca " + re); return src[i]; };
-const blocco = (da, a) => { const i0 = src.findIndex((l) => da.test(l)), i1 = src.findIndex((l, i) => i > i0 && a.test(l)); if (i0 < 0 || i1 < 0) throw new Error("blocco non trovato " + da); return src.slice(i0, i1).join("\n"); };
-const parti = [/^const pc = /, /^const WI = /, /^const wi = /, /^const fromWi = /, /^const wUp = /, /^const NAT = /, /^function midiOf\(/, /^const FIGC = /].map(riga);
-const i0 = src.findIndex((l) => /^function buildFig\(/.test(l)); let i1 = i0; while (src[i1] !== "}") i1++;
-parti.push(src.slice(i0, i1 + 1).join("\n"));
-const j0 = src.findIndex((l) => /^function scala\(/.test(l)); let j1 = j0; while (src[j1] !== "}") j1++;
-parti.push(src.slice(j0, j1 + 1).join("\n"));
-parti.push(riga(/^const tonNome = /));
-parti.push(blocco(/^const SC_TON = /, /^function scaleHTML\(/));
-const app = new Function("S", "sk", parti.join("\n") + "\nreturn { buildFig, scala, scTons, isScale, scSel, scDita, scaleSpec, scArmatura, SC_TON };");
-const S = { scala: {} }, sk = (b) => b._lib || b.id;
-const A = app(S, sk);
-const lib = JSON.parse(fs.readFileSync(path.join(REPO, "esercizi.json"), "utf8"));
-const es = lib.esercizi.find((e) => e.id === "scale-tutte");
-const PD = require(path.join(REPO, "pattern/motori/scale-dita.js")).calcola.DITA;
-const out = { es, pattern: PD, ordine: A.SC_TON, tons: A.scTons(es), isScale: A.isScale(es), scale: {} };
-for (const ton of out.tons) for (const ott of [1, 2]) {
-  S.scala[es.id] = { ton, ott };
-  const sel = A.scSel(es), rec = { sel, armatura: A.scArmatura(ton), varianti: {} };
-  for (const v of ["su", "giu", "apre", "chiude"]) {
-    const sp = A.scaleSpec(es, v), passi = {};
-    for (const mano of ["r", "l", "rl"]) passi[mano] = A.buildFig(sp, mano).groups[0].steps.map((ns) => ns.map((n) => ({ m: n.m, nome: n.nome, f: n.f, h: n.h })));
-    rec.varianti[v] = { volta: sp.volta, gruppi: A.buildFig(sp, "rl").groups.length, r: sp.mani.r, l: { note: sp.mani.l.note, dita: sp.mani.l.dita }, passi };
+(async () => {
+  const { blocchi: A, teoria: T, stato } = await require(path.join(REPO, "tests", "moduli_app.js"))("blocchi", "teoria", "stato");
+  const S = stato.st.S = { scala: {} };
+  const lib = JSON.parse(fs.readFileSync(path.join(REPO, "esercizi.json"), "utf8"));
+  const es = lib.esercizi.find((e) => e.id === "scale-tutte");
+  const PD = require(path.join(REPO, "pattern/motori/scale-dita.js")).calcola.DITA;
+  const out = { es, pattern: PD, ordine: T.SC_TON, tons: A.scTons(es), isScale: A.isScale(es), scale: {} };
+  for (const ton of out.tons) for (const ott of [1, 2]) {
+    S.scala[A.sk(es)] = { ton, ott };
+    const sel = A.scSel(es), rec = { sel, armatura: T.scArmatura(ton), varianti: {} };
+    for (const v of ["su", "giu", "apre", "chiude"]) {
+      const sp = A.scaleSpec(es, v), passi = {};
+      for (const mano of ["r", "l", "rl"]) passi[mano] = A.buildFig(sp, mano).groups[0].steps.map((ns) => ns.map((n) => ({ m: n.m, nome: n.nome, f: n.f, h: n.h })));
+      rec.varianti[v] = { volta: sp.volta, gruppi: A.buildFig(sp, "rl").groups.length, r: sp.mani.r, l: { note: sp.mani.l.note, dita: sp.mani.l.dita }, passi };
+    }
+    out.scale[ton + "/" + ott] = rec;
   }
-  out.scale[ton + "/" + ott] = rec;
-}
-process.stdout.write(JSON.stringify(out));
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
 """
 
 def dati():

@@ -1,6 +1,6 @@
 # Pattern — schemi visivi di pianoforte
 
-Pattern è una raccolta di **schemi da guardare, toccare e ascoltare**: tastiera, circolo delle quinte, pentagramma, schede degli accordi. Ogni tavola risponde a una domanda di chi suona.
+Pattern (nell'app: **Schemi**) è una raccolta di **schemi da guardare, toccare e ascoltare**: tastiera, circolo delle quinte, pentagramma, schede degli accordi. Ogni tavola risponde a una domanda di chi suona.
 
 ## Le regole (valgono per ogni tavola)
 1. **Si parte dalla musica.** Il titolo è la cosa musicale, in parole di musica; `serve` è la domanda di chi suona («che dita uso in questa scala?»).
@@ -13,11 +13,11 @@ Pattern è una raccolta di **schemi da guardare, toccare e ascoltare**: tastiera
 8. **Bello e curato.** Palette dell'app (ebano e avorio; rosso = mano destra, blu = mano sinistra; ambra, verde acqua, viola, ardesia = accordo maggiore, minore, diminuito, aumentato; grigio = confronto o sfondo, per esempio il rivolto di un intervallo o dove era una nota). Un colore che ha un significato non si usa per un altro. Tema chiaro e scuro, 390 e 360 px senza sbordare, nessun testo sotto 12 px (nei disegni: almeno 14 unità su 360), `prefers-reduced-motion`, funziona senza rete. Nessun nome di persona.
 
 ## File
-- `pattern.html` — elenco per gruppi e vista della tavola (titolo, `serve`, disegno, comandi, riga di lettura, «Alla tastiera», rimandi al quaderno).
+- Dove si vedono (dalla 3.0.0): dentro il quaderno della nuova app, nella pagina «Schemi» (`nuova/quaderno.html#schemi`, una tavola: `#schema-<id>`) e nei paragrafi elencati da `par`, e dentro gli esercizi (per area e per forma). Li carica, monta e smonta `nuova/js/schemi.js`. `pattern.html` alla radice resta solo per i vecchi link: porta a `#schemi`, e `#t-<id>` a `#schema-<id>`.
 - `pattern.json` — gruppi e tavole (schema 2).
 - `pattern/nucleo.js` — il calcolo musicale (`PN`): nomi con ♯/♭ giusti per tonalità, scale, armature, triadi, famiglie, tasti MIDI, ABC. Funzioni pure, provate in node.
 - `pattern/grafico.js` — i disegni comuni (`PG`), documentati in testa al file: `tastiera` (con `svg.cx(midi)`, `svg.cy(midi)`, `svg.r(midi)` per disegnare sopra i pallini), `fila`, `scelta`, `circolo`, `rigo` (abcjs, caricato alla prima richiesta), `schedaAccordo` + `griglia`, `legenda`, `ascolta` (`b.ferma()`, `b.etichetta(t)`), `stile`, `largo` + `sposta` (scritte vicine che non si toccano), `pittogramma`, suono (`suonaNote`, `suonaSequenza`, `suona`, `zitto`).
-- Stili: ciò che serve a più tavole sta in `pattern.html` (tastiera, schede, legende; archi `.k-arco.scuro/.tenue`, scritte `.k-passo.scuro/.tenue`, `.k-basso`, cerchietto `.k-via`, freccia `.k-freccia` con `.k-freccia-alone`, la freccia del giro `.gi-*`, scheda bassa `.acc.corta`). Lo stile proprio di un motore si scrive con `PG.stile("pt-stile-<motore>", css)`, una volta sola per pagina. Mai colori scritti a mano né attributi `style` con colori dentro gli SVG: solo classi e variabili del tema (`--ink`, `--ink-2`, `--c-magg` …), così il tema scuro funziona da solo.
+- Stili: ciò che serve a più tavole sta in `nuova/schemi.css` (tastiera, schede, legende; archi `.k-arco.scuro/.tenue`, scritte `.k-passo.scuro/.tenue`, `.k-basso`, cerchietto `.k-via`, freccia `.k-freccia` con `.k-freccia-alone`, la freccia del giro `.gi-*`, scheda bassa `.acc.corta`). Lo stile proprio di un motore si scrive con `PG.stile("pt-stile-<motore>", css)`, una volta sola per pagina. Mai colori scritti a mano né attributi `style` con colori dentro gli SVG: solo classi e variabili del tema (`--ink`, `--ink-2`, `--c-magg` …), così il tema scuro funziona da solo.
 - `pattern/motori/<id>.js` — un motore per tavola.
 - `tests/pattern/<motore>.rif.py` → `.rif.json` → `.test.js` — riferimento music21 e prova.
 
@@ -76,13 +76,12 @@ Pattern è una raccolta di **schemi da guardare, toccare e ascoltare**: tastiera
 1. `pattern/motori/<id>.js` (il contratto sopra);
 2. una voce in `pattern.json` → `tavole`;
 3. `tests/pattern/<id>.rif.py` (music21) → `python3 tests/pattern/<id>.rif.py` → `<id>.rif.json`, e `tests/pattern/<id>.test.js`;
-4. una riga `'<id>',` nell'elenco `MOTORI` di `sw.js` (una riga per motore);
-5. alzare la versione dell'app (`APP_VERSION` in `index.html`, `VERSION` in `sw.js`).
+4. alzare la versione dell'app dalla cartella `nuova/`: `python3 strumenti/versione.py <versione nuova>`. Mette anche il motore nuovo fra i file per l'uso senza rete (`nuova/sw.js`).
 
-Per provare in locale con dati a parte: `pattern.html?dati=pattern/prova.json`.
+Per provare in locale con dati a parte: una copia del repository con il `pattern.json` di prova, servita su 127.0.0.1.
 
 ## Prove
 - `node --test tests/pattern/*.test.js` — calcoli contro music21;
 - `python3 tests/pattern_dati.py` — schema, gruppi, disegni, motori, service worker, spia delle parole vietate (con le sue spie su errori voluti);
 - `python3 tests/pattern_stati.py --tutte` — in Chrome, tutte le combinazioni dei comandi (file di pulsanti, `data-scelta`, `data-scelta2`) e i pulsanti `data-passo` fino in fondo, a 390 px chiaro e scuro e a 360 px: niente sbordi, scritte sovrapposte o tagliate, testo sotto 12 px, bersagli sotto 44 px, errori in console; la riga di lettura cambia. `--foto=tutte` salva le foto, in `--cartella=DIR` (default `/tmp/leggio-pattern-stati/`);
-- `tests/collaudo.py` comprende tutto questo.
+- `tests/collaudo.py` comprende tutto questo (parti 1 e 6).

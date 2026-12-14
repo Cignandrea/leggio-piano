@@ -1,12 +1,31 @@
-"""Collaudo del Leggio in Chrome vero (headless), telefono 390 px, chiaro e scuro.
+"""Collaudo del Leggio del piano (l'app in nuova/) in Chrome vero senza finestra: telefono a 390 px e, per le due metà, 1088 px.
 Uso: LEGGIO_CHIAVE=<chiave del quaderno> python3 tests/collaudo.py
-Senza LEGGIO_CHIAVE le prove che aprono il quaderno vengono saltate (e il collaudo non è completo)."""
+Alla fine stampa «TUTTO OK» oppure «CI SONO ERRORI» (ed esce con 1). Senza LEGGIO_CHIAVE le prove che aprono il quaderno e
+gli Schemi vengono saltate: il collaudo non è completo e finisce con «CI SONO ERRORI».
+
+Le prove leggono i dati veri (piano.json, esercizi.json, pattern.json, il quaderno): una lezione nuova, un esercizio nuovo o
+uno schema nuovo non chiedono di cambiare questo file. Che cosa prova, in ordine:
+ 1. senza browser: versione allineata, le pagine dei vecchi indirizzi, la sessione che richiama solo esercizi che esistono,
+    gli Schemi (dati, calcoli e le loro spie), le scale contro music21, il quaderno (schema 3 e le sue spie);
+ 2. Oggi: la sessione dei dati, «Altro», i due service worker;
+ 3. Esercizi: l'elenco, figure e accordi di ogni esercizio, poi ogni esercizio aperto e portato a «Fatto» come farebbe chi suona;
+ 4. la sessione intera dall'inizio alla fine, il diario, «Com'è andata?», «Copia per Claude», «Per la lezione»;
+ 5. il quaderno: chiave giusta e sbagliata, ogni capitolo e ogni paragrafo, i due ordini, i compiti, la stampa;
+ 6. gli Schemi: l'elenco, ogni schema con tutti i suoi comandi, gli Schemi dentro paragrafi ed esercizi;
+ 7. senza rete e dai vecchi indirizzi (index.html, quaderno.html, pattern.html alla radice);
+ 8. i quattro temi; il telefono aperto (due metà);
+ 9. quando qualcosa va storto: rete che manca al primo avvio, una sessione che chiama un esercizio che non c'è, dati rovinati
+    sul telefono, il quaderno dal link senza il file o con una chiave sbagliata, il testo ingrandito dal telefono.
+Le foto vanno nella cartella temporanea del sistema, mai nel repository: mostrano il quaderno in chiaro. La chiave non si stampa mai."""
 import copy, json, os, re, shutil, socket, subprocess, sys, tempfile, time, pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent
 REPO = ROOT.parent
+APP = REPO / "nuova"
 CHIAVE = os.environ.get("LEGGIO_CHIAVE", "").strip()
+T0 = time.time()
+
 def porta_libera():
     with socket.socket() as so:
         so.bind(("127.0.0.1", 0)); return so.getsockname()[1]
@@ -15,502 +34,1253 @@ def servi(cartella):
     pr = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "-d", str(cartella)],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return pr, f"http://127.0.0.1:{port}/"
-srv, URL = servi(REPO)
-# l'app 1.0.1 (ultima pubblicata prima della 2.0) con i dati nuovi: chi non ha ancora aggiornato non deve vedere righe vuote
-VECCHIA = pathlib.Path(tempfile.mkdtemp(prefix="leggio-vecchia-"))
-(VECCHIA / "index.html").write_bytes(subprocess.run(["git", "-C", str(REPO), "show", "57c8531:index.html"], capture_output=True, check=True).stdout)
-for f in ("piano.json", "esercizi.json"): shutil.copy(REPO / f, VECCHIA / f)
-srv_v, URL_V = servi(VECCHIA)
-time.sleep(1)
 ok = True
 def check(c, msg):
     global ok
-    print(("OK  " if c else "ERR ") + msg); ok &= bool(c)
-def font_finti(c):
-    """I caratteri di Google non fanno parte dell'app: nel collaudo si simulano, così la prova non dipende dalla rete esterna."""
-    c.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="text/css", body=""))
-    c.route("https://fonts.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="font/woff2", body=b""))
-    return c
+    if CHIAVE: msg = msg.replace(CHIAVE, "‹chiave›")
+    print(("OK  " if c else "ERR ") + msg, flush=True); ok &= bool(c)
+def parte(t): print(f"-- {t} ({int(time.time() - T0)} s)", flush=True)
 
-sys.path.insert(0, str(REPO / "tools"))
+# ---------- i dati veri ----------
+sys.path.insert(0, str(REPO / "tools")); sys.path.insert(0, str(ROOT))
 import quaderno as QT
+import pattern_dati as PD
 QUADERNO = QT.decifra() if CHIAVE else {"lezioni": []}
 PIANO = json.loads((REPO / "piano.json").read_text(encoding="utf-8"))
 LIB = json.loads((REPO / "esercizi.json").read_text(encoding="utf-8"))
-NB, NL, VER = len(PIANO["sessione"]), len(LIB["esercizi"]), PIANO["versione"]
+PATT = json.loads((REPO / "pattern.json").read_text(encoding="utf-8")); TAV = PATT["tavole"]
+VERSIONE = re.search(r'export const VERSIONE = "([^"]+)"', (APP / "js" / "dati.js").read_text(encoding="utf-8")).group(1)
+VER = PIANO.get("versione", "")
+lib = {e["id"]: e for e in LIB["esercizi"]}
+NL = len(LIB["esercizi"])
+
+def risolvi(piano):
+    """Come resolvePlan in nuova/js/dati.js: la sessione richiama gli esercizi della libreria per id, o con modifiche («da»)."""
+    out, mancanti = [], []
+    for it in piano.get("sessione") or []:
+        if isinstance(it, str):
+            out.append(copy.deepcopy(lib[it])) if it in lib else mancanti.append(it)
+        elif isinstance(it, dict) and it.get("da"):
+            if it["da"] not in lib: mancanti.append(it["da"]); continue
+            b = {**copy.deepcopy(lib[it["da"]]), **copy.deepcopy(it)}; b.pop("da", None)
+            if it.get("titolo") and not it.get("scopo"): b.pop("scopo", None)
+            out.append(b)
+        elif isinstance(it, dict) and it.get("id"): out.append(copy.deepcopy(it))
+    return out, mancanti
+BLOCCHI, MANCANTI = risolvi(PIANO)
+# i tipi di blocco, come in nuova/js/blocchi.js e flusso.js
+tipo_w = lambda b: (b.get("widget") or {}).get("tipo")
+def ha_figura(b, visti=()):
+    if tipo_w(b) == "scale" and (b.get("widget") or {}).get("dita"): return True
+    if b.get("figuraDa") and b["figuraDa"] not in visti:
+        src = next((x for x in list(lib.values()) + BLOCCHI if x["id"] == b["figuraDa"] and x is not b), None)
+        if src: return ha_figura(src, visti + (b["id"],))
+    if b.get("varianti"): return bool(b["varianti"][0].get("figura"))
+    return bool(b.get("figura"))
+ha_giro = lambda b: tipo_w(b) == "giro" and bool(b.get("giri"))
+a_tempo = lambda b: ha_figura(b) or ha_giro(b)
+col_metronomo = lambda b: bool(b.get("bpm")) and not a_tempo(b) and not tipo_w(b)
+solo_testo = lambda b: not (a_tempo(b) or tipo_w(b) in ("gradi", "sus") or col_metronomo(b))
+per_lezione = lambda b: solo_testo(b) and (b["id"] == "domande" or (b.get("titolo") or "").lower().startswith("da chiarire"))
+SESSIONE = [b for b in BLOCCHI if not per_lezione(b)]          # ciò che si suona, nell'ordine
+LEZIONE = next((b for b in BLOCCHI if per_lezione(b)), None)   # le domande da chiarire: fuori dalla sessione
+NS = len(SESSIONE)
+VALUTA = PIANO.get("valuta") or []
+ULT = max(QUADERNO["lezioni"], key=lambda l: l["data"]) if QUADERNO["lezioni"] else None
+LEZ = sorted(QUADERNO["lezioni"], key=lambda l: (l["data"], l.get("_id", "")))
+PAR = [(l, s) for l in LEZ for s in l.get("sezioni", [])]       # tutti i paragrafi, in ordine di capitolo
+PARTI = [p for p in ((QUADERNO.get("manuale") or {}).get("parti") or []) if p.get("sezioni")]
+ids_b = [b["id"] for b in BLOCCHI]
+ids_l = [e["id"] for e in LIB["esercizi"]]
+
 # le foto del collaudo mostrano il quaderno in chiaro: fuori dal repository
 shots = pathlib.Path(tempfile.gettempdir()) / "leggio-collaudo"; shots.mkdir(exist_ok=True)
+
+# ---------- 1. senza browser ----------
+parte("1. senza browser")
+r = subprocess.run([sys.executable, "strumenti/versione.py", "--controlla"], cwd=str(APP), capture_output=True, text=True)
+check(r.returncode == 0, f"versione {VERSIONE}: pagine, moduli e service worker allineati " + ("" if r.returncode == 0 else (r.stdout + r.stderr).strip()[-300:]))
+# le pagine dei vecchi indirizzi portano alla nuova app e non girano in tondo; il loro service worker elenca solo file che esistono
+vecchie = {"index.html": 'location.replace("nuova/" + location.hash)', "quaderno.html": 'location.replace("nuova/quaderno.html" + location.hash)', "pattern.html": 'location.replace("nuova/quaderno.html#"'}
+testi_v = {f: (REPO / f).read_text(encoding="utf-8") for f in vecchie}
+check(all(vecchie[f] in testi_v[f] and "location.pathname" in testi_v[f] and "senza-rete" in testi_v[f] and "<noscript>" in testi_v[f] for f in vecchie), "vecchi indirizzi: index.html, quaderno.html e pattern.html portano alla nuova app, anche senza JavaScript, e non girano in tondo")
+sw_r = (REPO / "sw.js").read_text(encoding="utf-8")
+m_r = re.search(r"const ASSETS = \[(.*?)\];", sw_r, re.S)
+elenco_r = re.findall(r"'(\./[^']*)'", m_r.group(1)) if m_r else []
+check(bool(elenco_r) and all((REPO / u).is_file() for u in elenco_r) and {"./index.html", "./quaderno.html", "./pattern.html"} <= set(elenco_r), f"service worker della radice: tiene le tre pagine dei vecchi indirizzi e solo file che esistono ({len(elenco_r)})")
+man = json.loads((REPO / "manifest.webmanifest").read_text(encoding="utf-8"))
+check(man.get("display") == "standalone" and man.get("start_url") == "./" and man.get("scope") == "./", "manifest: l'app installata resta la stessa (standalone, parte dalla radice)")
+# la sessione di oggi
+check(PIANO.get("schema") == 3 and not MANCANTI and NS > 0, f"sessione «{VER}»: {NS} blocchi da suonare, ogni richiamo trova il suo esercizio {MANCANTI}")
+check(len(set(ids_b)) == len(ids_b), f"sessione: ogni blocco ha un id suo {[i for i in set(ids_b) if ids_b.count(i) > 1]}")
+check(len(set(ids_l)) == NL and all(e.get("titolo") and e.get("area") for e in LIB["esercizi"]), f"libreria: {NL} esercizi, ognuno con id suo, titolo e area")
+check(all(any(b["id"] == v.get("id") for b in BLOCCHI) and v.get("nome") for v in VALUTA), f"«Com'è andata?»: ogni voce ({len(VALUTA)}) corrisponde a un blocco della sessione {[v.get('id') for v in VALUTA if not any(b['id'] == v.get('id') for b in BLOCCHI)]}")
+# gli Schemi: dati, spie, calcoli
+par_q = {str(s["num"]) for l in QUADERNO["lezioni"] for s in l.get("sezioni", [])} if CHIAVE else None
+pr = PD.problemi(PATT, paragrafi=par_q)
+check(not pr, f"Schemi: dati a posto, {len(TAV)} tavole {pr[:3]}")
+def guasta(f):
+    d = copy.deepcopy(PATT); f(d); return PD.problemi(d, paragrafi=par_q)
+check(any("non esiste" in x for x in guasta(lambda d: d["tavole"][0].update(motore="inesistente"))), "spia Schemi: un motore che non esiste viene fermato")
+check(any("voce" in x for x in guasta(lambda d: d["tavole"][0].update(tastiera="Il maestro dice così."))), "spia Schemi: «il maestro dice» viene fermato")
+check(any("parola vietata" in x for x in guasta(lambda d: d["tavole"][0].update(serve="La scala è una retta"))), "spia Schemi: una parola di matematica nei testi viene fermata")
+check(any("gruppo" in x for x in guasta(lambda d: d["tavole"][0].update(gruppo="nessuno"))), "spia Schemi: una tavola fuori dai gruppi viene fermata")
+sp = PD.spie()
+check(not sp, f"spie degli Schemi: scattano tutte sui loro errori voluti {sp[:3]}")
+finto = pathlib.Path(tempfile.mkdtemp(prefix="leggio-sw-"))
+for d in ("nuova", "pattern", "vendor", "icons", "tests"): shutil.copytree(REPO / d, finto / d, ignore=shutil.ignore_patterns("__pycache__"))
+for f in REPO.glob("*.*"):
+    if f.is_file(): shutil.copy(f, finto / f.name)
+(finto / "pattern" / "motori" / (TAV[0]["motore"] + ".js")).unlink(); (finto / "vendor" / "abcjs-basic-min.js").unlink()
+psw = PD.problemi(PATT, repo=finto)
+check(any("aggiornerebbe" in x for x in psw) and any("non coincidono" in x for x in psw), "spia Schemi: un file in elenco per l'uso senza rete ma assente viene fermato")
+shutil.rmtree(finto, ignore_errors=True)
+if CHIAVE: check(any("§9.9" in x for x in guasta(lambda d: d["tavole"][0]["par"].append("9.9"))), "spia Schemi: un paragrafo che non è nel quaderno viene fermato")
+rn = subprocess.run("node --test tests/pattern/*.test.js", shell=True, cwd=str(REPO), capture_output=True, text=True)
+mp = re.search(r"# pass (\d+)", rn.stdout); mf = re.search(r"# fail (\d+)", rn.stdout)
+check(rn.returncode == 0 and mp and int(mp.group(1)) > 0 and mf and int(mf.group(1)) == 0, f"Schemi: calcoli verificati contro i riferimenti ({mp.group(1) if mp else 0} prove, {mf.group(1) if mf else '?'} fallite)")
+rd = subprocess.run([sys.executable, str(ROOT / "scale_dati.py"), "--spie"], cwd=str(REPO), capture_output=True, text=True)
+check(rd.returncode == 0 and "SCALE OK" in rd.stdout and rd.stdout.count("spia:") >= 11,
+      "scale: note contro music21, dita contro gli Schemi e contro la tabella a due ottave, sequenze, e le spie diventano rosse " + " | ".join(l for l in rd.stdout.splitlines() if l.startswith("ERR"))[:300] + rd.stderr[-200:])
+# il quaderno: le spie dello schema 3 devono saper diventare rosse (quaderno buono = zero problemi, quaderno guastato apposta = problema)
+if CHIAVE:
+    check(QT.schema(QUADERNO) >= 3 and QT.problemi_schema3(QUADERNO) == [], "quaderno pubblicato: schema 3, controlli superati")
+    def guasto(f):
+        d = copy.deepcopy(QUADERNO); f(d); return QT.problemi_schema3(d)
+    s0 = lambda d: d["lezioni"][-1]["sezioni"][0]
+    check(any("voce" in x for x in guasto(lambda d: s0(d)["blocchi"].insert(0, {"tipo": "testo", "md": "Il maestro dice di rallentare."}))), "spia: «il maestro dice» nel testo viene fermato")
+    check(any("verifica" in x for x in guasto(lambda d: s0(d).update(verifiche=[]))), "spia: paragrafo senza verifiche viene fermato")
+    check(any("senza posto" in x for x in guasto(lambda d: d["manuale"]["parti"][0]["sezioni"].pop(0))), "spia: paragrafo fuori dall'ordine per argomento viene fermato")
+    check(any("non ammesso" in x for x in guasto(lambda d: s0(d)["blocchi"].append({"tipo": "nota", "esito": "da_chiedere", "md": "x"}))), "spia: nota «da chiedere» viene fermata")
+    check(any("griglia" in x for x in guasto(lambda d: s0(d)["blocchi"].append({"tipo": "griglia", "titolo": "X", "righe": [{"battute": [[["I", "A"], ["V", "E"], ["VI", "F♯m"]]]}]}))), "spia: una griglia con tre accordi in una battuta viene fermata")
+    import capitolo as CAP
+    check(any("non «F♯»" in x for x in CAP.problemi_griglie({"sezioni": [{"num": "9.1", "blocchi": [CAP.G("X", [CAP.riga(["I A", "VI F♯"])], tonalita="A")]}]})), "spia: in una griglia una sigla che non è l'accordo del suo grado viene fermata")
+r = subprocess.run([sys.executable, str(REPO / "tools" / "quaderno.py"), "cartelle", str(REPO)], capture_output=True, text=True, env=dict(os.environ))
+check(r.returncode != 0 and not (REPO / "lezioni").exists(), "il quaderno in chiaro non si può scrivere nel repository")
+
+# ---------- il browser ----------
+srv, URL = servi(REPO)          # la radice del sito, come su GitHub Pages
+NUOVA = URL + "nuova/"
+time.sleep(1)
+W, H = 390, 844                 # il telefono stretto: ciò che ci sta qui sta dappertutto
+vista = lambda pg: pg.evaluate("document.body.dataset.vista")
+def fino(pg, js, ms=8000, arg=None):
+    """Aspetta che js diventi vero nella pagina. Ritorna False, senza fermare il collaudo, se non succede."""
+    try: pg.wait_for_function(js, arg=arg, timeout=ms); return True
+    except Exception: return False
+def ascolta(pg):
+    """Gli errori della pagina: quelli di codice e quelli scritti in console (non le risorse che una prova blocca apposta)."""
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("console", lambda m: errs.append(f"{m.text} [{(m.location or {}).get('url', '')}]") if m.type == "error" else None)
+    return errs
+veri = lambda errs: [e for e in errs if "favicon" not in e and "ERR_INTERNET_DISCONNECTED" not in e and "ERR_FAILED" not in e]
+# Il seme: la giornata di oggi con tutti i tempi al massimo e il suono spento. «esperti»: i blocchi già fatti ieri e l'altro ieri
+# (un blocco già fatto parte da solo dopo 10 secondi; uno mai fatto aspetta «Inizia»).
+SEME = """([ids, esperti, cur]) => { const p = n => String(n).padStart(2, '0'), g = k => { const d = new Date(Date.now() - 4 * 3600e3 - k * 864e5); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+  const bpm = {}; ids.forEach(k => bpm[k] = 176);
+  localStorage.setItem('leggio-v2', JSON.stringify({day: g(0), view: 'oggi', cur, bpm, snd: {note: false, clic: false}}));
+  if (esperti.length){
+    const quando = k => new Date(Date.now() - k * 864e5).toISOString();
+    localStorage.setItem('leggio-diario', JSON.stringify([1, 2].map(k => ({schema: 3, id: g(k) + '-collaudo', giorno: g(k), data: quando(k), piano: 'collaudo', blocchi_fatti: esperti, minuti: 20, secondi: 1200}))));
+    localStorage.setItem('leggio-copiato-fino', quando(0.5));
+  } }"""
+TUTTI_GLI_ID = sorted(set(ids_l) | set(ids_b))
+def semina(pg, esperti=(), cur=0):
+    pg.goto(NUOVA + "app.css"); pg.evaluate(SEME, [TUTTI_GLI_ID, list(esperti), cur])
+STATO = "() => JSON.parse(localStorage.getItem('leggio-v2') || '{}')"
+def assestato(pg, **atteso):
+    """Lo stato salvato sul telefono, dopo aver aspettato (al più 2 s) che sia quello atteso: l'app salva 120 ms dopo
+    l'ultimo tocco (e subito quando la pagina si nasconde), quindi leggerlo appena dopo un tocco darebbe quello di prima."""
+    fino(pg, "(a) => { const s = JSON.parse(localStorage.getItem('leggio-v2') || '{}'); return Object.entries(a).every(([k, v]) => (s[k] ?? null) === v); }", 2000, atteso)
+    return pg.evaluate(STATO)
+# il blocco di adesso, dalla memoria dell'app: sempre aggiornato, anche nei 120 ms prima del salvataggio
+CUR_ORA = "async () => (await import('./js/stato.js')).st.S.cur"
+DIARIO = "() => JSON.parse(localStorage.getItem('leggio-diario') || '[]')"
+# Che cosa c'è di storto in una schermata: parole che il codice non doveva scrivere, pagina che esce di lato
+STORTO = """() => { const t = document.querySelector('#schermo').innerText, out = [];
+  const m = t.match(/\\b(undefined|NaN|null|Infinity|\\[object Object\\])\\b/); if (m) out.push('scritto «' + m[0] + '»');
+  const d = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (d > 1) out.push('la pagina esce di lato di ' + d + ' px');
+  return out; }"""
+
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--autoplay-policy=no-user-gesture-required"])
-        ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True,
-                            color_scheme="light", permissions=["clipboard-read", "clipboard-write"])
-        font_finti(ctx)
-        pg = ctx.new_page()
+        chrome = "/usr/bin/google-chrome"
+        b = p.chromium.launch(executable_path=chrome if os.path.exists(chrome) else None, args=["--autoplay-policy=no-user-gesture-required"])
+        def contesto(w=W, h=H, **altro):
+            o = dict(viewport={"width": w, "height": h}, device_scale_factor=2 if w < 700 else 1, is_mobile=w < 700, has_touch=True, color_scheme="light")
+            o.update(altro); return b.new_context(**o)
+        senza_sw = lambda **altro: contesto(service_workers="block", **altro)
+
+        # ---------- 2. Oggi ----------
+        parte("2. Oggi")
+        ctx = contesto(permissions=["clipboard-read", "clipboard-write"])
+        pg = ctx.new_page(); pg.set_default_timeout(8000)
         pg.add_init_script("window.print = () => { window.__stampe = (window.__stampe || 0) + 1; }")
-        errs = []
-        pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-        pg.goto(URL); pg.wait_for_timeout(1500)
-
-        # 1. Oggi: piano risolto dalla libreria
-        n = pg.locator("ol.blocks > li").count()
-        check(n == NB, f"Oggi: {n} blocchi (attesi {NB})")
-        check(f"piano {VER}" in pg.locator(".settings").inner_text(), "versione del piano visibile")
-        check(pg.locator(".tabs [aria-current='page']").inner_text() == "Oggi", "sezioni in alto, attiva «Oggi»")
-        pg.locator("ol.blocks > li button").first.click(); pg.wait_for_timeout(400)
-        check("2×" in pg.locator(".ph").first.inner_text(), "il ritocco della sessione vale (perno 2 giri)")
-        pg.locator('[data-act="home"]').click(); pg.wait_for_timeout(400)
-        check(pg.locator(".hero h1").inner_text().strip() == PIANO["lezione"] and all(v["nome"] in pg.locator(".settings").text_content() for v in PIANO.get("valuta", [])), "Oggi: in cima la lezione; cosa portare a lezione resta, chiuso in fondo")
-        check(pg.locator("details.intro dt").count() == 4, "Oggi: «Come funziona il Leggio» spiega le quattro sezioni")
+        errs = ascolta(pg)
+        pg.goto(NUOVA); fino(pg, "() => !!document.querySelector('[data-act=open]')")
+        check(pg.locator("#titolo").inner_text().strip() == (PIANO.get("lezione") or "La sessione di oggi"), f"Oggi: in cima la lezione, «{PIANO.get('lezione')}»")
+        righe = pg.evaluate("() => [...document.querySelectorAll('#sx [data-act=open]')].map(e => [+e.dataset.i, e.textContent])")
+        attese = [BLOCCHI.index(x) for x in SESSIONE]
+        check(sorted(i for i, _ in righe) == attese and all(BLOCCHI[i]["titolo"] in t for i, t in righe), f"Oggi: {len(righe)} blocchi, quelli della sessione (attesi {NS}), ognuno col suo titolo")
+        rias = pg.locator("#riassunto").inner_text()
+        check(rias.startswith(f"{NS} blocchi · " if NS != 1 else "1 blocco · ") and "minut" in rias, f"Oggi: sotto il titolo quanti blocchi e quanti minuti («{rias.strip()}»)")
+        check(pg.locator(".adesso [data-act=inizia]").count() == 1 and SESSIONE[0]["titolo"] in pg.locator(".adesso").inner_text(), "Oggi: in mano il primo blocco, con «Inizia»")
+        check(pg.locator("[data-act=lezione]").count() == (1 if LEZIONE or PIANO.get("messaggio") else 0), "Oggi: la riga «Per la lezione» c'è quando ci sono domande o un messaggio")
+        check(pg.locator(".sezioni [aria-current='page']").inner_text().strip() == "Oggi" and pg.locator(".sezioni .c-barra__voce").count() == 3, "sezioni in basso: Oggi, Esercizi, Quaderno; attiva «Oggi»")
+        sto = pg.evaluate(STORTO); check(not sto, f"Oggi: niente di storto sullo schermo {sto}")
         pg.screenshot(path=str(shots / "1-oggi.png"), full_page=True)
+        pg.locator("[data-act=altro]").click(); fino(pg, "() => document.body.dataset.vista === 'altro'")
+        altro = pg.locator("#sx").inner_text()
+        check(f"Versione {VERSIONE}" in altro and f"sessione {VER}" in altro, f"Altro: la versione dell'app ({VERSIONE}) e quella della sessione ({VER})")
+        check(all(v["nome"] in altro for v in VALUTA) and (not VALUTA or "Da portare a lezione" in altro), "Altro: che cosa portare a lezione")
+        check(pg.locator("dl.sezioni-spiega dt").count() == 4, "Altro: «Come funziona il Leggio» spiega le quattro sezioni")
+        check(pg.locator(".scelta-tema [data-act=tema]").count() == 4 and pg.locator(".scelta-tema [aria-pressed=true]").get_attribute("data-valore") == "auto", "Altro: il tema si sceglie qui (quattro, di norma Automatico)")
+        pg.locator("[data-act=home]").first.click(); fino(pg, "() => document.body.dataset.vista === 'oggi'")
+        # la sessione che l'app suona è quella dei dati
+        in_app = pg.evaluate("async () => { const F = await import('./js/flusso.js'), B = await import('./js/blocchi.js'); return {s: F.sessione().map(b => b.id), l: (F.lezione() || {}).id || null, t: B.blocks().map(b => B.hasBeat(b))}; }")
+        check(in_app["s"] == [x["id"] for x in SESSIONE] and in_app["l"] == (LEZIONE or {}).get("id") and in_app["t"] == [a_tempo(x) for x in BLOCCHI], f"la sessione che l'app suona è quella dei dati ({len(in_app['s'])} blocchi; a tempo {sum(in_app['t'])})")
+        # i due service worker: quello dell'app e quello della radice, che tiene le pagine dei vecchi indirizzi
+        fino(pg, "() => navigator.serviceWorker.getRegistrations().then(r => r.length >= 2 && r.every(x => x.active))", 20000)
+        reg = pg.evaluate("() => navigator.serviceWorker.getRegistrations().then(r => r.map(x => new URL(x.scope).pathname).sort())")
+        check(reg == ["/", "/nuova/"], f"service worker: registrati quello dell'app e quello della radice {reg}")
 
-        # 2. Manifest e service worker
-        man = pg.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
-        check(man["display"] == "standalone" and man["start_url"] == "./", "manifest standalone")
-        pg.wait_for_timeout(1500)
-        check(pg.evaluate("navigator.serviceWorker.getRegistration().then(r => !!(r && (r.active || r.waiting || r.installing)))"), "service worker registrato")
-
-        # 3. Esercizi: libreria completa, esercizio libero che non tocca la sessione di oggi
-        pg.locator('[data-act="tab"][data-v="esercizi"]').click(); pg.wait_for_timeout(400)
-        ne = pg.locator('[data-act="lib"]').count()
-        check(ne == NL, f"Esercizi: {ne} esercizi in libreria (attesi {NL})")
-        check(pg.locator(".app h2").count() == len(LIB["aree"]), "un gruppo per area")
+        # ---------- 3. Esercizi ----------
+        parte("3. Esercizi")
+        pg.locator(".sezioni [data-act=esercizi]").click(); fino(pg, "() => document.body.dataset.vista === 'esercizi'")
+        voci = pg.evaluate("() => [...document.querySelectorAll('#sx section.area:not(#recenti)')].map(s => [s.querySelector('h2 span').textContent, [...s.querySelectorAll('[data-act=lib]')].map(e => e.dataset.id)])")
+        aree = [a for a in LIB.get("aree", []) if any(e["area"] == a for e in LIB["esercizi"])] + sorted({e["area"] for e in LIB["esercizi"]} - set(LIB.get("aree", [])))
+        check([a for a, _ in voci] == aree and [x for _, v in voci for x in v] == [e["id"] for a in aree for e in LIB["esercizi"] if e["area"] == a], f"Esercizi: {sum(len(v) for _, v in voci)} esercizi (attesi {NL}) in {len(voci)} argomenti, nell'ordine dei dati")
+        check(f"{NL} esercizi in {len(aree)} argomenti" in pg.locator("#sx .testa").inner_text(), "Esercizi: sotto il titolo quanti esercizi e quanti argomenti")
+        sto = pg.evaluate(STORTO); check(not sto, f"Esercizi: niente di storto sullo schermo {sto}")
         pg.screenshot(path=str(shots / "2-esercizi.png"), full_page=True)
-        pg.locator('[data-act="lib"][data-id="hanon"]').click(); pg.wait_for_timeout(500)
-        check(pg.locator(".back").inner_text().strip() == "‹ Esercizi" and pg.locator(".pos").inner_text() == "", "esercizio libero aperto")
-        check(pg.locator(".ph").count() == 3 and "3×" in pg.locator(".ph").first.inner_text(), "nella libreria i giri completi (3 fasi, 3 giri)")
-        pg.locator('[data-act="play"]').click(); pg.wait_for_timeout(3000); pg.locator('[data-act="play"]').click()
-        pg.locator('[data-act="next"]').click(); pg.wait_for_timeout(400)
-        check(pg.locator('[data-act="lib"]').count() == NL, "«Chiudi» torna agli esercizi")
-        pg.locator('.tabs [data-act="tab"][data-v="oggi"]').click(); pg.wait_for_timeout(400)
-        check(f"0 di {NB} fatti" in pg.locator(".app").inner_text(), "la sessione di oggi non è cambiata")
+        # figure e accordi di ogni esercizio, letti dal codice dell'app: ogni fase ha una figura che si disegna, ogni giro i suoi accordi
+        letti = pg.evaluate("""async () => {
+          const B = await import('./js/blocchi.js'), { st } = await import('./js/stato.js'), out = [];
+          const prova = (b, chi) => { const pr = [];
+            try {
+              if (B.isGiro(b)) for (const g of b.giri){ const n = B.chordsOf(g).length, N = (g.accordi || []).length; if (!N || n !== N) pr.push(`giro «${g.titolo || g.id}»: ${n} accordi letti su ${N}`); }
+              if (B.isFig(b)) for (const f of B.fasiOf(b)){ const F = B.buildFig(B.figSpecOf(b, f.variante), f.mano || 'r'), note = F.groups.flatMap(G => G.steps.flat());
+                if (!F.hands.length || !note.length || note.some(n => !n || !Number.isFinite(n.m))) pr.push(`fase «${f.nome || ''}»: la figura non si legge`); }
+              for (const f of B.fasiOf(b)) if (B.isGiro(b) && f.giro && !b.giri.some(g => g.id === f.giro)) pr.push(`fase «${f.nome || ''}»: richiama il giro «${f.giro}», che non c'è`);
+            } catch (e) { pr.push(String(e)); }
+            if (pr.length) out.push(chi + ': ' + pr.join('; ')); };
+          for (const e of st.LIB.esercizi) prova(Object.assign(JSON.parse(JSON.stringify(e)), {id: 'lib:' + e.id, _lib: e.id}), e.id);
+          for (const b of st.PLAN.blocchi) prova(b, 'sessione, ' + b.id);
+          return out; }""")
+        check(not letti, f"ogni esercizio e ogni blocco: le figure di tutte le fasi e gli accordi di tutti i giri si leggono {letti[:3]}")
 
-        # 4. Basso a tre note e discesa (dalla libreria: non dipende dalla sessione del giorno)
-        pg.locator('[data-act="tab"][data-v="esercizi"]').click(); pg.wait_for_timeout(400)
-        pg.locator('[data-act="lib"][data-id="basso"]').click(); pg.wait_for_timeout(500)
-        check(pg.locator("#kb-l .mk circle").count() == 3, "basso a tre note")
-        pg.locator('[data-act="phase"][data-i="1"]').click(); pg.wait_for_timeout(300)
-        for _ in range(24): pg.locator('[data-act="bpm"][data-d="5"]').click()
-        pg.locator('[data-act="play"]').click()
-        seen = False
-        for _ in range(60):
-            pg.wait_for_timeout(250)
-            if pg.locator("#cname").inner_text().startswith("solo il basso: mi"):
-                seen = pg.locator("#kb-l .mk circle[class^='hot']").count() == 1 and pg.locator("#beats i").count() == 1; break
-        check(seen, "discesa: sul mi solo il basso, la destra tiene")
-        pg.locator('[data-act="play"]').click()
-        for _ in range(24): pg.locator('[data-act="bpm"][data-d="-5"]').click()
-        pg.locator('[data-act="libclose"]').click(); pg.wait_for_timeout(300)
-        # 4b. Scale col metronomo: blocco di testo con «bpm» e passi 60-70-80
-        pg.locator('[data-act="lib"][data-id="scale-cinque"]').click(); pg.wait_for_timeout(500)
-        check(pg.locator("#mplay").count() == 1 and pg.locator("#passi button").count() == 3, "scale: metronomo e passi 60-70-80")
-        pg.locator('#passi button[data-v="80"]').click(); pg.wait_for_timeout(200)
-        check(pg.locator("#bpmv").inner_text() == "80" and pg.locator('#passi button[aria-pressed="true"]').inner_text() == "80", "scale: il passo scelto diventa la velocità")
-        pg.locator("#mplay").click(); pg.wait_for_timeout(1800)
-        check(pg.locator("#mplay").get_attribute("aria-pressed") == "true" and pg.locator("#mbeats i.on").count() == 1, "scale: il metronomo parte e segna il battito")
-        pg.locator("#mplay").click(); pg.wait_for_timeout(900)
-        check(pg.locator("#mplay").get_attribute("aria-pressed") == "false" and pg.locator("#mbeats i.on").count() == 0, "scale: il metronomo si ferma")
-        pg.locator('#passi button[data-v="60"]').click()
-        pg.screenshot(path=str(shots / "2b-scale.png"), full_page=True)
-        pg.locator('[data-act="libclose"]').click(); pg.wait_for_timeout(300)
-        # 4c. Giro in una tonalità con i diesis: in la il sesto grado è fa♯ minore
-        pg.locator('[data-act="lib"][data-id="giri-pop-5"]').click(); pg.wait_for_timeout(500)
-        pg.locator('[data-act="phase"][data-i="3"]').click(); pg.wait_for_timeout(400)
-        chips = pg.locator("#chips").inner_text()
-        check("F♯m" in chips or "F#m" in chips, "giro pop in la: c'è fa♯ minore")
-        pg.screenshot(path=str(shots / "2c-giro-la.png"), full_page=True)
-        pg.locator('[data-act="libclose"]').click(); pg.wait_for_timeout(300)
-        pg.locator('.tabs [data-act="tab"][data-v="oggi"]').click(); pg.wait_for_timeout(300)
-        pg.evaluate("localStorage.removeItem('leggio-v2')"); pg.reload(); pg.wait_for_timeout(1200)
+        # Chi suona: come si porta in fondo ciò che è aperto. I blocchi a tempo: «Inizia», poi al leggio un tocco per la pausa, lì si
+        # sceglie l'ultima fase e si riprende; i blocchi da leggere si chiudono con «Fatto». Fra due tocchi nello stesso punto passa
+        # più di mezzo secondo: l'app, apposta, non ascolta il secondo tocco di un doppio tocco.
+        def ultima_fase(pg):
+            n = pg.locator("#fasi [data-act=phase]").count()
+            if n > 1 and pg.locator("#fasi [data-act=phase][aria-current=step]").get_attribute("data-i") != str(n - 1):
+                pg.locator(f"#fasi [data-act=phase][data-i='{n - 1}']").click(); pg.wait_for_timeout(600)
+        def esercizio_fino_a_fatto(pg, note):
+            passi, pausato, t0 = 0, False, time.time()
+            while passi < 900 and time.time() - t0 < 300:
+                passi += 1; v = vista(pg)
+                if v == "prima":
+                    if pg.locator(".fatto-prima").count(): return "fatto"
+                    if pg.locator("#parte-n").count(): pg.locator("[data-act=inizia-ora]").click()
+                    else: pg.locator("#sx .piede [data-act=inizia]").click()
+                    pg.wait_for_timeout(600)
+                elif v == "leggio":
+                    if not pausato:
+                        pg.wait_for_timeout(700); note += [f"al leggio: {x}" for x in pg.evaluate(STORTO)]
+                        if not pg.evaluate("() => !!document.querySelector('#fase').textContent.trim() && (document.querySelectorAll('svg.kb-grande .kb-segno').length > 0 || !!document.querySelector('#sigla'))"): note.append("al leggio manca la fase o ciò che si suona")
+                        pg.mouse.click(W // 2, H // 2); pausato = True
+                    pg.wait_for_timeout(300)
+                elif v == "pausa":
+                    pg.wait_for_timeout(300); note += [f"in pausa: {x}" for x in pg.evaluate(STORTO)]
+                    ultima_fase(pg)
+                    pg.locator("[data-act=riprendi-blocco]").click(); pg.wait_for_timeout(600)
+                elif v == "mano":
+                    if pg.locator(".c-fatto").count(): return "fatto"
+                    pg.locator("#sx .piede [data-act=fatto]").click(); pg.wait_for_timeout(600)
+                else: return f"vista inattesa «{v}»"
+            return "non arriva alla fine"
 
-        # 5. Sessione intera, diario e «Copia per Claude»
-        pg.locator('[data-act="start"]').click(); pg.wait_for_timeout(500)
-        # il primo blocco è «perno» a 50 BPM: i quattro battiti di conteggio durano 4,8 s, quindi la prima nota arriva dopo circa 4,95 s
-        pg.locator('[data-act="play"]').click(); pg.wait_for_timeout(6500)
-        check(pg.locator("#kb-r .mk circle[class^='hot']").count() >= 1, "il metronomo fa avanzare la nota rossa")
-        pg.locator('[data-act="play"]').click()
-        titles = []
-        for _ in range(NB + 2):
-            titles.append(pg.locator(".bhead h1").inner_text())
-            pg.locator('[data-act="next"]').click(); pg.wait_for_timeout(300)
-            if pg.locator('[data-act="salva"]').count(): break
-        check(len(titles) == NB, f"percorsi {len(titles)} blocchi")
-        pg.locator(f'[data-act="rate"][data-id="{PIANO["valuta"][0]["id"]}"][data-v="bene"]').click()
-        pg.fill("#nota", "Prova del collaudo")
-        pg.locator('[data-act="salva"]').click(); pg.wait_for_timeout(500)
-        check(pg.locator("#dstat").inner_text().startswith("Salvato sul telefono alle"), "salvato sul telefono")
-        diary = pg.evaluate("JSON.parse(localStorage.getItem('leggio-diario') || '[]')")
-        check(len(diary) == 1 and diary[0]["piano"] == VER and diary[0]["nota"] == "Prova del collaudo", "diario: una sessione completa")
-        pg.locator("#perclaude").click(); pg.wait_for_timeout(800)
-        check(pg.evaluate("navigator.clipboard.readText()").startswith("Leggio del piano, 1 sessione da registrare:"), "testo copiato per Claude")
-        fine = pg.locator(".app").text_content()
-        lib = {e["id"]: e for e in LIB["esercizi"]}
-        giri = [g for s in PIANO["sessione"] for g in (lib.get(s if isinstance(s, str) else s.get("da"), s if isinstance(s, dict) else {}).get("giri") or [])]
-        brani, esercizi = [g["titolo"] for g in giri if not g.get("esercizio")], [g["titolo"] for g in giri if g.get("esercizio")]
-        check(bool(brani) and all(x in fine for x in brani) and not any(x in fine for x in esercizi), f"Fine: solo i brani ({len(brani)}), non i giri-esercizio ({len(esercizi)})")
-        pg.locator('[data-act="home"]').click(); pg.wait_for_timeout(300)
-
-        # 6. Quaderno cifrato
-        if CHIAVE:
-            pg.goto(URL + "quaderno.html"); pg.wait_for_timeout(1200)
-            check("chiuso a chiave" in pg.locator("main").inner_text(), "quaderno senza chiave: chiede la chiave")
-            pg.fill("input.chiave", "AAAA" + CHIAVE[4:]); pg.locator("button.apri").click(); pg.wait_for_timeout(1200)
-            check("non apre" in pg.locator("main").inner_text(), "chiave sbagliata: lo dice")
-            check(pg.evaluate("localStorage.getItem('leggio-chiave')") is None, "chiave sbagliata: non resta sul telefono")
-            pg.goto(URL + "quaderno.html#chiave=" + CHIAVE); pg.wait_for_timeout(2000)
-            check("chiave=" not in pg.url, "la chiave sparisce dall'indirizzo")
-            ncap = pg.locator(".toc > li.cap").count()
-            check(ncap >= 4, f"sommario: {ncap} capitoli")
-            pg.screenshot(path=str(shots / "3-quaderno.png"), full_page=True)
-            pg.locator(".todo input.check").first.click(); pg.wait_for_timeout(300)
-            pg.reload(); pg.wait_for_timeout(1500)
-            check(pg.locator(".todo input.check").first.is_checked(), "la spunta di un compito resta sul telefono")
-            pg.locator("nav.views button", has_text="Cap. 4").click(); pg.wait_for_timeout(1500)
-            check(pg.locator("section.sezione").count() == 11, "capitolo 4: 11 paragrafi")
-            check(pg.locator(".abc svg").count() >= 1 and pg.locator("svg.kb").count() >= 1, "notazione e tastiere disegnate")
-            check(pg.locator(".scheda").count() >= 4, "riassunto a schede")
-            check(pg.locator("#s-4-7 svg.circ .c-mag").count() == 12 and pg.locator("#s-4-7 figcaption b").first.inner_text().startswith("Figura 4.3") and pg.locator("#s-4-10 figcaption b").first.inner_text().startswith("Figura 4.5"), "§4.7: il circolo delle quinte (figura 4.3), le figure dopo rinumerate")
-            check(pg.locator("#s-4-7 svg.circ .c-mag").first.text_content() == "do" and pg.locator("#s-4-7 svg.circ .c-min").first.text_content() == "la m", "circolo: in alto do maggiore e la minore")
-            pg.locator("nav.views button", has_text="Cap. 5").click(); pg.wait_for_timeout(1500)
-            # tabelle dei giri: una colonna per grado, ogni riga con tutte le sue celle
-            heads = pg.evaluate("[...document.querySelectorAll('#s-5-4 table')].map(t => [...t.querySelectorAll('thead th')].map(x => x.textContent.trim()).join('|'))")
-            righe_ok = pg.evaluate("[...document.querySelectorAll('#s-5-4 table tbody tr')].every(r => r.cells.length === 5)")
-            check(heads == ["Tonalità|I|V|VI|IV", "Tonalità|I|VI|II|V"] and righe_ok, f"§5.4: giro pop e giro armonico, una colonna per grado {heads}")
-            colonne = pg.evaluate("[...document.querySelectorAll('#s-5-4 table')].map(t => [...t.rows[0].cells].map(c => Math.round(c.getBoundingClientRect().left)).join(','))")
-            check(len(colonne) == 2 and colonne[0] == colonne[1], f"§5.4: le due tabelle hanno le colonne allineate {colonne}")
-            check(pg.locator("details.diario").count() == 1 and pg.locator("details.diario[open]").count() == 0, "capitolo: compiti e note della lezione in fondo, chiusi")
-            check(pg.locator("section.sezione").count() == 5 and pg.locator(".abc svg").count() >= 1 and pg.locator("svg.kb").count() >= 1 and pg.locator("table").count() >= 2, "capitolo 5: 5 paragrafi, armature disegnate, tastiera, tabelle")
-            pg.screenshot(path=str(shots / "4b-capitolo5.png"), full_page=True)
-            pg.screenshot(path=str(shots / "4-capitolo4.png"))
-            pg.locator("nav.views button", has_text="Indice analitico").click(); pg.wait_for_timeout(600)
-            check(pg.locator(".voce").count() >= 30, "indice analitico")
-            # 6b. I due ordini: per lezione (capitoli) e per argomento (parti del manuale)
-            pg.locator("nav.views button", has_text="Cap. 2").click(); pg.wait_for_timeout(1200)
-            nsez = pg.locator("section.sezione").count()
-            check(pg.locator("details.verifiche").count() == nsez and nsez >= 7, f"capitolo 2: {nsez} paragrafi, ognuno con «Fonti e verifiche»")
-            testo_cap = pg.locator("main").inner_text().lower()
-            check(not any(x in testo_cap.split("compiti")[0] for x in ("il maestro", "da chiedere", "[s]", "[?]")), "capitolo 2: voce da manuale nel testo")
-            fig = pg.locator("#s-2-5 figcaption b").first.inner_text()
-            pg.evaluate("document.getElementById('s-2-5').scrollIntoView({block:'start'})"); pg.wait_for_timeout(300)
-            check(pg.locator("#ordine").is_visible(), "interruttore «Per lezione | Per argomento» visibile")
-            pg.locator("#ordine button", has_text="Per argomento").click(); pg.wait_for_timeout(1500)
-            check("#parte-" in pg.url and pg.locator("#s-2-5").count() == 1, "cambio d'ordine: si resta sul paragrafo che si leggeva")
-            check(pg.locator("#s-2-5 figcaption b").first.inner_text() == fig, "le figure tengono lo stesso numero nei due ordini")
-            check(pg.locator("nav.views button", has_text="Parte I").count() >= 1 and pg.locator("nav.views button", has_text="Cap. 1").count() == 0, "per argomento: la barra mostra le parti")
-            pg.locator("nav.views button", has_text="Sommario").click(); pg.wait_for_timeout(600)
-            nparti = pg.locator(".toc > li.cap").count()
-            ntot = pg.locator(".toc > li.cap ol > li").count()
-            check(nparti >= 5 and ntot == sum(len(l["sezioni"]) for l in QUADERNO["lezioni"]), f"sommario per argomento: {nparti} parti, {ntot} paragrafi (tutti)")
-            pg.screenshot(path=str(shots / "5-sommario-argomenti.png"), full_page=True)
-            pg.locator(".toc > li.cap button.cap-row").first.click(); pg.wait_for_timeout(1200)
-            check(pg.locator(".dove").count() == pg.locator("section.sezione").count() > 0, "ogni paragrafo di una parte dice da quale capitolo viene")
-            rif = pg.locator(".md button.ref").first
-            if rif.count():
-                dest = "s-" + rif.inner_text().replace("§", "").replace(".", "-"); rif.click(); pg.wait_for_timeout(1200)
-                check(pg.locator("#" + dest).count() == 1, "un rimando § porta al suo paragrafo")
-            pg.locator("details.verifiche summary").first.click(); pg.wait_for_timeout(300)
-            check(pg.locator("details.verifiche[open] li").count() >= 1, "«Fonti e verifiche» si apre")
-            pg.screenshot(path=str(shots / "5b-parte.png"))
-            pg.reload(); pg.wait_for_timeout(1500)
-            check(pg.locator("#ordine button[aria-pressed='true']").inner_text() == "Per argomento", "l'ordine scelto resta alla riapertura")
-            pg.locator("#ordine button", has_text="Per lezione").click(); pg.wait_for_timeout(1000)
-            check(pg.locator("nav.views button", has_text="Cap. 1").count() == 1, "ritorno all'ordine per lezione")
-            pg.reload(); pg.wait_for_timeout(1500)
-            check(pg.locator("nav.views button").count() >= 6, "riaperto: la chiave è rimasta sul telefono")
-            ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(2000)
-            check(pg.locator("nav.views button").count() >= 6 and pg.locator(".loading").count() == 0, "quaderno senza rete")
-            ctx.set_offline(False)
-            # 6c. Stampa: per capitoli, come sulla carta; un capitolo si stampa da solo e si aggiunge in coda
-            pg.locator("#btn-stampa").click(); pg.wait_for_timeout(2500)
-            ntot_q = sum(len(l["sezioni"]) for l in QUADERNO["lezioni"])
-            check("#stampa" in pg.url and pg.locator("#st-cosa").input_value() == "tutto" and not pg.locator("#ordine").is_visible(), "«Stampa» apre l'anteprima: tutto il quaderno, senza interruttore d'ordine")
-            pg.locator(".st-bar .apri").click(); pg.wait_for_timeout(800)
-            check(pg.evaluate("window.__stampe || 0") >= 1, "dall'anteprima «Stampa» apre la stampa")
-            check(pg.locator(".st-cover h1").count() == 1 and pg.locator("main section.sezione").count() == ntot_q and pg.locator(".voce").count() >= 30, f"stampa: copertina, tutti i {ntot_q} paragrafi, indice analitico")
-            ordine_carta = pg.evaluate("[...document.querySelectorAll('main section.sezione')].map(s => s.id.slice(2).replace('-', '.'))")
-            atteso = [str(s["num"]) for l in sorted(QUADERNO["lezioni"], key=lambda l: l["data"]) for s in l["sezioni"]]
-            check(ordine_carta == atteso, "stampa: i paragrafi in ordine di numero (1.1, 1.2, … 6.5)")
-            check(not any(c.isdigit() for c in pg.locator(".st-cover").inner_text()), "stampa: la copertina non ha date né conteggi")
-            vis = pg.evaluate("[...document.querySelectorAll('details.verifiche, .dove, .todo, .domande')].filter(e => e.offsetParent !== null).length")
-            check(vis == 0, "stampa: niente verifiche, compiti, domande né «Dal capitolo»")
-            cap = pg.locator("main").inner_text().lower()
-            check("in rosso" not in cap and "in blu" not in cap and "in grigio" in cap, "stampa: le didascalie parlano di grigio e tratteggio, non di colori")
-            piedi = pg.evaluate("document.getElementById('st-pagine').textContent")
-            check("@page cap1" in piedi and "Capitolo 1 · " in piedi and "Sommario · aggiornato al" in piedi, "stampa: a piè di pagina il nome del capitolo; sommario e indice con la data")
-            ult = max(l["numero"] for l in QUADERNO["lezioni"]); nult = len([l for l in QUADERNO["lezioni"] if l["numero"] == ult][0]["sezioni"])
-            pg.locator("#st-cosa").select_option("cap-" + str(ult)); pg.wait_for_timeout(1200)
-            check(pg.locator(".st-cover").count() == 0 and pg.locator(".st-blocco").count() == 1 and pg.locator("main section.sezione").count() == nult, f"stampa: il capitolo {ult} da solo ({nult} paragrafi)")
-            pg.locator("#st-cosa").select_option("cap-6"); pg.wait_for_timeout(1200)  # la griglia con la battuta divisa è nel capitolo 6, che non è più l'ultimo
-            meta = pg.evaluate("[...document.querySelectorAll('#s-6-5 .g-b.due')].map(c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.g-acc b')].map(x => { const q = x.getBoundingClientRect(); return Math.round((q.left + q.width / 2 - r.left) / r.width * 100); }); })")
-            check(bool(meta) and all(len(m) == 2 and abs(m[0] - 25) <= 3 and abs(m[1] - 75) <= 3 for m in meta), f"griglia: nella battuta divisa ogni accordo sta al centro della sua metà {meta}")
-            pg.locator("#st-cosa").select_option("agg"); pg.wait_for_timeout(1000)
-            check(pg.locator(".st-somm").count() == 1 and pg.locator(".voce").count() >= 30 and pg.locator("main section.sezione").count() == 0 and "aggiornato al" in pg.locator("main").inner_text(), "stampa: sommario e indice da soli, con la data")
-            pg.locator("#st-cosa").select_option("tutto"); pg.wait_for_timeout(1500)
-            # sulla carta (colonna A4 di 176 mm, circa 665 px) nulla deve uscire dalla colonna: Chrome rimpicciolirebbe tutto
-            pg.set_viewport_size({"width": 665, "height": 900}); pg.emulate_media(media="print"); pg.wait_for_timeout(600)
-            larghi = pg.evaluate("() => { const W = document.querySelector('main').getBoundingClientRect().width; return [...document.querySelectorAll('main *')].filter(e => e.offsetParent !== null && e.getBoundingClientRect().width > W + 1).map(e => e.tagName + '.' + e.className).slice(0, 5) }")
-            check(not larghi, f"stampa: nulla più largo della colonna {larghi}")
-            pg.emulate_media(media="screen"); pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
-            pg.locator(".st-bar .ref").click(); pg.wait_for_timeout(800)
-            check("#sommario" in pg.url and pg.title() == "Quaderno · Leggio del piano", "dall'anteprima si torna al quaderno")
-            pg.locator(".tabs a", has_text="Esercizi").click(); pg.wait_for_timeout(1500)
-            check(pg.locator('[data-act="lib"]').count() == NL, "dal quaderno la scheda Esercizi apre la libreria")
-        else:
-            print("SALTATO quaderno: manca LEGGIO_CHIAVE")
-            ok = False
-
-        # 6b. Pattern: dati, calcoli, tavole, comandi, rimandi al quaderno, uso senza rete
-        sys.path.insert(0, str(ROOT))
-        import pattern_dati as PD
-        PATT = json.loads((REPO / "pattern.json").read_text(encoding="utf-8")); TAV = PATT["tavole"]
-        par_q = {str(s["num"]) for l in QUADERNO["lezioni"] for s in l.get("sezioni", [])} if CHIAVE else None
-        pr = PD.problemi(PATT, paragrafi=par_q)
-        check(not pr, f"Pattern: dati a posto, {len(TAV)} tavole {pr[:3]}")
-        def guasta(f):
-            d = copy.deepcopy(PATT); f(d); return PD.problemi(d, paragrafi=par_q)
-        check(any("non esiste" in x for x in guasta(lambda d: d["tavole"][0].update(motore="inesistente"))), "spia Pattern: un motore che non esiste viene fermato")
-        check(any("voce" in x for x in guasta(lambda d: d["tavole"][0].update(tastiera="Il maestro dice così."))), "spia Pattern: «il maestro dice» viene fermato")
-        check(any("parola vietata" in x for x in guasta(lambda d: d["tavole"][0].update(serve="La scala è una retta"))), "spia Pattern: una parola di matematica nei testi viene fermata")
-        check(any("gruppo" in x for x in guasta(lambda d: d["tavole"][0].update(gruppo="nessuno"))), "spia Pattern: una tavola fuori dai gruppi viene fermata")
-        swfinto = pathlib.Path(tempfile.mkdtemp(prefix="leggio-sw-")); shutil.copytree(REPO / "pattern", swfinto / "pattern"); shutil.copytree(REPO / "icons", swfinto / "icons"); shutil.copytree(REPO / "vendor", swfinto / "vendor")
-        for f in REPO.glob("*.*"):
-            if f.is_file(): shutil.copy(f, swfinto / f.name)
-        (swfinto / "pattern" / "motori" / (TAV[0]["motore"] + ".js")).unlink(); (swfinto / "icons" / "icon-192.png").unlink()
-        psw = PD.problemi(PATT, repo=swfinto)
-        check(any("aggiornerebbe" in x for x in psw) and any("MOTORI non coincide" in x for x in psw), "spia Pattern: un file elencato nel service worker ma assente viene fermato")
-        shutil.rmtree(swfinto, ignore_errors=True)
-        if CHIAVE: check(any("§9.9" in x for x in guasta(lambda d: d["tavole"][0]["par"].append("9.9"))), "spia Pattern: un paragrafo che non è nel quaderno viene fermato")
-        rn = subprocess.run("node --test tests/pattern/*.test.js", shell=True, cwd=str(REPO), capture_output=True, text=True)
-        mp = re.search(r"# pass (\d+)", rn.stdout); mf = re.search(r"# fail (\d+)", rn.stdout)
-        check(rn.returncode == 0 and mp and int(mp.group(1)) > 0 and mf and int(mf.group(1)) == 0, f"Pattern: calcoli verificati contro i riferimenti ({mp.group(1) if mp else 0} prove, {mf.group(1) if mf else '?'} fallite)")
-        pg.goto(URL + "index.html#oggi"); pg.wait_for_timeout(800)
-        pg.locator(".tabs a", has_text="Schemi").click(); pg.wait_for_timeout(1500)
-        check(pg.locator(".tabs [aria-current='page']").inner_text() == "Schemi", "da Oggi la scheda Schemi apre la sezione")
-        attese = len(TAV)
-        check(pg.locator("a.carta").count() == attese, f"Pattern: {attese} tavole in elenco")
-        gruppi_pieni = [g["titolo"] for g in PATT["gruppi"] if any(t["gruppo"] == g["id"] for t in TAV)]
-        check([x.strip() for x in pg.locator(".gruppo h2").all_text_contents()] == gruppi_pieni, f"Pattern: elenco per gruppi, solo quelli con tavole {gruppi_pieni}")
-        pg.screenshot(path=str(shots / "7-pattern.png"), full_page=True)
-        e0, vuote, sforano, ferme = len(errs), [], [], []
-        STATO = "document.querySelector('.pt-graf').innerHTML + '|' + document.querySelector('.pt-lettura').textContent"
-        for t in TAV:
-            pg.goto(URL + "pattern.html#t-" + t["id"]); pg.wait_for_timeout(800)
-            if pg.locator(".pt-graf svg").count() == 0 or not pg.locator(".pt-lettura").inner_text().strip() or pg.locator("h1").inner_text().strip() != t["titolo"]: vuote.append(t["id"])
-            # ogni pulsante dei comandi si tocca davvero e deve cambiare il disegno o la riga di lettura
-            for sel in (".pt-comandi .scelta button[aria-pressed='false']",):
-                for i in range(min(pg.locator(sel).count(), 14)):
-                    prima = pg.evaluate(STATO)
-                    try: nome = pg.locator(sel).nth(i).inner_text(timeout=1500); pg.locator(sel).nth(i).click(timeout=1500)
-                    except Exception: continue
-                    pg.wait_for_timeout(60)
-                    if pg.evaluate(STATO) == prima: ferme.append(f"{t['id']}: «{nome}»")
-            if pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") > 0: sforano.append(t["id"])
-        pg.screenshot(path=str(shots / "8-pattern-tavola.png"), full_page=True)
-        check(not vuote, f"Pattern: ogni tavola ha titolo, grafico e riga di lettura {vuote}")
-        check(not ferme, f"Pattern: ogni comando di ogni tavola cambia il grafico o la riga di lettura {ferme}")
-        check(not sforano, f"Pattern: nessuna tavola esce dallo schermo a 390 px {sforano}")
-        check(len(errs) == e0, f"Pattern: nessun errore aprendo le tavole e toccando i comandi {errs[e0:e0 + 3]}")
-        if CHIAVE:
-            t0 = TAV[0]; pg.goto(URL + "pattern.html#t-" + t0["id"]); pg.wait_for_timeout(700)
-            pg.locator("a.ref").first.click(); pg.wait_for_timeout(2500)
-            sid = "s-" + t0["par"][0].replace(".", "-")
-            top = pg.evaluate("(id) => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().top : null; }", sid)
-            check("quaderno.html" in pg.url and top is not None and -80 < top < 500, f"Pattern: il rimando §{t0['par'][0]} apre il quaderno su quel paragrafo ({top})")
-            pg.locator(".tabs a", has_text="Schemi").click(); pg.wait_for_timeout(1200)
-            check(pg.locator("a.carta").count() == attese, "dal quaderno la scheda Pattern apre la sezione")
-        # un indirizzo che non esiste più porta all'elenco e non intrappola il tasto Indietro
-        pg.goto(URL + "pattern.html"); pg.wait_for_timeout(600)
-        pg.goto(URL + "pattern.html#t-" + TAV[1]["id"]); pg.wait_for_timeout(500)
-        pg.goto(URL + "pattern.html#t-tavola-che-non-esiste"); pg.wait_for_timeout(600)
-        check(pg.locator("a.carta").count() == attese and "#t-" not in pg.url, "Pattern: un indirizzo che non esiste più porta all'elenco")
-        pg.go_back(); pg.wait_for_timeout(600)
-        check(pg.url.endswith("#t-" + TAV[1]["id"]) and pg.locator(".pt-graf svg").count() >= 1, f"Pattern: da lì il tasto Indietro torna alla tavola di prima ({pg.url.split('/')[-1]})")
-        # tutte le combinazioni dei comandi, con i cursori agli estremi: scritte sovrapposte o tagliate, NaN, sforamenti
-        rs = subprocess.run([sys.executable, str(ROOT / "pattern_stati.py"), "--tutte"], cwd=str(REPO), capture_output=True, text=True)
-        check(rs.returncode == 0 and "TUTTO OK" in rs.stdout, "Pattern: ogni tonalità e ogni mano di ogni tavola, nessuna scritta sovrapposta, tagliata o sotto 12 px " + " | ".join(l for l in rs.stdout.splitlines() if l.startswith("ERR"))[:300])
-        chiavi = [k for k in pg.evaluate("caches.keys()") if k.startswith("leggio-")]
-        check(chiavi == ["leggio-" + re.search(r"const VERSION = '([^']+)'", (REPO / "sw.js").read_text(encoding="utf-8")).group(1)], f"service worker: una sola cache, quella della versione nuova {chiavi}")
-        ctx.set_offline(True); senza = []
-        for t in TAV:
-            pg.goto(URL + "pattern.html#t-" + t["id"]); pg.wait_for_timeout(600)
-            if pg.locator(".pt-graf svg").count() == 0: senza.append(t["id"])
-        ctx.set_offline(False)
-        check(not senza, f"Pattern senza rete: tutte le tavole si aprono {senza}")
-
-        # 7. Senza rete: app e piano dalla cache
-        ctx.set_offline(True); pg.goto(URL + "index.html#oggi"); pg.wait_for_timeout(1500)
-        check(pg.locator("ol.blocks > li").count() == NB, "senza rete: app e piano dalla cache")
-        ctx.set_offline(False)
-        check(not [e for e in errs if "favicon" not in e and "INTERNET_DISCONNECTED" not in e], f"nessun errore in console {errs[:3]}")
-
-        # 8. Tema scuro
-        ctx2 = font_finti(b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark"))
-        p2 = ctx2.new_page(); p2.goto(URL); p2.wait_for_timeout(1500)
-        p2.locator('[data-act="tab"][data-v="esercizi"]').click(); p2.wait_for_timeout(400)
-        p2.screenshot(path=str(shots / "5-esercizi-scuro.png"), full_page=True)
-        if CHIAVE:
-            p2.goto(URL + "quaderno.html#chiave=" + CHIAVE); p2.wait_for_timeout(2000)
-            p2.screenshot(path=str(shots / "6-quaderno-scuro.png"))
-            check(p2.locator(".toc > li.cap").count() >= 4, "quaderno scuro")
-        p2.goto(URL + "pattern.html#t-" + TAV[0]["id"]); p2.wait_for_timeout(1200)
-        p2.screenshot(path=str(shots / "9-pattern-scuro.png"), full_page=True)
-        check(p2.locator(".pt-graf svg").count() >= 1, "Pattern in tema scuro")
-
-        # 9. Robustezza (senza service worker, per controllare la rete richiesta per richiesta)
-        nuovo = lambda: font_finti(b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block"))
-        c3 = nuovo(); p3 = c3.new_page()
-        p3.route("**/esercizi.json", lambda r: r.abort()); p3.goto(URL); p3.wait_for_timeout(1500)
-        n3 = p3.locator("ol.blocks > li").count()
-        check(n3 != 1 and "non si è caricata" in p3.locator(".app").inner_text(), f"libreria irraggiungibile al primo avvio: niente sessione monca ({n3} blocchi) e avviso")
-        p3.unroute("**/esercizi.json"); p3.locator('[data-act="riprova"]').click(); p3.wait_for_timeout(1500)
-        check(p3.locator("ol.blocks > li").count() == NB and "non si è caricata" not in p3.locator(".app").inner_text(), "«Riprova» carica la sessione")
-        monca = dict(LIB, esercizi=[e for e in LIB["esercizi"] if e["id"] != "perno"])
-        p3.route("**/esercizi.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(monca)))
-        p3.reload(); p3.wait_for_timeout(1500)
-        check(p3.locator("ol.blocks > li").count() == NB and f"piano {VER}" in p3.locator(".settings").inner_text(),
-              "libreria senza un esercizio richiamato: resta la sessione intera di prima")
-        p3.unroute("**/esercizi.json"); p3.reload(); p3.wait_for_timeout(1200)
-        p3.locator('[data-act="tab"][data-v="esercizi"]').click(); p3.wait_for_timeout(300)
-        p3.locator('[data-act="lib"][data-id="armature"]').click(); p3.wait_for_timeout(300)
-        p3.locator('[data-act="next"]').click(); p3.wait_for_timeout(300)
-        p3.locator('.tabs [data-act="tab"][data-v="oggi"]').click(); p3.wait_for_timeout(300); p3.locator('[data-act="start"]').click(); p3.wait_for_timeout(300)
-        for _ in range(NB + 2):
-            if p3.locator('[data-act="salva"]').count(): break
-            p3.locator('[data-act="next"]').click(); p3.wait_for_timeout(200)
-        p3.locator('[data-act="salva"]').click(); p3.wait_for_timeout(500)
-        d3 = p3.evaluate("JSON.parse(localStorage.getItem('leggio-diario') || '[]')")
-        check(bool(d3) and "armature" in d3[0].get("libero", []), "diario: anche gli esercizi liberi di solo testo")
+        c3 = senza_sw(); p3 = c3.new_page(); p3.set_default_timeout(8000); e3 = ascolta(p3)
+        semina(p3); p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
+        def apri_esercizio(pg, eid):
+            if vista(pg) != "esercizi" or pg.locator("#sx [data-act=lib]").count() == 0:
+                pg.goto(NUOVA + "#esercizi"); fino(pg, "() => document.body.dataset.vista === 'esercizi' && document.querySelectorAll('#sx [data-act=lib]').length > 0")
+            pg.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{eid}']").click()
+            fino(pg, "() => ['prima', 'mano', 'pausa'].includes(document.body.dataset.vista)")
+            pg.wait_for_timeout(600)   # il prossimo tocco può cadere dove stava la voce dell'elenco: l'app lo prenderebbe per un doppio tocco
+            return vista(pg)
+        def torna_a_esercizi(pg):
+            pg.wait_for_timeout(600); pg.locator("[data-act=esercizi]").first.click()
+            return fino(pg, "() => document.body.dataset.vista === 'esercizi'")
+        # alcuni contenuti, dove i dati li hanno: il basso, le sigle con i diesis, il metronomo, la scelta della scala, il quiz
+        if "basso" in lib and ha_giro(lib["basso"]):
+            apri_esercizio(p3, "basso")
+            check(p3.locator(".kb-tavola .kb-mano:has(.mano-et.l) .kb-segno.l").count() == 3, "basso: la sinistra parte con tre note")
+            fd = [i for i, f in enumerate(lib["basso"]["fasi"]) if any("/" in a for g in lib["basso"]["giri"] if g["id"] == f.get("giro") for a in g["accordi"])]
+            if fd:
+                p3.locator(f".fasi-scelta [data-act=phase][data-i='{fd[0]}']").click(); p3.wait_for_timeout(600)
+                p3.locator("#sx .piede [data-act=inizia]").click(); p3.wait_for_timeout(600); p3.locator("[data-act=inizia-ora]").click()
+                visto, t0 = "", time.time()
+                while time.time() - t0 < 20 and vista(p3) in ("prima", "leggio"):
+                    t = p3.evaluate("() => (document.querySelector('#accordo-nome') || {}).textContent || ''")
+                    if t.startswith("solo il basso"): visto = t; break
+                    p3.wait_for_timeout(80)
+                check(visto.startswith("solo il basso: "), f"discesa: sull'accordo col basso che scende la destra tiene e lo schermo lo dice («{visto}»)")
+                if vista(p3) == "leggio": p3.mouse.click(W // 2, H // 2); fino(p3, "() => document.body.dataset.vista === 'pausa'")
+            torna_a_esercizi(p3)
+        diesis = p3.evaluate("""async () => { const B = await import('./js/blocchi.js'), { st } = await import('./js/stato.js'), out = [];
+          for (const e of st.LIB.esercizi) for (const g of (e.giri || [])) (g.accordi || []).forEach((a, i) => { if (/^[A-G]#m(?::\\d+)?$/.test(a)){ const c = B.chordsOf(g)[i]; out.push([a, c ? c.nome : '']); } });
+          return out; }""")
+        NOMI = {"C": "do", "D": "re", "E": "mi", "F": "fa", "G": "sol", "A": "la", "B": "si"}
+        check(all(nome == f"{NOMI[a[0]]}♯ minore" for a, nome in diesis), f"accordi con il diesis: la sigla si legge col suo nome (F#m è fa♯ minore) {[(a, n) for a, n in diesis if n != NOMI[a[0]] + '♯ minore'][:3] or len(diesis)}")
+        EM = next((e for e in LIB["esercizi"] if col_metronomo(e) and e.get("passi")), None)
+        if EM:
+            apri_esercizio(p3, EM["id"]); passi_m = [str(int(x)) for x in EM["passi"]]
+            check(p3.locator("#mplay").count() == 1 and p3.locator("#passi button").all_text_contents() == passi_m, f"metronomo di un blocco da leggere ({EM['id']}): le velocità da raggiungere {passi_m}")
+            p3.locator(f"#passi button[data-v='{passi_m[-1]}']").click(); p3.wait_for_timeout(300)
+            check(p3.locator("#bpmv").inner_text() == passi_m[-1] and p3.locator("#passi button[aria-pressed='true']").inner_text() == passi_m[-1], "metronomo: il passo scelto diventa la velocità")
+            p3.locator("#mplay").click()
+            parte_m = fino(p3, "() => document.querySelector('#mplay').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('#mbeats i.acceso').length === 1", 4000)
+            check(parte_m, "metronomo: parte e segna il battito")
+            p3.wait_for_timeout(600); p3.locator("#mplay").click(); p3.wait_for_timeout(1000)
+            check(p3.locator("#mplay").get_attribute("aria-pressed") == "false" and p3.locator("#mbeats i.acceso").count() == 0, "metronomo: si ferma")
+            p3.evaluate("([k]) => { const S = JSON.parse(localStorage.getItem('leggio-v2')); S.bpm[k] = 176; localStorage.setItem('leggio-v2', JSON.stringify(S)); }", [EM["id"]])
+            torna_a_esercizi(p3)
+        ES = next((e for e in LIB["esercizi"] if tipo_w(e) == "scale" and e["widget"].get("dita")), None)
+        if ES:
+            apri_esercizio(p3, ES["id"]); toniche = list(ES["widget"]["dita"])
+            p3.evaluate("document.querySelectorAll('details.scelta-scala').forEach(d => d.open = true)")
+            check(p3.locator("[data-act=scton]").count() == len(toniche) and p3.locator("[data-act=scott]").count() == 2, f"scale: {len(toniche)} scale fra cui scegliere, su una o due ottave")
+            if "Eb" in toniche:
+                p3.locator("[data-act=scton][data-v=Eb]").click(); p3.wait_for_timeout(600)
+                p3.evaluate("document.querySelectorAll('details.scelta-scala').forEach(d => d.open = true)")
+                p3.locator("[data-act=scott][data-v='1']").click(); p3.wait_for_timeout(600)
+                info = p3.locator(".scelta-scala").first.inner_text()
+                check("mi♭ maggiore" in info and "3 bemolle: si♭ mi♭ la♭" in info, "scale: mi♭ maggiore, tre bemolle nell'ordine giusto")
+                nomi = p3.evaluate("() => [...document.querySelectorAll('.kb-tavola svg text.kb-nome')].map(x => x.textContent)")
+                check("mi♭" in nomi and not any("♯" in x for x in nomi), f"scale: i tasti neri hanno il nome della tonalità (mi♭, non re♯) {nomi}")
+                p3.wait_for_timeout(300)
+                check(p3.evaluate(STATO)["scala"].get(ES["id"]) == {"ton": "Eb", "ott": 1}, "scale: la scelta resta salvata sul telefono")
+                p3.reload(); fino(p3, "() => document.querySelectorAll('[data-act=scton]').length > 0")
+                check(p3.locator("[data-act=scton][aria-pressed=true]").first.get_attribute("data-v") == "Eb" and p3.locator("[data-act=scott][aria-pressed=true]").first.get_attribute("data-v") == "1", "scale: riaprendo l'app ritrovi la scala e le ottave scelte")
+            torna_a_esercizi(p3)
+        EQ = next((e for e in LIB["esercizi"] if tipo_w(e) == "gradi"), None)
+        if EQ:
+            apri_esercizio(p3, EQ["id"])
+            p3.locator("[data-act=mostra]").click(); p3.wait_for_timeout(300)
+            check(p3.locator("[data-act=quiz]").count() == 2, f"quiz dei gradi ({EQ['id']}): «Mostra» scopre la risposta e chiede com'è andata")
+            p3.locator("[data-act=gview][data-v=tab]").click(); p3.wait_for_timeout(600)
+            check(p3.locator(".tabella tr, .tabella li, .tabella [data-act=tri]").count() >= 7, "quiz dei gradi: la tabella mostra i sette gradi")
+            p3.locator("[data-act=gview][data-v=quiz]").click(); torna_a_esercizi(p3)
+        # il doppio tocco su «Fatto» non fa due cose: il secondo tocco cadrebbe su «‹ Esercizi», che compare nello stesso punto
+        ET = next((e for e in LIB["esercizi"] if solo_testo(e)), None)
+        if ET:
+            apri_esercizio(p3, ET["id"]); p3.wait_for_timeout(600)
+            p3.locator("#sx .piede [data-act=fatto]").dblclick(); p3.wait_for_timeout(500)
+            check(vista(p3) == "mano" and p3.locator(".c-fatto").count() == 1, "doppio tocco su «Fatto»: segna l'esercizio e resta lì")
+            torna_a_esercizi(p3)
+        check(not veri(e3), f"contenuti degli esercizi: nessun errore in console {veri(e3)[:3]}")
         c3.close()
-        if CHIAVE:
-            c4 = nuovo(); p4 = c4.new_page()
-            p4.route("**/quaderno.cifrato.json", lambda r: r.abort())
-            p4.goto(URL + "quaderno.html#chiave=" + CHIAVE); p4.wait_for_timeout(1500)
-            check("Non riesco" in p4.locator("main").inner_text() and "chiave=" not in p4.url, "link con la chiave senza rete: lo dice")
-            p4.unroute("**/quaderno.cifrato.json"); p4.locator("button.apri", has_text="Riprova").click(); p4.wait_for_timeout(1500)
-            check(p4.locator(".toc > li.cap").count() >= 4 and p4.evaluate("localStorage.getItem('leggio-chiave')") == CHIAVE,
-                  "«Riprova» apre con la chiave del link e la salva")
-            p4.goto(URL + "quaderno.html#chiave=" + "AAAA" + CHIAVE[4:]); p4.wait_for_timeout(1500)
-            check(p4.locator(".toc > li.cap").count() >= 4, "link con chiave sbagliata, ma quella giusta è salvata: si apre")
-            c4.close()
-        # un motore di Pattern che non arriva: la tavola resta in elenco, lo dice, e «Riprova» la carica
-        c6 = nuovo(); p6 = c6.new_page(); m0 = TAV[0]["motore"]
-        p6.route(f"**/pattern/motori/{m0}.js", lambda r: r.abort()); p6.goto(URL + "pattern.html"); p6.wait_for_timeout(1500)
-        check(p6.locator("a.carta").count() == attese and "non caricata" in p6.locator("#view").inner_text(), "Pattern: un motore irraggiungibile non fa sparire la tavola dall'elenco")
-        p6.goto(URL + "pattern.html#t-" + TAV[0]["id"]); p6.wait_for_timeout(700)
-        check("non si è caricato" in p6.locator(".pt").inner_text() and p6.locator(".pt-graf svg").count() == 0, "Pattern: la tavola senza motore lo dice")
-        p6.unroute(f"**/pattern/motori/{m0}.js"); p6.locator(".pt button", has_text="Riprova").click(); p6.wait_for_timeout(1200)
-        check(p6.locator(".pt-graf svg").count() >= 1, "Pattern: «Riprova» carica il motore e disegna la tavola")
-        c6.close()
-        c5 = nuovo(); p5 = c5.new_page(); p5.goto(URL_V); p5.wait_for_timeout(1500)
-        righe = p5.locator("ol.blocks > li")
-        vuote = [i for i in range(righe.count()) if not righe.nth(i).locator(".bt b").inner_text().strip()]
-        check(righe.count() > 0 and not vuote, f"app 1.0.1 con i dati nuovi: {righe.count()} righe, nessuna vuota")
-        c5.close()
 
-        # Tutte le scale (widget «scale»): contesto pulito, così diario e contatori delle altre prove non cambiano
-        rd = subprocess.run([sys.executable, str(ROOT / "scale_dati.py"), "--spie"], cwd=str(REPO), capture_output=True, text=True)
-        check(rd.returncode == 0 and "SCALE OK" in rd.stdout and rd.stdout.count("spia:") >= 11,
-              "scale: note contro music21, dita contro Pattern e contro la tabella a due ottave, sequenze, e le spie diventano rosse " + " | ".join(l for l in rd.stdout.splitlines() if l.startswith("ERR"))[:300] + rd.stderr[-200:])
-        c7 = nuovo(); p7 = c7.new_page(); e7 = []
-        p7.on("pageerror", lambda e: e7.append(str(e))); p7.on("console", lambda m: e7.append(m.text) if m.type == "error" else None)
-        p7.goto(URL); p7.wait_for_timeout(1500)
-        p7.locator('[data-act="tab"][data-v="esercizi"]').click(); p7.wait_for_timeout(400)
-        p7.locator('[data-act="lib"][data-id="scale-tutte"]').click(); p7.wait_for_timeout(600)
-        dita = lambda h: [x.text_content() for x in p7.locator(f"#kb-{h} .mk text.fn").all()]
-        segni = lambda h: p7.locator(f"#kb-{h} .mk circle").count()
-        check(p7.locator('[data-act="scton"]').count() == 12 and p7.locator('[data-act="scton"][aria-pressed="true"]').inner_text() == "do"
-              and p7.locator('[data-act="scott"][aria-pressed="true"]').inner_text() == "2 ottave", "scale: 12 scale, si parte da do su due ottave")
-        check(p7.locator('[data-act="phase"]').count() == 4 and p7.locator('[data-act="phase"]').first.inner_text().strip().startswith("Destra") and "dall'alto" not in p7.locator("#phases").inner_text(), "scale: quattro combinazioni (salita e discesa insieme), col nome intero")
-        check(segni("r") == 15 and "".join(dita("r")) == "123123412312345" and p7.locator("#kb-l").count() == 0, "scale: do a due ottave, 15 note con le dita 1-2-3-1-2-3-4-1-2-3-1-2-3-4-5")
-        check(p7.locator("#shift").inner_text() == "Parti con: pollice su do centrale", "scale: la riga d'aiuto dice dito e nota di partenza")
-        larga = p7.evaluate("() => { const b = document.querySelector('#kb-r'), s = b.querySelector('svg'); return [b.classList.contains('wide'), s.getBoundingClientRect().width > b.clientWidth + 50, b.clientWidth]; }")
-        check(larga[0] and larga[1], f"scale: a 390 px la tastiera di due ottave resta grande e scorre {larga}")
-        p7.locator('[data-act="scton"][data-v="Eb"]').click(); p7.wait_for_timeout(300)
-        p7.locator('[data-act="scott"][data-v="1"]').click(); p7.wait_for_timeout(300)
-        info = p7.locator("#scinfo").inner_text()
-        check("mi♭ maggiore" in info and "3 bemolle: si♭ mi♭ la♭" in info, f"scale: mi♭ maggiore, tre bemolle nell'ordine giusto ({info})")
-        check(segni("r") == 8 and "".join(dita("r")) == "21234123", "scale: mi♭ a un'ottava, dita 2-1-2-3-4-1-2-3")
-        nomi = [x.text_content() for x in p7.locator("#kb-r .mk text.klab").all()]
-        check("mi♭" in nomi and "la♭" in nomi and "si♭" in nomi and not any("♯" in x for x in nomi), f"scale: i tasti neri hanno il nome della tonalità (mi♭, non re♯) {nomi}")
-        stretta = p7.evaluate("() => document.querySelector('#kb-r').classList.contains('wide')")
-        check(not stretta, "scale: a un'ottava la tastiera sta tutta nello schermo")
-        # sulla tastiera disegnata: 12 scale × 2 ottave × 2 mani, nessun pollice (1) dentro un segno su tasto nero
-        SEGNI = "h => [...document.querySelectorAll('#kb-' + h + ' .mk circle')].map(c => [c.getAttribute('class'), c.nextElementSibling ? c.nextElementSibling.textContent : ''])"
-        pollice_nero, viste = [], 0
-        for ott in ("2", "1"):
-            p7.locator(f'[data-act="scott"][data-v="{ott}"]').click(); p7.wait_for_timeout(120)
-            for ton in ["C", "G", "D", "A", "E", "B", "F", "Bb", "Eb", "Ab", "Db", "Gb"]:
-                p7.locator(f'[data-act="scton"][data-v="{ton}"]').click(); p7.wait_for_timeout(120)
-                for fase, h in (("0", "r"), ("1", "l")):
-                    p7.locator(f'[data-act="phase"][data-i="{fase}"]').click(); p7.wait_for_timeout(120)
-                    sg = p7.evaluate(SEGNI, h); viste += len(sg) == (15 if ott == "2" else 8)
-                    if any(c.endswith("-b") and f == "1" for c, f in sg): pollice_nero.append(ton + ott + h)
-        check(viste == 48 and pollice_nero == [], f"scale: sulla tastiera disegnata il pollice non cade mai su un tasto nero ({viste}/48 tastiere complete) {pollice_nero[:3]}")
-        p7.locator('[data-act="scton"][data-v="Eb"]').click(); p7.wait_for_timeout(200)
-        p7.locator('[data-act="phase"][data-i="2"]').click(); p7.wait_for_timeout(400)
-        check(segni("r") == 8 and segni("l") == 8 and "".join(dita("l")) == "32143213", "scale: insieme, due tastiere; sinistra di mi♭ 3-2-1-4-3-2-1-3")
-        check(p7.locator("#shift").inner_text() == "Parti con: destra indice su mi♭ · sinistra medio su mi♭", "scale: insieme, la riga d'aiuto nomina le due mani")
-        p7.screenshot(path=str(shots / "8a-scale-mib-insieme.png"), full_page=True)
-        # moto contrario: partendo vicine, la destra va a destra e la sinistra va a sinistra
-        p7.locator('[data-act="phase"][data-i="3"]').click(); p7.wait_for_timeout(400)
-        for _ in range(24): p7.locator('[data-act="bpm"][data-d="5"]').click()
-        cx2 = lambda: p7.evaluate("() => ['r', 'l'].map(h => { const c = document.querySelector('#kb-' + h + ' .mk circle[class^=hot]'); return c ? +c.getAttribute('cx') : null; })")
-        p7.locator('[data-act="play"]').click()
-        pos = []
-        for _ in range(40):
-            p7.wait_for_timeout(120); a, bb = cx2()   # le due mani lette nello stesso istante
-            if a is not None and bb is not None and (not pos or pos[-1] != (a, bb)): pos.append((a, bb))
-            if len(pos) >= 4: break
-        check(len(pos) >= 4 and pos[1][0] > pos[0][0] and pos[1][1] < pos[0][1] and pos[3][0] > pos[1][0] and pos[3][1] < pos[1][1], f"scale: nel contrario le mani si allontanano {pos[:4]}")
-        visto_boa = False
-        for _ in range(40):
-            if "Giro di boa" in p7.locator("#shift").inner_text(): visto_boa = True; break
-            p7.wait_for_timeout(60)
-        check(visto_boa, "scale: in cima la riga d'aiuto avvisa del giro di boa")
-        # la combinazione finisce e parte da sola la successiva; alla fine dell'ultima la scala risulta fatta
-        fatto = False
-        for _ in range(120):
-            p7.wait_for_timeout(250)
-            if p7.locator(".banner").count() and "Fatto" in p7.locator(".banner").inner_text(): fatto = True; break
-        check(fatto, "scale: dopo l'ultima combinazione il blocco si chiude")
-        check(p7.locator('[data-act="scton"][data-v="Eb"]').get_attribute("class") == "sct ok" and p7.locator('.sct.ok').count() == 1, "scale: la scala finita è segnata, le altre no")
-        p7.wait_for_timeout(500)
-        st7 = p7.evaluate("() => JSON.parse(localStorage.getItem('leggio-v2'))")
-        check(st7["scala"].get("scale-tutte") == {"ton": "Eb", "ott": 1} and st7["scalaFatte"].get("scale-tutte") == ["Eb"], "scale: scelta e scale fatte restano salvate sul telefono")
-        # cambiare scala riparte dalla prima combinazione e azzera i giri; la scelta resta dopo aver riaperto l'app
-        p7.locator('[data-act="scton"][data-v="B"]').click(); p7.wait_for_timeout(300)
-        check(p7.locator(".banner").count() == 0 and p7.locator('[data-act="phase"][aria-current="step"]').get_attribute("data-i") == "0" and "".join(dita("r")) == "12312345", "scale: cambiando scala si riparte dalla prima combinazione")
-        p7.locator('[data-act="phase"][data-i="1"]').click(); p7.wait_for_timeout(300)
-        check("".join(dita("l")) == "43214321", "scale: si maggiore, la sinistra parte dal quarto dito (4-3-2-1-4-3-2-1)")
-        p7.reload(); p7.wait_for_timeout(1500)
-        check(p7.locator('[data-act="scton"][aria-pressed="true"]').inner_text() == "si" and p7.locator('[data-act="scott"][aria-pressed="true"]').inner_text() == "1 ottava", "scale: riaprendo l'app ritrovi la scala e le ottave scelte")
-        p7.locator('[data-act="scott"][data-v="2"]').click(); p7.wait_for_timeout(300)
-        p7.locator('[data-act="phase"][data-i="3"]').click(); p7.wait_for_timeout(400)
-        p7.screenshot(path=str(shots / "8b-scale-si-contrario-2-ottave.png"), full_page=True)
-        check(p7.locator("#shift").inner_text() == "Parti con: destra pollice su si · sinistra pollice su si", f"scale: il moto contrario parte dai pollici, mani vicine ({p7.locator('#shift').inner_text()})")
-        p7.locator('[data-act="libclose"]').click(); p7.wait_for_timeout(300)
-        riga = p7.locator('[data-act="lib"][data-id="scale-tutte"]')
-        check(riga.count() == 1 and "Tutte le scale maggiori" in riga.inner_text(), "scale: l'esercizio è nell'elenco, area Scale")
-        check(not [e for e in e7 if "favicon" not in e], f"scale: nessun errore in console {e7[:3]}")
-        c7.close()
+        # ogni esercizio, uno per uno: si apre, si suona fino a «Fatto», si torna all'elenco; la sessione di oggi resta dov'era
+        c3 = senza_sw(); p3 = c3.new_page(); p3.set_default_timeout(8000); e3 = ascolta(p3)
+        CUR = min(2, len(BLOCCHI) - 1)
+        semina(p3, cur=CUR); p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
+        schemi_di = p3.evaluate("async () => { const SC = await import('./js/schemi.js'), { st } = await import('./js/stato.js'); await SC.carica(); return Object.fromEntries(st.LIB.esercizi.map(e => [e.id, SC.schemiDiEsercizio(e).map(x => x.tavola.id)])); }")
+        guai, schema_provato = [], False
+        for k, e in enumerate(LIB["esercizi"]):
+            eid, note = e["id"], []
+            v0 = apri_esercizio(p3, eid)
+            if v0 != ("prima" if a_tempo(e) else "mano"): note.append(f"si apre su «{v0}»")
+            if p3.evaluate(STATO).get("lib") != eid: note.append("l'app non segna quale esercizio è aperto")
+            if e["titolo"] not in p3.locator("#sx").inner_text(): note.append("manca il titolo")
+            note += p3.evaluate(STORTO)
+            if a_tempo(e) and p3.locator(".kb-tavola svg.kb-grande .kb-segno").count() == 0: note.append("prima del blocco manca da dove parte la mano")
+            fino(p3, "(n) => document.querySelectorAll('.schemi-esercizio details.schema').length === n", 3000, len(schemi_di[eid]))
+            if p3.evaluate("() => [...document.querySelectorAll('.schemi-esercizio details.schema')].map(d => d.dataset.tavola)") != schemi_di[eid]: note.append("non ha i suoi Schemi")
+            if str(e.get("avviso", "")).lower().lstrip().startswith("soluzion") and p3.locator("details.soluzioni:not([open])").count() != 1: note.append("le soluzioni non sono chiuse dietro «Soluzioni»")
+            if schemi_di[eid] and not schema_provato and not a_tempo(e):   # uno schema dentro un esercizio si apre e si disegna
+                p3.locator(".schemi-esercizio details.schema > summary").first.click()
+                schema_provato = fino(p3, "() => { const d = document.querySelector('.schemi-esercizio details.schema[open]'); return !!d && d.querySelectorAll('.pt-graf svg').length > 0 && !/Apro lo schema/.test(d.querySelector('.pt-lettura').textContent); }", 15000)
+                check(schema_provato, f"Schemi negli esercizi: in «{e['titolo']}» lo schema si apre e si disegna")
+                p3.locator(".schemi-esercizio details.schema > summary").first.click(); p3.wait_for_timeout(300)
+            esito = esercizio_fino_a_fatto(p3, note)
+            if esito != "fatto": note.append(esito); p3.screenshot(path=str(shots / f"esercizio-{eid}.png"), full_page=True)
+            if vista(p3) == "leggio": p3.mouse.click(W // 2, H // 2); p3.wait_for_timeout(600)
+            if not torna_a_esercizi(p3): note.append("da lì non si torna a Esercizi")
+            st3 = assestato(p3, lib=None, cur=CUR, view="esercizi")
+            if st3.get("lib") is not None or st3.get("cur") != CUR or st3.get("view") != "esercizi": note.append(f"dopo, la sessione non è dov'era (lib={st3.get('lib')}, cur={st3.get('cur')}, view={st3.get('view')})")
+            if note: guai.append(f"{eid}: " + "; ".join(note[:4]))
+            if k % 5 == 4: print(f"   … {k + 1} esercizi su {NL} ({int(time.time() - T0)} s)", flush=True)
+        check(not guai, f"Esercizi: ognuno dei {NL} si apre, si suona fino a «Fatto» e riporta all'elenco {guai[:4]}")
+        check(sum(1 for v in schemi_di.values() if v) > 0, f"Schemi negli esercizi: {sum(1 for v in schemi_di.values() if v)} esercizi su {NL} hanno il loro schema")
+        d3 = p3.evaluate(DIARIO); libero = d3[0].get("libero", []) if d3 else []
+        check(len(d3) == 1 and sorted(libero) == sorted(ids_l) and not d3[0].get("blocchi_fatti"), f"diario: una voce sola, con tutti gli esercizi ripresi da Esercizi ({len(libero)} su {NL}) e nessun blocco della sessione")
+        pg_rec = p3.locator("#recenti [data-act=lib]").count()
+        check(pg_rec == min(3, NL), f"Esercizi: in cima «Ripresi di recente» ({pg_rec})")
+        # riaperta dentro un esercizio, l'app torna lì; l'indirizzo #esercizi riporta all'elenco
+        apri_esercizio(p3, ids_l[0]); p3.wait_for_timeout(400); p3.reload(); fino(p3, "() => !!document.querySelector('.c-ripresa')")
+        check(p3.evaluate(STATO).get("lib") == ids_l[0] and "Eri qui" in (p3.locator(".c-ripresa").first.inner_text() if p3.locator(".c-ripresa").count() else ""), "riaperta dentro un esercizio, l'app torna lì e lo dice («Eri qui»)")
+        p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.body.dataset.vista === 'esercizi'")
+        st3 = assestato(p3, lib=None, cur=CUR, view="esercizi")
+        check(vista(p3) == "esercizi" and st3.get("lib") is None and st3.get("cur") == CUR and "#" not in p3.url, "l'indirizzo #esercizi apre l'elenco, con la sessione al suo posto")
+        check(not veri(e3), f"Esercizi: nessun errore in console {veri(e3)[:3]}")
+        c3.close()
+
+        # ---------- 4. la sessione intera ----------
+        parte("4. la sessione intera")
+        c4 = senza_sw(permissions=["clipboard-read", "clipboard-write"]); p4 = c4.new_page(); p4.set_default_timeout(8000); e4 = ascolta(p4)
+        tempo_s = [x for x in SESSIONE if a_tempo(x)]
+        NUOVO = tempo_s[-1]["id"] if len(tempo_s) >= 3 else None     # un blocco mai fatto: aspetta «Inizia»; gli altri, già fatti ieri, partono da soli
+        semina(p4, esperti=[x["id"] for x in SESSIONE if x["id"] != NUOVO], cur=BLOCCHI.index(SESSIONE[0]))
+        p4.goto(NUOVA); fino(p4, "() => !!document.querySelector('.adesso [data-act=inizia]')")
+        p4.locator(".adesso [data-act=inizia]").click(); p4.wait_for_timeout(600)
+        ACCESO = "() => [...document.querySelectorAll('.kb-segno.ora')].map(c => c.getAttribute('cx')).join() + '|' + [...document.querySelectorAll('#battiti i')].findIndex(i => i.classList.contains('acceso')) + '|' + ((document.querySelector('#sigla') || {}).textContent || '')"
+        visti, note, passi, t0 = set(), [], 0, time.time()
+        da_solo = ha_aspettato = avanza = eri_qui = diag_nuovo = None
+        primo = BLOCCHI.index(SESSIONE[0])
+        while passi < 2000 and time.time() - t0 < 900:
+            passi += 1; v = vista(p4)
+            if v in ("fine", "oggi"): break
+            c = p4.evaluate(CUR_ORA); bl = BLOCCHI[c]; nuovo_qui = (c, v) not in visti; visti.add((c, v))
+            if nuovo_qui and v != "leggio": note += [f"{bl['id']}, {v}: {x}" for x in p4.evaluate(STORTO)]
+            if v == "prima":
+                conto = p4.locator("#parte-n").count() > 0
+                if nuovo_qui and bl["id"] == NUOVO:
+                    ha_aspettato = not conto
+                    if conto: diag_nuovo = p4.evaluate("async (id) => { const F = await import('./js/flusso.js'), B = await import('./js/blocchi.js'); const b = B.blocks().find(x => x.id === id); return {sk: (await import('./js/stato.js')).st.S.done, giorni: b ? [...F.giorniDi(B.sk ? B.sk(b) : id)] : null, sugg: (document.querySelector('.suggerimento') || {}).textContent || ''}; }", NUOVO)
+                    p4.reload(); fino(p4, "() => !!document.querySelector('.c-ripresa')", 5000)   # riaperta a metà sessione, l'app torna al blocco
+                    eri_qui = vista(p4) == "prima" and p4.evaluate(STATO).get("cur") == c and "Eri qui" in (p4.locator(".c-ripresa").first.inner_text() if p4.locator(".c-ripresa").count() else "")
+                    continue
+                if nuovo_qui and conto and c != primo and da_solo is None:
+                    ta = time.time(); fino(p4, "() => document.body.dataset.vista !== 'prima'", 16000); da_solo = time.time() - ta; continue
+                if conto: p4.locator("[data-act=inizia-ora]").click()
+                else: p4.locator("#sx .piede [data-act=inizia]").click()
+                p4.wait_for_timeout(600)
+            elif v == "leggio":
+                if nuovo_qui:
+                    p4.wait_for_timeout(700); note += [f"{bl['id']}, al leggio: {x}" for x in p4.evaluate(STORTO)]
+                    if avanza is None:
+                        stati = set()
+                        for _ in range(30):
+                            stati.add(p4.evaluate(ACCESO)); p4.wait_for_timeout(100)
+                        avanza = len(stati) >= 3
+                    p4.mouse.click(W // 2, H // 2)
+                p4.wait_for_timeout(300)
+            elif v == "pausa":
+                p4.wait_for_timeout(300)
+                if nuovo_qui: ultima_fase(p4)
+                p4.locator("[data-act=riprendi-blocco]").click(); p4.wait_for_timeout(600)
+            elif v == "mano":
+                p4.locator("#sx .piede [data-act=fatto]").click(); p4.wait_for_timeout(600)
+            else: note.append(f"vista inattesa «{v}»"); break
+        fino(p4, "() => document.body.dataset.vista === 'fine'", 3000)
+        check(vista(p4) == "fine" and not note, f"sessione: dal primo all'ultimo blocco fino a «Com'è andata?» ({NS} blocchi, {int(time.time() - t0)} s) {note[:4]}")
+        check(avanza is True, "al leggio il metronomo fa avanzare il battito e la nota accesa")
+        if da_solo is not None: check(7 <= da_solo <= 13, f"un blocco già fatto nei giorni scorsi parte da solo dopo 10 secondi ({da_solo:.1f} s)")
+        if NUOVO: check(ha_aspettato is True, "un blocco mai fatto aspetta «Inizia»" + (f" {diag_nuovo}" if diag_nuovo else ""))
+        if NUOVO: check(eri_qui is True, "riaperta a metà sessione, l'app torna al blocco dov'eri e lo dice («Eri qui»)")
+        p4.screenshot(path=str(shots / "4-fine.png"), full_page=True)
+        fatti = [x["id"] for x in SESSIONE]
+        d4 = p4.evaluate(DIARIO); oggi4 = d4[0] if d4 else {}
+        check(len(d4) == 3 and oggi4.get("schema") == 3 and oggi4.get("piano") == VER and oggi4.get("blocchi_fatti") == fatti and oggi4.get("giorno") == p4.evaluate(STATO).get("day"), f"diario: la sessione di oggi si è scritta da sola, con tutti i {NS} blocchi")
+        check(p4.locator("#titolo-blocco").inner_text().strip() == "Sessione finita" and p4.locator("#dstat").inner_text().startswith("Salvato nel diario alle"), "fine: «Sessione finita», e dice quando ha salvato")
+        if VALUTA:
+            v0 = VALUTA[0]["id"]
+            p4.locator(f"[data-act=rate][data-id='{v0}'][data-v=bene]").click(); p4.wait_for_timeout(600)
+            check(p4.locator(f"[data-act=rate][data-id='{v0}'][data-v=bene]").get_attribute("aria-pressed") == "true" and p4.evaluate(DIARIO)[0].get("valutazioni", {}).get(v0) == "bene", "«Com'è andata?»: la risposta resta segnata e va nel diario")
+        p4.fill("#nota", "Prova del collaudo"); p4.wait_for_timeout(1500)
+        check(p4.evaluate(DIARIO)[0].get("nota") == "Prova del collaudo", "la nota va nel diario da sola")
+        p4.locator("#perclaude").click(); p4.wait_for_timeout(800)
+        copia = p4.evaluate("navigator.clipboard.readText()"); righe_c = copia.split("\n")
+        try: prima_c = json.loads(righe_c[1])
+        except Exception: prima_c = {}
+        check(righe_c[0] == "Leggio del piano, 1 sessione da registrare:" and len(righe_c) == 2 and prima_c.get("blocchi_fatti") == fatti and prima_c.get("nota") == "Prova del collaudo", "«Copia per Claude»: il testo della sessione di oggi, pronto da incollare")
+        brani = [g["titolo"] for x in SESSIONE if ha_giro(x) for g in x["giri"] if not g.get("esercizio")]
+        giri_es = [g["titolo"] for x in SESSIONE if ha_giro(x) for g in x["giri"] if g.get("esercizio")]
+        t_brani = p4.evaluate("() => { const d = [...document.querySelectorAll('details')].find(x => /^Brani provati/.test(x.querySelector('summary').textContent)); return d ? d.textContent : ''; }")
+        if brani: check(t_brani.startswith(f"Brani provati: {len(brani)}") and all(x in t_brani for x in brani) and not any(x in t_brani for x in giri_es), f"fine: fra i brani provati solo i brani ({len(brani)}), non i giri-esercizio ({len(giri_es)})")
+        else: check(t_brani == "", "fine: senza brani nella sessione non c'è l'elenco dei brani provati")
+        p4.locator(f"[data-act=segna][data-id='{fatti[0]}']").evaluate("e => e.click()"); p4.wait_for_timeout(600)
+        tolto = p4.evaluate(DIARIO)[0].get("blocchi_fatti")
+        p4.locator(f"[data-act=segna][data-id='{fatti[0]}']").evaluate("e => e.click()"); p4.wait_for_timeout(600)
+        check(tolto == fatti[1:] and p4.evaluate(DIARIO)[0].get("blocchi_fatti") == fatti, "fine: un blocco segnato per sbaglio si toglie e si rimette, e il diario lo segue")
+        if LEZIONE or PIANO.get("messaggio"):
+            p4.locator("[data-act=lezione]").click(); fino(p4, "() => document.body.dataset.vista === 'lezione'")
+            sto = p4.evaluate(STORTO)
+            check((not LEZIONE or p4.locator(".domande").inner_text().strip().startswith("Da chiarire")) and not sto, f"«Per la lezione»: le cose da chiarire {sto}")
+            if PIANO.get("messaggio") and VALUTA:
+                check(p4.locator("#msgtext").count() == 0, "il messaggio per il maestro non compare finché non va tutto «Bene»")
+                p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'oggi'"); p4.wait_for_timeout(600)
+                p4.locator("[data-act=fine]").first.click(); fino(p4, "() => document.body.dataset.vista === 'fine'")
+                for v_ in VALUTA:
+                    p4.wait_for_timeout(600); p4.locator(f"[data-act=rate][data-id='{v_['id']}'][data-v=bene]").click()
+                p4.wait_for_timeout(600); p4.locator("[data-act=lezione]").click(); fino(p4, "() => document.body.dataset.vista === 'lezione'")
+                check(p4.locator("#msgtext").count() == 1 and p4.locator("#msgtext").inner_text().strip() == PIANO["messaggio"].strip(), "con tutto «Bene» compare il messaggio per il maestro, da copiare")
+        p4.wait_for_timeout(600); p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'oggi'")
+        check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti") and p4.locator(".adesso.finita").count() == 1, f"Oggi dopo la sessione: «{NS} di {NS} fatti», sessione finita")
+        p4.reload(); fino(p4, "() => !!document.querySelector('#riassunto')")
+        check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti"), "riaperta dopo la sessione, l'app ricorda che è finita")
+        # dopo la sessione un esercizio preso da Esercizi: la voce di oggi tiene i blocchi della sessione e aggiunge l'esercizio
+        e_dopo = next((e["id"] for e in LIB["esercizi"] if not a_tempo(e)), None)
+        if e_dopo:
+            p4.wait_for_timeout(600); p4.locator(".c-barra [data-act=esercizi]").first.click(); fino(p4, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
+            p4.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{e_dopo}']").click(); fino(p4, "() => document.body.dataset.vista === 'mano'")
+            p4.wait_for_timeout(600); p4.locator("#sx .piede [data-act=fatto]").click(); p4.wait_for_timeout(600)
+            d4b = p4.evaluate(DIARIO); oggi4b = d4b[0] if d4b else {}
+            check(len(d4b) == 3 and oggi4b.get("blocchi_fatti") == fatti and e_dopo in (oggi4b.get("libero") or []),
+                  f"un esercizio da Esercizi dopo la sessione: la voce di oggi tiene i {NS} blocchi e aggiunge l'esercizio ({len(oggi4b.get('blocchi_fatti') or [])} blocchi, libero {oggi4b.get('libero')})")
+        check(not veri(e4), f"sessione: nessun errore in console {veri(e4)[:3]}")
+        c4.close()
+
+        # ---------- 5. il quaderno ----------
+        parte("5. il quaderno")
+        Q_URL = NUOVA + "quaderno.html"
+        def riapri(pg, url):
+            """Riapre davvero la pagina: andare allo stesso indirizzo con un altro «#…» non la ricarica."""
+            pg.goto("about:blank"); pg.goto(url)
+        q_fermo = lambda pg, ms=15000: fino(pg, "() => !!document.querySelector('#q-titolo')", ms)
+        q_titolo = lambda pg: " ".join(pg.locator("#q-titolo").inner_text().split()) if pg.locator("#q-titolo").count() else ""
+        def q_vai(pg, v):
+            """Va a una vista del quaderno dall'indirizzo, come un link o il tasto indietro."""
+            pg.evaluate("v => { location.hash = v; }", v)
+            return fino(pg, "v => location.hash === '#' + v && !!document.querySelector('#q-titolo')", 5000, v)
+        CHIAVE_SALVATA = "k => localStorage.getItem('leggio-chiave') === k"
+        DOVE = "() => (JSON.parse(localStorage.getItem('leggio-nuova') || '{}').quaderno) || {}"
+        ABC_FATTE = "() => [...document.querySelectorAll('.q-abc[data-abc]')].every(e => e.querySelector('svg') || e.querySelector('.t-nota'))"
+        def _n_cap(l, i):
+            try: n = float(l.get("numero"))
+            except (TypeError, ValueError): n = 0
+            return (int(n) if n == int(n) else n) if n > 0 else i + 1
+        CAPS = [(_n_cap(l, i), l) for i, l in enumerate(LEZ)]                      # (numero del capitolo, lezione), in ordine
+        N_DI = {id(l): n for n, l in CAPS}
+        nome_cap = lambda l: " ".join(str(l.get("titolo") or "").split())
+        NUMS = [str(s["num"]) for _, s in PAR]
+        N_ULT = CAPS[-1][0] if CAPS else 0
+        bl_di = lambda s: [x for x in (s.get("blocchi") or []) if isinstance(x, dict)]
+        TIPI = ("testo", "nota", "figura", "esempio", "oltre", "griglia")
+        ft = lambda x: str((x.get("figura") or {}).get("tipo") or "")
+        # figure ed esempi hanno un numero solo, quello del capitolo in cui sono nati
+        NUM_FIG, NUM_ES = {}, {}
+        for n, l in CAPS:
+            kf = ke = 0
+            for s in l.get("sezioni", []):
+                for x in bl_di(s):
+                    if x.get("tipo") == "figura": kf += 1; NUM_FIG[id(x)] = f"Figura {n}.{kf}."
+                    elif x.get("tipo") == "esempio": ke += 1; NUM_ES[id(x)] = f"Esempio {n}.{ke}."
+        PARTI_OK = [[str(x) for x in p["sezioni"] if str(x) in NUMS] for p in PARTI]
+        PARTI_OK = [p for p in PARTI_OK if p]
+        SEQ_ARG = [x for p in PARTI_OK for x in p]
+
+        if not CHIAVE:
+            print("SALTATO  il quaderno, gli Schemi e i vecchi indirizzi col quaderno: manca LEGGIO_CHIAVE", flush=True); ok = False
+        else:
+            # --- chiuso a chiave: senza chiave, con la chiave sbagliata, con il link intero incollato nel campo ---
+            c5 = senza_sw(); p5 = c5.new_page(); p5.set_default_timeout(8000); e5 = ascolta(p5)
+            p5.goto(Q_URL); q_fermo(p5)
+            check(q_titolo(p5) == "Il quaderno è chiuso a chiave" and p5.locator("#q-chiave").count() == 1 and p5.locator(".sezioni [aria-current='page']").inner_text().strip() == "Quaderno",
+                  "quaderno senza chiave: dice che è chiuso, chiede la chiave e lascia le sezioni in basso")
+            sto = p5.evaluate(STORTO); check(not sto, f"quaderno chiuso: niente di storto sullo schermo {sto}")
+            p5.fill("#q-chiave", "A" * 43); p5.locator("[data-act=apri-chiave]").click(); q_fermo(p5)
+            check(q_titolo(p5) == "Questa chiave non apre il quaderno" and p5.evaluate("() => localStorage.getItem('leggio-chiave')") is None, "chiave sbagliata: lo dice, e non la salva")
+            p5.fill("#q-chiave", "«https://esempio.it/leggio/quaderno.html#chiave=" + CHIAVE + "».")
+            p5.locator("[data-act=apri-chiave]").click()
+            fino(p5, "() => !document.querySelector('#q-chiave') && !!document.querySelector('#q-titolo')", 15000)
+            check(p5.locator("#q-chiave").count() == 0 and p5.evaluate(CHIAVE_SALVATA, CHIAVE), "il link intero incollato nel campo (fra «» e col punto in fondo) apre il quaderno e salva la chiave")
+            if nome_cap(ULT): check(q_titolo(p5) == nome_cap(ULT), f"la prima volta il quaderno si apre sull'ultimo capitolo («{q_titolo(p5)}»)")
+            check(not veri(e5), f"quaderno chiuso: nessun errore in console {veri(e5)[:3]}")
+            c5.close()
+
+            # --- il link con la chiave, come quello del maestro ---
+            c5 = senza_sw(); p5 = c5.new_page(); p5.set_default_timeout(8000); e5 = ascolta(p5)
+            p5.add_init_script("window.print = () => { window.__stampe = (window.__stampe || 0) + 1; }")
+            p5.goto(Q_URL + "#chiave=" + CHIAVE)
+            fino(p5, "() => !!document.querySelector('section[aria-labelledby=q-som]')", 15000)
+            check("chiave" not in p5.url and p5.evaluate(CHIAVE_SALVATA, CHIAVE) and q_titolo(p5) == "Quaderno", "link con la chiave: il quaderno si apre sull'indice, la chiave esce dall'indirizzo e resta salvata sul telefono")
+            # --- l'indice ---
+            sotto = p5.locator("#sx .testa .t-nota").first.inner_text()
+            check(sotto.startswith(f"{len(LEZ)} capitol{'o' if len(LEZ) == 1 else 'i'}, {len(PAR)} paragraf{'o' if len(PAR) == 1 else 'i'}"), f"indice: quanti capitoli e quanti paragrafi («{sotto.strip()}»)")
+            toc = p5.evaluate("() => [...document.querySelectorAll('section[aria-labelledby=q-som] .q-toc [data-act=vai]')].map(e => e.dataset.vista)")
+            check(toc == [f"cap-{n}" for n, _ in CAPS], f"indice: i capitoli in ordine ({len(toc)}, attesi {len(CAPS)})")
+            ult_t = p5.locator("section[aria-labelledby=q-ultima]").inner_text()
+            check(nome_cap(ULT) in ult_t and p5.locator(f"section[aria-labelledby=q-ultima] [data-act=vai][data-vista='cap-{N_ULT}'].largo").count() == 1, f"indice: in cima l'ultima lezione, con «Apri il capitolo {N_ULT}»")
+            altro_q = p5.evaluate("() => [...document.querySelectorAll('section[aria-labelledby=q-altro] [data-act=vai]')].map(e => e.dataset.vista)")
+            check(altro_q == ["indice", "schemi", "stampa"] and f"{len(TAV)} schemi" in p5.locator("section[aria-labelledby=q-altro]").inner_text(), "indice: indice analitico, Schemi e stampa")
+            check(p5.locator("section[aria-labelledby=q-tema] [data-act=tema]").count() == 4, "indice: il tema si sceglie anche qui")
+            aperte = [q for q in QUADERNO.get("domande", []) if str(q.get("stato") or "") != "risolta"]
+            n_dom = p5.evaluate("() => { const d = [...document.querySelectorAll('#sx details')].find(x => /^Da chiarire a lezione/.test(x.querySelector('summary').textContent)); return d ? d.querySelector('.c-conteggio').textContent.trim() : null; }")
+            check(n_dom == str(len(aperte)), f"indice: i punti da chiarire a lezione ({n_dom}, attesi {len(aperte)})")
+            comp = ULT.get("compiti") or []
+            if comp:
+                gia = sum(1 for c_ in comp if c_.get("fatto"))
+                box = p5.locator("section[aria-labelledby=q-ultima] .q-compiti-box")
+                check(box.count() == 1 and (box.get_attribute("open") is not None) == (gia < len(comp)) and box.locator(".q-quanti").inner_text().strip() == f"{gia} di {len(comp)} fatti",
+                      f"indice: i compiti dell'ultima lezione, aperti finché ce n'è uno da fare ({gia} di {len(comp)} fatti)")
+                libere = p5.locator("section[aria-labelledby=q-ultima] .q-compiti-box input.q-spunta:not([disabled])")
+                if libere.count():
+                    p5.evaluate("() => { document.querySelector('section[aria-labelledby=q-ultima] .q-compiti-box').open = true; }")
+                    quale = libere.first.get_attribute("data-i"); libere.first.check(); p5.wait_for_timeout(200)
+                    sp = p5.evaluate("() => JSON.parse(localStorage.getItem('leggio-spunte') || '{}')")
+                    check(box.locator(".q-quanti").inner_text().strip() == f"{gia + 1} di {len(comp)} fatti" and bool((sp.get(ULT["_id"]) or [])[int(quale)]), "compiti: una spunta si conta subito e resta su questo telefono")
+                    riapri(p5, Q_URL + "#sommario"); fino(p5, "() => !!document.querySelector('.q-compiti-box')", 15000)
+                    check(p5.locator(f"section[aria-labelledby=q-ultima] input.q-spunta[data-i='{quale}']").is_checked(), "compiti: riaprendo il quaderno la spunta c'è ancora")
+                    p5.evaluate("() => { document.querySelector('section[aria-labelledby=q-ultima] .q-compiti-box').open = true; }")
+                    p5.locator(f"section[aria-labelledby=q-ultima] input.q-spunta[data-i='{quale}']").uncheck(); p5.wait_for_timeout(200)
+            sto = p5.evaluate(STORTO); check(not sto, f"indice del quaderno: niente di storto sullo schermo {sto}")
+            p5.screenshot(path=str(shots / "5-indice.png"), full_page=True)
+
+            # --- ogni capitolo ---
+            guai = []
+            for n, l in CAPS:
+                note = []
+                if not q_vai(p5, f"cap-{n}"): note.append("non si apre")
+                m = p5.evaluate("""() => { const q = s => [...document.querySelectorAll(s)]; return {
+                  dove: (document.querySelector('.q-dove') || {}).textContent || '',
+                  par: q('section[aria-labelledby=q-par] .q-toc [data-act=vai]').map(e => e.dataset.vista),
+                  schede: q('.q-schede .q-scheda').length, compiti: q('.q-compiti-box').length,
+                  leggi: (document.querySelector('#sx > .comandi [data-act=vai].largo') || {dataset: {}}).dataset.vista || '' }; }""")
+                sez = [str(s["num"]) for s in l.get("sezioni", [])]
+                if nome_cap(l) and q_titolo(p5) != nome_cap(l): note.append(f"titolo «{q_titolo(p5)}»")
+                if not m["dove"].startswith(f"Capitolo {n}"): note.append(f"sopra il titolo «{m['dove']}»")
+                if m["par"] != ["par-" + x for x in sez]: note.append(f"{len(m['par'])} paragrafi in elenco, attesi {len(sez)}")
+                if sez and m["leggi"] != "par-" + sez[0]: note.append("manca «Leggi dal primo paragrafo»")
+                if m["schede"] != len(l.get("riassunto") or []): note.append(f"{m['schede']} schede di riassunto, attese {len(l.get('riassunto') or [])}")
+                if m["compiti"] != (1 if l.get("compiti") else 0): note.append("i compiti non sono al loro posto")
+                note += p5.evaluate(STORTO)
+                if note: guai.append(f"capitolo {n}: " + "; ".join(note[:4]))
+            check(not guai, f"quaderno: ognuno dei {len(CAPS)} capitoli si apre con titolo, paragrafi, riassunto e compiti {guai[:3]}")
+            p5.screenshot(path=str(shots / "5-capitolo.png"), full_page=True)
+
+            # --- ogni paragrafo, letto di seguito con «Avanti ›» come chi legge ---
+            SCH_PAR = p5.evaluate("async () => { const SC = await import('./js/schemi.js'), D = await import('./js/q-dati.js'); await SC.carica(); return Object.fromEntries(D.paragrafi().map(w => [w.num, SC.schemiDelParagrafo(w.num).map(t => [t.id, t.motore])])); }")
+            MISURA = """() => { const q = s => [...document.querySelectorAll(s)], t = s => (document.querySelector(s) || {}).textContent || '';
+              return { n: t('#q-titolo .q-n'), titolo: t('#q-titolo').replace(/\\s+/g, ' ').trim(), dove: t('.q-dove'),
+                nodi: document.querySelectorAll('.q-testo > *').length, fig: q('.q-testo figure.q-fig').length,
+                abc: q('.q-testo .q-abc[data-abc]').length, abcOk: q('.q-testo .q-abc[data-abc]').filter(e => e.querySelector('svg') && !e.querySelector('.t-nota')).length,
+                kb: q('.q-testo svg.q-kb').length, circ: q('.q-testo svg.q-circ').length, figSchema: q('.q-testo .q-fig--schema .schema--figura').map(e => e.dataset.tavola),
+                griglie: q('.q-testo .q-griglia').length, ver: q('details.q-verifiche .q-verifiche__lista > li').length,
+                schemi: q('.q-attrezzi details.schema').map(e => e.dataset.tavola),
+                figure: q('.q-testo figcaption > b').map(e => e.textContent.trim()), esempi: q('.q-testo .q-esempio__titolo > b').map(e => e.textContent.trim()),
+                rimandi: q('#sx a.q-ref').map(e => e.dataset.vista), fuori: q('#sx .q-md a[href^=http]').filter(a => a.target !== '_blank' || !/noopener/.test(a.rel)).length,
+                avanti: t('.q-avanti [data-act=vai].largo').trim(), dopo: (document.querySelector('.q-avanti [data-act=vai].largo') || {dataset: {}}).dataset.vista || '',
+                storto: (""" + STORTO + """)() }; }"""
+            guai, letti, MIS = [], 0, {}
+            q_vai(p5, "par-" + NUMS[0])
+            for k, (l, s) in enumerate(PAR):
+                num, note, bl = NUMS[k], [], bl_di(s)
+                if not fino(p5, "n => (document.querySelector('#q-titolo .q-n') || {}).textContent === n", 3000, num):
+                    note.append("con «Avanti» non ci si arriva"); q_vai(p5, "par-" + num)
+                else: letti += 1
+                fino(p5, ABC_FATTE, 15000)
+                m = MIS[num] = p5.evaluate(MISURA)
+                at_f = [x for x in bl if x.get("tipo") == "figura"]
+                con_abc = [x for x in bl if x.get("tipo") in ("esempio", "oltre") and x.get("abc")]
+                sch = SCH_PAR.get(num, []); circ_s = next((i for i, mot in sch if mot == "circolo"), None)
+                n_circ = sum(1 for x in at_f if ft(x) == "circolo")
+                att = {"titolo": f"{num} " + " ".join(str(s.get("titolo") or "").split()),
+                       "nodi": sum(1 for x in bl if x.get("tipo") in TIPI or x.get("md")),
+                       "fig": len(at_f) + len(con_abc), "abc": sum(1 for x in at_f if ft(x) == "abc") + len(con_abc),
+                       "kb": sum(1 for x in at_f if ft(x) == "tastiera"), "circ": 0 if circ_s else n_circ, "figSchema": [circ_s] * n_circ if circ_s else [],
+                       "griglie": sum(1 for x in bl if x.get("tipo") == "griglia"), "ver": sum(1 for v in (s.get("verifiche") or []) if v and str(v.get("md") or "")),
+                       "schemi": [i for i, _ in sch if not (i == circ_s and n_circ)],
+                       "figure": [NUM_FIG[id(x)] for x in at_f], "esempi": [NUM_ES[id(x)] for x in bl if x.get("tipo") == "esempio"],
+                       "dove": None, "fuori": 0, "storto": []}
+                for campo, v in att.items():
+                    if v is not None and m[campo] != v: note.append(f"{campo}: {m[campo]} (atteso {v})")
+                if m["abcOk"] != m["abc"]: note.append(f"notazione disegnata {m['abcOk']} su {m['abc']}")
+                if not m["dove"].startswith(f"Capitolo {N_DI[id(l)]}"): note.append(f"sopra il titolo «{m['dove']}»")
+                if not {t["id"] for t in TAV if num in [str(x) for x in (t.get("par") or [])]} <= {i for i, _ in sch}: note.append("manca uno schema che i dati mettono qui")
+                ultimo = k == len(PAR) - 1
+                if ultimo:
+                    if m["avanti"] != "Torna all'indice" or m["dopo"] != "sommario": note.append(f"in fondo «{m['avanti']}»")
+                elif m["avanti"] != "Avanti ›" or m["dopo"] != "par-" + NUMS[k + 1]: note.append(f"«Avanti» porta a «{m['dopo']}»")
+                if note: guai.append(f"§{num}: " + "; ".join(note[:4])); p5.screenshot(path=str(shots / f"paragrafo-{num}.png"), full_page=True)
+                if not ultimo: p5.locator(".q-avanti [data-act=vai].largo").click()
+            check(not guai, f"quaderno: ognuno dei {len(PAR)} paragrafi ha titolo, testo, figure numerate, notazione, tastiere, fonti e i suoi Schemi {guai[:4]}")
+            check(letti == len(PAR), f"quaderno: con «Avanti ›» si legge dal primo all'ultimo paragrafo ({letti} su {len(PAR)})")
+            tot = {c_: sum(m[c_] for m in MIS.values()) for c_ in ("fig", "abc", "kb", "ver")}
+            check(tot["fig"] > 0 and tot["ver"] >= len(PAR), f"quaderno: {tot['fig']} figure ({tot['abc']} di notazione, {tot['kb']} tastiere), {tot['ver']} fonti e verifiche")
+            # in fondo al quaderno il comando si legge intero e riporta all'indice
+            fine_ok = p5.evaluate("() => { const e = document.querySelector('.q-avanti [data-act=vai].largo'), r = e.getBoundingClientRect(); return e.scrollWidth <= e.clientWidth + 1 && r.left >= 0 && r.right <= document.documentElement.clientWidth + 1 && /Fine del quaderno/.test(document.querySelector('.q-avanti').textContent); }")
+            p5.locator(".q-avanti [data-act=vai].largo").click(); fino(p5, "() => !!document.querySelector('section[aria-labelledby=q-som]')")
+            check(fine_ok and q_titolo(p5) == "Quaderno", "fine del quaderno: «Torna all'indice» si legge intero e riporta all'indice")
+
+            # --- dentro un paragrafo: un rimando §, le fonti, uno schema chiuso, uno schema al posto della figura ---
+            con_rim = next((x for x in NUMS if MIS[x]["rimandi"]), None)
+            if con_rim:
+                q_vai(p5, "par-" + con_rim); verso = MIS[con_rim]["rimandi"][0]
+                p5.locator("#sx a.q-ref").first.click(); arrivo = fino(p5, "n => (document.querySelector('#q-titolo .q-n') || {}).textContent === n", 3000, verso[4:])
+                p5.go_back(); ritorno = fino(p5, "n => (document.querySelector('#q-titolo .q-n') || {}).textContent === n", 3000, con_rim)
+                check(arrivo and ritorno, f"rimandi: da §{con_rim} il rimando porta a §{verso[4:]}, e il tasto indietro riporta dov'eri")
+            con_ver = next((x for x in NUMS if MIS[x]["ver"]), None)
+            if con_ver:
+                q_vai(p5, "par-" + con_ver); p5.locator("details.q-verifiche > summary").click(); p5.wait_for_timeout(200)
+                metodi = p5.evaluate("() => [...document.querySelectorAll('details.q-verifiche[open] .q-metodo')].map(e => e.textContent)")
+                check(len(metodi) == MIS[con_ver]["ver"] and all(x in ("calcolo", "fonte", "registrazione") for x in metodi), f"«Fonti e verifiche» si apre: ogni voce dice come è stata verificata {sorted(set(metodi))}")
+            DISEGNATO = "s => { const d = document.querySelector(s); return !!d && d.querySelectorAll('.pt-graf svg').length > 0 && !/Apro lo schema|non si è aperto/.test(d.querySelector('.pt-lettura').textContent) && d.querySelector('.pt-lettura').textContent.trim().length > 0; }"
+            con_sch = next((x for x in NUMS if MIS[x]["schemi"]), None)
+            if con_sch:
+                q_vai(p5, "par-" + con_sch); p5.locator(".q-attrezzi details.schema > summary").first.click()
+                check(fino(p5, DISEGNATO, 15000, ".q-attrezzi details.schema[open]") and not p5.evaluate(STORTO), f"Schemi nel quaderno: in §{con_sch} lo schema si apre e si disegna, senza uscire di lato")
+            con_fs = next((x for x in NUMS if MIS[x]["figSchema"]), None)
+            if con_fs:
+                q_vai(p5, "par-" + con_fs); p5.locator(".q-fig--schema").first.scroll_into_view_if_needed()
+                check(fino(p5, DISEGNATO, 15000, ".q-fig--schema .schema--figura") and not p5.evaluate(STORTO), f"Schemi nel quaderno: in §{con_fs} il circolo delle quinte è lo schema da toccare, già aperto")
+
+            # --- i due ordini di lettura ---
+            if PARTI_OK:
+                q_vai(p5, "sommario"); p5.locator("[data-act=ordine][data-ordine=argomenti]").click(); p5.wait_for_timeout(200)
+                toc = p5.evaluate("() => [...document.querySelectorAll('section[aria-labelledby=q-som] .q-toc [data-act=vai]')].map(e => e.dataset.vista)")
+                check(toc == [f"parte-{i + 1}" for i in range(len(PARTI_OK))] and p5.locator("#q-som").inner_text().startswith("Parti") and p5.evaluate("() => localStorage.getItem('leggio-ordine')") == "argomenti",
+                      f"ordine per argomento: l'indice mostra le parti ({len(toc)}, attese {len(PARTI_OK)}) e la scelta resta sul telefono")
+                check(sorted(SEQ_ARG) == sorted(NUMS), f"ordine per argomento: ogni paragrafo ha un posto, uno solo ({len(SEQ_ARG)} su {len(NUMS)})")
+                riapri(p5, Q_URL + "#parte-1"); q_fermo(p5)
+                intro = p5.evaluate("() => ({leggi: (document.querySelector('#sx > .comandi [data-act=vai].largo') || {dataset: {}}).dataset.vista || '', par: [...document.querySelectorAll('#sx > .q-toc [data-act=vai]')].map(e => e.dataset.vista)})")
+                check(intro["par"] == ["par-" + x for x in PARTI_OK[0]], f"ordine per argomento: riaperto il quaderno, la parte I elenca i suoi paragrafi ({len(intro['par'])})")
+                p5.locator("#sx > .comandi [data-act=vai].largo").click()
+                seguiti, n_capo = 0, None
+                for k, num in enumerate(SEQ_ARG):
+                    if not fino(p5, "n => (document.querySelector('#q-titolo .q-n') || {}).textContent === n", 3000, num): break
+                    seguiti += 1
+                    if k == 0: n_capo = p5.evaluate("() => (document.querySelector('.q-dove') || {}).textContent || ''")
+                    if num in MIS and MIS[num]["figure"] and p5.evaluate("() => [...document.querySelectorAll('.q-testo figcaption > b')].map(e => e.textContent.trim())") != MIS[num]["figure"]: seguiti = -999
+                    if k < len(SEQ_ARG) - 1: p5.locator(".q-avanti [data-act=vai].largo").click()
+                check(seguiti == len(SEQ_ARG), f"ordine per argomento: con «Avanti ›» si leggono le parti di seguito, e le figure tengono il numero del loro capitolo ({max(seguiti, 0)} paragrafi su {len(SEQ_ARG)})")
+                check(bool(n_capo) and n_capo.startswith("Parte I") and "dal capitolo" in n_capo, f"ordine per argomento: sopra il titolo la parte e il capitolo da cui viene («{n_capo}»)")
+                q_vai(p5, "sommario"); p5.locator("[data-act=ordine][data-ordine=lezioni]").click(); p5.wait_for_timeout(200)
+                check(p5.locator("#q-som").inner_text().startswith("Capitoli") and p5.evaluate("() => localStorage.getItem('leggio-ordine')") == "lezioni", "ordine per lezione: si torna ai capitoli")
+
+            # --- indice analitico ---
+            q_vai(p5, "indice")
+            n_voci = p5.locator(".q-analitico .q-voce").count()
+            check(q_titolo(p5) == "Indice analitico" and n_voci == len(QUADERNO.get("argomenti") or []), f"indice analitico: {n_voci} argomenti (attesi {len(QUADERNO.get('argomenti') or [])})")
+            sto = p5.evaluate(STORTO); check(not sto, f"indice analitico: niente di storto sullo schermo {sto}")
+            if p5.locator(".q-analitico a.q-chip").count():
+                verso = p5.locator(".q-analitico a.q-chip").first.get_attribute("data-vista"); p5.locator(".q-analitico a.q-chip").first.click()
+                check(fino(p5, "n => (document.querySelector('#q-titolo .q-n') || {}).textContent === n", 3000, verso[4:]), f"indice analitico: da un argomento si va al suo paragrafo (§{verso[4:]})")
+
+            # --- «Eri qui» e il capitolo nuovo ---
+            qui = p5.evaluate(DOVE).get("vista")
+            riapri(p5, Q_URL); fino(p5, "() => !!document.querySelector('.c-ripresa')", 15000)
+            check(bool(qui) and p5.evaluate("() => location.hash.slice(1)") == qui and "Eri qui" in (p5.locator(".c-ripresa").first.inner_text() if p5.locator(".c-ripresa").count() else ""), f"riaperto, il quaderno torna dove eri ({qui}) e lo dice («Eri qui»)")
+            if len(CAPS) > 1:
+                p5.evaluate("n => { const o = JSON.parse(localStorage.getItem('leggio-nuova')); o.quaderno.capVisto = n; localStorage.setItem('leggio-nuova', JSON.stringify(o)); }", CAPS[-2][0])
+                riapri(p5, Q_URL); fino(p5, "() => !!document.querySelector('section[aria-labelledby=q-ultima]')", 15000)
+                ult_t = p5.locator("section[aria-labelledby=q-ultima]").inner_text() if p5.locator("section[aria-labelledby=q-ultima]").count() else ""
+                check(q_titolo(p5) == "Quaderno" and "nuovo, da leggere" in ult_t and p5.locator(f"[data-act=vai][data-vista='cap-{N_ULT}'].largo").count() == 1 and p5.locator(".c-ripresa").count() == 0,
+                      f"capitolo nuovo: il quaderno si apre sull'indice, con il capitolo {N_ULT} «nuovo, da leggere» in cima")
+                p5.locator(f"[data-act=vai][data-vista='cap-{N_ULT}'].largo").click(); p5.wait_for_timeout(300)
+                riapri(p5, Q_URL); fino(p5, "() => !!document.querySelector('.c-ripresa')", 15000)
+                check(p5.evaluate("() => location.hash.slice(1)") == f"cap-{N_ULT}" and p5.evaluate(DOVE).get("capVisto") == N_ULT, "capitolo nuovo: una volta aperto non è più nuovo, e alla riapertura si riparte da lì")
+
+            # --- la stampa ---
+            q_vai(p5, "stampa"); fino(p5, "() => !!document.querySelector('.q-carta .q-foglio')")
+            carta = p5.evaluate("() => ({cosa: document.querySelector('#q-cosa').value, scelte: document.querySelectorAll('#q-cosa option').length, fogli: document.querySelectorAll('.q-carta .q-foglio').length, sez: document.querySelectorAll('.q-carta .q-sez').length, titolo: document.title, vista: document.body.dataset.vista})")
+            check(carta == {"cosa": f"cap-{N_ULT}", "scelte": len(CAPS) + 2, "fogli": 1, "sez": len(ULT.get("sezioni", [])), "titolo": "Quaderno di pianoforte", "vista": "stampa"}, f"stampa: di norma il capitolo dell'ultima lezione, con i suoi {len(ULT.get('sezioni', []))} paragrafi {carta}")
+            p5.select_option("#q-cosa", "tutto"); fino(p5, "() => !!document.querySelector('.q-copertina')"); fino(p5, ABC_FATTE, 30000)
+            tutto = p5.evaluate("""() => { const q = s => [...document.querySelectorAll('.q-carta ' + s)]; return {
+              copertina: (document.querySelector('.q-copertina') || {}).textContent || '', nums: q('.q-sez__titolo .q-num').map(e => e.textContent), fogli: q('.q-foglio').length,
+              tocca: document.querySelector('.q-carta').querySelectorAll('button, details, input, select, .schema, a.q-ref, a.q-chip, [data-act]').length, abc: q('.q-abc[data-abc]').length, abcOk: q('.q-abc[data-abc]').filter(e => e.querySelector('svg')).length,
+              kb: q('svg.q-kb').length, circ: q('svg.q-circ').length, somm: q('.q-somm .q-somm__cap').length, ind: q('.q-ind .q-voce').length, piedi: document.querySelector('#q-pagine').textContent }; }""")
+            tutti_bl = [x for _, s in PAR for x in bl_di(s)]
+            n_abc_t = sum(1 for x in tutti_bl if (x.get("tipo") == "figura" and ft(x) == "abc") or (x.get("tipo") in ("esempio", "oltre") and x.get("abc")))
+            check("Quaderno di pianoforte" in tutto["copertina"] and not re.search(r"\d", tutto["copertina"]), "stampa di tutto: la copertina, senza date né numeri che invecchiano")
+            check(tutto["nums"] == NUMS, f"stampa di tutto: tutti i paragrafi, nell'ordine dei capitoli ({len(tutto['nums'])} su {len(NUMS)})")
+            check(tutto["fogli"] == len(CAPS) + 2 + (1 if str((QUADERNO.get("percorso") or {}).get("md") or "") else 0) and tutto["somm"] == len(CAPS) and tutto["ind"] == len(QUADERNO.get("argomenti") or []), f"stampa di tutto: prefazione, sommario, {len(CAPS)} capitoli e indice analitico ({tutto['fogli']} sezioni)")
+            check(tutto["tocca"] == 0, f"stampa: sulla carta niente da toccare (fonti, compiti e Schemi restano nell'app) [{tutto['tocca']}]")
+            check(tutto["abc"] == n_abc_t and tutto["abcOk"] == n_abc_t and tutto["kb"] == sum(1 for x in tutti_bl if x.get("tipo") == "figura" and ft(x) == "tastiera") and tutto["circ"] == sum(1 for x in tutti_bl if x.get("tipo") == "figura" and ft(x) == "circolo"),
+                  f"stampa di tutto: la notazione ({tutto['abcOk']} su {n_abc_t}), le tastiere ({tutto['kb']}) e il circolo fermo ({tutto['circ']})")
+            check(all(f"@page cap{n}{{" in tutto["piedi"] for n, _ in CAPS) and "@page somm{" in tutto["piedi"] and "@page ind{" in tutto["piedi"] and all(f"Capitolo {n} · " in tutto["piedi"] for n, _ in CAPS), "stampa: a piè di pagina il capitolo, il sommario o l'indice")
+            # sulla carta: bianco e nero, niente fuori dalla colonna (A4 con i margini: 665 px), le battute con due accordi divise a metà
+            p5.set_viewport_size({"width": 665, "height": 900}); p5.emulate_media(media="print"); p5.wait_for_timeout(400)
+            carta_p = p5.evaluate("""() => { const out = {colori: [], fuori: [], meta: [], barra: getComputedStyle(document.querySelector('.q-stampa-barra')).display, vuota: [...document.querySelectorAll('.schermo > .meta')].filter(e => !e.children.length).map(e => getComputedStyle(e).display)};
+              const canali = v => { let m = /^rgba?\\(([^)]+)\\)/.exec(v); if (m){ const p = m[1].split(/[ ,\\/]+/).map(Number); return p.length > 3 && p[3] === 0 ? null : p.slice(0, 3); }
+                m = /^color\\(srgb ([^)]+)\\)/.exec(v); if (m){ const p = m[1].split(/[ \\/]+/).map(Number); return p.length > 3 && p[3] === 0 ? null : p.slice(0, 3).map(x => x * 255); } return null; };
+              const grigio = v => { const c = canali(v); return !c || Math.max(...c) - Math.min(...c) <= 10; };
+              for (const e of document.querySelectorAll('.q-carta *')){ const c = getComputedStyle(e), svg = e instanceof SVGElement;
+                const vs = svg ? [c.fill, c.stroke] : [c.color, c.backgroundColor, parseFloat(c.borderTopWidth) ? c.borderTopColor : '', parseFloat(c.borderLeftWidth) ? c.borderLeftColor : ''];
+                for (const v of vs) if (v && !grigio(v) && out.colori.length < 5) out.colori.push((e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) + ' ' + v); }
+              for (const f of document.querySelectorAll('.q-carta .q-foglio, .q-carta .q-copertina')){ const r = f.getBoundingClientRect();
+                for (const e of f.querySelectorAll('*')){ const b = e.getBoundingClientRect(); if (b.width && (b.right > r.right + 1 || b.left < r.left - 1) && out.fuori.length < 5) out.fuori.push((e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className) + ' «' + (e.textContent || '').trim().slice(0, 30) + '»'); } }
+              for (const b of document.querySelectorAll('.q-carta .q-g-b.due')){ const r = b.getBoundingClientRect(), a = [...b.querySelectorAll('.q-g-acc b')].map(x => { const k = x.getBoundingClientRect(); return (k.left + k.width / 2 - r.left) / r.width; });
+                out.meta.push(a.length === 2 && Math.abs(a[0] - .25) < .06 && Math.abs(a[1] - .75) < .06); }
+              return out; }""")
+            check(not carta_p["colori"], f"stampa: tutto in bianco, nero e grigi {carta_p['colori'][:3]}")
+            check(not carta_p["fuori"], f"stampa: niente esce dalla colonna del foglio A4 {carta_p['fuori'][:3]}")
+            check(all(carta_p["meta"]), f"stampa: una battuta con due accordi è divisa a metà ({len(carta_p['meta'])} battute)")
+            check(carta_p["barra"] == "none" and all(x == "none" for x in carta_p["vuota"]), "stampa: sul foglio non vanno i comandi, e il primo foglio non resta vuoto")
+            pdf = p5.pdf(format="A4", prefer_css_page_size=True, print_background=True)
+            n_pag = len(re.findall(rb"/Type\s*/Page\b(?!s)", pdf)); caratteri = sorted({x.decode().split("+")[-1] for x in re.findall(rb"/BaseFont\s*/([A-Za-z0-9+_-]+)", pdf)})
+            check(n_pag >= len(CAPS) + 3 and any("BLiterataCarta" in x for x in caratteri) and all(x.startswith(("BLiterataCarta", "BSegni")) for x in caratteri) and b"/Type3" not in pdf,
+                  f"stampa di tutto: {n_pag} fogli, con i caratteri della carta dentro il file {caratteri}")
+            p5.emulate_media(media="screen"); p5.set_viewport_size({"width": W, "height": H})
+            p5.select_option("#q-cosa", "agg"); fino(p5, "() => !!document.querySelector('.q-carta .q-ind') && !document.querySelector('.q-carta .q-sez')")
+            agg = p5.evaluate("() => { const q = s => document.querySelectorAll('.q-carta ' + s).length; return [q('.q-somm'), q('.q-ind'), q('.q-sez'), q('.q-somm__cap'), q('a')]; }")
+            check(agg[:4] == [1, 1, 0, len(CAPS)], f"stampa di «Sommario e indice aggiornati»: solo quei due {agg}")
+            p5.select_option("#q-cosa", f"cap-{CAPS[0][0]}"); fino(p5, "n => document.querySelectorAll('.q-carta .q-sez').length === n", 5000, len(CAPS[0][1].get("sezioni", [])))
+            fino(p5, ABC_FATTE, 15000); p5.evaluate("window.__stampe = 0"); p5.locator("[data-act=stampa-ora]").click()
+            check(fino(p5, "() => window.__stampe === 1", 20000), "stampa: «Stampa» prepara caratteri e figure e apre la stampa del telefono, una volta")
+            sto = p5.evaluate(STORTO); check(not sto, f"stampa: niente di storto sullo schermo {sto}")
+            p5.screenshot(path=str(shots / "5-stampa.png"), full_page=True)
+            # --- dal quaderno alle altre sezioni ---
+            q_vai(p5, "sommario"); p5.locator(".sezioni a[href='./#esercizi']").click()
+            check(fino(p5, "() => document.body.dataset.vista === 'esercizi'", 8000) and p5.url.startswith(NUOVA) and "quaderno" not in p5.url, "dal quaderno le sezioni in basso portano a Esercizi")
+            check(not veri(e5), f"quaderno: nessun errore in console {veri(e5)[:3]}")
+        # ---------- 6. gli Schemi ----------
+        parte("6. gli Schemi")
+        if CHIAVE:
+            GR = [g for g in PATT.get("gruppi", []) if any(t.get("gruppo") == g["id"] for t in TAV)]
+            ORD = [t for g in GR for t in TAV if t.get("gruppo") == g["id"]]
+            SCHEMA_IN = "i => !!document.querySelector('.schema--figura[data-tavola=\"' + i + '\"]')"
+            e6 = len(e5)
+            riapri(p5, Q_URL + "#schemi")
+            fino(p5, "() => document.querySelectorAll('section.c-gruppo [data-vista^=\"schema-\"]').length > 0", 15000)
+            el6 = p5.evaluate("""() => [...document.querySelectorAll('section.c-gruppo')].map(s => [((s.querySelector('h2') || {}).firstChild || {textContent: ''}).textContent.trim(),
+              [...s.querySelectorAll('[data-vista^="schema-"]')].map(e => e.dataset.vista.slice(7))])""")
+            check([g for g, _ in el6] == [g["titolo"] for g in GR] and [i for _, v in el6 for i in v] == [t["id"] for t in ORD],
+                  f"Schemi: {sum(len(v) for _, v in el6)} schemi (attesi {len(TAV)}) in {len(el6)} gruppi, nell'ordine dei dati")
+            check(f"{len(TAV)} schemi da toccare" in p5.locator("#sx .testa").first.inner_text(), "Schemi: sotto il titolo quanti sono")
+            sto = p5.evaluate(STORTO); check(not sto, f"Schemi: niente di storto sullo schermo {sto}")
+            p5.screenshot(path=str(shots / "6-schemi.png"), full_page=True)
+            # ogni schema: si apre col suo titolo, si disegna, dice dove sta nel quaderno; ogni scelta dei comandi cambia qualcosa
+            PAR_DI = p5.evaluate("async () => { const SC = await import('./js/schemi.js'); await SC.carica(); return Object.fromEntries(SC.tavole().map(t => [t.id, SC.paragrafiDi(t)])); }")
+            FIRMA = "(() => { const d = document.querySelector('.schema--figura'); return d ? d.querySelector('.pt-graf').innerHTML + '|' + d.querySelector('.pt-lettura').textContent : ''; })()"
+            guai, ferme, toccati = [], [], 0
+            for t in ORD:
+                tid, note = t["id"], []
+                q_vai(p5, "schema-" + tid)
+                if not fino(p5, SCHEMA_IN, 5000, tid): note.append("non si apre")
+                elif not fino(p5, DISEGNATO, 15000, ".schema--figura"): note.append("non si disegna: «" + p5.evaluate("() => (document.querySelector('.schema--figura .pt-lettura') || {}).textContent || ''")[:80] + "»")
+                if q_titolo(p5) != " ".join(str(t.get("titolo") or "").split()): note.append(f"titolo «{q_titolo(p5)}»")
+                chips = p5.evaluate("() => [...document.querySelectorAll('.schema__dove a.q-chip')].map(a => a.dataset.vista.slice(4))")
+                att_p = [x for x in PAR_DI.get(tid, []) if x in NUMS]
+                if sorted(chips) != sorted(att_p): note.append(f"nel quaderno {chips}, attesi {att_p}")
+                n_b = p5.locator(".schema--figura .pt-comandi .scelta button").count()
+                for i in range(min(n_b, 40)):
+                    bt = p5.locator(".schema--figura .pt-comandi .scelta button").nth(i)
+                    try:
+                        if bt.get_attribute("aria-pressed", timeout=1000) == "true" or bt.is_disabled(timeout=1000): continue
+                        nome = " ".join(bt.inner_text(timeout=1000).split()) or (bt.get_attribute("aria-label") or "?")
+                        p5.evaluate("() => { window.__firma = " + FIRMA + "; }")
+                        bt.click(timeout=1500)
+                    except Exception: continue
+                    toccati += 1
+                    if not fino(p5, "() => " + FIRMA + " !== window.__firma", 2000): ferme.append(f"{tid}: «{nome}»")
+                note += [x for x in p5.evaluate(STORTO) if x not in note]
+                if note: guai.append(f"{tid}: " + "; ".join(note[:4])); p5.screenshot(path=str(shots / f"schema-{tid}.png"), full_page=True)
+            check(not guai, f"Schemi: ognuno degli {len(ORD)} schemi si apre col suo titolo, si disegna, dice in quali paragrafi sta e non esce di lato {guai[:3]}")
+            check(toccati > 0 and not ferme, f"Schemi: ogni scelta dei comandi ({toccati} toccate) cambia il disegno o la riga di lettura {ferme[:4]}")
+            p5.screenshot(path=str(shots / "6-schema.png"), full_page=True)
+            # da uno schema al suo paragrafo e ritorno; «Schema dopo»; un indirizzo di uno schema che non esiste più
+            con_p = next((t for t in ORD if [x for x in PAR_DI.get(t["id"], []) if x in NUMS]), None)
+            if con_p:
+                q_vai(p5, "schema-" + con_p["id"]); fino(p5, DISEGNATO, 15000, ".schema--figura")
+                verso = p5.locator(".schema__dove a.q-chip").first.get_attribute("data-vista")[4:]
+                p5.locator(".schema__dove a.q-chip").first.click()
+                arrivo = fino(p5, "n => (document.querySelector('#q-titolo .q-n') || {}).textContent === n", 5000, verso)
+                c_e = p5.evaluate("i => !!document.querySelector('.q-attrezzi details.schema[data-tavola=\"' + i + '\"], .q-fig--schema .schema--figura[data-tavola=\"' + i + '\"]')", con_p["id"])
+                p5.go_back()
+                ritorno = fino(p5, SCHEMA_IN, 5000, con_p["id"]) and fino(p5, DISEGNATO, 15000, ".schema--figura")
+                check(arrivo and c_e and ritorno, f"Schemi: da «{con_p['titolo']}» il rimando porta a §{verso}, dove lo schema c'è, e il tasto indietro riporta allo schema")
+            if len(ORD) > 1:
+                q_vai(p5, "schema-" + ORD[0]["id"]); fino(p5, DISEGNATO, 15000, ".schema--figura")
+                p5.locator(".q-pagine [data-verso=dopo]").click()
+                check(fino(p5, SCHEMA_IN, 5000, ORD[1]["id"]) and fino(p5, DISEGNATO, 15000, ".schema--figura"), f"Schemi: «Schema dopo ›» porta a «{ORD[1]['titolo']}»")
+                q_vai(p5, "schema-" + ORD[-1]["id"]); fino(p5, DISEGNATO, 15000, ".schema--figura")
+                check(p5.locator(".q-pagine [data-verso=dopo]").count() == 0 and p5.locator(".q-pagine [data-act=vai][data-vista='schema-" + ORD[-2]["id"] + "']").count() == 1, "Schemi: l'ultimo ha «‹ Schema prima» al posto di «Schema dopo ›»")
+                p5.goto(Q_URL + "#schema-che-non-esiste")
+                indice = fino(p5, "() => !!document.querySelector('section[aria-labelledby=q-som]')", 5000) and q_titolo(p5) == "Quaderno"
+                p5.go_back()
+                check(indice and fino(p5, SCHEMA_IN, 5000, ORD[-1]["id"]), "uno schema che non esiste più apre l'indice del quaderno, e il tasto indietro torna allo schema di prima")
+                riapri(p5, Q_URL + "#schema-che-non-esiste"); fino(p5, "() => !!document.querySelector('section[aria-labelledby=q-som]')", 15000)
+                check(p5.url.endswith("#sommario") and q_titolo(p5) == "Quaderno", "aperto da un vecchio link a uno schema che non c'è più, il quaderno mostra l'indice e ripulisce l'indirizzo")
+            check(not veri(e5[e6:]), f"Schemi: nessun errore in console aprendo gli schemi e toccando i comandi {veri(e5[e6:])[:3]}")
+            c5.close()
+            # un motore che non arriva: lo schema lo dice e «Riprova» lo carica; gli Schemi che non arrivano: il quaderno si legge lo
+            # stesso, e appena arrivano si apre lo schema chiesto
+            c6 = senza_sw(); p6 = c6.new_page(); p6.set_default_timeout(8000); e6b = ascolta(p6)
+            p6.goto(NUOVA + "app.css"); p6.evaluate("k => localStorage.setItem('leggio-chiave', k)", CHIAVE)
+            t0 = ORD[0]; via_m = f"**/pattern/motori/{t0['motore']}.js*"; ferma = lambda r: r.abort()
+            p6.route(via_m, ferma); p6.goto(Q_URL + "#schema-" + t0["id"])
+            fermo = fino(p6, "() => !!document.querySelector('.schema--figura [data-schema-riprova]')", 15000)
+            check(fermo and "non si è aperto" in p6.locator(".schema--figura .pt-lettura").inner_text() and p6.locator(".schema--figura .pt-graf svg").count() == 0,
+                  f"uno schema il cui motore non arriva ({t0['motore']}) lo dice, con «Riprova»")
+            p6.unroute(via_m, ferma); p6.locator(".schema--figura [data-schema-riprova]").click()
+            check(fino(p6, DISEGNATO, 15000, ".schema--figura"), "«Riprova» carica il motore e disegna lo schema")
+            p6b = c6.new_page(); p6b.set_default_timeout(8000); e6c = ascolta(p6b)
+            t1 = ORD[min(1, len(ORD) - 1)]
+            p6b.route("**/pattern.json*", ferma); p6b.goto(Q_URL + "#schema-" + t1["id"])
+            fino(p6b, "() => !!document.querySelector('[data-act=riprova-schemi]')", 15000)
+            check(p6b.locator("[data-act=riprova-schemi]").count() == 1 and "Non si sono scaricati" in p6b.locator("#sx").inner_text(),
+                  "Schemi che non arrivano: il quaderno si apre lo stesso e la pagina degli Schemi dice di riprovare")
+            p6b.unroute("**/pattern.json*", ferma); p6b.locator("[data-act=riprova-schemi]").click()
+            check(fino(p6b, SCHEMA_IN, 10000, t1["id"]) and fino(p6b, DISEGNATO, 15000, ".schema--figura"), "«Riprova»: arrivati gli Schemi, si apre lo schema che era stato chiesto")
+            check(not veri(e6b) and not veri(e6c), f"Schemi che non arrivano: nessun errore in console {(veri(e6b) + veri(e6c))[:3]}")
+            c6.close()
+            # tutte le combinazioni dei comandi di ogni schema, con i cursori agli estremi, a 390 px in chiaro e in scuro e a 360 px
+            rs = subprocess.run([sys.executable, str(ROOT / "pattern_stati.py"), "--tutte"], cwd=str(REPO), capture_output=True, text=True, env=dict(os.environ))
+            check(rs.returncode == 0 and "TUTTO OK" in rs.stdout, "Schemi: ogni tonalità e ogni mano di ogni schema, nessuna scritta sovrapposta, tagliata o sotto 12 px "
+                  + " | ".join(l for l in rs.stdout.splitlines() if l.startswith("ERR"))[:300] + rs.stderr[-200:])
+
+        # ---------- 7. senza rete e dai vecchi indirizzi ----------
+        parte("7. senza rete e dai vecchi indirizzi")
+        def finche(pg, js, ms=10000, arg=None):
+            """Come fino, per i controlli che dentro la pagina aspettano qualcosa (async): li ripete ogni quarto di secondo."""
+            scade = time.time() + ms / 1000
+            while True:
+                try:
+                    if pg.evaluate(js, arg): return True
+                except Exception: pass
+                if time.time() > scade: return False
+                time.sleep(0.25)
+        def servi_su(porta):
+            return subprocess.Popen([sys.executable, "-m", "http.server", str(porta), "--bind", "127.0.0.1", "-d", str(REPO)],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # un sito tutto suo (un'altra porta è un'altra origine): service worker e cache partono da zero, e la rete si può spegnere
+        srv7, U7 = servi(REPO); porta7 = int(U7.rstrip("/").rsplit(":", 1)[1]); time.sleep(1)
+        N7 = U7 + "nuova/"
+        try:
+            # il link del maestro, su un telefono che non ha mai aperto il Leggio
+            if CHIAVE:
+                c7b = senza_sw(); p7b = c7b.new_page(); p7b.set_default_timeout(10000); e7b = ascolta(p7b)
+                p7b.goto(U7 + "quaderno.html#chiave=" + CHIAVE)
+                fino(p7b, "() => location.pathname.endsWith('/nuova/quaderno.html') && !!document.querySelector('#q-titolo') && document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+                salvata7 = p7b.evaluate("(k) => localStorage.getItem('leggio-chiave') === k", CHIAVE)
+                check(p7b.url.endswith("/nuova/quaderno.html#sommario") and salvata7 and p7b.locator("[data-vista^=cap-]").count() > 0,
+                      "il link del maestro (quaderno.html#chiave=…) apre il quaderno nuovo su un telefono che non l'ha mai aperto, salva la chiave e la toglie dall'indirizzo")
+                check(not veri(e7b), f"link del maestro: nessun errore in console {veri(e7b)[:3]}")
+                c7b.close()
+
+            # l'indirizzo dell'icona sul telefono, con le cache di prima: della vecchia app, della nuova in prova, di un'altra app del sito
+            c7 = contesto(); p7 = c7.new_page(); p7.set_default_timeout(10000); e7 = ascolta(p7)
+            p7.goto(N7 + "app.css")
+            p7.evaluate("async () => { for (const n of ['leggio-2.9.3', 'nuova-leggio-3.0.0-prova.5', 'altra-app-1']) await (await caches.open(n)).put('/segnaposto-' + n, new Response('x')); }")
+            p7.goto(U7); fino(p7, "() => location.pathname.endsWith('/nuova/') && document.body.dataset.vista === 'oggi' && !!document.querySelector('[data-act=inizia]')", 15000)
+            check(p7.url == N7 and vista(p7) == "oggi", f"l'indirizzo di sempre (quello dell'icona) apre la nuova app, sulla sessione di oggi ({p7.url[len(U7) - 1:]})")
+            finche(p7, "async () => (await navigator.serviceWorker.getRegistrations()).filter(r => r.active && r.active.state === 'activated').length === 2 && !!navigator.serviceWorker.controller", 30000)
+            attivi = p7.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).filter(r => r.active).map(r => new URL(r.scope).pathname).sort()")
+            check(attivi == ["/", "/nuova/"], f"service worker: quello della nuova app e quello della radice, attivi {attivi}")
+            finche(p7, "async () => { const k = await caches.keys(); return !k.includes('leggio-2.9.3') && !k.includes('nuova-leggio-3.0.0-prova.5'); }", 10000)
+            cache7 = sorted(p7.evaluate("async () => caches.keys()"))
+            check(cache7 == sorted(["altra-app-1", "leggio-porta-1", f"nuova-leggio-{VERSIONE}"]),
+                  f"cache: tolte quella della vecchia app e quella della nuova in prova; restano le due di adesso e quella dell'altra app {cache7}")
+            dentro = p7.evaluate("""async (v) => { const r = await (await caches.open('leggio-porta-1')).keys(), n = await (await caches.open('nuova-leggio-' + v)).keys();
+              return {radice: r.map(x => new URL(x.url).pathname).sort(), dati: ['piano.json', 'esercizi.json', 'pattern.json', 'quaderno.cifrato.json'].filter(f => n.some(x => new URL(x.url).pathname === '/' + f))}; }""", VERSIONE)
+            attese_r = sorted("/" + u[2:] for u in elenco_r)
+            check(dentro["radice"] == attese_r, f"cache della radice: le tre pagine dei vecchi indirizzi, il manifest e le icone ({len(dentro['radice'])} file)")
+            check(len(dentro["dati"]) == 4, f"cache della nuova app: la sessione, gli esercizi, gli Schemi e il quaderno, per l'uso senza rete {dentro['dati']}")
+            if CHIAVE:   # la chiave, per aprire il quaderno anche senza rete
+                p7.goto(U7 + "quaderno.html#chiave=" + CHIAVE); fino(p7, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+            check(not veri(e7), f"prima apertura dal vecchio indirizzo: nessun errore in console {veri(e7)[:3]}")
+
+            # via la rete: il sito non risponde più
+            srv7.terminate(); srv7.wait(); time.sleep(0.5)
+            e7.clear()
+            p7.goto(U7); fino(p7, "() => document.body.dataset.vista === 'oggi' && !!document.querySelector('[data-act=inizia]')", 15000)
+            check(p7.url == N7 and vista(p7) == "oggi" and p7.locator("[data-act=inizia]").count() > 0 and not p7.evaluate(STORTO),
+                  "senza rete: l'icona apre lo stesso la nuova app, con la sessione di oggi")
+            p7.goto(U7 + "index.html#esercizi"); fino(p7, "() => document.body.dataset.vista === 'esercizi' && document.querySelectorAll('#sx [data-act=lib]').length > 0", 15000)
+            n_es = p7.locator("#sx section.area:not(#recenti) [data-act=lib]").count()
+            check(vista(p7) == "esercizi" and n_es == NL and "#" not in p7.url, f"senza rete: il vecchio indirizzo index.html#esercizi apre gli esercizi ({n_es} su {NL})")
+            if CHIAVE:
+                p7.goto(U7 + "quaderno.html#cap-1"); fino(p7, "() => location.hash === '#cap-1' && document.querySelectorAll('[data-vista^=par-]').length > 0", 15000)
+                check(p7.url.endswith("/nuova/quaderno.html#cap-1") and p7.locator("[data-vista^=par-]").count() > 0,
+                      "senza rete: il vecchio indirizzo quaderno.html#cap-1 apre il capitolo 1 del quaderno")
+                prima_t = next((t["id"] for t in TAV if t.get("id")), None)
+                if prima_t:
+                    p7.goto(U7 + f"pattern.html#t-{prima_t}")
+                    disegnato7 = fino(p7, "() => document.querySelectorAll('.schema--figura .pt-graf svg').length > 0 && !/non si è aperto/.test((document.querySelector('.schema--figura .pt-lettura') || {}).textContent || '')", 15000)
+                    check(p7.url.endswith(f"/nuova/quaderno.html#schema-{prima_t}") and disegnato7, f"senza rete: il vecchio indirizzo pattern.html#t-{prima_t} apre lo stesso schema, disegnato")
+                p7.goto(U7 + "pattern.html"); fino(p7, "() => location.hash === '#schemi' && document.querySelectorAll('.c-voce[data-vista^=schema-]').length > 0", 15000)
+                check(p7.url.endswith("/nuova/quaderno.html#schemi") and p7.locator(".c-voce[data-vista^=schema-]").count() == len(TAV), "senza rete: il vecchio indirizzo pattern.html apre l'elenco degli Schemi")
+            check(not veri(e7), f"senza rete: nessun errore in console {veri(e7)[:3]}")
+            p7.screenshot(path=str(shots / "senza-rete.png"))
+
+            # torna la rete: tutto come prima
+            srv7 = servi_su(porta7); time.sleep(1)
+            # l'app riapre dov'eri (qui Esercizi, aperto prima dal vecchio indirizzo), come la 2.9.3
+            v7 = p7.evaluate("() => (JSON.parse(localStorage.getItem('leggio-v2') || '{}').view) || 'oggi'")
+            p7.goto(U7); fino(p7, "v => document.body.dataset.vista === v", 15000, v7)
+            check(p7.url == N7 and vista(p7) == v7, f"tornata la rete, l'icona apre la nuova app dov'eri ({v7})")
+            c7.close()
+
+            # se la pagina che porta alla nuova app arrivasse a un indirizzo già dentro nuova/, si ferma e lo dice: niente giro in tondo
+            c7c = senza_sw(); p7c = c7c.new_page(); p7c.set_default_timeout(10000)
+            radice_html = (REPO / "index.html").read_text(encoding="utf-8")
+            p7c.route(N7, lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=radice_html))
+            giri7 = []
+            p7c.on("framenavigated", lambda f: giri7.append(f.url) if f == p7c.main_frame else None)
+            p7c.goto(U7); p7c.wait_for_timeout(1500)
+            ferma = p7c.evaluate("() => document.documentElement.className === 'senza-rete' && getComputedStyle(document.querySelector('.rete')).display !== 'none'")
+            check(ferma and len(giri7) <= 2 and p7c.url == N7, f"a prova di giro in tondo: servita dentro nuova/, la pagina dei vecchi indirizzi si ferma e chiede di riprovare ({len(giri7)} aperture)")
+            c7c.close()
+
+            # senza JavaScript i tre vecchi indirizzi portano lo stesso alla nuova app
+            c7d = contesto(java_script_enabled=False, service_workers="block"); p7d = c7d.new_page(); p7d.set_default_timeout(10000)
+            arrivi = {}
+            for vecchia, nuova_p in (("", "nuova/"), ("quaderno.html", "nuova/quaderno.html"), ("pattern.html", "nuova/quaderno.html#schemi")):
+                p7d.goto(U7 + vecchia); fino(p7d, "(u) => location.href === u", 5000, U7 + nuova_p)
+                arrivi[vecchia or "/"] = p7d.url == U7 + nuova_p
+            check(all(arrivi.values()), f"senza JavaScript i vecchi indirizzi portano lo stesso alla nuova app {arrivi}")
+            c7d.close()
+        finally:
+            srv7.terminate()
+
+        # ---------- 8. i temi e il telefono aperto ----------
+        parte("8. i temi e il telefono aperto")
+        # i colori come li disegna lo schermo (qualunque sia il modo di scriverli nel foglio di stile), il fondo che sta davvero
+        # dietro a ogni testo e il contrasto di ogni testo visibile (4,5 sotto i 24 px, 3 sopra)
+        COLORI = """(sel) => {
+          const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', {willReadFrequently: true});
+          const rgb = c => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return d[3] < 8 ? null : [d[0], d[1], d[2]]; };
+          const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const fondo = el => { for (let e = el; e; e = e.parentElement){ const c = rgb(getComputedStyle(e).backgroundColor); if (c) return c; } return [255, 255, 255]; };
+          const contr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+          const pagina = fondo(document.body), peggio = [];
+          for (const el of document.querySelectorAll(sel || '#schermo *')){
+            if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+            const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+            if (!r.width || !r.height || cs.visibility === 'hidden' || +cs.opacity === 0 || el.closest('svg, [hidden], [aria-hidden=true], details:not([open]) > :not(summary)')) continue;   // le scritte dentro i disegni (tastiere, Schemi) le misura la prova degli Schemi
+            const t = rgb(cs.color); if (!t) continue;
+            const px = parseFloat(cs.fontSize), grande = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700), c = contr(t, fondo(el));
+            if (c < (grande ? 3 : 4.5)) peggio.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} «${el.textContent.trim().slice(0, 24)}» ${c.toFixed(2)}`);
+          }
+          return {pagina, peggio};
+        }"""
+        COME = """() => ({modo: document.documentElement.getAttribute('data-modo') || 'auto',
+          barre: [...document.querySelectorAll('meta[name=theme-color]')].map(m => m.getAttribute('content')),
+          premuti: [...document.querySelectorAll('[data-act=tema][aria-pressed=true]')].map(b => b.dataset.valore),
+          memoria: (() => { try { return (JSON.parse(localStorage.getItem('leggio-nuova') || '{}') || {}).tema || null; } catch (e) { return 'rotto'; } })()})"""
+        FONDO8 = {"chiaro": [245, 244, 240], "scuro": [22, 23, 25], "seppia": [245, 236, 214]}
+        BARRA8 = {"chiaro": "#F5F4F0", "scuro": "#161719", "seppia": "#F5ECD6"}
+        vicino = lambda a, b: a is not None and all(abs(x - y) <= 2 for x, y in zip(a, b))
+        def oggi8(pg):
+            """Riapre l'app su Oggi. Senza «#oggi» riaprirebbe dov'eri (qui, dopo un esercizio, Esercizi), come la 2.9.3."""
+            pg.goto("about:blank"); pg.goto(NUOVA + "#oggi"); fino(pg, "() => document.body.dataset.vista === 'oggi'")
+        c8 = senza_sw(); p8 = c8.new_page(); p8.set_default_timeout(10000); e8 = ascolta(p8)
+        semina(p8, cur=BLOCCHI.index(SESSIONE[0])); p8.goto(NUOVA); fino(p8, "() => document.body.dataset.vista === 'oggi'")
+        barre_auto = p8.evaluate(COME)["barre"]
+        p8.locator("[data-act=altro]").first.click(); fino(p8, "() => document.querySelectorAll('[data-act=tema][data-valore]').length === 4")
+        scelte8 = p8.evaluate("() => [...document.querySelectorAll('[data-act=tema][data-valore]')].map(b => b.dataset.valore)")
+        check(scelte8 == ["auto", "chiaro", "scuro", "seppia"] and p8.evaluate(COME)["premuti"] == ["auto"], f"tema: in «Altro» quattro scelte, Automatico di partenza {scelte8}")
+        guai8, contrasti = [], {}
+        es_tempo = next((e["id"] for e in LIB["esercizi"] if a_tempo(e)), None)
+        for t in ("chiaro", "scuro", "seppia", "auto"):
+            if vista(p8) != "altro":
+                oggi8(p8); p8.locator("[data-act=altro]").first.click(); fino(p8, "() => document.body.dataset.vista === 'altro'")
+            p8.locator(f"[data-act=tema][data-valore={t}]").click(); p8.wait_for_timeout(250)
+            come = p8.evaluate(COME); col = p8.evaluate(COLORI)
+            atteso_fondo = FONDO8.get(t, FONDO8["chiaro"])        # Automatico, con il telefono in chiaro
+            atteso_barre = [BARRA8[t]] * len(barre_auto) if t in BARRA8 else barre_auto
+            if come["modo"] != t or come["premuti"] != [t] or come["memoria"] != (None if t == "auto" else t) or come["barre"] != atteso_barre or not vicino(col["pagina"], atteso_fondo):
+                guai8.append(f"{t}: {come} fondo {col['pagina']}")
+            # il contrasto su quattro schermate: Altro, Oggi, prima di un blocco (la tastiera) e il quaderno (la notazione)
+            peggio = [f"altro: {x}" for x in col["peggio"]]
+            oggi8(p8)
+            peggio += [f"oggi: {x}" for x in p8.evaluate(COLORI)["peggio"]]
+            if es_tempo:
+                p8.goto(NUOVA + "#esercizi"); fino(p8, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
+                p8.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{es_tempo}']").click(); fino(p8, "() => document.body.dataset.vista === 'prima'")
+                p8.wait_for_timeout(600); peggio += [f"prima: {x}" for x in p8.evaluate(COLORI)["peggio"]]
+                p8.wait_for_timeout(300); p8.locator("[data-act=esercizi]").first.click(); fino(p8, "() => document.body.dataset.vista === 'esercizi'")
+            if CHIAVE:
+                p8.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p8, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+                q_vai(p8, "par-1.1"); fino(p8, "() => !!document.querySelector('#q-titolo')"); p8.wait_for_timeout(500)
+                if p8.evaluate("() => document.documentElement.getAttribute('data-modo') || 'auto'") != t: guai8.append(f"{t}: il quaderno non ha lo stesso tema")
+                peggio += [f"quaderno: {x}" for x in p8.evaluate(COLORI)["peggio"]]
+                oggi8(p8)
+            contrasti[t] = peggio
+            p8.screenshot(path=str(shots / f"tema-{t}.png"))
+        check(not guai8, f"tema: ogni scelta cambia il fondo, il colore della barra del telefono e resta salvata; Automatico la toglie {guai8[:3]}")
+        check(not any(contrasti.values()), "tema: in ognuno dei quattro temi ogni testo si legge (contrasto AA) in Oggi, Altro, prima di un blocco e nel quaderno " + str({t: v[:3] for t, v in contrasti.items() if v}))
+        # Automatico segue il telefono anche mentre la pagina è aperta
+        p8.emulate_media(color_scheme="dark"); p8.wait_for_timeout(300)
+        check(vicino(p8.evaluate(COLORI)["pagina"], FONDO8["scuro"]), "tema: con Automatico, se il telefono passa allo scuro la pagina lo segue")
+        p8.emulate_media(color_scheme="light")
+        # la scelta vale in tutta l'app: fatta nel quaderno, la ritrova Oggi (e viceversa), dal primo disegno
+        if CHIAVE:
+            p8.locator("[data-act=altro]").first.click(); fino(p8, "() => document.body.dataset.vista === 'altro'")
+            p8.locator("[data-act=tema][data-valore=seppia]").click(); p8.wait_for_timeout(200)
+            p8.goto(NUOVA + "quaderno.html#sommario", wait_until="domcontentloaded")
+            subito = p8.evaluate("() => document.documentElement.getAttribute('data-modo')")
+            fino(p8, "() => document.querySelectorAll('[data-act=tema][data-valore]').length === 4", 15000)
+            nel_q = p8.evaluate(COME)
+            p8.locator("[data-act=tema][data-valore=scuro]").click(); p8.wait_for_timeout(200)
+            p8.goto(NUOVA, wait_until="domcontentloaded"); subito2 = p8.evaluate("() => document.documentElement.getAttribute('data-modo')")
+            fino(p8, "() => document.body.dataset.vista === 'oggi'"); p8.locator("[data-act=altro]").first.click(); fino(p8, "() => document.body.dataset.vista === 'altro'")
+            check(subito == "seppia" and nel_q["premuti"] == ["seppia"] and subito2 == "scuro" and p8.evaluate(COME)["premuti"] == ["scuro"],
+                  f"tema: scelto in Oggi vale nel quaderno, scelto nel quaderno vale in Oggi, già dal primo disegno ({subito}, {subito2})")
+            # sulla carta il tema non conta: con lo scuro scelto escono gli stessi colori che con il chiaro, inchiostro scuro su foglio bianco
+            CARTA8 = """() => { const cv = document.createElement('canvas').getContext('2d');
+              const rgb = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; };
+              const sel = ['body', '.q-carta .q-foglio p:not(.q-c-corsa)', '.q-carta .q-foglio .q-c-corsa', '.q-carta .q-foglio h2', '.q-carta .q-foglio h3',
+                           '.q-carta .q-foglio li', '.q-carta .q-foglio figcaption', '.q-carta .q-foglio th', '.q-carta .q-foglio td'];
+              return sel.map(s => { const e = document.querySelector(s); if (!e) return [s, null, null]; const cs = getComputedStyle(e); return [s, rgb(cs.color), rgb(cs.backgroundColor)]; }); }"""
+            def carta8(pg):
+                pg.emulate_media(media="print"); pg.wait_for_timeout(300)
+                r = pg.evaluate(CARTA8), pg.evaluate(COLORI, ".q-carta .q-foglio p, .q-carta .q-foglio h2, .q-carta .q-foglio h3")
+                pg.emulate_media(media="screen"); return r
+            p8.goto(NUOVA + "quaderno.html#stampa"); fino(p8, "() => !!document.querySelector('.q-carta .q-foglio')", 15000)
+            (scuro8, col_s), modo_s = carta8(p8), p8.evaluate("() => document.documentElement.getAttribute('data-modo')")
+            p8.evaluate("() => LeggioTema.scegli('chiaro')"); p8.wait_for_timeout(200)
+            chiaro8, _ = carta8(p8)
+            p8.evaluate("() => LeggioTema.scegli('scuro')")
+            testo8 = next((x[1] for x in scuro8 if x[0].endswith("p:not(.q-c-corsa)")), None)
+            check(modo_s == "scuro" and scuro8 == chiaro8 and vicino(col_s["pagina"], [255, 255, 255]) and testo8 and max(testo8[:3]) < 60 and not col_s["peggio"],
+                  f"tema: con lo scuro scelto, sulla carta escono gli stessi colori che con il chiaro: foglio bianco, inchiostro nero (fondo {col_s['pagina']}, testo {testo8[:3] if testo8 else None}"
+                  + ("" if scuro8 == chiaro8 else f", diversi: {[(a[0], a[1:], b[1:]) for a, b in zip(scuro8, chiaro8) if a != b][:3]}") + ")")
+        check(not veri(e8), f"temi: nessun errore in console {veri(e8)[:3]}")
+        c8.close()
+
+        # il telefono aperto: due metà, ognuna con il suo compito
+        W2, H2 = 1088, 678
+        c8b = senza_sw(viewport={"width": W2, "height": H2}, device_scale_factor=1, is_mobile=False); p8b = c8b.new_page(); p8b.set_default_timeout(10000); e8b = ascolta(p8b)
+        semina(p8b, cur=BLOCCHI.index(SESSIONE[0])); p8b.goto(NUOVA); fino(p8b, "() => document.body.dataset.vista === 'oggi' && document.querySelector('#dx').children.length > 0")
+        META = """() => { const a = document.querySelector('#sx').getBoundingClientRect(), b = document.querySelector('#dx').getBoundingClientRect();
+          return {sx: [Math.round(a.left), Math.round(a.right)], dx: [Math.round(b.left), Math.round(b.right)], testo_dx: document.querySelector('#dx').innerText.slice(0, 400)}; }"""
+        piano8 = lambda x: " ".join(str(x).split()).lower()   # lo schermo può andare a capo o scrivere in maiuscoletto
+        m8 = p8b.evaluate(META); primo8 = SESSIONE[0]["titolo"]
+        check(m8["sx"][1] <= m8["dx"][0] + 1 and m8["sx"][1] - m8["sx"][0] > 300 and m8["dx"][1] - m8["dx"][0] > 300 and piano8(primo8) in piano8(m8["testo_dx"]) and not p8b.evaluate(STORTO),
+              f"telefono aperto, Oggi: a sinistra la sessione, a destra il blocco da cui ripartire («{primo8}») {m8['sx']} {m8['dx']}")
+        p8b.screenshot(path=str(shots / "aperto-oggi.png"))
+        p8b.locator("[data-act=altro]").first.click(); fino(p8b, "() => document.body.dataset.vista === 'altro'")
+        check("Altro" in p8b.locator("#dx").inner_text() and p8b.locator("#sx [data-act=altro][aria-current=page]").count() == 1 and p8b.locator("#dx [data-act=tema]").count() == 4,
+              "telefono aperto, Altro: si apre a destra, e a sinistra la riga resta segnata")
+        p8b.goto(NUOVA + "#esercizi"); fino(p8b, "() => document.body.dataset.vista === 'esercizi' && !!document.querySelector('#dx .vuoto-scelta')")
+        vuoto8 = p8b.locator("#dx .vuoto-scelta").count() == 1
+        e_primo = LIB["esercizi"][0]
+        p8b.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{e_primo['id']}']").click(); p8b.wait_for_timeout(600)
+        check(vuoto8 and vista(p8b) == "esercizi" and piano8(e_primo["titolo"]) in piano8(p8b.locator("#dx").inner_text()) and p8b.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{e_primo['id']}'][aria-current=true]").count() == 1,
+              f"telefono aperto, Esercizi: a destra «Scegli un esercizio»; toccato «{e_primo['titolo']}», si vede lì accanto all'elenco, che resta")
+        p8b.screenshot(path=str(shots / "aperto-esercizi.png"))
+        if CHIAVE:
+            p8b.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p8b, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+            lato0 = p8b.evaluate("() => document.querySelector('#sx').dataset.lato")
+            q_vai(p8b, "par-1.1"); fino(p8b, "() => document.querySelector('#sx').dataset.lato === 'cap-1'")
+            m8q = p8b.evaluate(META)
+            titolo11 = next((s.get("titolo", "") for _, s in PAR if str(s.get("num")) == "1.1"), "")
+            check(lato0 == "indice" and m8q["sx"][1] <= m8q["dx"][0] + 1 and p8b.locator("#sx [aria-current=page]").count() >= 1 and (not titolo11 or piano8(titolo11) in piano8(m8q["testo_dx"])) and not p8b.evaluate(STORTO),
+                  "telefono aperto, quaderno: a sinistra l'indice, poi i paragrafi del capitolo con quello aperto segnato; a destra la pagina")
+            p8b.screenshot(path=str(shots / "aperto-quaderno.png"))
+            # la carta è la stessa da chiuso e da aperto
+            q_vai(p8b, "stampa"); fino(p8b, "() => !!document.querySelector('.q-carta .q-foglio')")
+            fogli_aperto = len(re.findall(rb"/Type\s*/Page\b(?!s)", p8b.pdf(format="A4", prefer_css_page_size=True, print_background=True)))
+            c8c = senza_sw(); p8c = c8c.new_page(); p8c.set_default_timeout(10000)
+            p8c.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p8c, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+            q_vai(p8c, "stampa"); fino(p8c, "() => !!document.querySelector('.q-carta .q-foglio')")
+            fogli_chiuso = len(re.findall(rb"/Type\s*/Page\b(?!s)", p8c.pdf(format="A4", prefer_css_page_size=True, print_background=True)))
+            c8c.close()
+            check(fogli_aperto == fogli_chiuso and fogli_aperto > 0, f"stampa: dal telefono aperto escono gli stessi fogli che da chiuso ({fogli_aperto} e {fogli_chiuso})")
+        check(not veri(e8b), f"telefono aperto: nessun errore in console {veri(e8b)[:3]}")
+        c8b.close()
+
+        # ---------- 9. quando qualcosa va storto ----------
+        parte("9. quando qualcosa va storto")
+        # prima apertura senza rete: lo dice, e «Riprova» la porta in vita senza ricaricare
+        c9 = senza_sw(); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
+        rete9 = {"giu": True}
+        c9.route("**/piano.json*", lambda r: r.abort() if rete9["giu"] else r.continue_())
+        c9.route("**/esercizi.json*", lambda r: r.abort() if rete9["giu"] else r.continue_())
+        p9.goto(NUOVA); fino(p9, "() => !!document.querySelector('[data-act=riprova]')", 10000)
+        dice9 = "La sessione non si è caricata" in p9.locator("#sx").inner_text()
+        rete9["giu"] = False
+        p9.locator("[data-act=riprova]").first.click(); fino(p9, "() => !!document.querySelector('[data-act=inizia]')", 10000)
+        p9.wait_for_timeout(600)   # «Inizia» compare dove era «Riprova»: un secondo tocco entro mezzo secondo nello stesso punto l'app lo ignora apposta
+        p9.locator("[data-act=inizia]").first.click(); fino(p9, "() => ['prima', 'mano'].includes(document.body.dataset.vista)", 5000)
+        check(dice9 and vista(p9) in ("prima", "mano"), "prima apertura senza rete: dice che la sessione non si è caricata; con «Riprova» arriva e i comandi funzionano, senza ricaricare")
+        check(not veri(e9), f"prima apertura senza rete: nessun errore in console {veri(e9)[:3]}")
+        c9.close()
+
+        # una sessione nuova che chiama un esercizio che non c'è: resta quella di prima, e lo dice
+        c9 = senza_sw(); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
+        semina(p9, cur=BLOCCHI.index(SESSIONE[0]))
+        p9.evaluate("([p, l]) => { localStorage.setItem('leggio-piano-cache', p); localStorage.setItem('leggio-esercizi-cache', l); }",
+                    [json.dumps(PIANO, ensure_ascii=False), json.dumps(LIB, ensure_ascii=False)])
+        rotto = json.loads(json.dumps(PIANO)); rotto["versione"] = str(rotto.get("versione", "")) + "-rotta"; rotto["sessione"] = list(rotto["sessione"]) + ["esercizio-che-non-c-e"]
+        c9.route("**/piano.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(rotto, ensure_ascii=False)))
+        p9.goto(NUOVA); fino(p9, "() => !!document.querySelector('.c-avviso[data-tono=attenzione]')", 10000)
+        avviso9 = p9.locator(".c-avviso[data-tono=attenzione]").inner_text() if p9.locator(".c-avviso[data-tono=attenzione]").count() else ""
+        prima9 = p9.evaluate("() => JSON.parse(localStorage.getItem('leggio-piano-cache') || '{}').versione")
+        titoli9 = p9.locator("#sx").inner_text()
+        check("resta quella di prima" in avviso9 and prima9 == PIANO.get("versione") and SESSIONE[0]["titolo"].split()[0] in titoli9,
+              "sessione nuova che chiama un esercizio che non c'è: resta quella di prima, e un avviso lo dice con «Riprova»")
+        check(not veri(e9), f"sessione rotta: nessun errore in console {veri(e9)[:3]}")
+        c9.close()
+
+        # dati rovinati sul telefono: l'app si apre lo stesso, tiene ciò che si legge e i campi che non conosce
+        ROVINATI = [
+            ("illeggibili", {"leggio-v2": "{non è json", "leggio-diario": "[1, 2,", "leggio-nuova": "[]", "leggio-spunte": "{", "leggio-ordine": "boh", "leggio-copiato-fino": "ieri"}),
+            ("del tipo sbagliato", {"leggio-v2": None, "leggio-diario": json.dumps({"a": 1}), "leggio-nuova": json.dumps({"tema": 7, "quaderno": "x", "visto": []}),
+                                    "leggio-spunte": json.dumps([1, 2]), "leggio-ordine": json.dumps({"x": 1}), "leggio-copiato-fino": "12"}),
+        ]
+        for nome9, valori in ROVINATI:
+            c9 = senza_sw(); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
+            semina(p9, cur=0)
+            if valori.get("leggio-v2") is None:   # la giornata di oggi, con campi conosciuti del tipo sbagliato e uno che la nuova app non conosce
+                giorno9 = p9.evaluate("() => JSON.parse(localStorage.getItem('leggio-v2')).day")
+                valori = dict(valori, **{"leggio-v2": json.dumps({"day": giorno9, "view": 7, "cur": "x", "done": [], "bpm": None, "rep": "a", "scala": 5, "val": {"x": {}},
+                                                                   "played": {"perno": "tanto"}, "snd": "si", "nota": 3, "campo_di_domani": {"resta": True}})})
+            p9.evaluate("(v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x); }", valori)
+            p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'oggi' && !!document.querySelector('[data-act=inizia]')", 10000)
+            ok9 = vista(p9) == "oggi" and not p9.evaluate(STORTO)
+            p9.goto(NUOVA + "#esercizi"); fino(p9, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0", 10000)
+            ok9 = ok9 and p9.locator("#sx section.area:not(#recenti) [data-act=lib]").count() == NL
+            p9.locator(".c-barra [data-act=home]").first.click(); fino(p9, "() => document.body.dataset.vista === 'oggi'")
+            p9.locator("[data-act=inizia]").first.click(); fino(p9, "() => ['prima', 'mano'].includes(document.body.dataset.vista)", 5000)
+            ok9 = ok9 and vista(p9) in ("prima", "mano")
+            if CHIAVE:
+                p9.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p9, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+                ok9 = ok9 and p9.locator("[data-vista^=cap-]").count() > 0 and not p9.evaluate(STORTO)
+            p9.goto(NUOVA); fino(p9, "() => !!document.body.dataset.vista"); p9.wait_for_timeout(300)     # riapre dov'eri (il blocco)
+            if nome9 == "del tipo sbagliato":
+                ok9 = ok9 and p9.evaluate("() => (JSON.parse(localStorage.getItem('leggio-v2') || '{}').campo_di_domani || {}).resta === true")
+            check(ok9, f"dati {nome9} sul telefono: Oggi, Esercizi, un blocco e il quaderno si aprono lo stesso" + (", e il campo che l'app non conosce resta" if nome9 == "del tipo sbagliato" else ""))
+            check(not veri(e9), f"dati {nome9}: nessun errore in console {veri(e9)[:3]}")
+            c9.close()
+
+        if CHIAVE:
+            # il quaderno aperto dal link quando il file non arriva: «Riprova» lo apre e la chiave del link resta salvata
+            c9 = senza_sw(); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
+            file9 = {"giu": True}
+            c9.route("**/quaderno.cifrato.json*", lambda r: r.abort() if file9["giu"] else r.continue_())
+            p9.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p9, "() => !!document.querySelector('[data-act=riprova]')", 10000)
+            senza9 = p9.locator("[data-act=riprova]").count() == 1 and "chiave=" not in p9.url
+            file9["giu"] = False
+            p9.locator("[data-act=riprova]").first.click(); fino(p9, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+            check(senza9 and p9.locator("[data-vista^=cap-]").count() > 0 and p9.evaluate(CHIAVE_SALVATA, CHIAVE),
+                  "quaderno dal link del maestro senza il file: lo dice con «Riprova»; tornata la rete si apre con la chiave del link, che resta salvata")
+            check(not veri(e9), f"quaderno senza il file: nessun errore in console {veri(e9)[:3]}")
+            c9.close()
+            # un link con una chiave sbagliata non cancella quella giusta già salvata
+            c9 = senza_sw(); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
+            p9.goto(NUOVA + "app.css"); p9.evaluate("(k) => localStorage.setItem('leggio-chiave', k)", CHIAVE)
+            sbagliata = ("A" if CHIAVE[0] != "A" else "B") + CHIAVE[1:]
+            p9.goto(NUOVA + "quaderno.html#chiave=" + sbagliata); fino(p9, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
+            check(p9.locator("[data-vista^=cap-]").count() > 0 and p9.evaluate(CHIAVE_SALVATA, CHIAVE),
+                  "un link con una chiave sbagliata apre lo stesso il quaderno con quella salvata, che resta")
+            check(not veri(e9), f"chiave sbagliata nel link: nessun errore in console {veri(e9)[:3]}")
+            c9.close()
+
+        # testo ingrandito dal telefono (carattere di base al 130% e al 200%): niente esce di lato, la barra in basso si legge tutta
+        for pct in (130, 200):
+            c9 = senza_sw(viewport={"width": 554, "height": 739}, device_scale_factor=1); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
+            c9.new_cdp_session(p9).send("Page.setFontSizes", {"fontSizes": {"standard": round(16 * pct / 100), "fixed": round(13 * pct / 100)}})
+            semina(p9, cur=BLOCCHI.index(SESSIONE[0])); p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'oggi'")
+            radice9 = p9.evaluate("() => parseFloat(getComputedStyle(document.documentElement).fontSize)")
+            barra9 = p9.evaluate("""() => { const b = document.querySelector('.sezioni, nav.c-barra'); if (!b) return ['nessuna barra'];
+              return [...b.querySelectorAll('.c-barra__voce')].filter(v => { const r = v.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(v); const t = g.getBoundingClientRect();
+                return r.right > innerWidth + 1 || r.left < -1 || t.right > r.right + 1 || t.left < r.left - 1; }).map(v => v.textContent.trim()); }""")
+            storto9 = p9.evaluate(STORTO)
+            p9.locator("[data-act=inizia]").first.click(); fino(p9, "() => ['prima', 'mano'].includes(document.body.dataset.vista)", 5000)
+            storto9 += p9.evaluate(STORTO)
+            check(radice9 >= 16 * pct / 100 - 1 and not barra9 and not storto9, f"testo ingrandito al {pct}%: Oggi e il primo blocco stanno nello schermo, la barra in basso si legge tutta (carattere di base {radice9:g} px) {barra9[:3]} {storto9[:3]}")
+            check(not veri(e9), f"testo ingrandito al {pct}%: nessun errore in console {veri(e9)[:3]}")
+            c9.close()
         b.close()
-    # Le spie dello schema 3 devono saper diventare rosse: quaderno buono = zero problemi, quaderno guastato apposta = problema
-    if CHIAVE:
-        import copy
-        check(QT.schema(QUADERNO) >= 3 and QT.problemi_schema3(QUADERNO) == [], "quaderno pubblicato: schema 3, controlli superati")
-        def guasto(f):
-            d = copy.deepcopy(QUADERNO); f(d); return QT.problemi_schema3(d)
-        s0 = lambda d: d["lezioni"][-1]["sezioni"][0]
-        check(any("voce" in x for x in guasto(lambda d: s0(d)["blocchi"].insert(0, {"tipo": "testo", "md": "Il maestro dice di rallentare."}))), "spia: «il maestro dice» nel testo viene fermato")
-        check(any("verifica" in x for x in guasto(lambda d: s0(d).update(verifiche=[]))), "spia: paragrafo senza verifiche viene fermato")
-        check(any("senza posto" in x for x in guasto(lambda d: d["manuale"]["parti"][0]["sezioni"].pop(0))), "spia: paragrafo fuori dall'ordine per argomento viene fermato")
-        check(any("non ammesso" in x for x in guasto(lambda d: s0(d)["blocchi"].append({"tipo": "nota", "esito": "da_chiedere", "md": "x"}))), "spia: nota «da chiedere» viene fermata")
-        check(any("griglia" in x for x in guasto(lambda d: s0(d)["blocchi"].append({"tipo": "griglia", "titolo": "X", "righe": [{"battute": [[["I", "A"], ["V", "E"], ["VI", "F♯m"]]]}]}))), "spia: una griglia con tre accordi in una battuta viene fermata")
-        import capitolo as CAP
-        check(any("non «F♯»" in x for x in CAP.problemi_griglie({"sezioni": [{"num": "9.1", "blocchi": [CAP.G("X", [CAP.riga(["I A", "VI F♯"])], tonalita="A")]}]})), "spia: in una griglia una sigla che non è l'accordo del suo grado viene fermata")
-    r = subprocess.run([sys.executable, str(REPO / "tools" / "quaderno.py"), "cartelle", str(REPO)], capture_output=True, text=True, env=dict(os.environ))
-    check(r.returncode != 0 and not (REPO / "lezioni").exists(), "il quaderno in chiaro non si può scrivere nel repository")
 finally:
-    srv.terminate(); srv_v.terminate(); shutil.rmtree(VECCHIA, ignore_errors=True)
+    srv.terminate()
+print(f"durata: {int(time.time() - T0)} s", flush=True)
 print("TUTTO OK" if ok else "CI SONO ERRORI")
+sys.exit(0 if ok else 1)

@@ -2,7 +2,7 @@
    Il tempo scorre da sinistra a destra; a sinistra una tastiera in piedi fa da riferimento; ogni nota è una barretta
    all'altezza del suo tasto, rossa per la destra e blu per la sinistra, con il numero del dito dentro.
    Legge esercizi.json (lo stesso file della sezione Esercizi): un esercizio nuovo con una «figura» ha il suo rullo da solo.
-   L'espansione della figura in note è quella dell'app (index.html, buildFig): la prova le confronta nota per nota.
+   L'espansione della figura in note è quella dell'app (nuova/js/blocchi.js, buildFig): la prova le confronta nota per nota.
    Comando principale: l'esercizio. Secondo comando: la fase dell'esercizio (mano e variante, come nella sezione Esercizi).
    Parametri della tavola: { id: esercizio iniziale, area: area degli esercizi (default «Ginnastica delle dita») } */
 (function (root) {

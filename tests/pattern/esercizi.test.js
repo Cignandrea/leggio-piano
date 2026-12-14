@@ -1,18 +1,10 @@
-// Prove del motore «esercizi»: le note di ogni fase sono confrontate (1) con buildFig di index.html, estratta dal sorgente,
+// Prove del motore «esercizi»: le note di ogni fase sono confrontate (1) con buildFig dell'app (nuova/js/blocchi.js, il modulo pubblicato),
 // e (2) con un'espansione indipendente in Python (music21); i fatti della riga di lettura sono confrontati con il riferimento.
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const E = require("../../pattern/motori/esercizi.js").calcola, RIF = require("./esercizi.rif.json");
 const LIB = JSON.parse(fs.readFileSync(path.join(__dirname, "../../esercizi.json"), "utf8"));
 
-function buildFigDellApp() {
-  const src = fs.readFileSync(path.join(__dirname, "../../index.html"), "utf8").split("\n");
-  const riga = (re) => { const i = src.findIndex((l) => re.test(l)); assert.ok(i >= 0, "in index.html manca " + re); return src[i]; };
-  const parti = [/^const pc = /, /^const WI = /, /^const wi = /, /^const fromWi = /, /^const wUp = /, /^const NAT = /, /^function midiOf\(/, /^const FIGC = /].map(riga);
-  const i0 = src.findIndex((l) => /^function buildFig\(/.test(l)); assert.ok(i0 >= 0, "buildFig non trovata");
-  let i1 = i0; while (src[i1] !== "}") i1++;
-  parti.push(src.slice(i0, i1 + 1).join("\n"));
-  return new Function(parti.join("\n") + "\nreturn { buildFig };")();
-}
+const buildFigDellApp = async () => (await require("../moduli_app.js")("blocchi")).blocchi;
 const casi = () => E.elenco(LIB).flatMap((es) => es.fasi.map((f, n) => ({ chiave: es.id + "/" + n, es, f })));
 
 test("l'elenco: tutti gli esercizi a figura della ginnastica delle dita, con le loro fasi", () => {
@@ -20,8 +12,8 @@ test("l'elenco: tutti gli esercizi a figura della ginnastica delle dita, con le 
   assert.ok(casi().length >= 10);
   for (const { chiave, f } of casi()) { assert.equal(f.nome, RIF.casi[chiave].fase); assert.equal(f.mano, RIF.casi[chiave].mano); }
 });
-test("note e dita = buildFig dell'app, nota per nota", () => {
-  const APP = buildFigDellApp();
+test("note e dita = buildFig dell'app, nota per nota", async () => {
+  const APP = await buildFigDellApp();
   for (const { chiave, f } of casi()) for (const h of f.mano === "rl" ? ["r", "l"] : [f.mano]) {
     const F = APP.buildFig(f.figura, h), L = f.figura.seq.length;
     const loro = F.groups.flatMap((G, g) => G.steps.flatMap((st, k) => st.map((n) => ({ i: g * L + k, midi: n.m, dito: n.f }))));

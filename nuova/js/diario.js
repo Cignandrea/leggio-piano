@@ -1,7 +1,7 @@
 /* diario.js — il diario si scrive da solo: ogni blocco fatto, ogni valutazione e la nota aggiornano la voce di oggi.
    La voce ha lo schema 3 della 2.9.3, così «Copia per Claude» e la vecchia app la leggono come prima. */
 import { st } from "./stato.js";
-import { blocks, hasBeat, isMetro, bpmOf, sk, fasiOf, targetOf, isQuiz, countOf } from "./blocchi.js";
+import { hasBeat, isMetro, bpmOf, sk, fasiOf, targetOf, isQuiz, countOf } from "./blocchi.js";
 import { ROM, tonNome } from "./teoria.js";
 import { scriviSessione, salvaSubito, ora } from "./dati.js";
 
@@ -9,8 +9,11 @@ export const secondiSuonati = () => Math.round(Object.values(st.S.played || {}).
 
 export function docSessione(){
   const S = st.S, PLAN = st.PLAN;
-  const done = blocks().filter(b => S.done[b.id]), bpm = {}, durata = {}, quiz = {}, ripetizioni = {};
-  blocks().forEach(b => {
+  /* Sempre i blocchi della sessione, anche con un esercizio aperto da Esercizi: come la 2.9.3, che salvava solo dalla fine
+     della sessione. Gli esercizi presi da Esercizi vanno in «libero». */
+  const sessione = (PLAN && PLAN.blocchi) || [];
+  const done = sessione.filter(b => S.done[b.id]), bpm = {}, durata = {}, quiz = {}, ripetizioni = {};
+  sessione.forEach(b => {
     if (hasBeat(b)){ bpm[b.id] = bpmOf(b); if (S.vsel[sk(b)]) durata[b.id] = S.vsel[sk(b)]; } else if (isMetro(b)) bpm[b.id] = bpmOf(b);
     const r = S.rep[b.id]; if (r && r.some(x => x > 0)) ripetizioni[b.id] = fasiOf(b).map((f, i) => `${f.nome || "giro"}: ${r[i] || 0}/${targetOf(b, f)}`);
     if (isQuiz(b)){ const e = S.qerr[b.id] || []; const errs = e.map((x, i) => x ? `${ROM[i]}×${x}` : "").filter(Boolean); if (countOf(b, 0) || errs.length) quiz[b.id] = {giri: countOf(b, 0), errori: errs}; }

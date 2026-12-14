@@ -544,5 +544,6 @@ document.documentElement.dataset.versione = VERSIONE;
 render();
 avvia();
 if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || ["localhost", "127.0.0.1"].includes(location.hostname))){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  // il secondo è quello della radice: tiene per l'uso senza rete le tre pagine dei vecchi indirizzi, che portano qui (../sw.js)
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.serviceWorker.register("../sw.js").catch(() => {}); });
 }

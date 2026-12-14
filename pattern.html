@@ -2,366 +2,46 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Schemi · Leggio del piano</title>
-<meta name="description" content="Schemi: schemi visivi di pianoforte da guardare, toccare e ascoltare.">
+<meta name="description" content="Gli Schemi del Leggio del piano: disegni da guardare, toccare e ascoltare, ora dentro il quaderno.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F4F5F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1012" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161719" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}[hidden]{display:none!important}</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Dalla 3.0.0 il Leggio vive in nuova/. Questa pagina resta al vecchio indirizzo, quello che aprono l'icona sul telefono
+     e i link salvati, e porta lì: lo stesso schema (#t-giri diventa #schema-giri), o la raccolta degli Schemi, che ora sta dentro il quaderno. Com'era prima sta nella storia del repository. -->
+<script>
+(function(){
+  "use strict";
+  // il fondo del tema scelto, per non lampeggiare nel passaggio: gli stessi colori di nuova/tema.js
+  var TEMI = {chiaro: ["#F5F4F0", "#1B1B1D"], scuro: ["#161719", "#ECEAE5"], seppia: ["#F5ECD6", "#1D150F"]};
+  try {
+    var o = JSON.parse(localStorage.getItem("leggio-nuova") || "null"), t = o && typeof o === "object" ? o.tema : null;
+    if (typeof t === "string" && TEMI.hasOwnProperty(t)){ document.documentElement.style.background = TEMI[t][0]; document.documentElement.style.color = TEMI[t][1]; }
+  } catch (e) {}
+  // un service worker può servire questa pagina a un indirizzo che è già dentro nuova/ (senza rete, alla prima apertura):
+  // da lì non si riparte, altrimenti si girerebbe in tondo
+  if (/\/nuova\//.test(location.pathname)){ document.documentElement.className = "senza-rete"; return; }
+  var m = /^#t-([a-z0-9-]+)$/.exec(location.hash);
+  location.replace("nuova/quaderno.html#" + (m ? "schema-" + m[1] : "schemi"));
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=nuova/quaderno.html#schemi"></noscript>
 <style>
-/* Pattern: schemi visivi di pianoforte. Prima il disegno, poi i pulsanti, poi una riga che dice che cosa si vede.
-   Stessi colori dell'app: ebano e avorio; rosso = mano destra, blu = mano sinistra (come nel quaderno).
-   Per i tipi di accordo quattro colori che non sono quelli delle mani: ambra (maggiore), verde acqua (minore), viola (diminuito),
-   ardesia (aumentato). Grigio (--ink-2) per ciò che fa da sfondo o da confronto (il rivolto di un intervallo, i cerchietti di dove era una nota). */
-:root{
-  --paper:#F4F5F2; --surface:#FFFFFF; --ink:#16181B; --ink-2:#555C61; --rule:#DCE0D9; --wash:#EAEDE7;
-  --ebony:#16181B; --ebony-ink:#F6F4EE; --focus:#2A57A6; --warn:#8F5C0E;
-  --key-w:#FDFDFB; --key-b:#1B1D20; --key-edge:#A8AEA6; --key-felt:#7E1F1C;
-  --mk-r:#C4352B; --mk-l:#2A57A6; --mk-ink:#FFFFFF;
-  --c-magg:#A8620C; --c-min:#1C7A6E; --c-dim:#6B4E9B; --c-aum:#4F6470; --vicino:#E9D9B4;
-  --f-disp:"Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --f-body:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --t-xs:12px; --t-s:14px; --t-m:16px; --t-l:20px; --t-xl:30px;
-  --r-1:10px; --r-2:14px; --r-3:20px;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#0E1012; --surface:#16191C; --ink:#ECEEE9; --ink-2:#A1A8A4; --rule:#2B3034; --wash:#1E2225;
-    --ebony:#ECE9E1; --ebony-ink:#121416; --focus:#8DB1F2; --warn:#E4AA4E;
-    --key-w:#D8DBD5; --key-b:#08090A; --key-edge:#6E7570; --key-felt:#9E2A25;
-    --mk-r:#E0574C; --mk-l:#5B8BE0; --mk-ink:#FFFFFF;
-    --c-magg:#E3A04A; --c-min:#4FC2B1; --c-dim:#B49BE0; --c-aum:#9DB3C0; --vicino:#4A3D22;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#0E1012; --surface:#16191C; --ink:#ECEEE9; --ink-2:#A1A8A4; --rule:#2B3034; --wash:#1E2225;
-  --ebony:#ECE9E1; --ebony-ink:#121416; --focus:#8DB1F2; --warn:#E4AA4E;
-  --key-w:#D8DBD5; --key-b:#08090A; --key-edge:#6E7570; --key-felt:#9E2A25;
-  --mk-r:#E0574C; --mk-l:#5B8BE0; --mk-ink:#FFFFFF;
-  --c-magg:#E3A04A; --c-min:#4FC2B1; --c-dim:#B49BE0; --c-aum:#9DB3C0; --vicino:#4A3D22;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font:400 var(--t-m)/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--paper)}
-.app{max-width:600px;margin:0 auto;padding-block:16px calc(40px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-h1,h2,h3{font-family:var(--f-disp);margin:0;text-wrap:balance;letter-spacing:-.015em}
-h1{font-size:var(--t-xl);line-height:1.08;font-weight:700}
-h1:focus{outline:none}
-h2{font-size:var(--t-l);line-height:1.2;font-weight:700}
-p{margin:0}
-.muted{color:var(--ink-2)}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-
-/* Comandi comuni con l'app */
-.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 var(--t-m)/1.1 var(--f-body);min-height:52px;padding:0 18px;border-radius:var(--r-2);border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-decoration:none}
-.btn:active{transform:scale(.98)}
-.btn.s{min-height:44px;font-size:var(--t-s);padding:0 14px}
-.btn.grow{flex:1}
-.btn[aria-disabled="true"]{opacity:.38;pointer-events:none}
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:var(--r-2);background:var(--wash)}
-.tabs a{min-height:44px;border-radius:10px;font:600 var(--t-s)/1 var(--f-body);color:var(--ink-2);text-decoration:none;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
-.tabs [aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-
-/* Elenco: gruppi per argomento, una scheda per tavola */
-.testa{display:flex;flex-direction:column;gap:6px}
-.testa .eyebrow{font-size:var(--t-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0}
-.gruppo{display:flex;flex-direction:column;gap:10px}
-.gruppo h2{font-size:var(--t-s);font-family:var(--f-body);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
-.carte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.carta{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 14px 14px 12px;min-height:84px;border-radius:var(--r-2);background:var(--surface);border:1px solid var(--rule);color:inherit;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease}
-.carta:active{transform:scale(.99)}
-.carta:hover{border-color:var(--key-edge)}
-.carta-i{display:grid;place-items:center;width:64px;height:56px;border-radius:12px;background:var(--wash)}
-.carta b{display:block;font:700 var(--t-m)/1.25 var(--f-disp);letter-spacing:-.01em}
-.carta small{display:block;color:var(--ink-2);font-size:var(--t-s);line-height:1.38;margin-top:3px}
-.carta .fr{color:var(--ink-2);font-size:22px;line-height:1}
-.nota-piede{font-size:var(--t-s);color:var(--ink-2);border-top:1px solid var(--rule);padding-top:14px}
-.pitto{width:52px;height:39px;display:block}
-.p-l{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.p-l.p-tenue{stroke:var(--rule)}
-.p-f{fill:var(--ink-2)}
-.p-a{fill:var(--mk-r)}
-.p-tb{fill:var(--key-w);stroke:var(--key-edge);stroke-width:1}
-.p-tb.p-acceso{fill:color-mix(in srgb,var(--mk-r) 16%,var(--key-w))}
-.p-tn{fill:var(--key-b)}
-
-/* Tavola */
-.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--t-s);color:var(--ink-2);margin-bottom:-12px}
-.back{color:var(--ink);font:600 var(--t-s)/1 var(--f-body);padding:14px 10px 14px 0;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.thead{display:flex;flex-direction:column;gap:6px}
-.thead .serve{color:var(--ink-2);font-size:var(--t-m);line-height:1.42}
-.pt{display:flex;flex-direction:column;gap:14px}
-.pt-graf{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-3);padding:14px 8px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.pt-comandi{display:flex;flex-direction:column;gap:14px}
-.pt-comandi:empty{display:none}
-.pt-com{display:flex;flex-direction:column;gap:6px;min-width:0}
-.pt-com-l{font-size:var(--t-xs);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
-.scelta{display:grid;gap:6px}
-.scelta.libera{display:flex;flex-wrap:wrap}
-.scelta button{appearance:none;min-height:44px;min-width:44px;padding:0 4px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:600 var(--t-m)/1 var(--f-body);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
-.scelta.libera button{flex:1 1 auto;padding:0 14px}
-.scelta button[aria-pressed="true"]{background:var(--ebony);color:var(--ebony-ink);border-color:var(--ebony)}
-.scelta button:active{transform:scale(.97)}
-.pt-riga{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ascolta{gap:10px;padding:0 18px 0 14px}
-.ascolta-i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ebony);color:var(--ebony-ink);font-size:12px;line-height:1;padding-left:2px}
-.ascolta[aria-pressed="true"] .ascolta-i{padding-left:0;background:var(--mk-r);color:var(--mk-ink)}
-.pt-lettura{font-size:var(--t-m);line-height:1.45;padding:12px 14px;border-radius:var(--r-2);background:var(--wash);min-height:48px;text-wrap:pretty}
-.pt-lettura b{font-weight:700}
-.sez{display:flex;flex-direction:column;gap:6px}
-.sez h2{font-size:var(--t-m)}
-.alla{border-left:4px solid var(--mk-r);padding:2px 0 2px 14px}
-.refs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.refs > span{font-size:var(--t-s);color:var(--ink-2);margin-right:2px}
-.ref{font:600 var(--t-s)/1 var(--f-body);color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:999px;min-height:44px;min-width:56px;padding:0 14px;background:var(--surface);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center}
-.nav2{display:flex;gap:8px}
-.vuoto{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.pt-leg{list-style:none;margin:0;padding:0 8px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:var(--t-xs);font-weight:600;color:var(--ink-2)}
-.pt-leg li{display:flex;align-items:center;gap:6px}
-.pt-leg-i{display:block;width:12px;height:12px;border-radius:50%;flex:none;background:var(--ink)}
-.pt-leg-i.c-d{background:var(--mk-r)} .pt-leg-i.c-s{background:var(--mk-l)} .pt-leg-i.c-n{background:var(--ink)}
-.pt-leg-i.c-magg{background:var(--c-magg)} .pt-leg-i.c-min{background:var(--c-min)} .pt-leg-i.c-dim{background:var(--c-dim)} .pt-leg-i.c-aum{background:var(--c-aum)} .pt-leg-i.c-g{background:var(--ink-2)}
-.pt-leg-i.c-via{width:14px;height:14px;background:transparent;border:2px dashed var(--ink-2)}
-.pt-leg-i.c-anello,.pt-leg-i.c-anello-d,.pt-leg-i.c-anello-s{width:14px;height:14px;background:transparent;border:2.5px solid var(--ink)}
-.pt-leg-i.c-anello-d{border-color:var(--mk-r)} .pt-leg-i.c-anello-s{border-color:var(--mk-l)}
-.pt-leg-i.c-passo{width:16px;height:8px;border-radius:0;background:transparent;border:2px solid var(--warn);border-bottom:0;border-radius:10px 10px 0 0}
-.pt-leg-i.c-pollice{width:14px;height:14px;background:transparent;border:2.5px solid var(--ink-2)}
-.pt-leg-i.c-scelto{background:var(--ebony)} .pt-leg-i.c-vicino{background:var(--vicino);border:1px solid color-mix(in srgb,var(--warn) 60%,transparent)}
-.pt-sotto{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--rule);padding-top:12px}
-.pt-pezzo{display:flex;flex-direction:column;gap:6px;min-width:0}
-.pt-pezzo-t{font-size:var(--t-xs);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);padding:0 6px}
-.pt-fam{font-size:var(--t-xs);color:var(--ink-2);text-align:center;margin-top:-6px}
-.pt-fam b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:6px;border:1px solid var(--key-edge);color:var(--ink);font-size:var(--t-xs);margin-right:2px}
-
-/* Disegni */
-.g-svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:visible}
-/* tastiera */
-.k-feltro{fill:var(--key-felt)}
-.k-b{fill:var(--key-w);stroke:var(--key-edge);stroke-width:1;cursor:pointer;transition:fill .12s ease}
-.k-n{fill:var(--key-b);cursor:pointer;transition:fill .12s ease}
-.k-b.acceso.c-d{fill:color-mix(in srgb,var(--mk-r) 12%,var(--key-w))} .k-b.acceso.c-s{fill:color-mix(in srgb,var(--mk-l) 12%,var(--key-w))}
-.k-b.acceso.c-n{fill:color-mix(in srgb,var(--ink) 8%,var(--key-w))}
-.k-b.acceso.c-magg{fill:color-mix(in srgb,var(--c-magg) 16%,var(--key-w))} .k-b.acceso.c-min{fill:color-mix(in srgb,var(--c-min) 16%,var(--key-w))} .k-b.acceso.c-dim{fill:color-mix(in srgb,var(--c-dim) 16%,var(--key-w))} .k-b.acceso.c-aum{fill:color-mix(in srgb,var(--c-aum) 16%,var(--key-w))} .k-b.acceso.c-g{fill:color-mix(in srgb,var(--ink-2) 12%,var(--key-w))}
-.k-b.suona{fill:color-mix(in srgb,var(--warn) 34%,var(--key-w))} .k-n.suona{fill:color-mix(in srgb,var(--warn) 55%,var(--key-b))}
-.k-b:focus-visible,.k-n:focus-visible{outline:none;stroke:var(--focus);stroke-width:3}
-.k-centro{fill:var(--key-edge)}
-.k-pallino{pointer-events:none}
-.k-tondo{fill:var(--ink);transition:transform .15s ease;transform-box:fill-box;transform-origin:center}
-.c-d .k-tondo{fill:var(--mk-r)} .c-s .k-tondo{fill:var(--mk-l)} .c-n .k-tondo{fill:var(--key-b)}
-.c-magg .k-tondo{fill:var(--c-magg)} .c-min .k-tondo{fill:var(--c-min)} .c-dim .k-tondo{fill:var(--c-dim)} .c-aum .k-tondo{fill:var(--c-aum)} .c-g .k-tondo{fill:color-mix(in srgb,var(--key-b) 45%,var(--key-w))}
-.su-nero .k-tondo{stroke:var(--key-b);stroke-width:1.5}
-.k-anello{fill:none;stroke:var(--key-b);stroke-width:2.2}
-.su-nero.c-n .k-anello{stroke:var(--key-w)}
-.c-d .k-anello{stroke:var(--mk-r)} .c-s .k-anello{stroke:var(--mk-l)} .c-magg .k-anello{stroke:var(--c-magg)} .c-min .k-anello{stroke:var(--c-min)} .c-dim .k-anello{stroke:var(--c-dim)} .c-aum .k-anello{stroke:var(--c-aum)} .c-g .k-anello{stroke:var(--ink-2)}
-.k-pallino.suona .k-tondo{transform:scale(1.25)}
-.k-dito{fill:var(--mk-ink);font:700 14px var(--f-body);font-variant-numeric:tabular-nums}
-.c-n .k-dito{fill:var(--key-w)}
-.k-nome{fill:var(--ink);font:600 14px var(--f-body)}
-.k-arco{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round;opacity:.7}
-.k-arco.forte{stroke:var(--warn);stroke-width:2.2;opacity:1}
-.k-passo{fill:var(--ink-2);font:600 14px var(--f-body)}
-.k-passo.forte{fill:var(--warn);font-weight:800}
-/* disegni sopra e dentro la tastiera: archi degli intervalli (scuro = l'intervallo, grigio tratteggiato = il rivolto),
-   la scritta «basso», il cerchietto di dove era una nota, la freccia di una nota che si sposta (con l'alone, si legge anche sui tasti neri) */
-.k-arco.scuro{stroke:var(--ink);stroke-width:2;opacity:1} .k-arco.tenue{stroke:var(--ink-2);stroke-width:2;opacity:1;stroke-dasharray:4 3}
-.k-passo.scuro{fill:var(--ink);font-weight:700} .k-passo.tenue{fill:var(--ink-2);font-weight:700}
-.k-basso{fill:var(--ink);font:700 14px var(--f-body)}
-.k-via{fill:none;stroke:color-mix(in srgb,var(--key-b) 60%,var(--key-w));stroke-width:2;stroke-dasharray:3 2.4} .k-via.su-nero{stroke:var(--key-w)}
-.k-freccia-alone{fill:none;stroke:var(--key-w);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-.k-freccia{fill:none;stroke:var(--key-b);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.k-riga{font:700 15px var(--f-body);font-variant-numeric:tabular-nums}
-.k-riga.c-d{fill:var(--mk-r)} .k-riga.c-s{fill:var(--mk-l)}
-.k-riga.forte{fill:var(--mk-ink)}
-.k-riga-tondo.c-d{fill:var(--mk-r)} .k-riga-tondo.c-s{fill:var(--mk-l)}
-.su-nero.c-n .k-tondo{fill:var(--key-w)}
-.f-nome{fill:var(--ink);font:600 15px var(--f-body)}
-.f-etic{font:600 14px var(--f-body)} .f-etic.c-d{fill:var(--mk-r)} .f-etic.c-s{fill:var(--mk-l)}
-.g-fila{margin-top:-4px}
-/* la freccia che torna sotto le schede di un giro */
-.gi-linea{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .gi-punta{fill:var(--ink-2)} .gi-fondo{fill:var(--surface)} .gi-testo{fill:var(--ink-2);font:600 14px var(--f-body)}
-.acc.corta{min-height:84px}
-/* circolo */
-.c-spicchio{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
-.c-est{fill:var(--surface);stroke:var(--rule);stroke-width:1;transition:fill .15s ease}
-.c-int{fill:var(--wash);stroke:var(--rule);stroke-width:1;transition:fill .15s ease}
-.c-t-est{fill:var(--ink);font:700 18px var(--f-disp);pointer-events:none}
-.c-t-int{fill:var(--ink-2);font:600 14px var(--f-body);pointer-events:none}
-.c-t-fuori{fill:var(--ink-2);font:600 14px var(--f-body);pointer-events:none;font-variant-numeric:tabular-nums}
-.c-spicchio.vicino .c-est{fill:var(--vicino)} .c-spicchio.vicino .c-int{fill:color-mix(in srgb,var(--vicino) 70%,var(--wash))}
-.c-spicchio.scelto .c-est{fill:var(--ebony)} .c-spicchio.scelto .c-int{fill:color-mix(in srgb,var(--ebony) 78%,var(--surface))}
-.c-spicchio.scelto .c-t-est,.c-spicchio.scelto .c-t-int{fill:var(--ebony-ink)}
-.c-spicchio.scelto .c-t-fuori{fill:var(--ink);font-weight:800}
-.c-spicchio:focus-visible .c-est{stroke:var(--focus);stroke-width:3}
-.c-centro{fill:var(--surface);stroke:var(--rule)}
-.c-grande{fill:var(--ink);font:800 40px var(--f-disp);font-variant-numeric:tabular-nums}
-.c-piccolo{fill:var(--ink-2);font:600 14px var(--f-body)}
-/* rigo */
-.g-rigo{display:flex;justify-content:center;min-height:124px;color:var(--ink)}
-.g-rigo svg{max-width:100%;height:auto}
-/* schede degli accordi */
-.griglia{display:grid;gap:8px}
-.acc{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;min-width:0;padding:8px 4px 10px;border-radius:14px;border:1px solid var(--rule);border-top:4px solid var(--tipo,var(--ink));background:var(--surface);color:var(--ink);font-family:var(--f-body);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease,color .15s ease}
-.acc[data-tipo="magg"]{--tipo:var(--c-magg)} .acc[data-tipo="min"]{--tipo:var(--c-min)} .acc[data-tipo="dim"]{--tipo:var(--c-dim)} .acc[data-tipo="aum"]{--tipo:var(--c-aum)}
-.acc:active{transform:scale(.97)}
-.acc-testa{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 2px}
-.acc-grado{font:700 var(--t-xs)/1 var(--f-body);color:var(--ink-2);letter-spacing:.04em}
-.acc-fam{display:grid;place-items:center;min-width:20px;height:20px;border-radius:6px;border:1px solid var(--key-edge);font:700 12px/1 var(--f-body);color:var(--ink-2)}
-.acc-sigla{font:800 26px/1.1 var(--f-disp);letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
-.acc-nome{font:600 var(--t-s)/1.2 var(--f-body)}
-.acc-tipo{font:600 var(--t-xs)/1.2 var(--f-body);color:var(--tipo)}
-.acc[aria-pressed="true"]{background:var(--tipo);border-color:var(--tipo);color:var(--ebony-ink)}
-:root .acc[aria-pressed="true"]{color:#FFFFFF}
-.acc[aria-pressed="true"] .acc-grado,.acc[aria-pressed="true"] .acc-tipo{color:inherit;opacity:.92}
-.acc[aria-pressed="true"] .acc-fam{color:inherit;border-color:currentColor}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .acc[aria-pressed="true"]{color:#101214} }
-:root[data-theme="dark"] .acc[aria-pressed="true"]{color:#101214}
-@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} .k-pallino.suona .k-tondo{transform:none} .btn:active,.scelta button:active,.acc:active,.carta:active{transform:none} }
+html{background:#F5F4F0;color:#1B1B1D;font:1.125rem/1.5 Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){html{background:#161719;color:#ECEAE5}}
+body{margin:0;padding:2.75rem;max-width:33rem}
+a{color:inherit;display:inline-block;padding:.75rem 0}
+.rete,.senza-rete .porta{display:none}
+.senza-rete .rete{display:block}
 </style>
 </head>
 <body>
-<main class="app" id="view"><p class="muted">Apro le tavole…</p></main>
-
-<script src="pattern/nucleo.js"></script>
-<script src="pattern/grafico.js"></script>
-<script>
-/* Registro dei motori: ogni file in pattern/motori/ registra qui il proprio disegno. */
-window.Pattern = { motori: {}, motore(nome, def){ this.motori[nome] = def; } };
-</script>
-<script>
-"use strict";
-/* ---------- Stato e dati ---------- */
-const S = { dati: null, errore: false };
-const h = PG.h, $ = (q) => document.querySelector(q);
-let attiva = null;   // la tavola montata, per smontarla al cambio
-
-// Testo delle tavole: solo **grassetto**. Si costruiscono nodi, non HTML.
-function ricco(t){
-  const out = [], re = /\*\*([^*]+)\*\*/g; let i = 0, m;
-  while ((m = re.exec(t))){ if (m.index > i) out.push(t.slice(i, m.index)); out.push(h("b", { text: m[1] })); i = re.lastIndex; }
-  if (i < t.length) out.push(t.slice(i));
-  return out;
-}
-const monta = (...nodi) => $("#view").replaceChildren(...nodi.filter((n) => n != null && n !== false));
-const tavole = () => (S.dati && Array.isArray(S.dati.tavole) ? S.dati.tavole : []);
-const gruppi = () => (S.dati && Array.isArray(S.dati.gruppi) ? S.dati.gruppi : []);
-const gruppoDi = (t) => gruppi().find((g) => g.id === t.gruppo) || { titolo: "" };
-// l'ordine delle tavole è quello dei gruppi, poi quello del file
-const inOrdine = () => gruppi().flatMap((g) => tavole().filter((t) => t.gruppo === g.id));
-const tabsHTML = () => h("nav", { class: "tabs", "aria-label": "Sezioni dell'app" },
-  h("a", { href: "./#oggi", text: "Oggi" }), h("a", { href: "./#esercizi", text: "Esercizi" }), h("a", { href: "quaderno.html", text: "Quaderno" }), h("a", { href: "pattern.html", "aria-current": "page", text: "Schemi" }));
-
-/* ---------- Elenco ---------- */
-function carta(t){
-  return h("li", {}, h("a", { class: "carta", href: "#t-" + t.id },
-    h("span", { class: "carta-i" }, PG.pittogramma(t.disegno)),
-    h("span", {}, h("b", { text: t.titolo }), h("small", { text: t.serve + (Pattern.motori[t.motore] ? "" : " · non caricata") })),
-    h("span", { class: "fr", "aria-hidden": "true", text: "›" })));
-}
-function renderElenco(){
-  smonta();
-  const sezioni = gruppi().map((g) => {
-    const mie = tavole().filter((t) => t.gruppo === g.id);
-    if (!mie.length) return null;   // un gruppo senza tavole non si mostra
-    return h("section", { class: "gruppo", "aria-labelledby": "g-" + g.id }, h("h2", { id: "g-" + g.id, text: g.titolo }), h("ul", { class: "carte" }, mie.map(carta)));
-  });
-  monta(tabsHTML(),
-    h("header", { class: "testa" }, h("h1", { tabindex: "-1", text: "Schemi" }), h("p", { class: "muted", text: tavole().length + " schemi da toccare e ascoltare" })),
-    ...sezioni,
-    null);
-  document.title = "Schemi · Leggio del piano";
-}
-
-/* ---------- Tavola ---------- */
-function smonta(){ if (attiva && typeof attiva.smonta === "function"){ try { attiva.smonta(); } catch (e) { /* niente da smontare */ } } attiva = null; PG.zitto(); }
-function renderTavola(id){
-  smonta();
-  const T = inOrdine(), i = T.findIndex((t) => t.id === id), t = T[i];
-  if (!t){ try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* resta l'indirizzo */ } renderElenco(); return; }
-  const graf = h("div", { class: "pt-graf" }), lettura = h("p", { class: "pt-lettura", "aria-live": "polite" }), comandi = h("div", { class: "pt-comandi" });
-  // La riga di lettura cresce subito; si accorcia solo quanto la pagina può accorciarsi sotto lo schermo: in fondo alla pagina
-  // il browser farebbe scorrere tutto (il salto), a metà pagina si muove solo ciò che sta sotto. Niente salti, niente vuoti fissi.
-  const leggi = (testo) => {
-    const prima = lettura.offsetHeight, sotto = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
-    lettura.replaceChildren(...ricco(testo)); lettura.style.minHeight = "";
-    const vuole = lettura.offsetHeight;
-    if (vuole < prima && prima - vuole > sotto) lettura.style.minHeight = (prima - Math.max(0, Math.floor(sotto))) + "px";
-  };
-  // dopo un ridisegno chi usa la tastiera ritrova il punto su cui era
-  const metti = graf.replaceChildren.bind(graf);
-  graf.replaceChildren = (...n) => {
-    const a = document.activeElement, k = a && graf.contains(a) ? a.getAttribute("aria-label") : null;
-    metti(...n.filter((x) => x != null && x !== false));
-    if (k){ const e = [...graf.querySelectorAll("[aria-label]")].find((x) => x.getAttribute("aria-label") === k); if (e && e.focus) e.focus({ preventScroll: true }); }
-  };
-  const ctx = { graf, comandi, lettura: leggi, tavola: t };
-  const prec = T[i - 1], succ = T[i + 1];
-  monta(
-    h("div", { class: "topline" }, h("a", { class: "back", href: "#", text: "‹ Schemi" }), h("span", { text: gruppoDi(t).titolo })),
-    h("header", { class: "thead" }, h("h1", { tabindex: "-1", text: t.titolo }), h("p", { class: "serve", text: t.serve })),
-    h("div", { class: "pt" }, h("h2", { class: "sr", text: "Disegno" }), graf, comandi, lettura),
-    t.tastiera ? h("section", { class: "sez alla" }, h("h2", { text: "Alla tastiera" }), h("p", {}, ricco(t.tastiera))) : null,
-    t.par && t.par.length ? h("div", { class: "refs", "aria-label": "Paragrafi del quaderno" }, h("span", { text: "Nel quaderno" }), t.par.map((p) => h("a", { class: "ref", href: "quaderno.html#par-" + p, text: "§" + p }))) : null,
-    h("nav", { class: "nav2", "aria-label": "Altre tavole" },
-      prec ? h("a", { class: "btn s grow", href: "#t-" + prec.id, text: "‹ Precedente" }) : h("span", { class: "btn s grow", "aria-disabled": "true", text: "‹ Precedente" }),
-      succ ? h("a", { class: "btn s grow", href: "#t-" + succ.id, text: "Successiva ›" }) : h("span", { class: "btn s grow", "aria-disabled": "true", text: "Successiva ›" })));
-  document.title = t.titolo + " · Schemi";
-  if (!Pattern.motori[t.motore]){
-    // il motore non è arrivato (rete, cache a metà): la tavola resta, lo dice, e si può riprovare
-    lettura.textContent = "Il disegno di questa tavola non si è caricato.";
-    graf.replaceChildren(h("div", { class: "vuoto" }, h("p", { text: "Serve la rete almeno una volta per scaricarlo." }), h("button", { class: "btn s", type: "button", text: "Riprova", onclick: () => caricaMotore(t.motore).then(render) })));
-    window.scrollTo(0, 0); return;
-  }
-  try { attiva = Pattern.motori[t.motore].disegna(ctx, t.param || {}) || {}; }
-  catch (e) { graf.replaceChildren(h("p", { class: "muted", text: "Questa tavola non si è aperta: " + (e && e.message ? e.message : "errore") })); console.error(e); }
-  window.scrollTo(0, 0);
-}
-
-/* ---------- Avvio ---------- */
-function render(){
-  if (!S.dati){
-    monta(tabsHTML(), h("header", { class: "testa" }, h("h1", { text: "Schemi" })),
-      S.errore ? h("div", { class: "vuoto" }, h("p", { text: "Le tavole non si sono caricate: serve la rete almeno la prima volta." }), h("button", { class: "btn s", type: "button", text: "Riprova", onclick: carica })) : h("p", { class: "muted", text: "Apro le tavole…" }));
-    return;
-  }
-  const m = /^#t-([a-z0-9-]+)$/.exec(location.hash);
-  if (m) renderTavola(m[1]); else renderElenco();
-}
-// I motori si caricano per nome, dall'elenco delle tavole: aggiungere un motore non chiede di toccare questa pagina.
-function caricaMotore(nome){
-  if (Pattern.motori[nome]) return Promise.resolve(true);
-  if (!/^[a-z0-9-]+$/.test(nome)) return Promise.resolve(false);
-  return new Promise((fatto) => { const s = document.createElement("script"); s.src = "pattern/motori/" + nome + ".js"; s.onload = () => fatto(!!Pattern.motori[nome]); s.onerror = () => { s.remove(); fatto(false); }; document.head.append(s); });
-}
-// In locale, per provare una tavola nuova: pattern.html?dati=pattern/prova.json
-const LOCALE = ["localhost", "127.0.0.1"].includes(location.hostname);
-const mDati = LOCALE ? /[?&]dati=([A-Za-z0-9_./-]+\.json)/.exec(location.search) : null;
-const FILE_DATI = mDati && !mDati[1].includes("..") ? mDati[1] : "pattern.json";
-async function carica(){
-  S.errore = false; render();
-  try {
-    const r = await fetch(FILE_DATI, { cache: "no-store" }); if (!r.ok) throw new Error(String(r.status));
-    const d = await r.json(); if (!d || !Array.isArray(d.tavole)) throw new Error("formato");
-    await Promise.all([...new Set(d.tavole.map((t) => t.motore))].map(caricaMotore));
-    S.dati = d;
-  } catch (e) { S.errore = true; }
-  render();
-}
-window.addEventListener("hashchange", render);
-carica();
-if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || ["localhost", "127.0.0.1"].includes(location.hostname))){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
-}
-</script>
+<p class="porta">Gli Schemi ora stanno dentro il quaderno. <a href="nuova/quaderno.html#schemi">Apri gli Schemi</a></p>
+<p class="rete">Per aprire il Leggio la prima volta serve la rete. <a href="">Riprova</a></p>
 </body>
 </html>
