@@ -31,7 +31,8 @@
 .schema__alla{font-size:var(--t-corpo)}
 .schema__alla b{font-weight:var(--d-mf)}
 .schema__dove{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
-.schema--figura{display:grid;gap:var(--s-3)}
+/* una colonna che non si allarga col suo contenuto: uno schema largo (la riga del tempo degli esercizi) scorre dentro di sé, non allarga la pagina */
+.schema--figura{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
 .schema .pt{display:flex;flex-direction:column;gap:var(--s-3)}
 .schema .pt-graf{background:var(--c-superficie);border:0;border-radius:var(--r-2);padding:var(--s-4) var(--s-3);display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
 details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2) 0 0}

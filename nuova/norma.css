@@ -86,8 +86,8 @@
 .filtri:has(> .c-azione[data-peso="quieta"]){column-gap:var(--s-3)}
 .filtri > .c-azione[data-peso="quieta"]{padding-inline:0;margin-inline-start:var(--g-sporge,0px)}
 .schema__dove > .t-nota{flex-basis:100%;margin-inline-start:var(--g-sporge,0px)}
-/* gli Schemi da toccare: il disegno, le scelte, il comando e la riga che legge sono tavole */
-.schema :is(.pt-graf,.scelta,.pt-lettura,.pt-riga){margin-inline:calc(var(--g-sporge,0px) * -1)}
+/* gli Schemi da toccare: il disegno, le scelte, le righe di comandi (.pt-riga; nello schema del rigo .rg-frecce) e la riga che legge sono tavole */
+.schema :is(.pt-graf,.scelta,.pt-lettura,.pt-riga,.rg-frecce){margin-inline:calc(var(--g-sporge,0px) * -1)}
 .schema :is(.pt-graf,.scelta,.pt-lettura) > *{--g-sporge:0px;--g-imbottito:var(--g-rientro)}
 .schema :is(.pt-graf,.pt-lettura){padding-inline:var(--g-imbottito,var(--s-4))}
 .schema .ascolta{padding-inline-start:var(--g-imbottito,var(--s-3))}
