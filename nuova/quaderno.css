@@ -6,9 +6,11 @@
    - nelle figure la mano «in rosso» è piena e quella «in blu» è tratteggiata, anche sullo schermo (come al leggio);
    - --q-rosso, il rosso delle parole (il grado nelle griglie, «in rosso il grado»): il rosso della mano destra in chiaro (5,9:1),
      schiarito in scuro (7,4:1), perché sul fondo scuro il rosso dei tasti scende sotto 3:1.
-   Forma «Strumento» (12/12), solo sullo schermo: figure, tabelle, esempi, approfondimenti e note stanno su tavole;
-   nella griglia ogni battuta è una tessera. L'anteprima della stampa (.q-carta) e la carta restano come prima. */
-[data-ui="B"]{--q-rosso:light-dark(#B3261E,#F08A80)}
+   Pagina da manuale (13/12), sullo schermo: il testo è la pagina. Tabelle, figure, griglie ed esempi stanno nel testo, senza
+   tavola; ciò che sta a margine del discorso (Approfondimento, precisazioni, punti da chiarire) ha un filetto a sinistra;
+   una tavola resta a ciò che si tocca o si consulta come un oggetto (lo Schema da toccare, il Riassunto, gli elenchi).
+   Derivato: --q-piccolo, 16 px, il testo secondario da leggere (didascalie, Riassunto, fonti): il corpo minimo delle regole d'uso. */
+[data-ui="B"]{--q-rosso:light-dark(#B3261E,#F08A80);--q-piccolo:1rem}
 @font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-400.woff2") format("woff2");font-weight:100 549;font-style:normal;font-display:block}
 @font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-700.woff2") format("woff2");font-weight:550 1000;font-style:normal;font-display:block}
 @font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-corsivo-400.woff2") format("woff2");font-weight:100 549;font-style:italic;font-display:block}
@@ -23,10 +25,11 @@
 .q-voce-num > :not(.q-num){grid-column:2}
 .q-voce-num[aria-current] > .q-num{color:var(--c-testo);font-weight:var(--d-f)}
 [data-ui="B"] li + li > .q-voce-num::before{inset-inline-start:calc(var(--s-4) + 2.75rem + var(--s-2))}
-.q-testa,.q-testa.c-verdetto{display:grid;gap:var(--s-3);margin-bottom:var(--s-2)} /* 24 px fino al testo: il titolo sta col suo testo, ma respira */
+.q-testa,.q-testa.c-verdetto{display:grid;gap:var(--s-1);margin-bottom:var(--s-2)} /* la riga di dove sei sta col titolo; 24 px fino al testo */
+.q-n{font-weight:var(--d-pp);color:var(--c-testo-quieto);font-variant-numeric:tabular-nums lining-nums;margin-inline-end:.3em} /* il numero del paragrafo: sottile e quieto davanti al titolo pieno */
 .q-compiti{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-1)}
 .q-compiti li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);align-items:start}
-.q-compiti label{display:grid;gap:2px;min-height:var(--tocco);padding-block:var(--s-2);cursor:pointer}
+.q-compiti label{display:grid;gap:2px;min-height:var(--tocco);padding-block:var(--s-2);cursor:pointer;font-size:var(--t-voce);line-height:1.4}
 .q-compiti li.fatto label > span:first-child{color:var(--c-testo-quieto)}
 .q-spunta{width:24px;height:24px;margin:var(--s-3) 0 0;accent-color:var(--c-testo)}
 .q-domande{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
@@ -36,14 +39,17 @@
 .q-titolo{text-wrap:balance}
 .q-testo,.q-cornice,.schermo .q-md{max-width:38rem}
 .q-testo{display:grid;gap:var(--s-4)}
-.q-md{display:grid;gap:var(--s-3);line-height:1.6;min-width:0}
+.q-md{display:grid;gap:var(--s-4);line-height:1.6;min-width:0}
 .q-md > *{margin:0}
-.q-md ul,.q-md ol{padding-inline-start:1.4em;display:grid;gap:var(--s-1)}
+.q-md ul,.q-md ol{padding-inline-start:1.25em;display:grid;gap:var(--s-1)}
+.q-md ul{list-style:disc}
+.q-md ol{list-style:decimal}
+.q-md li::marker{color:var(--c-testo-quieto)}
 .q-md strong{font-weight:var(--d-f)}
 .q-md h3,.q-md h4{font-size:var(--t-titolo-3);font-weight:var(--d-mf);line-height:1.3}
 .q-md code{font-size:.92em}
 .q-md blockquote{margin:0;padding-inline-start:var(--s-3);border-inline-start:var(--tr-mp) solid var(--c-testo-quieto)}
-.q-cornice{font-size:var(--t-titolo-3);line-height:1.5}
+.q-cornice{line-height:1.6} /* l'introduzione di un capitolo è testo da leggere come il resto: al corpo, sullo schermo e sulla carta */
 .q-ref{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
 .q-chip{display:inline-flex;align-items:center;min-height:var(--tocco);padding:var(--s-1) var(--s-4);border:0;border-radius:var(--r-1);background:var(--c-superficie-2);
   color:var(--c-testo);text-decoration:none;font-weight:var(--d-mp);line-height:1.25}
@@ -52,6 +58,8 @@
 .q-tab{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%}
 .q-tab table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums lining-nums}
 .q-tab table.allineate{table-layout:fixed;width:100%}
+.q-int{display:inline-block;text-align:end} /* la parte intera di un numero in colonna (q-testo.js): le virgole stanno in fila */
+.q-numero{white-space:nowrap}
 .q-tab th,.q-tab td{text-align:start;vertical-align:top;padding:var(--s-1) var(--s-2);border-bottom:var(--b-linea) solid var(--c-linea)}
 .q-tab th{font-weight:var(--d-mf);border-bottom:var(--tr-mp) solid var(--c-testo)}
 .q-fig{margin:0;display:grid;gap:var(--s-2);justify-items:center;min-width:0}
@@ -125,34 +133,65 @@
 .c-vuoto > .q-chiave{margin-top:var(--s-4);gap:var(--s-2)}
 .c-vuoto > .q-chiave + .c-azione{margin-top:var(--s-2)}
 
-/* Testo da leggere, anche se secondario (didascalie, punti da chiarire, fonti): sullo schermo almeno il corpo, 16 px;
-   si distingue per colore e peso. Sulla carta restano le misure della carta. */
-@media screen{.q-fig figcaption,.q-chiedere,.q-verifiche__lista li{font-size:var(--t-corpo)}}
-
-/* ---------- forma «Strumento» sullo schermo: le cose da guardare stanno su tavole ---------- */
+/* ---------- la pagina da manuale, sullo schermo ----------
+   Vale nelle viste di lettura (body[data-vista="quaderno"]): l'anteprima della stampa (.q-carta) tiene le regole della carta. */
 @media screen{
-  .q-testo > .q-fig:not(.q-fig--schema),.q-testo .q-tab,.q-testo > :is(.q-oltre,.q-esempio,.q-nota),.q-chiedere{
-    background:var(--c-superficie);border:0;border-radius:var(--r-2);padding:var(--s-4) calc(var(--s-4) + var(--s-1))}
-  .q-testo :is(.q-oltre,.q-esempio,.q-nota) :is(.q-tab,.q-fig){background:none;padding:0;border-radius:0}
-  .q-testo .q-oltre__titolo,.q-testo .q-nota__tipo{font-weight:var(--d-mf)}
-  .q-testo .q-tab th,.q-testo .q-tab td{padding:var(--s-2) var(--s-3) var(--s-2) 0;border-bottom:var(--tr-pp) solid var(--b-filo-c)}
-  .q-testo .q-tab th{border-bottom:var(--tr-mp) solid var(--c-testo-quieto)}
-  .q-testo .q-tab tr:last-child td{border-bottom:0}
-  .q-chiedere{gap:var(--s-3)}
-  /* la griglia: una tessera per battuta, il numero in alto a sinistra, sotto il grado (in rosso) e la sigla */
-  .q-testo .q-griglia{gap:var(--s-4)}
-  .q-testo .q-g-riga{gap:var(--s-2)}
-  .q-testo .q-g-et{font-weight:var(--d-p);color:var(--c-testo-quieto)}
-  .q-testo .q-g-batt{gap:var(--s-2);border:0}
-  .q-testo .q-g-b{border:0;border-radius:var(--r-3);background:var(--c-superficie);min-height:4.25rem}
-  .q-testo .q-g-n{inset-block-start:var(--s-1);inset-inline-start:var(--s-2)}
-  .q-testo .q-g-acc{padding:var(--s-4) 2px var(--s-2)}
-  .q-testo .q-g-b.due .q-g-acc + .q-g-acc{border-inline-start:var(--b-linea) dashed var(--c-linea);margin-block:var(--s-3)}
-  /* sullo schermo la cornice del capitolo è testo da leggere come il resto: al corpo */
-  .q-cornice:not(.q-carta .q-cornice){font-size:var(--t-corpo);line-height:1.6}
+  /* ritmo: 16 px fra un capoverso e l'altro, 24 attorno a ciò che non è capoverso */
+  [data-vista="quaderno"] .q-testo > :is(.q-fig,.q-griglia,.q-esempio,.q-oltre,.q-nota),[data-vista="quaderno"] .q-md > .q-tab{margin-block:var(--s-2)}
+  /* il testo secondario da leggere: un gradino sotto il corpo, quieto */
+  [data-vista="quaderno"] .q-fig figcaption,[data-vista="quaderno"] .q-chiedere,[data-vista="quaderno"] .q-verifiche__lista li{font-size:var(--q-piccolo);line-height:1.5}
+  [data-vista="quaderno"] .q-fig{gap:var(--s-3)}
+  /* tabelle: nel testo, un gradino sotto il corpo; un filetto sopra e sotto, uno sotto l'intestazione, fili muti fra le righe */
+  [data-vista="quaderno"] .q-tab table{font-size:var(--q-piccolo);line-height:1.4;border-block:var(--tr-pp) solid var(--c-linea)}
+  /* il nome della riga resta su una riga quando ci sta (lo decide q-testo.js); le diteggiature con un filo d'aria fra le cifre */
+  [data-vista="quaderno"] .q-tab.primo :is(th,td):first-child{white-space:nowrap}
+  [data-vista="quaderno"] .dita{letter-spacing:.04em}
+  [data-vista="quaderno"] .q-tab :is(th,td){padding:var(--s-2) var(--s-4) var(--s-2) 0;border-bottom:var(--tr-pp) solid var(--b-filo-c)}
+  [data-vista="quaderno"] .q-tab :is(th,td):last-child{padding-inline-end:0}
+  [data-vista="quaderno"] .q-tab th{vertical-align:bottom;border-bottom:var(--tr-pp) solid var(--c-testo-quieto)}
+  [data-vista="quaderno"] .q-tab tr:last-child td{border-bottom:0}
+  /* una tabella più larga della pagina scorre di lato: la prima colonna resta ferma e il bordo che sfuma dice che c'è dell'altro
+     (una maschera, non un fondo: così il contrasto del testo resta misurabile); a fine corsa la sfumatura si toglie (data-fine, da q-testo.js) */
+  [data-vista="quaderno"] .q-tab.scorre{--q-fondo:var(--c-sfondo);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 2rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 2rem),transparent)}
+  [data-vista="quaderno"] .q-tab.scorre[data-fine]{-webkit-mask-image:none;mask-image:none}
+  [data-vista="quaderno"] .q-tab.scorre :is(th,td):first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--q-fondo);padding-inline-end:var(--s-3)}
+  /* esempi: fra due filetti; il titolo dice che cos'è */
+  [data-vista="quaderno"] .q-esempio{padding-block:var(--s-4);border-block:var(--tr-pp) solid var(--c-linea)}
+  /* a margine del discorso (Approfondimento, precisazioni, punti da chiarire): una forma sola. Un filetto a sinistra,
+     l'etichetta piccola e quieta sopra, il testo un gradino sotto il corpo */
+  [data-vista="quaderno"] :is(.q-oltre,.q-nota,.q-chiedere){display:grid;gap:var(--s-1);background:none;border-radius:0;padding:0 0 0 var(--s-4);border-block:0;border-inline-start:var(--tr-mp) solid var(--c-linea);font-size:var(--q-piccolo);line-height:1.5}
+  [data-vista="quaderno"] :is(.q-oltre,.q-nota,.q-chiedere) .q-md{font-size:inherit;line-height:inherit;gap:var(--s-3)}
+  [data-vista="quaderno"] .q-oltre__titolo{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto)}
+  [data-vista="quaderno"] .q-chiedere > p + p + p{margin-block-start:var(--s-2)}
+  /* in fondo al paragrafo ciò che si tocca (gli Schemi, le fonti): tavole una sotto l'altra, staccate dal testo */
+  [data-vista="quaderno"] .q-attrezzi{display:grid;gap:var(--s-2);margin-block-start:var(--s-2)}
+  [data-vista="quaderno"] .q-attrezzi .chiusi{display:grid;gap:var(--s-2)}
+  /* la griglia degli accordi: ogni riga di battute fra due fili, le stanghette in inchiostro, la sigla a 22 px */
+  [data-vista="quaderno"] .q-griglia{gap:var(--s-4)}
+  [data-vista="quaderno"] .q-g-riga{gap:var(--s-2)}
+  [data-vista="quaderno"] .q-g-et{font-weight:var(--d-p);color:var(--c-testo-quieto)}
+  [data-vista="quaderno"] .q-g-acc b{font-size:var(--t-titolo-3);line-height:1.2}
+  [data-vista="quaderno"] .q-g-n{inset-block-start:var(--s-1);inset-inline-start:var(--s-2)}
+  [data-vista="quaderno"] .q-g-b{min-height:4.5rem}
+  [data-vista="quaderno"] .q-g-acc{padding:var(--s-5) 2px var(--s-2)}
+  /* il Riassunto: la scheda del capitolo, una tavola da consultare; testo più piccolo e fitto del testo da leggere */
+  [data-vista="quaderno"] .q-riass .q-schede{gap:0}
+  [data-vista="quaderno"] .q-riass .q-scheda{gap:var(--s-2);padding-block:var(--s-3);border-block-start:var(--tr-pp) solid var(--b-filo-c)}
+  [data-vista="quaderno"] .q-riass .q-scheda:first-child{border-block-start:0;padding-block-start:0}
+  [data-vista="quaderno"] .q-riass .q-scheda:last-child{padding-block-end:0}
+  [data-vista="quaderno"] .q-riass .q-scheda h3{font-size:var(--t-voce);font-weight:var(--d-mf);line-height:1.35}
+  [data-vista="quaderno"] .q-riass .q-md{max-width:none;font-size:var(--q-piccolo);line-height:1.45;gap:var(--s-2)}
+  [data-vista="quaderno"] .q-riass .q-md > .q-tab{margin-block:var(--s-1)}
+  [data-vista="quaderno"] .q-riass .q-tab.scorre{--q-fondo:var(--c-superficie)}
+  /* i gruppi di una pagina di lettura (Riassunto, Paragrafi): 32 px prima di ognuno */
+  [data-vista="quaderno"] .q-blocco{margin-block-start:var(--s-4)}
   /* da aperto, la riga di ciò che leggi si porta in vista senza finire sotto la barra delle sezioni */
   #sx .c-voce[aria-current]{scroll-margin-block:var(--s-5) 6rem}
 }
+@media screen and (max-width:430px){[data-vista="quaderno"] .q-g-acc b{font-size:var(--t-corpo)}}
+@media screen and (max-width:359px){[data-vista="quaderno"] .q-g-b.due .q-g-acc b{font-size:var(--t-nota)}}
+/* da aperto la riga di dove sei sta all'altezza del ritorno che c'è a sinistra: le due metà partono dalla stessa linea */
+@media screen and (min-width:760px){#dx .q-dove{display:flex;align-items:center;min-height:var(--tocco)}}
 
 /* ---------- la stampa sullo schermo: un'anteprima su carta ---------- */
 .q-stampa-barra{display:grid;gap:var(--s-4)}
@@ -164,7 +203,7 @@
      devono uguagliare quelli già stampati */
   --s-1:.21875rem;--s-2:.4375rem;--s-3:.65625rem;--s-4:.875rem;--s-5:1.75rem;--s-6:3.5rem;--t-titolo-3:1.35rem;--t-titolo-2:1.62rem}
 .q-carta .t-nota{line-height:1.5}
-.q-carta .q-md,.q-carta .q-cornice{max-width:none}
+.q-carta .q-md,.q-carta .q-cornice{max-width:none;line-height:1.5} /* sulla carta l'interlinea del foglio (1,5): quella dello schermo, più larga, allunga i capitoli di un foglio */
 .q-foglio{display:grid;gap:2rem}
 .q-copertina{display:grid;gap:.6rem;align-content:center;justify-items:center;min-height:16rem;text-align:center}
 .q-copertina__t{font-size:2.4rem;line-height:1.1;font-weight:var(--d-f);margin:0}
@@ -174,6 +213,15 @@
 .q-c-titolo{font-size:1.9rem;line-height:1.15;font-weight:var(--d-f);margin:0}
 .q-etichetta{font-weight:var(--d-mf)}
 .q-riassunto{display:grid;gap:.75rem;padding:1rem;border:1px solid #BBB}
+/* il Riassunto sulla carta: due colonne di schede, testo più piccolo, come nei fogli già stampati (su un'anteprima stretta, una) */
+.q-riassunto .q-schede{display:block;columns:2 14rem;column-gap:1.75rem}
+.q-riassunto .q-scheda{display:block;padding-block-start:0;border-block-start:0;margin:0 0 .85rem}
+.q-riassunto .q-scheda:last-child{margin-bottom:0}
+.q-riassunto .q-scheda > h4{margin:0 0 .3rem;font-weight:var(--d-mf)}
+.q-carta .q-riassunto .q-md{display:block;font-size:.9em;line-height:1.4}
+.q-riassunto .q-md > * + *{margin-top:.35rem}
+/* l'Approfondimento sulla carta: un bordo sottile e non un fondo, perché di norma i fondi non si stampano */
+.q-carta .q-oltre{background:none;border:1px solid #BBB;padding:.75rem 1rem}
 .q-sez{display:grid;gap:.9rem}
 .q-sez__titolo{font-size:1.3rem;line-height:1.25;font-weight:var(--d-f);margin:0}
 .q-agg{font-size:.85rem;color:#444}
@@ -223,6 +271,10 @@
   .q-riassunto,.q-oltre{box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .q-tab{overflow:visible}
   figure,.q-griglia,.q-esempio,.q-oltre,.q-tab,.q-scheda,.q-nota,tr{break-inside:avoid}
+  /* il Riassunto riempie le due colonne fino in fondo: una scheda può passare alla colonna dopo, ma non una voce né un titolo da solo */
+  .q-riassunto .q-scheda{break-inside:auto}
+  .q-riassunto :is(li,p){break-inside:avoid}
+  .q-riassunto .q-scheda > h4{break-after:avoid}
   h1,h2,h3,h4,.q-c-corsa,.q-etichetta,.q-esempio__titolo{break-after:avoid}
   h1,h2,h3,h4,.q-capo{break-inside:avoid}  /* un titolo non si spezza fra due pagine */
   .q-kb{max-height:46mm} .q-circ{max-height:78mm}

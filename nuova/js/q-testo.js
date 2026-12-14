@@ -26,6 +26,7 @@ export function md(t, o = {}, cls){
   const gruppi = new Map();
   el.querySelectorAll("table").forEach(tb => { const n = tb.rows[0] ? tb.rows[0].cells.length : 0; if (!gruppi.has(n)) gruppi.set(n, []); gruppi.get(n).push(tb); });
   gruppi.forEach(g => { if (g.length > 1) g.forEach(tb => tb.classList.add("allineate")); });
+  el.querySelectorAll("table").forEach(inColonna);
   // una riga che fa da titolo (tutta in grassetto, o che finisce con i due punti) resta sulla pagina di ciò che introduce
   el.querySelectorAll("p").forEach(p => {
     const dopo = p.nextElementSibling; if (!dopo || !dopo.matches(".q-tab, ul, ol, pre")) return;
@@ -34,7 +35,55 @@ export function md(t, o = {}, cls){
   });
   el.querySelectorAll("a[href]").forEach(a => { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); });
   if (!o.carta) rimandi(el);
+  interi(el);
   return el;
+}
+/* Una colonna di soli numeri (1200 · 702,0 · −2,0) si allinea alla virgola: la parte intera in una casella larga quanto la più lunga,
+   allineata a destra. Il testo resta lo stesso; le colonne già in fila, o con altro che numeri, non si toccano. */
+const NUMERO = /^[+\-−–]?\d+(?:,\d+)?$/;
+function inColonna(tb){
+  const righe = [...tb.tBodies].flatMap(b => [...b.rows]); if (righe.length < 2) return;
+  const n = Math.max(...righe.map(r => r.cells.length));
+  for (let c = 0; c < n; c++){
+    const celle = righe.map(r => r.cells[c]).filter(Boolean), testi = celle.map(x => x.textContent.trim());
+    if (celle.length < 2 || celle.some(x => x.children.length) || !testi.every(t => NUMERO.test(t))) continue;
+    const interi = testi.map(t => t.split(",")[0]), L = Math.max(...interi.map(x => x.length));
+    if (interi.every(x => x.length === L) && new Set(testi.map(t => t.includes(","))).size === 1) continue;
+    celle.forEach((x, i) => { const k = testi[i].indexOf(","); x.textContent = ""; x.classList.add("q-numero");
+      x.append(h("span", {class: "q-int", style: `min-width:${L}ch`, text: k < 0 ? testi[i] : testi[i].slice(0, k)}), k < 0 ? "" : testi[i].slice(k)); });
+  }
+}
+/* Una diteggiatura (1-2-3-1-2-3-4-5), una successione di gradi (IV–V–I) o di note (la-do♯-mi) non si spezza a fine riga:
+   resta intera in uno span, sullo schermo e sulla carta. Il testo resta lo stesso, carattere per carattere. */
+const INTERO = /[^\s()«»"“”,;:|]+(?:[-–][^\s()«»"“”,;:|.]+)+/g;
+const DITA = /^[1-5](?:-[1-5])+$/; // una diteggiatura: solo dita e trattini
+function interi(el){
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodi = [];
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) if (/[-–]/.test(n.nodeValue) && !n.parentElement.closest("a,code,pre,.intero")) nodi.push(n);
+  for (const n of nodi){
+    const txt = n.nodeValue, fr = document.createDocumentFragment(); let i = 0;
+    for (const m of txt.matchAll(INTERO)){
+      if (m[0].length > 31) continue;
+      fr.append(txt.slice(i, m.index), h("span", {class: DITA.test(m[0]) ? "intero dita" : "intero", text: m[0]})); i = m.index + m[0].length;
+    }
+    if (i){ fr.append(txt.slice(i)); n.replaceWith(fr); }
+  }
+}
+/* Dopo il disegno: una tabella più larga della pagina scorre di lato, con la prima colonna ferma (quaderno.css, .scorre). */
+const aFine = w => w.toggleAttribute("data-fine", w.scrollLeft + w.clientWidth >= w.scrollWidth - 2);
+export function tabelleLarghe(radice){
+  (radice || document).querySelectorAll(".q-tab").forEach(w => {
+    w.classList.remove("scorre", "primo");
+    // la prima colonna (il nome della riga) resta su una riga, se la tabella ci sta lo stesso e non diventa più alta
+    const alto = w.offsetHeight; w.classList.add("primo");
+    if (w.scrollWidth > w.clientWidth + 1 || w.offsetHeight > alto) w.classList.remove("primo");
+    const scorre = w.scrollWidth > w.clientWidth + 1;
+    w.classList.toggle("scorre", scorre);
+    if (scorre){
+      w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "Tabella larga: scorre di lato"); aFine(w);
+      if (!w.dataset.ascolta){ w.dataset.ascolta = "1"; w.addEventListener("scroll", () => aFine(w), {passive: true}); }
+    } else { w.removeAttribute("tabindex"); w.removeAttribute("role"); w.removeAttribute("aria-label"); w.removeAttribute("data-fine"); }
+  });
 }
 /* «§2.6» nel testo diventa un collegamento a quel paragrafo (dentro la frase, come un rimando di un libro). */
 function rimandi(el){
