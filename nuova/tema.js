@@ -15,6 +15,7 @@
   }
   function scelto(){ var t = memoria().tema; return typeof t === "string" && BARRA.hasOwnProperty(t) ? t : "auto"; }
   function applica(t){
+    var prima = radice.getAttribute("data-modo") || "auto";
     if (BARRA.hasOwnProperty(t)) radice.setAttribute("data-modo", t); else { radice.removeAttribute("data-modo"); t = "auto"; }
     var barre = document.querySelectorAll('meta[name="theme-color"]'), i, m;
     for (i = 0; i < barre.length; i++){
@@ -25,8 +26,8 @@
     // i comandi della scelta, se sono in pagina, dicono com'è adesso
     var scelte = document.querySelectorAll('[data-act="tema"][data-valore]');
     for (i = 0; i < scelte.length; i++) scelte[i].setAttribute("aria-pressed", scelte[i].getAttribute("data-valore") === t ? "true" : "false");
-    // chi disegna con un colore letto da script (la notazione, gli Schemi) lo rilegge
-    try { document.dispatchEvent(new CustomEvent("leggio-tema", {detail: t})); } catch (e) {}
+    // chi disegna con un colore letto da script (la notazione, gli Schemi) lo rilegge: solo se il tema è cambiato davvero
+    if (t !== prima){ try { document.dispatchEvent(new CustomEvent("leggio-tema", {detail: t})); } catch (e) {} }
     return t;
   }
   function scegli(t){

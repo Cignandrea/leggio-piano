@@ -26,13 +26,23 @@ export function script(src){
 /* La notazione (abcjs, grande): si carica una volta sola, alla prima figura o al primo schema che la chiede. */
 export const abcjs = () => window.ABCJS ? Promise.resolve(window.ABCJS) : script("../vendor/abcjs-basic-min.js" + V).then(() => { if (!window.ABCJS) throw new Error("abcjs"); return window.ABCJS; });
 
-/* I disegni leggono l'inchiostro da --ink sulla radice: qui ha il colore vero del tema di adesso (light-dark non si legge da script). */
+/* I disegni leggono l'inchiostro da --ink sulla radice: qui ha il colore vero del tema di adesso (light-dark non si legge da script).
+   Il pentagramma degli Schemi (PG.rigo, in pattern/grafico.js) quel colore lo scrive dentro il disegno nel momento in cui lo fa:
+   se il tema cambia con uno schema aperto, il colore di prima si riscrive lì dov'è, senza rifare lo schema (che perderebbe la
+   tonalità scelta). */
 export function allineaInchiostro(){
   const p = document.createElement("span"); p.style.cssText = "position:absolute;visibility:hidden;color:var(--c-testo)";
   document.body.append(p); const c = getComputedStyle(p).color; p.remove();
-  document.documentElement.style.setProperty("--ink", c);
+  const radice = document.documentElement, prima = radice.style.getPropertyValue("--ink").trim();
+  radice.style.setProperty("--ink", c);
+  if (prima && prima !== c) for (const e of document.querySelectorAll(".g-rigo svg, .g-rigo svg *"))
+    for (const k of ["fill", "stroke"]) if (e.getAttribute(k) === prima) e.setAttribute(k, c);
   return c;
 }
+/* Il tema cambia (quello del telefono, o quello scelto a mano: tema.js lo dice con «leggio-tema»): gli schemi aperti, in ogni
+   pagina che li usa, prendono il colore nuovo. */
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => allineaInchiostro()); } catch(e){}
+document.addEventListener("leggio-tema", () => { if (document.body) allineaInchiostro(); });
 
 /* Le tavole: dalla rete la prima volta, poi dalla copia del service worker. */
 export function carica(){
