@@ -279,9 +279,9 @@ document.addEventListener("toggle", () => { if (R.modo === "prima" || R.modo ===
 /* ---------- Un'altra pagina (la vecchia app) ha scritto la giornata: si rilegge ---------- */
 function rileggi(){ if (R.running || R.conto || !cambiataAltrove()) return; caricaStato(); st.DIARIO = leggiDiario(); normalizza(); render(); }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden"){ if (R.conto) aspetta(); }
-  else if (!st.PLAN) riprova();
-  else rileggi();
+  if (document.visibilityState === "hidden"){ if (R.conto) aspetta(); return; }
+  rileggi(); // prima la giornata: un'altra pagina può averla scritta mentre questa era nascosta, anche senza l'evento «storage»
+  if (!st.PLAN) riprova(); // poi la sessione, se manca ancora
 });
 window.addEventListener("online", () => { if (!st.PLAN) riprova(); });
 window.addEventListener("storage", e => { if (e.key === LS) rileggi(); });
