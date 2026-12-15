@@ -23,9 +23,10 @@ from pathlib import Path
 
 QUI = Path(__file__).resolve().parent.parent          # la cartella nuova/
 DATI, SW = QUI / "js" / "dati.js", QUI / "sw.js"
-# file della radice che servono senza rete: i dati (sempre dalla rete, se c'è) e le icone
+# file che servono senza rete e non hanno ?v=: i dati della radice (sempre dalla rete, se c'è) e le icone della pagina
+# (dal 15/12/2026 quelle dell'Edizione, in icone/, fatte da strumenti/marchio.py; le icone del manifest restano nella radice)
 FUORI = ["../piano.json", "../esercizi.json", "../pattern.json", "../quaderno.cifrato.json",
-         "../icons/favicon-64.png", "../icons/apple-touch-icon.png"]
+         "./icone/favicon-64.png", "./icone/apple-touch-icon.png"]
 # codice della radice che la nuova app usa così com'è, chiesto con ?v= (le pagine o js/schemi.js e js/q-testo.js)
 def esterni():
     rad = QUI.parent

@@ -1,6 +1,6 @@
 # Leggio del piano
 
-App per allenarsi al piano, da tenere sul leggio. Dalla versione 3.0.0 (dicembre 2026) vive nella cartella `nuova/`, rifatta da zero sull'uso: una cosa per volta, misure lette da 70 cm, comandi solo in pausa.
+App per allenarsi al piano, da tenere sul leggio. Dalla versione 3.0.0 (dicembre 2026) vive nella cartella `nuova/` (dalla 3.1.0 con l'identità «Edizione»), rifatta da zero sull'uso: una cosa per volta, misure lette da 70 cm, comandi solo in pausa.
 
 - **Oggi**: la sessione di esercizi preparata dopo l'ultima lezione. Parte con un tocco e va avanti da sola, con tastiera disegnata, metronomo e giri di accordi; fra un blocco e l'altro 10 secondi, un blocco mai fatto aspetta «Inizia». Il diario si scrive da solo; «Copia per Claude» copia le sessioni nuove da incollare in chat.
 - **Esercizi**: tutti gli esercizi creati, per argomento; ognuno si suona da solo come un blocco della sessione, senza toccarla.
@@ -8,7 +8,7 @@ App per allenarsi al piano, da tenere sul leggio. Dalla versione 3.0.0 (dicembre
 - **Schemi**: schemi da guardare, toccare e ascoltare (le scale con le dita, il circolo delle quinte, gli accordi di una tonalità…). Stanno dentro il quaderno (pagina «Schemi» e paragrafi) e dentro gli esercizi. Ogni nota, dito e accordo è calcolato dal codice e ricontrollato contro music21.
 - **Stampa**: dal quaderno, A4 in bianco e nero: un capitolo (di norma quello dell'ultima lezione), tutto il quaderno, oppure sommario e indice.
 
-Il tema (Automatico, Chiaro, Scuro, Seppia) si sceglie in Oggi → «Altro» e nella prima pagina del quaderno (il sommario, `nuova/quaderno.html#sommario`). Margini e tema seguono la «Norma del Leggio».
+Il tema (Automatico, Chiaro, Scuro, Seppia) si sceglie in Oggi → «Altro» (fino alla 3.0.0 anche nella prima pagina del quaderno). Margini, tema, identità «Edizione» e contratti delle schermate seguono la «Norma del Leggio» (regole 1, 2 e 3).
 
 Si installa sul telefono da Chrome (⋮ → «Installa app») e si apre senza barra degli indirizzi. Funziona anche senza rete, con l'ultima versione scaricata.
 
@@ -17,7 +17,7 @@ Si installa sul telefono da Chrome (⋮ → «Installa app») e si apre senza ba
 - I vecchi indirizzi restano e portano alla nuova app, tenendo ciò che segue il `#`: `index.html` (quello dell'icona sul telefono; `#oggi`, `#esercizi`), `quaderno.html` (`#cap-4`, `#par-4.7`, `#indice`, `#stampa` e il link con la chiave `#chiave=…`), `pattern.html` (`#t-<id>` porta allo stesso schema, altrimenti all'elenco degli Schemi). Funzionano anche senza JavaScript e senza rete.
 - Il service worker della radice (`sw.js`) tiene per l'uso senza rete solo quelle tre pagine, il manifest e le icone, e cancella le copie della vecchia app (le cache `leggio-` che non sono la sua). L'app ha il suo (`nuova/sw.js`, cache `nuova-leggio-<versione>`); lo registrano le pagine della nuova app, insieme a quello della radice.
 - La vecchia app (2.9.3) sta nella storia del repository: è il commit `bc08ef4`, l'ultimo prima dello scambio.
-- In prova, dal 15/12/2026: `prova/` (e `prova/quaderno.html`) è la versione 3.1.0 con l'identità «Edizione» e i contratti delle schermate, accanto all'app di adesso. Usa gli stessi dati del telefono e un service worker suo (cache `prova-leggio-<versione>`); nasce dal ramo `edizione` con `python3 nuova/strumenti/prova.py prova`, lanciato dalla radice. Dopo la prova: se va, il ramo `edizione` prende il posto di `nuova/` e la cartella `prova/` si toglie nello stesso commit; se non va, si toglie solo `prova/`.
+- Dalla 3.1.0 (15/12/2026) l'app veste l'identità «Edizione» e ha le icone «pf» (`icons/pf-*.png`, indirizzi nuovi perché Chrome aggiorna l'icona dell'app installata solo se cambia il campo `icons` del manifest; il manifest resta lo stesso file). La prova che l'ha preceduta stava in `prova/`: lì restano due pagine che portano a `nuova/` e un `sw.js` che, su un telefono che l'aveva aperta, cancella le sue cache (`prova-leggio-`) e si toglie; il service worker della radice («porta-2») cancella anche quelle.
 
 ## Come si torna indietro
 Se la nuova app non va, la vecchia torna con un commit solo:
@@ -42,7 +42,7 @@ Provato prima di pubblicare lo scambio: vedi «Prove» sotto.
 - Il service worker chiede prima alla rete pagine e file `.json`, così sessione, libreria e quaderno nuovi arrivano alla riapertura; codice e stili hanno la versione nell'indirizzo, così una versione nuova non prende mai il codice di quella prima.
 
 ## Prove
-Ogni modifica, e ogni lezione salvata, si collauda prima di pubblicarla: `LEGGIO_CHIAVE=... python3 tests/collaudo.py`. Chrome a 390 px (e a 1088 px, il telefono aperto); in fondo «TUTTO OK» oppure «CI SONO ERRORI». Nove parti: 1. senza browser (versione, vecchi indirizzi, dati, prove dei calcoli); 2. Oggi; 3. gli Esercizi, uno per uno; 4. la sessione intera; 5. il quaderno e la stampa; 6. gli Schemi, con tutti i comandi (anche `tests/pattern_stati.py --tutte`); 7. senza rete e dai vecchi indirizzi; 8. i temi e il telefono aperto; 9. quando qualcosa va storto (rete, dati rovinati, testo ingrandito). Le foto vanno nella cartella temporanea del sistema, mai nel repository (mostrano il quaderno). Senza chiave salta le parti del quaderno e finisce con «CI SONO ERRORI»: il collaudo non è completo.
+Ogni modifica, e ogni lezione salvata, si collauda prima di pubblicarla: `LEGGIO_CHIAVE=... python3 tests/collaudo.py`. Chrome a 390 px (e a 1088 px, il telefono aperto); in fondo «TUTTO OK» oppure «CI SONO ERRORI». Dieci parti (dalla 3.1.0; la 3.0.0 ne aveva nove): 1. senza browser (versione, vecchi indirizzi, dati, prove dei calcoli); 2. Oggi; 3. gli Esercizi, uno per uno; 4. la sessione intera; 5. il quaderno e la stampa; 6. gli Schemi, con tutti i comandi (anche `tests/pattern_stati.py --tutte`); 7. senza rete e dai vecchi indirizzi; 8. i temi e il telefono aperto; 9. quando qualcosa va storto (rete, dati rovinati, testo ingrandito); 10. i contratti dei 19 tipi di schermata (`tests/tipi.json`), misurati da `tests/contratti.py` su 24 viste campione e su dati fermi (`tests/contratti/`), con un'autoprova a spie. Con `LEGGIO_VELOCE=1` fa una passata veloce, che prova solo una parte degli esercizi e degli Schemi: non vale come collaudo ed esce con 2 anche senza errori. Le foto vanno nella cartella temporanea del sistema, mai nel repository (mostrano il quaderno). Senza chiave salta le parti del quaderno e finisce con «CI SONO ERRORI»: il collaudo non è completo.
 
 Lo scambio (14/12/2026) è stato provato anche una volta sola, con una prova tenuta fuori dal repository, su un telefono simulato con la vecchia app installata (e, a parte, con la nuova in prova già aperta): senza rete, finché non si riapre in rete, resta la vecchia; in rete l'icona porta alla nuova, con diario, blocchi fatti oggi, spunte, ordine e chiave; dopo funziona anche senza rete; il revert dello scambio riporta la vecchia app con i dati di adesso.
 

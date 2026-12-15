@@ -1,6 +1,7 @@
-/* leggio.js — mentre suoni, nella forma «Strumento»: la fase, la volta in una pillola, la tastiera su una tavola,
-   il battito a blocchi (quello di adesso è l'unico accento della schermata) e che cosa viene poi.
-   Da chiuso una colonna; da aperto a sinistra le parole (fase, volta, accordo, poi), a destra la tastiera e il battito.
+/* leggio.js — mentre suoni, nella forma «Edizione»: la lettera della fase e il suo nome, la tastiera (la cosa più grande),
+   il rigo del battito con la casella di volta sopra (la nota di adesso è il solo rosso della schermata, con l'accento >)
+   e che cosa viene poi. Due conteggi, ognuno col suo nome: la volta nella casella, il battito come note sul rigo.
+   Da chiuso una colonna; da aperto a sinistra le parole (fase, accordo, poi), a destra la tastiera e il rigo.
    La tastiera mostra solo la posizione della mano di adesso, in una finestra che non scorre a ogni nota.
    Un tocco dove vuoi mette in pausa: lo dice l'ultima riga, che è anche il comando per la tastiera e il lettore di schermo.
    Si aggiorna a ogni colpo attraverso i ganci del motore (kb, giro, colpo, attacco, conta). */
@@ -9,7 +10,8 @@ import { curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, countOf, isGiro,
 import { posizioni, primeNote, finestraFase, guida } from "./flusso.js";
 import { dipingiGrande } from "./tastiera.js";
 import { wi, fromWi } from "./teoria.js";
-import { h, $, $$, azione, metti } from "./dom.js";
+import { h, $, $$, metti, tondo } from "./dom.js";
+import { svg, lettera, letteraAccanto, rigoBattiti, segnaBattito } from "./segni.js";
 
 const MANO = {r: "destra", l: "sinistra"}, DITA = ["", "pollice", "indice", "medio", "anulare", "mignolo"];
 let attaccoN = 0;           // il colpo d'attacco in corso (1–4), 0 se non c'è
@@ -26,6 +28,9 @@ export function conta(b){
   return null;
 }
 export const contaEl = (c, id) => h("p", {class: "conta volta", id, hidden: c ? null : true}, c ? [h("span", null, c.cosa), " ", h("b", null, `${c.n} di ${c.di}`)] : null);
+/* La lettera della fase (A, B, …), se le fasi sono più d'una. */
+// la lettera della fase nel riquadro; non si ripete se il nome della fase finisce già con lei («Sezione A»)
+const letteraFase = b => { const F = fasiOf(b); if (F.length < 2) return ""; const i = phaseNow(b); return letteraAccanto(i, F[i] && F[i].nome); };
 /* Che cosa viene dopo la volta di adesso. */
 export function poi(b){
   const F = fasiOf(b), i = phaseNow(b), resta = targetOf(b, F[i]) - countOf(b, i) - 1;
@@ -76,27 +81,32 @@ function giro(b, hd){
 
 /* ---------- La schermata ---------- */
 export function vistaLeggio(sx, dx, largo){
-  const b = curBlock(), gi = isGiro(b), F = gi ? null : curFig(), mani = gi ? ["r", "l"] : F.hands;
-  const fase = h("h1", {class: "fase", id: "fase"}, nomeFase(b));
-  const volta = contaEl(conta(b), "conta");
+  const b = curBlock(), gi = isGiro(b), F = gi ? null : curFig(), mani = gi ? ["r", "l"] : F.hands, L = letteraFase(b);
+  const fase = h("header", {class: "fase-g c-verdetto"}, h("span", {class: "tondo tondo--leggio", id: "fase-lettera", "aria-hidden": "true", hidden: L ? null : true}, L),
+    h("h1", {class: "fase", id: "fase"}, nomeFase(b)));
   const poiEl = h("p", {class: "poi", id: "poi"});
   const accordo = gi ? h("div", {class: "accordo", id: "accordo"}, h("span", {class: "accordo__sigla", id: "sigla"}), h("p", {class: "accordo__nome", id: "accordo-nome"})) : null;
+  // al leggio le due mani si riconoscono dal tratto delle dita (destra rossa piena, sinistra blu a trattini, come nella scheda e
+  // in pausa, dove la scritta c'è): niente scritte sotto i 24 px (contratto di Al leggio); il nome della mano resta per la voce
   const kb = hd => h("div", {class: "kb-mano"},
-    mani.length > 1 ? h("p", {class: "mano-et " + hd}, h("i", {"aria-hidden": "true"}), gi ? (hd === "r" ? "destra, l'accordo" : "sinistra, il basso") : MANO[hd]) : null,
+    mani.length > 1 ? h("p", {class: "sr"}, gi ? (hd === "r" ? "destra, l'accordo" : "sinistra, il basso") : MANO[hd]) : null,
     h("div", {class: "kb-box", "data-mano": hd}));
-  const battitiEl = h("div", {class: "battiti battiti--leggio", id: "battiti", "aria-hidden": "true"});
-  // la tastiera e il battito stanno insieme, al centro dello spazio che resta
-  const tastiere = h("div", {class: "tastiere-area"}, h("div", {class: "tavola tastiere"}, (mani.length > 1 ? ["r", "l"] : mani).map(kb)), battitiEl);
+  // il rigo del battito: la volta nella sua casella, le note del battito; il lettore di schermo ha la volta in #conta
+  const sistema = h("div", {class: "sistema", id: "battiti", "aria-hidden": "true"});
+  const volta = h("p", {class: "sr", id: "conta"}, contaTesto(b));
+  // la tastiera e il rigo stanno insieme, al centro dello spazio che resta
+  const tastiere = h("div", {class: "tastiere-area"}, h("div", {class: "tastiere"}, (mani.length > 1 ? ["r", "l"] : mani).map(kb)), sistema);
   const tocco = h("button", {type: "button", class: "tocco-pausa", "data-act": "pausa"}, "Tocca lo schermo per la pausa");
   if (!largo){
-    metti(sx, h("div", {class: "leggio-testa c-verdetto"}, fase, volta), accordo, tastiere, poiEl, tocco);
+    metti(sx, fase, volta, accordo, tastiere, poiEl, tocco);
     metti(dx);
   } else {
-    metti(sx, h("div", {class: "leggio-parole"}, h("div", {class: "leggio-testa c-verdetto"}, fase, volta), accordo, poiEl), tocco);
+    metti(sx, h("div", {class: "leggio-parole"}, fase, volta, accordo, poiEl), tocco);
     metti(dx, tastiere);
   }
   requestAnimationFrame(adattaLeggio);
 }
+const contaTesto = b => { const c = conta(b); return c ? `${c.cosa} ${c.n} di ${c.di}` : ""; };
 
 /* ---------- Tutto in una schermata ----------
    Il leggio non scorre: fase, volta, tastiera, battito e «poi» devono stare insieme nello schermo. Se non ci stanno (finestra
@@ -162,33 +172,42 @@ export function aggiornaLeggio(){
   const alto = altoTastiera();
   if (gi) ["r", "l"].forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
     const t = giro(b, hd);
-    dipingiGrande(box, t.lo, t.hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 300, label: hd === "r" ? `Mano destra: ${t.ch.nome}` : `Mano sinistra, il basso: ${t.ch.bass.map(n => n.nome).join(" e ")}`}); });
+    dipingiGrande(box, t.lo, t.hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 300, minPx: 24, label: hd === "r" ? `Mano destra: ${t.ch.nome}` : `Mano sinistra, il basso: ${t.ch.bass.map(n => n.nome).join(" e ")}`}); });
   else F.hands.forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
     const t = figura(b, F, hd), [lo, hi] = finestraFigura(F, hd, t.k, 7);
-    dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 320, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
+    dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto, Hmax: 320, minPx: 24, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
   if (!adattando && !arreso && !ciSta()) adattaLeggio(); // un «poi» più lungo o un accordo col nome lungo: si rifà la misura
 }
-/* Il battito a blocchi, con il numero sempre scritto: all'attacco si accendono 1, 2, 3, 4 (quelli passati restano in inchiostro);
-   mentre suoni si accende il colpo; nel preavviso, l'ultima battuta prima di una fase nuova, contano 4, 3, 2, 1. */
+/* Il rigo del battito: una battuta di semiminime, una per colpo (nel giro, quanti sono i colpi dell'accordo). All'attacco si
+   accendono 1, 2, 3, 4; mentre suoni il colpo di adesso; nel preavviso, l'ultima battuta prima di una fase nuova, sopra le
+   quattro note ci sono 4, 3, 2, 1 (come nella 3.0.0, che li scriveva nei blocchi del battito). La casella sopra dice la volta
+   («volta 1 di 2») o, con una volta sola, la fase («fase 1 di 2»); le stanghette di ripresa ci sono quando la volta si ripete.
+   Il disegno si rifà solo se cambia la sua forma (colpi, casella, larghezza, misura, preavviso); a ogni colpo cambia lo stato
+   delle note. */
 function battiti(b, avviso){
   const el = $("#battiti"); if (!el) return;
-  let n = 4, stato = j => "", nome = j => String(j + 1), modo = "";
-  if (attaccoN){ modo = "attacco"; stato = j => j === attaccoN - 1 ? "acceso" : j < attaccoN - 1 ? "passato" : ""; }
-  else if (avviso){ modo = "giu"; const r = R.colpo.resta, k = 4 - r; nome = j => String(4 - j); stato = j => j === k ? "acceso" : j < k ? "passato" : ""; }
+  let n = 4, k = -1, giu = false;
+  if (attaccoN) k = attaccoN - 1;
+  else if (avviso){ giu = true; k = Math.min(3, Math.max(0, 4 - R.colpo.resta)); }
   else if (R.running && R.colpo){
-    if (isGiro(b)){ const C = chordsOf(giroOf(b)), ch = C[(st.S.giroPos[b.id] || 0) % C.length]; n = ch.beats; stato = j => j === R.step ? "acceso" : ""; }
-    else { const c = R.colpo.n % 4; stato = j => j === c ? "acceso" : ""; }
+    if (isGiro(b)){ const C = chordsOf(giroOf(b)), ch = C[(st.S.giroPos[b.id] || 0) % C.length]; n = ch.beats; k = R.step; }
+    else k = R.colpo.n % 4;
   }
-  if (el.children.length !== n) el.replaceChildren(...Array.from({length: n}, () => h("i")));
-  el.className = "battiti battiti--leggio" + (modo ? " " + modo : "");
-  [...el.children].forEach((x, j) => { const s = stato(j); x.classList.toggle("acceso", s === "acceso"); x.classList.toggle("passato", s === "passato"); const t = nome(j); if (x.textContent !== t) x.textContent = t; });
+  const c = conta(b), z = parseFloat(document.documentElement.style.getPropertyValue("--l-zoom")) || 1, stretto = "stretto" in document.body.dataset;
+  const w = Math.round(el.clientWidth) || 498, sp = Math.round(18 * z * (stretto ? .8 : 1)), fV = Math.round(30 * z * (stretto ? .8 : 1));
+  const forma = [n, c ? c.cosa + c.n + c.di : "", w, sp, giu ? "giu" : ""].join("|");
+  if (el.dataset.forma !== forma){
+    el.replaceChildren(svg(rigoBattiti({w, sp, fVolta: fV, battiti: n, adesso: k, giu, volta: c ? `${c.n} di ${c.di}` : null, parola: c ? c.cosa : "volta", ripresa: !!c && c.cosa === "volta"})));
+    el.dataset.forma = forma;
+  } else segnaBattito(el.firstElementChild, k);
 }
 export function colpo(n, resta){ R.colpo = {n, resta}; if (R.modo === "leggio") aggiornaLeggio(); }
 /* Il conto e il poi dopo una volta; il lampo su ciò che è appena cambiato (una volta finita, una fase nuova). */
 export function aggiornaConta(){
   const b = curBlock(), el = $("#conta"); if (!b || !el) return;
-  R.colpo = null; el.replaceWith(contaEl(conta(b), "conta"));
+  R.colpo = null; el.textContent = contaTesto(b);
   const f = $("#fase"); if (f) f.textContent = nomeFase(b);
+  const l = $("#fase-lettera"); if (l){ const L = letteraFase(b); l.textContent = L; l.hidden = !L; }
   adattaLeggio();
 }
 export function attaccoLeggio(text, tipo, ms){
@@ -197,5 +216,5 @@ export function attaccoLeggio(text, tipo, ms){
   spegni();
   if (text == null){ attaccoN = 0; R.colpo = null; aggiornaLeggio(); return; }
   if (tipo === "conto"){ attaccoN = +text || 0; R.colpo = null; aggiornaLeggio(); }
-  else { const t = $(tipo === "fase" ? "#fase" : "#conta"); if (t) t.classList.add("lampo"); if (ms) R.pillT = setTimeout(spegni, ms); }
+  else { const t = $(tipo === "fase" ? "#fase" : "#battiti"); if (t) t.classList.add("lampo"); if (ms) R.pillT = setTimeout(spegni, ms); }
 }

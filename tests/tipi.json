@@ -1,0 +1,589 @@
+{
+ "versione": "nell'app dalla 3.1.0 (identità Edizione, scelta il 15/12/2026): questo file è la casa dei contratti; la Norma del Leggio li riassume",
+ "dati": "le viste si misurano sui dati fermi di tests/contratti/ (sessione, esercizi, Schemi e quaderno cifrato del 14/12/2026), come le pagine campione di un negozio: una lezione nuova non cambia gli esiti, li cambia solo il codice delle schermate",
+ "schermo": "telefono chiuso, 554 × 739, tema scuro; «prima schermata» = ciò che si vede senza scorrere, non coperto dalle barre fisse",
+ "generali": {
+  "accenti_max": 1,
+  "riquadri_arrotondati_max": 0,
+  "pillole_max": 0,
+  "stili_max": 8,
+  "lunghi_primo_max": 1,
+  "testo_min_px": 14,
+  "tocco_min_px": 44,
+  "regole": [
+   "Un solo accento per schermata, sulla cosa da fare adesso: l'azione principale se c'è (al leggio, dove non c'è, il battito di adesso). Dove l'azione principale è un comando, l'accento c'è (accento_azione: 1).",
+   "Niente riquadri arrotondati e niente pillole: i gruppi si separano con filetti e spazio; uno smusso di 4 px solo su ciò che si tocca.",
+   "L'app non si spiega: nessuna riga d'aiuto sotto un comando; ciò che serve di rado sta dietro un tocco.",
+   "Ogni cosa in un posto solo: compiti e domande in Per la lezione; tema e suono in Altro; «Copia per Claude» in Fine.",
+   "Una cosa, un nome: lo stesso blocco ha lo stesso nome e la stessa durata in Oggi, Esercizi e Fine.",
+   "In sessione la figura viene prima delle parole."
+  ]
+ },
+ "tipi": [
+  {
+   "id": "oggi",
+   "nome": "Oggi",
+   "percorso": "sessione",
+   "negozio": "la home, col carrello già pronto",
+   "compito": "Vedere la sessione di oggi e cominciarla.",
+   "azione": "Inizia (a metà sessione: Riprendi)",
+   "prima": [
+    "titolo e avanzamento in una riga",
+    "il blocco di adesso: nome, scopo in una riga, durata",
+    "Inizia",
+    "il blocco dopo in una riga, al piede della prima schermata (gli altri sotto la piega, una riga ciascuno)"
+   ],
+   "dietro": [
+    "la settimana",
+    "Per la lezione e Altro, in fondo come rimandi semplici"
+   ],
+   "tetti": {
+    "parole_primo": 50,
+    "comandi_primo": 6,
+    "schermate": 2,
+    "accento_azione": 1
+   },
+   "stati": [
+    "inizio",
+    "a metà",
+    "finita",
+    "giorno senza sessione",
+    "telefono aperto"
+   ],
+   "viste": [
+    "oggi",
+    "oggi-meta"
+   ]
+  },
+  {
+   "id": "scheda",
+   "nome": "Scheda dell'esercizio",
+   "percorso": "sessione",
+   "negozio": "la scheda prodotto (con le varianti: taglie e colori)",
+   "compito": "Sapere che cosa suonare e partire.",
+   "azione": "Inizia",
+   "prima": [
+    "titolo e scopo in una riga",
+    "come si suona scritto come in musica (tempo, ripetizioni, fasi), non in pillole",
+    "la tastiera con le dita",
+    "la variante scelta in una riga che apre la scelta",
+    "Inizia"
+   ],
+   "dietro": [
+    "Come si fa",
+    "Occhio",
+    "Attenzione (in fondo, chiusa)"
+   ],
+   "tetti": {
+    "parole_primo": 45,
+    "comandi_primo": 7,
+    "lunghi_primo": 0,
+    "parole_tutto": 90,
+    "accento_azione": 1
+   },
+   "stati": [
+    "semplice",
+    "con le varianti (12 tonalità, ottave, mani)",
+    "a due mani",
+    "aperta da Esercizi",
+    "Come si fa aperto"
+   ],
+   "viste": [
+    "prima",
+    "prima-scale",
+    "esercizio"
+   ]
+  },
+  {
+   "id": "conto",
+   "nome": "Conto alla rovescia",
+   "percorso": "sessione",
+   "negozio": "l'attesa del pagamento",
+   "compito": "Dare dieci secondi per appoggiare il telefono.",
+   "azione": "nessuna: parte da sola",
+   "prima": [
+    "la fase da cui si parte",
+    "la tastiera",
+    "il conto, enorme",
+    "Inizia ora e un comando che dice che cosa fa invece di «Aspetta»"
+   ],
+   "dietro": [],
+   "tetti": {
+    "parole_primo": 30,
+    "comandi_primo": 3
+   },
+   "stati": [
+    "10 secondi",
+    "ultimo secondo",
+    "testo ingrandito dal telefono"
+   ],
+   "viste": [
+    "conto"
+   ]
+  },
+  {
+   "id": "leggio",
+   "nome": "Al leggio",
+   "percorso": "sessione",
+   "negozio": "il prodotto in uso",
+   "compito": "Dire, a 70 centimetri, dove stanno le mani e che cosa viene dopo.",
+   "azione": "nessuna: un tocco mette in pausa",
+   "prima": [
+    "la tastiera con le dita, la cosa più grande",
+    "fase e volta",
+    "il battito",
+    "che cosa viene dopo"
+   ],
+   "dietro": [
+    "tutto il resto"
+   ],
+   "tetti": {
+    "parole_primo": 25,
+    "comandi_primo": 1,
+    "testo_min_px": 24
+   },
+   "eccezioni": [
+    "la riga «Tocca lo schermo per la pausa» può stare sotto i 24 px"
+   ],
+   "stati": [
+    "una mano",
+    "giro di accordi a due mani",
+    "nome di fase lungo",
+    "testo ingrandito dal telefono",
+    "telefono aperto"
+   ],
+   "viste": [
+    "leggio",
+    "leggio-giro"
+   ]
+  },
+  {
+   "id": "pausa",
+   "nome": "Pausa",
+   "percorso": "sessione",
+   "negozio": "il carrello da modificare",
+   "compito": "Fermarsi, aggiustare il tempo, ripartire.",
+   "azione": "Riprendi",
+   "prima": [
+    "Riprendi",
+    "da dove si riparte, con la figura",
+    "il tempo",
+    "volta, fase e blocco dopo come comandi uguali in una riga"
+   ],
+   "dietro": [
+    "suono e tastiera (stanno in Altro)",
+    "le fasi",
+    "Come si fa"
+   ],
+   "tetti": {
+    "parole_primo": 35,
+    "comandi_primo": 7,
+    "accento_azione": 1
+   },
+   "stati": [
+    "prima volta",
+    "ultima fase",
+    "ultimo blocco"
+   ],
+   "viste": [
+    "pausa"
+   ]
+  },
+  {
+   "id": "mano",
+   "nome": "Blocco da leggere",
+   "percorso": "sessione",
+   "negozio": "la guida all'uso",
+   "compito": "Un compito d'ascolto o di lettura, lontano dalla tastiera.",
+   "azione": "Fatto",
+   "prima": [
+    "titolo",
+    "il compito, con le domande in colonna",
+    "Occhio, una volta",
+    "Fatto"
+   ],
+   "dietro": [],
+   "tetti": {
+    "parole_primo": 110,
+    "comandi_primo": 3,
+    "lunghi_primo": 1,
+    "accento_azione": 1
+   },
+   "stati": [
+    "testo corto",
+    "testo lungo",
+    "telefono aperto"
+   ],
+   "viste": [
+    "mano"
+   ]
+  },
+  {
+   "id": "fine",
+   "nome": "Fine della sessione",
+   "percorso": "sessione",
+   "negozio": "la conferma d'ordine, con la recensione",
+   "compito": "Chiudere la sessione e dire com'è andata.",
+   "azione": "Chiudi (l'unico accento)",
+   "prima": [
+    "«Sessione finita» e i minuti in una riga",
+    "per ogni esercizio: Bene, Così così, Non ancora",
+    "la nota per il diario",
+    "Chiudi"
+   ],
+   "dietro": [
+    "Copia per Claude",
+    "blocchi fatti, brani provati, diario"
+   ],
+   "tetti": {
+    "parole_primo": 50,
+    "comandi_primo": 12,
+    "accento_azione": 1
+   },
+   "stati": [
+    "tutti fatti",
+    "alcuni saltati",
+    "nota scritta"
+   ],
+   "viste": [
+    "fine"
+   ]
+  },
+  {
+   "id": "esercizi",
+   "nome": "Esercizi",
+   "percorso": "esercizi",
+   "negozio": "l'elenco prodotti",
+   "compito": "Trovare un esercizio fuori dalla sessione.",
+   "azione": "aprirlo",
+   "prima": [
+    "gli argomenti col conteggio",
+    "una riga per esercizio: nome e durata; lo stato solo quando conta («in Oggi»)"
+   ],
+   "dietro": [
+    "la descrizione: sta nella Scheda"
+   ],
+   "tetti": {
+    "parole_primo": 80,
+    "comandi_primo": 12,
+    "schermate": 3
+   },
+   "stati": [
+    "30 esercizi",
+    "uno in Oggi",
+    "telefono aperto con il primo esercizio aperto"
+   ],
+   "viste": [
+    "esercizi"
+   ]
+  },
+  {
+   "id": "chiuso",
+   "nome": "Quaderno chiuso",
+   "percorso": "quaderno",
+   "negozio": "l'accesso",
+   "compito": "Aprire il quaderno con la chiave, una volta.",
+   "azione": "Apri il quaderno",
+   "prima": [
+    "titolo",
+    "il campo della chiave",
+    "Apri il quaderno",
+    "una riga"
+   ],
+   "dietro": [],
+   "tetti": {
+    "parole_primo": 30,
+    "comandi_primo": 3,
+    "accento_azione": 1
+   },
+   "stati": [
+    "vuoto",
+    "chiave sbagliata",
+    "telefono aperto"
+   ],
+   "viste": [
+    "chiuso"
+   ]
+  },
+  {
+   "id": "sommario",
+   "nome": "Sommario",
+   "percorso": "quaderno",
+   "negozio": "la pagina della collezione",
+   "compito": "Orientarsi nel quaderno e aprire l'ultima lezione.",
+   "azione": "Apri il capitolo dell'ultima lezione",
+   "prima": [
+    "ultima lezione con il suo comando",
+    "i capitoli con la data",
+    "Per argomento",
+    "Indice · Schemi · Stampa in una riga"
+   ],
+   "dietro": [
+    "i compiti (stanno in Per la lezione)",
+    "il tema (sta in Altro)"
+   ],
+   "tetti": {
+    "parole_primo": 70,
+    "comandi_primo": 12,
+    "schermate": 1.5,
+    "accento_azione": 1
+   },
+   "stati": [
+    "7 capitoli",
+    "20 capitoli",
+    "telefono aperto con il sommario a sinistra"
+   ],
+   "viste": [
+    "sommario"
+   ]
+  },
+  {
+   "id": "parte",
+   "nome": "Parte",
+   "percorso": "quaderno",
+   "negozio": "la sottocategoria",
+   "compito": "Riunire per argomento paragrafi di lezioni diverse.",
+   "azione": "Leggi dal primo paragrafo",
+   "prima": [
+    "titolo",
+    "una o due righe",
+    "il comando per leggere",
+    "l'elenco"
+   ],
+   "dietro": [],
+   "tetti": {
+    "parole_primo": 110,
+    "comandi_primo": 10,
+    "accento_azione": 1
+   },
+   "stati": [
+    "parte corta",
+    "parte lunga"
+   ],
+   "viste": [
+    "parte-1"
+   ]
+  },
+  {
+   "id": "capitolo",
+   "nome": "Capitolo",
+   "percorso": "quaderno",
+   "negozio": "la categoria con la sua testata",
+   "compito": "Presentare la lezione e i suoi paragrafi.",
+   "azione": "Leggi dal primo paragrafo",
+   "prima": [
+    "titolo e data",
+    "il comando per leggere",
+    "i titoli dei paragrafi"
+   ],
+   "dietro": [
+    "il riassunto in due righe o dietro un tocco",
+    "i compiti (stanno in Per la lezione)"
+   ],
+   "tetti": {
+    "parole_primo": 90,
+    "comandi_primo": 12,
+    "lunghi_primo": 0,
+    "accento_azione": 1
+   },
+   "stati": [
+    "capitolo corto",
+    "capitolo lungo"
+   ],
+   "viste": [
+    "cap-7"
+   ]
+  },
+  {
+   "id": "paragrafo",
+   "nome": "Paragrafo",
+   "percorso": "quaderno",
+   "negozio": "l'articolo della guida",
+   "compito": "Spiegare un argomento.",
+   "azione": "leggere, poi il paragrafo dopo",
+   "prima": [
+    "numero e titolo",
+    "il testo, al più 66 caratteri per riga",
+    "nei paragrafi lunghi, le sezioni come rimandi sotto il titolo"
+   ],
+   "dietro": [
+    "Fonti e verifiche, chiuse in fondo"
+   ],
+   "tetti": {
+    "blocco_max_parole": 120
+   },
+   "stati": [
+    "corto",
+    "il più lungo (§4.10)",
+    "con tabelle e figure",
+    "telefono aperto"
+   ],
+   "viste": [
+    "par-7.3",
+    "par-4.10"
+   ]
+  },
+  {
+   "id": "indice",
+   "nome": "Indice analitico",
+   "percorso": "strumenti",
+   "negozio": "l'elenco dalla A alla Z",
+   "compito": "Trovare un argomento dalla A alla Z.",
+   "azione": "toccare un rimando",
+   "prima": [
+    "titolo",
+    "la fila delle lettere",
+    "le voci con la definizione e i rimandi come numeri (§7.6) nel testo"
+   ],
+   "dietro": [],
+   "tetti": {
+    "comandi_primo": 40,
+    "schermate": 8
+   },
+   "stati": [
+    "47 voci",
+    "100 voci"
+   ],
+   "viste": [
+    "indice"
+   ]
+  },
+  {
+   "id": "schemi",
+   "nome": "Gli Schemi",
+   "percorso": "strumenti",
+   "negozio": "la categoria degli strumenti",
+   "compito": "Scegliere uno strumento da toccare.",
+   "azione": "aprirlo",
+   "prima": [
+    "titolo",
+    "una riga per schema, con la domanda a cui risponde"
+   ],
+   "dietro": [],
+   "tetti": {
+    "parole_primo": 110,
+    "comandi_primo": 12
+   },
+   "stati": [
+    "11 schemi"
+   ],
+   "viste": [
+    "schemi"
+   ]
+  },
+  {
+   "id": "schema",
+   "nome": "Uno Schema",
+   "percorso": "strumenti",
+   "negozio": "il configuratore",
+   "compito": "Esplorare toccando (tonalità, accordi, dita).",
+   "azione": "toccare la figura, poi Ascolta",
+   "prima": [
+    "la figura",
+    "una riga sulla scelta",
+    "Ascolta"
+   ],
+   "dietro": [
+    "legenda e spiegazione sotto la figura",
+    "i rimandi al quaderno come numeri"
+   ],
+   "tetti": {
+    "parole_primo": 60,
+    "schermate": 2.5
+   },
+   "stati": [
+    "nessuna scelta",
+    "una tonalità scelta",
+    "telefono aperto"
+   ],
+   "viste": [
+    "schema-circolo"
+   ]
+  },
+  {
+   "id": "stampa",
+   "nome": "Stampa",
+   "percorso": "strumenti",
+   "negozio": "la cassa",
+   "compito": "Stampare un capitolo o il quaderno su A4.",
+   "azione": "Stampa",
+   "prima": [
+    "le scelte visibili, non in un menu",
+    "Stampa",
+    "l'anteprima a fogli separati, col numero delle pagine"
+   ],
+   "dietro": [
+    "che cosa resta fuori dalla carta"
+   ],
+   "tetti": {
+    "comandi_primo": 6,
+    "testo_min_px": 0,
+    "accento_azione": 1
+   },
+   "stati": [
+    "ultima lezione",
+    "quaderno intero"
+   ],
+   "viste": [
+    "stampa"
+   ],
+   "eccezioni": [
+    "l'anteprima del foglio è la carta in piccolo: il suo testo non ha tetto"
+   ]
+  },
+  {
+   "id": "lezione",
+   "nome": "Per la lezione",
+   "percorso": "intorno",
+   "negozio": "l'assistenza",
+   "compito": "Portare a lezione le domande e il messaggio per il maestro.",
+   "azione": "spuntare le domande chiarite",
+   "prima": [
+    "il messaggio con Copia, quando c'è",
+    "una domanda per riga, con la spunta"
+   ],
+   "dietro": [
+    "le domande delle lezioni prima"
+   ],
+   "tetti": {
+    "blocco_max_parole": 30
+   },
+   "stati": [
+    "9 domande",
+    "nessuna domanda",
+    "messaggio pronto"
+   ],
+   "viste": [
+    "lezione"
+   ]
+  },
+  {
+   "id": "altro",
+   "nome": "Altro",
+   "percorso": "intorno",
+   "negozio": "il mio account",
+   "compito": "Impostazioni e dati.",
+   "azione": "nessuna principale",
+   "prima": [
+    "suono",
+    "tema",
+    "i tuoi dati, con Salva una copia"
+   ],
+   "dietro": [
+    "la guida dell'app",
+    "azzera la sessione"
+   ],
+   "tetti": {
+    "parole_primo": 60,
+    "schermate": 1.5
+   },
+   "stati": [
+    "suono acceso e spento",
+    "quattro temi"
+   ],
+   "viste": [
+    "altro"
+   ]
+  }
+ ]
+}

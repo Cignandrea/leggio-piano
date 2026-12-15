@@ -6,11 +6,11 @@
 <title>Schemi · Leggio del piano</title>
 <meta name="description" content="Gli Schemi del Leggio del piano: disegni da guardare, toccare e ascoltare, ora dentro il quaderno.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161719" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F3EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" type="image/png" href="icons/favicon-64.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/pf-favicon-64.png">
+<link rel="apple-touch-icon" href="icons/pf-apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Dalla 3.0.0 il Leggio vive in nuova/. Questa pagina resta al vecchio indirizzo, quello che aprono l'icona sul telefono
      e i link salvati, e porta lì: lo stesso schema (#t-giri diventa #schema-giri), o la raccolta degli Schemi, che ora sta dentro il quaderno. Com'era prima sta nella storia del repository. -->
@@ -18,7 +18,7 @@
 (function(){
   "use strict";
   // il fondo del tema scelto, per non lampeggiare nel passaggio: gli stessi colori di nuova/tema.js
-  var TEMI = {chiaro: ["#F5F4F0", "#1B1B1D"], scuro: ["#161719", "#ECEAE5"], seppia: ["#F5ECD6", "#1D150F"]};
+  var TEMI = {chiaro: ["#F7F3EA", "#1B1915"], scuro: ["#141210", "#ECE6D8"], seppia: ["#F5ECD6", "#1D150F"]};
   try {
     var o = JSON.parse(localStorage.getItem("leggio-nuova") || "null"), t = o && typeof o === "object" ? o.tema : null;
     if (typeof t === "string" && TEMI.hasOwnProperty(t)){ document.documentElement.style.background = TEMI[t][0]; document.documentElement.style.color = TEMI[t][1]; }
@@ -32,8 +32,8 @@
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=nuova/quaderno.html#schemi"></noscript>
 <style>
-html{background:#F5F4F0;color:#1B1B1D;font:1.125rem/1.5 Georgia,"Times New Roman",serif}
-@media (prefers-color-scheme:dark){html{background:#161719;color:#ECEAE5}}
+html{background:#F7F3EA;color:#1B1915;font:1.125rem/1.5 Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){html{background:#141210;color:#ECE6D8}}
 body{margin:0;padding:2.75rem;max-width:33rem}
 a{color:inherit;display:inline-block;padding:.75rem 0}
 .rete,.senza-rete .porta{display:none}

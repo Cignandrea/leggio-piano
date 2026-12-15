@@ -6,7 +6,7 @@
 import { st } from "./stato.js";
 import { clone } from "./teoria.js";
 
-export const VERSIONE = "3.0.0";
+export const VERSIONE = "3.1.0";
 export const LS = "leggio-v2", LS_PLAN = "leggio-piano-cache", LS_DIARY = "leggio-diario", LS_COPIED = "leggio-copiato-fino",
   LS_LIB = "leggio-esercizi-cache", LS_NUOVA = "leggio-nuova";
 
@@ -133,6 +133,12 @@ export function testoPerClaude(){
   return {txt: `Leggio del piano, ${list.length === 1 ? "1 sessione" : list.length + " sessioni"} da registrare:\n` + list.map(x => JSON.stringify(x)).join("\n"), last: list.length ? String(list[list.length - 1].data) : ""};
 }
 export function segnaCopiato(last){ try { if (last) localStorage.setItem(LS_COPIED, last); } catch(e){} }
+/* Quante sessioni del diario non sono ancora state copiate per Claude: Oggi le ricorda anche nei giorni in cui non si suona,
+   perché «Copia per Claude» sta solo nella Fine. */
+export function sessioniDaCopiare(){
+  let since = ""; try { since = localStorage.getItem(LS_COPIED) || ""; } catch(e){}
+  return leggiDiario().filter(x => String(x.data) > since).length;
+}
 
 /* ---------- Copia di tutti i dati, prima di ogni cambio importante ----------
    Tutto ciò che comincia con «leggio-», tranne la chiave del quaderno: un file scaricato si può condividere per sbaglio,

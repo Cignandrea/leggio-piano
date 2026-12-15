@@ -1,0 +1,258 @@
+{
+ "schema": 3,
+ "versione": "verso-lezione-8",
+ "lezione": "Verso la lezione 8",
+ "quando": "da sabato 5 dic",
+ "fonte": "Compiti della lezione 7 (5 dic): rivolti in arpeggio in ogni tonalità, due ottave, una mano per volta (min 17:07); «La canzone dell'amore perduto» lentissima con i rivolti più vicini, per adesso senza pedale (min 24:25 e 01:52); ascoltare che cosa fanno gli accordi (min 04:26); fare caso agli slash chord (min 54:03).",
+ "sessione": [
+  {
+   "da": "perno",
+   "rif": "Riscaldamento · §4.1",
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Destra, sale",
+     "mano": "r",
+     "variante": "pollice"
+    },
+    {
+     "rip": 2,
+     "nome": "Sinistra, scende",
+     "mano": "l",
+     "variante": "pollice"
+    }
+   ]
+  },
+  {
+   "da": "rivolti-arpeggio",
+   "titolo": "Rivolti in arpeggio: da zero a un tasto nero",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "do · destra",
+     "mano": "r",
+     "variante": "C"
+    },
+    {
+     "rip": 1,
+     "nome": "do · sinistra",
+     "mano": "l",
+     "variante": "C"
+    },
+    {
+     "rip": 1,
+     "nome": "sol · destra",
+     "mano": "r",
+     "variante": "G"
+    },
+    {
+     "rip": 1,
+     "nome": "sol · sinistra",
+     "mano": "l",
+     "variante": "G"
+    },
+    {
+     "rip": 1,
+     "nome": "fa · destra",
+     "mano": "r",
+     "variante": "F"
+    },
+    {
+     "rip": 1,
+     "nome": "fa · sinistra",
+     "mano": "l",
+     "variante": "F"
+    },
+    {
+     "rip": 1,
+     "nome": "re · destra",
+     "mano": "r",
+     "variante": "D"
+    },
+    {
+     "rip": 1,
+     "nome": "re · sinistra",
+     "mano": "l",
+     "variante": "D"
+    },
+    {
+     "rip": 1,
+     "nome": "la · destra",
+     "mano": "r",
+     "variante": "A"
+    },
+    {
+     "rip": 1,
+     "nome": "la · sinistra",
+     "mano": "l",
+     "variante": "A"
+    },
+    {
+     "rip": 1,
+     "nome": "mi · destra",
+     "mano": "r",
+     "variante": "E"
+    },
+    {
+     "rip": 1,
+     "nome": "mi · sinistra",
+     "mano": "l",
+     "variante": "E"
+    }
+   ]
+  },
+  {
+   "da": "rivolti-arpeggio",
+   "id": "rivolti-arpeggio-neri",
+   "titolo": "Rivolti in arpeggio: con i tasti neri",
+   "scopo": "Gli stessi rivolti nelle tonalità con più tasti neri.",
+   "testo": "Lo stesso lavoro nelle sei tonalità che restano: si♭ e si, poi mi♭, la♭ e re♭, infine sol♭, tutta sui tasti neri. Una mano per volta, ancora più lento di prima.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "si♭ · destra",
+     "mano": "r",
+     "variante": "Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "si♭ · sinistra",
+     "mano": "l",
+     "variante": "Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "si · destra",
+     "mano": "r",
+     "variante": "B"
+    },
+    {
+     "rip": 1,
+     "nome": "si · sinistra",
+     "mano": "l",
+     "variante": "B"
+    },
+    {
+     "rip": 1,
+     "nome": "mi♭ · destra",
+     "mano": "r",
+     "variante": "Eb"
+    },
+    {
+     "rip": 1,
+     "nome": "mi♭ · sinistra",
+     "mano": "l",
+     "variante": "Eb"
+    },
+    {
+     "rip": 1,
+     "nome": "la♭ · destra",
+     "mano": "r",
+     "variante": "Ab"
+    },
+    {
+     "rip": 1,
+     "nome": "la♭ · sinistra",
+     "mano": "l",
+     "variante": "Ab"
+    },
+    {
+     "rip": 1,
+     "nome": "re♭ · destra",
+     "mano": "r",
+     "variante": "Db"
+    },
+    {
+     "rip": 1,
+     "nome": "re♭ · sinistra",
+     "mano": "l",
+     "variante": "Db"
+    },
+    {
+     "rip": 1,
+     "nome": "sol♭ · destra",
+     "mano": "r",
+     "variante": "Gb"
+    },
+    {
+     "rip": 1,
+     "nome": "sol♭ · sinistra",
+     "mano": "l",
+     "variante": "Gb"
+    }
+   ]
+  },
+  {
+   "da": "scale-tutte",
+   "titolo": "Scale: una al giorno",
+   "rif": "Ripasso · §6.1, §6.2",
+   "testo": "Una scala al giorno, a rotazione, nelle quattro combinazioni: destra, sinistra, insieme, moto contrario. Scegli quella che hai appena fatto in arpeggio: così senti la differenza tra le dita della scala e quelle degli accordi."
+  },
+  "rivolto-vicino",
+  {
+   "da": "amore-ab",
+   "id": "amore-rivolti",
+   "titolo": "L'amore perduto: lentissima, con i rivolti",
+   "scopo": "Il brano con la mano che si muove il meno possibile.",
+   "rif": "Compito della lezione 7 (min 24:25) · §7.5",
+   "bpm": 50,
+   "testo": "Il brano intero, lento, lento, lento. A ogni cambio di accordo cerca tu il rivolto più vicino a quello che hai sotto le dita, come nel blocco di prima: la tastiera qui mostra gli accordi in stato fondamentale, a te trovare la posizione più vicina. La sinistra suona la nota che dà il nome all'accordo. Per adesso senza pedale.",
+   "occhio": "Se la mano salta, fermati e chiediti quale nota potevi tenere ferma. Senza pedale si sente esattamente che cosa cambia.",
+   "avviso": "A lezione è stato detto di farla in do se in do la canti meglio; poi l'avete suonata in la. Qui resta in la finché non lo decidete: è tra le domande."
+  },
+  {
+   "id": "orecchio",
+   "titolo": "Orecchio: che cosa fa questo accordo?",
+   "rif": "Compito della lezione 7 · §7.2",
+   "testo": "Metti un brano che conosci bene, anche «La canzone dell'amore perduto». A ogni cambio di accordo chiediti: chiude, passa, chiede o riapre? E quando cambia la sezione: è lo stesso giro di prima o un altro? Non serve dare il nome agli accordi: basta sentire che cosa fanno.",
+   "occhio": "Nel brano di De André ascolta il punto in cui, dopo il primo giro, invece di ripartire dal la si va sul re: lì il brano si riapre.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Un brano, dall'inizio alla fine"
+    }
+   ]
+  },
+  {
+   "id": "slash",
+   "titolo": "Slash chord: farci caso",
+   "rif": "Compito della lezione 7 · §7.7, §7.8",
+   "testo": "Apri uno spartito o una scheda di accordi e cerca le sigle con la barra. Per ognuna due domande: che accordo suona la destra (prima della barra)? Che nota va al basso (dopo la barra)? E il basso è una nota dell'accordo, quindi un rivolto, oppure no? Nel quaderno, §7.8, c'è la strofa di «Everybody's Got to Learn Sometime»: la destra tiene do♯ minore e il basso scende do♯, si, la♯, la.",
+   "occhio": "La lettera dopo la barra è una nota sola, per la sinistra.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Tre sigle con la barra"
+    }
+   ]
+  },
+  {
+   "id": "domande",
+   "titolo": "Da chiarire a lezione",
+   "rif": "Dal quaderno, punti aperti al 05/12",
+   "testo": "Nuove. 1. Rivolti in arpeggio: la forma è quella dell'app (tre note per posizione, salendo due ottave)? Anche scendendo? Solo sulla triade di tonica? Con quali dita? «Staccato» era per questo esercizio? 2. «La canzone dell'amore perduto»: da qui in avanti in do, dove la canti meglio, o ancora in la? 3. «Che coss'è l'amor»: quali sono esattamente gli accordi del passaggio a do maggiore e del II–V–I in re♭? 4. «Everybody's Got to Learn Sometime»: che spartito avete usato? Prima del mi del ritornello è un re♯ semidiminuito o un si con il re♯ al basso? Quanto dura ogni accordo della strofa? Dalle lezioni prima. 5. Scale dai tasti neri: quali studiare a casa, a mani separate o unite? 6. Schema di «La canzone dell'amore perduto»: nella seconda riga di A quanto dura ogni accordo? 7. «Voglio vederti danzare»: giro, strofa e ritornello sono quelli del §6.6? 8. Mano sinistra nelle scale: che cosa sale nel passaggio, mano, polso o gomito? 9. Perno e partenza dal medio: le figure ricostruite sono giuste?",
+   "occhio": "Il maestro ha detto che per i dubbi manda i video: per le domande 1, 5, 8 e 9 basta chiederglieli.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Le domande"
+    }
+   ]
+  }
+ ],
+ "valuta": [
+  {
+   "id": "rivolti-arpeggio",
+   "nome": "Rivolti in arpeggio, da zero a un tasto nero"
+  },
+  {
+   "id": "rivolti-arpeggio-neri",
+   "nome": "Rivolti in arpeggio, con i tasti neri"
+  },
+  {
+   "id": "amore-rivolti",
+   "nome": "L'amore perduto con i rivolti più vicini"
+  }
+ ],
+ "messaggio": "Alla lezione: i rivolti in arpeggio in tutte le tonalità e «La canzone dell'amore perduto» lentissima, con la mano che si muove poco."
+}

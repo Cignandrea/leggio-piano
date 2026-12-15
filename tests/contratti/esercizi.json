@@ -1,0 +1,4965 @@
+{
+ "schema": 1,
+ "aggiornato": "2026-12-05",
+ "aree": [
+  "Ginnastica delle dita",
+  "Scale",
+  "Basso e giri",
+  "Teoria alla tastiera",
+  "Brani"
+ ],
+ "aree_info": {
+  "Ginnastica delle dita": {
+   "breve": "Dita",
+   "serve": "dita indipendenti e mano morbida.",
+   "quando": "all'inizio, per scaldare le mani."
+  },
+  "Scale": {
+   "breve": "Scale",
+   "serve": "diteggiature, passaggio del pollice, alterazioni.",
+   "quando": "ogni giorno, dopo il riscaldamento."
+  },
+  "Basso e giri": {
+   "breve": "Basso e giri",
+   "serve": "la sinistra che accompagna e i giri di accordi.",
+   "quando": "prima dei brani, per preparare la sinistra."
+  },
+  "Teoria alla tastiera": {
+   "breve": "Teoria",
+   "serve": "trovare subito gradi e accordi sui tasti.",
+   "quando": "pochi minuti, quando vuoi."
+  },
+  "Brani": {
+   "breve": "Brani",
+   "serve": "le canzoni da accompagnare e cantare.",
+   "quando": "dopo tecnica e scale."
+  }
+ },
+ "esercizi": [
+  {
+   "id": "cinque",
+   "titolo": "Cinque dita",
+   "scopo": "Suono uguale con tutte e cinque le dita.",
+   "rif": "Lezione 2 · §2.1",
+   "testo": "Prima ogni nota dura 2/4, poi 1/4. Una mano, l'altra, poi insieme: moto parallelo, poi contrario. Ogni fase si suona 3 volte di fila.",
+   "occhio": "Dita morbide, note uguali per durata e intensità. Nel contrario si parte dai pollici, come nel PDF.",
+   "bpm": 60,
+   "varianti": [
+    {
+     "id": "parallelo",
+     "nome": "Parallelo",
+     "figura": {
+      "seq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       3,
+       2,
+       1
+      ],
+      "gruppi": 1,
+      "valori": [
+       2,
+       1
+      ],
+      "mani": {
+       "r": {
+        "base": "C4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "C3",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ]
+       }
+      }
+     }
+    },
+    {
+     "id": "contrario",
+     "nome": "Contrario",
+     "figura": {
+      "seq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       3,
+       2,
+       1
+      ],
+      "gruppi": 1,
+      "valori": [
+       2,
+       1
+      ],
+      "mani": {
+       "r": {
+        "base": "C4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "C3",
+        "tasti": [
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra",
+     "mano": "r",
+     "variante": "parallelo"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra",
+     "mano": "l",
+     "variante": "parallelo"
+    },
+    {
+     "rip": 3,
+     "nome": "Insieme, parallelo",
+     "mano": "rl",
+     "variante": "parallelo"
+    },
+    {
+     "rip": 3,
+     "nome": "Insieme, contrario",
+     "mano": "rl",
+     "variante": "contrario"
+    }
+   ],
+   "area": "Ginnastica delle dita",
+   "lezione": 2,
+   "data": "2026-10-24"
+  },
+  {
+   "id": "hanon",
+   "titolo": "«13456»",
+   "scopo": "Spostare la mano a onda, senza girare il polso.",
+   "rif": "Lezione 3 · §3.8",
+   "testo": "Il secondo dito salta un tasto, poi un dito per tasto. Il gruppo sale di un tasto alla volta; all'ottava finisce una volta e durante il conteggio riporti giù la mano.",
+   "occhio": "La mano va a onda, senza scatti e senza girare il polso. Non pensare a quale tasto: pensa a come sta la mano.",
+   "bpm": 60,
+   "figura": {
+    "seq": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     3,
+     2,
+     1
+    ],
+    "gruppi": 8,
+    "passo": 1,
+    "mani": {
+     "r": {
+      "base": "C4",
+      "tasti": [
+       0,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dita": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "l": {
+      "base": "C3",
+      "tasti": [
+       0,
+       2,
+       3,
+       4,
+       5
+      ],
+      "dita": [
+       5,
+       4,
+       3,
+       2,
+       1
+      ],
+      "incerto": "dita come nell'Hanon, da confermare"
+     }
+    }
+   },
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra",
+     "mano": "r"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra",
+     "mano": "l"
+    },
+    {
+     "rip": 3,
+     "nome": "Insieme",
+     "mano": "rl"
+    }
+   ],
+   "area": "Ginnastica delle dita",
+   "lezione": 3,
+   "data": "2026-11-06"
+  },
+  {
+   "id": "medio",
+   "titolo": "Partenza dal medio",
+   "scopo": "Le dita deboli, partendo dal terzo dito.",
+   "rif": "Lezione 3 · §3.9",
+   "testo": "Sempre dal terzo dito, un'ottava, lentissimo. All'ottava finisce una volta: durante il conteggio riporti la mano all'inizio.",
+   "occhio": "Nessuna scorciatoia con il medio: il maestro ha detto che «non è assolutamente un dettaglio», si perde il lavoro delle dita deboli.",
+   "avviso": "Figure ricostruite dai vocali della lezione 3: da confermare con il maestro.",
+   "bpm": 50,
+   "varianti": [
+    {
+     "id": "dritto",
+     "nome": "Dritto",
+     "figura": {
+      "seq": [
+       2,
+       3,
+       4,
+       3,
+       2,
+       0,
+       1
+      ],
+      "gruppi": 8,
+      "passo": 1,
+      "mani": {
+       "r": {
+        "base": "F4",
+        "tasti": [
+         -2,
+         -1,
+         0,
+         1,
+         2
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     }
+    },
+    {
+     "id": "contrario",
+     "nome": "Al contrario",
+     "figura": {
+      "seq": [
+       2,
+       1,
+       0,
+       1,
+       2,
+       4,
+       3
+      ],
+      "gruppi": 8,
+      "passo": -1,
+      "mani": {
+       "r": {
+        "base": "C5",
+        "tasti": [
+         -2,
+         -1,
+         0,
+         1,
+         2
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "C4",
+        "tasti": [
+         -2,
+         -1,
+         0,
+         1,
+         2
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "incerto": "stesse note un'ottava sotto, da confermare"
+       }
+      }
+     }
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra, dritto",
+     "mano": "r",
+     "variante": "dritto"
+    },
+    {
+     "rip": 3,
+     "nome": "Destra, contrario",
+     "mano": "r",
+     "variante": "contrario"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra, contrario",
+     "mano": "l",
+     "variante": "contrario"
+    }
+   ],
+   "area": "Ginnastica delle dita",
+   "lezione": 3,
+   "data": "2026-11-06"
+  },
+  {
+   "id": "perno",
+   "titolo": "Terzo esercizio: il dito perno",
+   "scopo": "Allontanare le dita da un dito che resta fermo.",
+   "rif": "Lezione 4 · §4.1",
+   "testo": "Un dito resta fermo sul do e fa da perno; le altre dita si allontanano di un tasto per volta e tornano: do re do mi do fa do sol e ritorno (sale), oppure do si do la do sol do fa e ritorno (scende). Otto combinazioni in ordine. Una mano: destra che sale (perno il pollice) e che scende (perno il mignolo); sinistra che sale (perno il mignolo) e che scende (perno il pollice). Insieme nello stesso senso: tutte e due salgono, poi tutte e due scendono, sulle stesse note. Insieme a specchio: dai pollici le mani si allontanano, dai mignoli si vengono incontro; a specchio le due mani usano le stesse dita.",
+   "occhio": "Senti mani, polso e spalle, non i tasti. Non renderlo melodico: è un esercizio meccanico, ogni dito fa il suo tasto.",
+   "avviso": "A lezione sono stati mostrati la destra che sale e che scende, la sinistra che scende e lo specchio dai pollici (figura ricostruita dalla registrazione; l'ottava della sinistra è da confermare). Le altre quattro combinazioni sono aggiunte su richiesta, per simmetria: non sono state assegnate a lezione.",
+   "bpm": 50,
+   "varianti": [
+    {
+     "id": "pollice",
+     "nome": "Perno sul pollice",
+     "figura": {
+      "seq": [
+       0,
+       1,
+       0,
+       2,
+       0,
+       3,
+       0,
+       4,
+       0,
+       3,
+       0,
+       2,
+       0,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "base": "C4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "F2",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "seq": [
+         4,
+         3,
+         4,
+         2,
+         4,
+         1,
+         4,
+         0,
+         4,
+         1,
+         4,
+         2,
+         4,
+         3,
+         4
+        ],
+        "incerto": "a specchio, ottava da confermare"
+       }
+      }
+     }
+    },
+    {
+     "id": "mignolo",
+     "nome": "Perno sul mignolo",
+     "figura": {
+      "seq": [
+       4,
+       3,
+       4,
+       2,
+       4,
+       1,
+       4,
+       0,
+       4,
+       1,
+       4,
+       2,
+       4,
+       3,
+       4
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "base": "F4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "C3",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "seq": [
+         0,
+         1,
+         0,
+         2,
+         0,
+         3,
+         0,
+         4,
+         0,
+         3,
+         0,
+         2,
+         0,
+         1,
+         0
+        ],
+        "incerto": "aggiunta su richiesta, non assegnata a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "sale",
+     "nome": "Stesso senso, salendo",
+     "figura": {
+      "seq": [
+       0,
+       1,
+       0,
+       2,
+       0,
+       3,
+       0,
+       4,
+       0,
+       3,
+       0,
+       2,
+       0,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "base": "C4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "C3",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "incerto": "aggiunta su richiesta, non assegnata a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "scende",
+     "nome": "Stesso senso, scendendo",
+     "figura": {
+      "seq": [
+       4,
+       3,
+       4,
+       2,
+       4,
+       1,
+       4,
+       0,
+       4,
+       1,
+       4,
+       2,
+       4,
+       3,
+       4
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "base": "F4",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       },
+       "l": {
+        "base": "F2",
+        "tasti": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "dita": [
+         5,
+         4,
+         3,
+         2,
+         1
+        ],
+        "incerto": "aggiunta su richiesta, non assegnata a lezione"
+       }
+      }
+     }
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra, sale",
+     "mano": "r",
+     "variante": "pollice"
+    },
+    {
+     "rip": 3,
+     "nome": "Destra, scende",
+     "mano": "r",
+     "variante": "mignolo"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra, sale",
+     "mano": "l",
+     "variante": "mignolo"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra, scende",
+     "mano": "l",
+     "variante": "pollice"
+    },
+    {
+     "rip": 3,
+     "nome": "Insieme, sale",
+     "mano": "rl",
+     "variante": "sale"
+    },
+    {
+     "rip": 3,
+     "nome": "Insieme, scende",
+     "mano": "rl",
+     "variante": "scende"
+    },
+    {
+     "rip": 3,
+     "nome": "Specchio, dai pollici",
+     "mano": "rl",
+     "variante": "pollice"
+    },
+    {
+     "rip": 3,
+     "nome": "Specchio, dai mignoli",
+     "mano": "rl",
+     "variante": "mignolo"
+    }
+   ],
+   "area": "Ginnastica delle dita",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "armature",
+   "titolo": "Le alterazioni delle cinque scale",
+   "scopo": "Dire le alterazioni di do, sol, re, la, mi.",
+   "rif": "Lezione 4 · §4.7",
+   "testo": "Oggi il maestro a ogni scala ti chiederà le alterazioni. Le scale sono cinque: do, sol, re, la, mi. Per ognuna di' ad alta voce i diesis, poi trovali sulla tastiera, e solo dopo controlla qui sotto. La regola: a ogni passo di quinta si aggiunge un diesis, quello un semitono sotto la tonica, e i vecchi restano.",
+   "occhio": "Sbagli quello di la o di mi? Rifallo dalla regola, non a memoria: tonica, semitono sotto, più quelli di prima.",
+   "avviso": "Soluzioni: do nessuno · sol fa♯ · re fa♯ do♯ · la fa♯ do♯ sol♯ · mi fa♯ do♯ sol♯ re♯.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Dillo e trovali"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "scala-sol",
+   "titolo": "Scala di sol, mani separate",
+   "scopo": "Il passaggio del pollice, una mano per volta.",
+   "rif": "Lezione 4 · §4.9",
+   "testo": "Prima di suonare di' l'alterazione: un diesis, il fa♯. Destra salendo 1-2-3 | 1-2-3-4-5: dopo il medio sul si il pollice passa sotto sul do. Scendendo 5-4-3-2-1 | 3-2-1. Sinistra salendo 5-4-3-2-1 | 3-2-1: dopo il pollice sul re il medio passa sopra sul mi; scendendo 1-2-3 | 1-2-3-4-5. Lentissima, senza metronomo. Un'ottava, salendo e scendendo. In fondo, se «inizia a farne due» voleva dire due scale: la scala di do, stessa diteggiatura, nessun tasto nero (destra: il pollice passa sul fa; sinistra: il medio passa sopra sul la).",
+   "occhio": "Polso fermo: a lezione girava. Mano morbida e vicina ai tasti, il pollice passa sotto senza arco. Se il passaggio inciampa, isola le tre note intorno (destra la-si-do, sinistra do-re-mi) finché escono giuste tre volte di fila.",
+   "avviso": "«Inizia a farne due»: due scale o due ottave? È tra le domande per il maestro. Intanto un'ottava.",
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra"
+    },
+    {
+     "rip": 1,
+     "nome": "Do, facoltativa"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "scala-sol-insieme",
+   "titolo": "Scala di sol, mani insieme",
+   "scopo": "La stessa scala con le due mani insieme.",
+   "rif": "Lezione 4 · §4.9",
+   "testo": "Le due mani insieme, in moto parallelo: partono dal sol e salgono insieme, un'ottava, poi tornano. I passaggi delle due mani cadono in punti diversi: la destra passa sul do, la sinistra sul mi.",
+   "occhio": "Il maestro ha avvisato che insieme è molto più difficile: ancora più lenta che a mani separate. Se una mano si perde, torna una volta a mani separate.",
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Insieme, parallelo"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "basso",
+   "titolo": "Il basso sotto i quattro accordi",
+   "scopo": "La sinistra sotto gli accordi: fondamentale, quinta, ottava.",
+   "rif": "Lezione 4 · §4.2–4.4",
+   "testo": "Destra: l'accordo, fermo per la battuta. Sinistra: fondamentale col mignolo, quinta, ottava col pollice, tutte insieme. Una battuta per accordo, niente pedale. Le fasi si alternano: un giro liscio, uno con la discesa.",
+   "occhio": "Nella discesa la sinistra cammina da sola: sul fa due battiti, poi mi e re, una nota per battito e senza quinta, mentre la destra tiene il fa; sul do arrivi con l'accordo di do. È la nota di passaggio che porta all'accordo dopo.",
+   "avviso": "Le durate della discesa non si sentono nella registrazione: due battiti sul fa e uno su mi e re sono una nostra proposta.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "quattro",
+     "titolo": "Quattro accordi I–V–VI–IV",
+     "artista": "Esercizio del maestro",
+     "esercizio": true,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "G",
+      "Am",
+      "F"
+     ]
+    },
+    {
+     "id": "discesa",
+     "titolo": "Con la discesa fa-mi-re-do",
+     "artista": "Esercizio del maestro",
+     "esercizio": true,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "G",
+      "Am",
+      "F:2",
+      "F/E:1",
+      "F/D:1",
+      "C"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Liscio",
+     "giro": "quattro"
+    },
+    {
+     "rip": 1,
+     "nome": "Discesa",
+     "giro": "discesa"
+    },
+    {
+     "rip": 1,
+     "nome": "Liscio",
+     "giro": "quattro"
+    },
+    {
+     "rip": 1,
+     "nome": "Discesa",
+     "giro": "discesa"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "basso-extra",
+   "titolo": "Se ti va: giro di do e basso in quarti",
+   "scopo": "Facoltativo: il giro di do e il basso ribattuto.",
+   "rif": "Lezione 4 · §4.5, min 30:17",
+   "testo": "Due facoltativi. Il giro di do, I–VI–II–V, con lo stesso basso: cantaci sopra. Poi i quattro accordi con il basso ribattuto su ogni battito: la variante più mossa che il maestro ha accennato per quando ti annoi.",
+   "occhio": "Il basso in quarti non corre: stesso tempo, solo più colpi. La destra resta ferma per tutta la battuta.",
+   "avviso": "La variante in quarti è una nostra ricostruzione dalla registrazione, dove si sente solo «do do do do»: è tra le domande per il maestro.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "girodo",
+     "titolo": "Giro di do I–VI–II–V",
+     "artista": "Esercizio del maestro",
+     "esercizio": true,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "Dm",
+      "G"
+     ]
+    },
+    {
+     "id": "quarti",
+     "titolo": "Quattro accordi, basso in quarti",
+     "artista": "Ricostruzione dalla lezione 4",
+     "esercizio": true,
+     "quarti": true,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "G",
+      "Am",
+      "F"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Giro di do",
+     "giro": "girodo"
+    },
+    {
+     "rip": 1,
+     "nome": "In quarti",
+     "giro": "quarti"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "quinte",
+   "titolo": "Le quinte sul cerchio",
+   "scopo": "Il circolo delle quinte, suonato con la sinistra.",
+   "rif": "Lezione 4 · §4.2, §4.7",
+   "testo": "Sinistra: fondamentale, quinta e ottava di ogni accordo. La quinta che suoni diventa la fondamentale dell'accordo dopo, come ha fatto il maestro a lezione. Prima del quarto battito, quando compare il prossimo, dillo ad alta voce.",
+   "occhio": "Dopo fa♯ il cerchio cambia nome: do♯ si scrive re♭, stesso tasto (§4.8). La destra è facoltativa: se i tasti neri ti rallentano, lasciala ferma. I numeri romani qui non servono.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "cerchio",
+     "titolo": "Il circolo delle quinte",
+     "artista": "Le dodici quinte, compito del maestro",
+     "ton": "C",
+     "accordi": [
+      "C",
+      "G",
+      "D",
+      "A",
+      "E",
+      "B",
+      "F#",
+      "Db",
+      "Ab",
+      "Eb",
+      "Bb",
+      "F"
+     ],
+     "esercizio": true
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Il cerchio",
+     "giro": "cerchio"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "gradi-do",
+   "titolo": "Gradi di do",
+   "scopo": "Trovare un grado e il suo accordo in do, a memoria.",
+   "rif": "Lezione 3 · §3.7",
+   "testo": "Il quiz ti dà un grado. Di' ad alta voce nota, nome e tipo di accordo, suonalo, poi tocca Mostra. Ogni volta sono i 7 gradi: quelli sbagliati tornano in fondo.",
+   "occhio": "Niente quaderno davanti: a lezione il maestro dirà «vai al terzo grado» e devi saperlo.",
+   "widget": {
+    "tipo": "gradi",
+    "ton": "C"
+   },
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Giro dei 7 gradi"
+    }
+   ],
+   "area": "Teoria alla tastiera",
+   "lezione": 3,
+   "data": "2026-11-06"
+  },
+  {
+   "id": "gradi-re",
+   "titolo": "Gradi in re",
+   "scopo": "Trovare un grado e il suo accordo in re, a memoria.",
+   "rif": "Lezione 3 · §3.7",
+   "testo": "Stessa struttura in re maggiore. Tocca Mostra solo dopo averlo detto e suonato.",
+   "occhio": "Il do♯ è diminuito, il la è la dominante, il sol è maggiore.",
+   "widget": {
+    "tipo": "gradi",
+    "ton": "D"
+   },
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Giro dei 7 gradi"
+    }
+   ],
+   "area": "Teoria alla tastiera",
+   "lezione": 3,
+   "data": "2026-11-06"
+  },
+  {
+   "id": "sus",
+   "titolo": "Accordi sospesi",
+   "scopo": "Sentire la tensione di sus4 e sus2, e dove si risolve.",
+   "rif": "Lezione 3 · §3.6",
+   "testo": "Tocca un giro e ascolta: nel sus4 il fa sta sospeso e scende sul mi; nel sus2 il re sale sul mi. Poi suonali tu sulla tastiera, prima il sospeso e poi l'accordo di do.",
+   "occhio": "La tensione si sente sulla nota che si muove: fermati un attimo sul sospeso prima di risolvere.",
+   "widget": {
+    "tipo": "sus"
+   },
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Ascolta e suona"
+    }
+   ],
+   "area": "Teoria alla tastiera",
+   "lezione": 3,
+   "data": "2026-11-06"
+  },
+  {
+   "id": "letitbe",
+   "titolo": "Let It Be sul giro",
+   "scopo": "Il giro di quattro accordi e la discesa del basso su un brano.",
+   "rif": "Lezione 4 · §4.3–4.4",
+   "testo": "Il maestro ha preso Let It Be come esempio dei quattro accordi e della discesa. Qui ci sono la strofa e il ritornello, con il basso del blocco 6 e la discesa fa-mi-re-do alla fine di ogni metà. Una battuta per accordo, non il ritmo del disco. Cantaci sopra.",
+   "occhio": "La strofa è I–V–VI–IV, poi I–V–IV–I; il ritornello parte dal la minore, VI–V–IV–I. Le discese sono due, una per metà.",
+   "avviso": "Accordi da Pianote: strofa C–G–Am–F, C–G–F–C; ritornello Am–G–F–C, C–G–F–C, con la discesa fa-mi-re-do. Nel disco sulla discesa cambia anche la destra; qui la destra tiene il fa, come nella versione semplice del maestro.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "letitbe",
+     "titolo": "Let It Be",
+     "artista": "The Beatles",
+     "ton": "C",
+     "accordi": [
+      "C",
+      "G",
+      "Am",
+      "F",
+      "C",
+      "G",
+      "F:2",
+      "F/E:1",
+      "F/D:1",
+      "C",
+      "Am",
+      "G",
+      "F",
+      "C",
+      "C",
+      "G",
+      "F:2",
+      "F/E:1",
+      "F/D:1",
+      "C"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Strofa e ritornello",
+     "giro": "letitbe"
+    }
+   ],
+   "area": "Brani",
+   "lezione": 4,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "amore",
+   "titolo": "Cosa nuova: il basso in un brano",
+   "scopo": "Il basso del giro sotto «La canzone dell'amore perduto».",
+   "rif": "Dai cinque brani scelti per il maestro",
+   "testo": "Lo stesso basso del blocco 6 sotto «La canzone dell'amore perduto»: mignolo, quinta, pollice all'ottava, una battuta per accordo. Se ti va, cantaci sopra.",
+   "occhio": "Tutti gli accordi stanno nella scala di do: sono i gradi del §3.7. Sul sol7 il basso resta sol-re-sol.",
+   "avviso": "Accordi da una scheda amatoriale: bastano per esercitare il basso, non per suonare il pezzo come nel disco.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "amore",
+     "titolo": "La canzone dell'amore perduto",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "Dm",
+      "G7",
+      "F",
+      "G7",
+      "C",
+      "G7",
+      "Am",
+      "Dm",
+      "G7"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "L'amore perduto",
+     "giro": "amore"
+    }
+   ],
+   "area": "Brani",
+   "lezione": null,
+   "data": "2026-11-15"
+  },
+  {
+   "id": "brani",
+   "titolo": "Giri dai brani candidati (14 nov)",
+   "scopo": "Un giro per ogni brano candidato, per scegliere quale fare.",
+   "rif": "Dalla rosa del 14 novembre: la scelta è ancora aperta",
+   "testo": "Un giro di accordi per ogni brano scelto. Destra: l'accordo con 1-3-5. Sinistra: la nota del basso. Un accordo ogni 4 battiti, non il ritmo del disco. 2 volte per brano; poi segna se ti piace suonarlo.",
+   "occhio": "I numeri romani sono i gradi del §3.7: «L'amore perduto» e «True Colours» stanno tutti nella scala. Gli accordi bordati sono fuori dalla scala.",
+   "avviso": "Accordi presi da schede amatoriali (7 e 14 novembre): bastano per sentire la difficoltà, non per suonare il pezzo come nel disco. True Colours: la scheda è in sol con il capotasto al terzo tasto, il disco suona in si♭. E ti vengo a cercare: qui c'è il ritornello, in fa.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "amore",
+     "titolo": "La canzone dell'amore perduto",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "Dm",
+      "G7",
+      "F",
+      "G7",
+      "C",
+      "G7",
+      "Am",
+      "Dm",
+      "G7"
+     ],
+     "esercizio": false
+    },
+    {
+     "id": "colours",
+     "titolo": "True Colours",
+     "artista": "Tom Odell",
+     "livello": 3,
+     "ton": "G",
+     "accordi": [
+      "G",
+      "C",
+      "G",
+      "D",
+      "C",
+      "G",
+      "D",
+      "C",
+      "G",
+      "Am",
+      "Em",
+      "C",
+      "G",
+      "D"
+     ],
+     "esercizio": false
+    },
+    {
+     "id": "ecvc",
+     "titolo": "E ti vengo a cercare",
+     "artista": "Franco Battiato",
+     "livello": 4,
+     "ton": "F",
+     "accordi": [
+      "F",
+      "C",
+      "E",
+      "Dm",
+      "C",
+      "F",
+      "C",
+      "Dm",
+      "C",
+      "Bb",
+      "Dm"
+     ],
+     "esercizio": false
+    },
+    {
+     "id": "mars",
+     "titolo": "Life on Mars?",
+     "artista": "David Bowie",
+     "livello": 6,
+     "ton": "F",
+     "accordi": [
+      "F",
+      "Am/E",
+      "Adim/Eb",
+      "D",
+      "Gm"
+     ],
+     "esercizio": false
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "L'amore perduto",
+     "giro": "amore"
+    },
+    {
+     "rip": 2,
+     "nome": "True Colours",
+     "giro": "colours"
+    },
+    {
+     "rip": 2,
+     "nome": "E ti vengo a cercare",
+     "giro": "ecvc"
+    },
+    {
+     "rip": 2,
+     "nome": "Life on Mars?",
+     "giro": "mars"
+    }
+   ],
+   "area": "Brani",
+   "lezione": null,
+   "data": "2026-11-14"
+  },
+  {
+   "id": "armature-rigo",
+   "titolo": "Dall'armatura alla tonalità",
+   "scopo": "Riconoscere la tonalità dai diesis in chiave.",
+   "rif": "Lezione 5 · §5.1",
+   "testo": "Senza guardare la tastiera. Immagina la chiave di violino con i diesis accanto e di', per ognuna: quali diesis sono, nell'ordine, e che tonalità maggiore è. Uno, sul quinto rigo. Due: quinto rigo e terzo spazio. Tre: si aggiunge quello sopra il quinto rigo. Quattro: si aggiunge quello sul quarto rigo. Poi al contrario: di' una tonalità (mi, re, la, sol) e quanti diesis ha.",
+   "occhio": "La regola: la tonica sta un semitono sopra l'ultimo diesis. Se sbagli, rifallo dalla regola, non a memoria.",
+   "avviso": "Soluzioni: fa♯ → sol · fa♯ do♯ → re · fa♯ do♯ sol♯ → la · fa♯ do♯ sol♯ re♯ → mi. Nessun diesis: do.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Leggi e di'"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "passaggio-neri",
+   "titolo": "Il passaggio del pollice in la e in mi",
+   "scopo": "Il passaggio del pollice vicino ai tasti neri.",
+   "rif": "Lezione 5 · §5.2",
+   "testo": "Solo le tre note intorno al passaggio, lentissime, senza metronomo. Destra in la: si, do♯, re con 2-3-1, il pollice passa sotto il medio che è sul tasto nero. Destra in mi: fa♯, sol♯, la con 2-3-1. Sinistra in la: re, mi, fa♯ con 2-1-3, il medio scavalca il pollice e va sul tasto nero. Sinistra in mi: la, si, do♯ con 2-1-3. Avanti e indietro, finché esce giusto tre volte di fila.",
+   "occhio": "Nel passaggio la mano sale un poco, appena accennato: così il pollice ha spazio. Il polso non ruota. La sinistra è la più rigida: è la mano da curare di più.",
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra, la"
+    },
+    {
+     "rip": 3,
+     "nome": "Destra, mi"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra, la"
+    },
+    {
+     "rip": 3,
+     "nome": "Sinistra, mi"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "scale-cinque",
+   "titolo": "Cinque scale col metronomo, mani separate",
+   "scopo": "Le cinque scale col metronomo, da 60 a 80.",
+   "rif": "Lezione 5 · §5.2, §5.3",
+   "testo": "Do, sol, re, la, mi. Per ognuna: di' le alterazioni, poi la destra e poi la sinistra, salendo e scendendo. Dita uguali per tutte: destra 1-2-3 | 1-2-3-4-5, sinistra 5-4-3-2-1 | 3-2-1. Parti a 60. Quando esce pulita passa a 70, poi a 80. Se a 70 o a 80 inciampi torni a 60, non al gradino sotto. Se a 60 non esce non rallentare il metronomo: fermalo e rifalla lenta, guardando il passaggio del pollice.",
+   "occhio": "Blocco o confusione nelle dita: stai andando troppo veloce. Due passi indietro, poi su di uno alla volta. Non tutte le scale arrivano a 80 insieme: va bene così.",
+   "avviso": "Alterazioni: do nessuna · sol fa♯ · re fa♯ do♯ · la fa♯ do♯ sol♯ · mi fa♯ sol♯ do♯ re♯. Una nota per clic e un'ottava sono una nostra scelta: a lezione non è stato detto (è tra i punti da chiarire).",
+   "bpm": 60,
+   "passi": [
+    60,
+    70,
+    80
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Do"
+    },
+    {
+     "rip": 2,
+     "nome": "Sol"
+    },
+    {
+     "rip": 2,
+     "nome": "Re"
+    },
+    {
+     "rip": 2,
+     "nome": "La"
+    },
+    {
+     "rip": 2,
+     "nome": "Mi"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "scale-cinque-insieme",
+   "titolo": "Cinque scale, mani insieme",
+   "scopo": "Le cinque scale con le due mani insieme.",
+   "rif": "Lezione 5 · §5.3, §4.9",
+   "testo": "Le stesse cinque scale a mani unite, in moto parallelo: è così che vanno fatte vedere alla prossima lezione. I passaggi cadono in punti diversi: la destra passa il pollice dopo la terza nota, la sinistra scavalca col medio dopo la quinta. Stessa regola del metronomo: 60, poi 70, poi 80; se inciampi torni a 60.",
+   "occhio": "A mani unite si parte più lenti che a mani separate. Se una mano si perde, torna una volta a mani separate su quella scala.",
+   "bpm": 60,
+   "passi": [
+    60,
+    70,
+    80
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Do"
+    },
+    {
+     "rip": 1,
+     "nome": "Sol"
+    },
+    {
+     "rip": 1,
+     "nome": "Re"
+    },
+    {
+     "rip": 1,
+     "nome": "La"
+    },
+    {
+     "rip": 1,
+     "nome": "Mi"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "giri-pop-5",
+   "titolo": "Giro pop nelle cinque tonalità",
+   "scopo": "Il giro I–V–VI–IV in cinque tonalità.",
+   "rif": "Lezione 5 · §5.4",
+   "testo": "I–V–VI–IV in do, sol, re, la, mi. Destra: l'accordo, fermo per la battuta. Sinistra: fondamentale, quinta e ottava, come nel giro di do. Prima di ogni accordo di' il grado e il tipo: «sesto grado, minore».",
+   "occhio": "Il sesto grado è sempre minore. In la è fa♯ minore, non fa minore: nel dubbio ripeti la scala e conta i gradi.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "pop-C",
+     "titolo": "Giro pop in do",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "G",
+      "Am",
+      "F"
+     ]
+    },
+    {
+     "id": "pop-G",
+     "titolo": "Giro pop in sol",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "G",
+     "accordi": [
+      "G",
+      "D",
+      "Em",
+      "C"
+     ]
+    },
+    {
+     "id": "pop-D",
+     "titolo": "Giro pop in re",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "D",
+     "accordi": [
+      "D",
+      "A",
+      "Bm",
+      "G"
+     ]
+    },
+    {
+     "id": "pop-A",
+     "titolo": "Giro pop in la",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "A",
+     "accordi": [
+      "A",
+      "E",
+      "F#m",
+      "D"
+     ]
+    },
+    {
+     "id": "pop-E",
+     "titolo": "Giro pop in mi",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "E",
+     "accordi": [
+      "E",
+      "B",
+      "C#m",
+      "A"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "In do",
+     "giro": "pop-C"
+    },
+    {
+     "rip": 2,
+     "nome": "In sol",
+     "giro": "pop-G"
+    },
+    {
+     "rip": 2,
+     "nome": "In re",
+     "giro": "pop-D"
+    },
+    {
+     "rip": 2,
+     "nome": "In la",
+     "giro": "pop-A"
+    },
+    {
+     "rip": 2,
+     "nome": "In mi",
+     "giro": "pop-E"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "giri-armonico-5",
+   "titolo": "Giro armonico nelle cinque tonalità",
+   "scopo": "Il giro I–VI–II–V in cinque tonalità.",
+   "rif": "Lezione 5 · §5.4, §5.5",
+   "testo": "I–VI–II–V in do, sol, re, la, mi: è il giro di do portato nelle altre tonalità. Stesso lavoro: accordo a destra, fondamentale-quinta-ottava a sinistra, e il grado detto ad alta voce.",
+   "occhio": "Secondo e sesto grado sono sempre minori. Ascolta l'ultimo accordo, il quinto grado: è lui che riporta al primo. È il turnaround.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "arm-C",
+     "titolo": "Giro armonico in do",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "Dm",
+      "G"
+     ]
+    },
+    {
+     "id": "arm-G",
+     "titolo": "Giro armonico in sol",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "G",
+     "accordi": [
+      "G",
+      "Em",
+      "Am",
+      "D"
+     ]
+    },
+    {
+     "id": "arm-D",
+     "titolo": "Giro armonico in re",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "D",
+     "accordi": [
+      "D",
+      "Bm",
+      "Em",
+      "A"
+     ]
+    },
+    {
+     "id": "arm-A",
+     "titolo": "Giro armonico in la",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "A",
+     "accordi": [
+      "A",
+      "F#m",
+      "Bm",
+      "E"
+     ]
+    },
+    {
+     "id": "arm-E",
+     "titolo": "Giro armonico in mi",
+     "artista": "Dalla tabella della lezione 5",
+     "esercizio": true,
+     "ton": "E",
+     "accordi": [
+      "E",
+      "C#m",
+      "F#m",
+      "B"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "In do",
+     "giro": "arm-C"
+    },
+    {
+     "rip": 2,
+     "nome": "In sol",
+     "giro": "arm-G"
+    },
+    {
+     "rip": 2,
+     "nome": "In re",
+     "giro": "arm-D"
+    },
+    {
+     "rip": 2,
+     "nome": "In la",
+     "giro": "arm-A"
+    },
+    {
+     "rip": 2,
+     "nome": "In mi",
+     "giro": "arm-E"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "amore-la",
+   "titolo": "Verso il brano: lo stesso giro in la",
+   "scopo": "Il giro del brano, portato in la maggiore.",
+   "rif": "Per la prossima lezione · §5.4",
+   "testo": "«La canzone dell'amore perduto» sarà il primo brano, in la maggiore. Qui c'è la stessa successione che avevi provato in do, portata in la: basso con mignolo, quinta e pollice all'ottava, una battuta per accordo. Riconosci il giro armonico: la, fa♯ minore, si minore, mi.",
+   "occhio": "Tre diesis: fa♯, do♯, sol♯. Sul mi7 il basso resta mi-si-mi.",
+   "avviso": "È la scheda amatoriale già usata in do, trasportata in la: serve a prendere confidenza con la tonalità. Gli accordi e le sezioni vere si vedono a lezione.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "amore-la",
+     "titolo": "La canzone dell'amore perduto (in la)",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "A",
+     "accordi": [
+      "A",
+      "F#m",
+      "Bm",
+      "E7",
+      "D",
+      "E7",
+      "A",
+      "E7",
+      "F#m",
+      "Bm",
+      "E7"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "In la",
+     "giro": "amore-la"
+    }
+   ],
+   "area": "Brani",
+   "lezione": 5,
+   "data": "2026-11-21"
+  },
+  {
+   "id": "scale-fa-si",
+   "titolo": "Scale di fa e di si: cambia una mano sola",
+   "scopo": "Le due scale in cui cambia la diteggiatura di una mano.",
+   "rif": "Lezione 6 · §6.1",
+   "testo": "Fa maggiore (un bemolle, si♭): la destra sale 1-2-3-4 e passa il pollice sul do, poi 1-2-3-4; la sinistra è la solita, 5-4-3-2-1 | 3-2-1. Si maggiore (cinque diesis): la destra è la solita, 1-2-3 | 1-2-3-4-5; la sinistra parte dal quarto dito, 4-3-2-1 | 4-3-2-1. Scendendo, le stesse dita al contrario. Molto lente, senza metronomo, su due ottave: fa destra 1-2-3-4-1-2-3-1-2-3-4-1-2-3-4; si sinistra 4-3-2-1-4-3-2-1-3-2-1-4-3-2-1.",
+   "occhio": "In fa il pollice della destra non va mai sul si♭: ci va il quarto dito. In si la sinistra non parte dal mignolo. A mani unite i passaggi cadono in momenti diversi: è normale che sia più difficile delle prime cinque.",
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Fa · destra"
+    },
+    {
+     "rip": 2,
+     "nome": "Fa · sinistra"
+    },
+    {
+     "rip": 2,
+     "nome": "Fa · insieme"
+    },
+    {
+     "rip": 2,
+     "nome": "Si · destra"
+    },
+    {
+     "rip": 2,
+     "nome": "Si · sinistra"
+    },
+    {
+     "rip": 2,
+     "nome": "Si · insieme"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "scale-neri",
+   "titolo": "Scale dai tasti neri: il pollice solo sui bianchi",
+   "scopo": "Le scale che partono da un tasto nero.",
+   "rif": "Lezione 6 · §6.2",
+   "testo": "Si♭, mi♭, la♭, re♭, sol♭. Regola unica: non si comincia e non si arriva mai con il pollice o con il mignolo, e il pollice suona solo tasti bianchi. Destra, salendo: si♭ 2-1-2-3-1-2-3-4 · mi♭ 2-1-2-3-4-1-2-3 · la♭ 2-3-1-2-3-1-2-3 · re♭ 2-3-1-2-3-4-1-2 · sol♭ 2-3-4-1-2-3-1-2. Sinistra, salendo: 3-2-1-4-3-2-1-3 per si♭, mi♭, la♭ e re♭; sol♭ 4-3-2-1-3-2-1-4. Una mano per volta, lentissimo, guardando la mano dall'alto.",
+   "occhio": "Se un passaggio è scomodo, quasi sempre un dito è nel posto sbagliato: la diteggiatura giusta è quella in cui la mano corre comoda. Prima di ogni scala di' i bemolle: 2, 3, 4, 5, 6.",
+   "avviso": "A lezione sono state mostrate una volta ciascuna, e il maestro manda i video. Quali studiare per la prossima volta, e se a mani unite, è tra i punti da chiarire: qui sono a mani separate.",
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Si♭"
+    },
+    {
+     "rip": 1,
+     "nome": "Mi♭"
+    },
+    {
+     "rip": 1,
+     "nome": "La♭"
+    },
+    {
+     "rip": 1,
+     "nome": "Re♭"
+    },
+    {
+     "rip": 1,
+     "nome": "Sol♭"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "amore-ab",
+   "titolo": "La canzone dell'amore perduto: sezioni A e B",
+   "scopo": "Le sezioni A e B del brano, come a lezione.",
+   "rif": "Lezione 6 · §6.4, §6.5",
+   "testo": "Lo schema costruito a lezione, in la maggiore. Sezione A in tre blocchi: il giro armonico con la settima (la, fa♯m, si m, mi7); poi re, mi, la e l'inganno, mi che va a fa♯m invece che a la; poi si m e mi7 per tornare. Sezione B: re, mi7, la, do♯m per due volte, poi re e mi7. Prima ogni blocco da solo, poi la sezione intera. Alla prossima lezione va suonata e cantata.",
+   "occhio": "A ogni mi fermati un attimo e senti dove vuole andare. Una volta va a la, una volta ti inganna e va a fa♯ minore: due note su tre sono le stesse.",
+   "avviso": "Le durate della seconda riga di A (mi e fa♯m in mezza battuta ciascuno) sono lette dal foglio della lezione: è tra i punti da chiarire.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "amore-A",
+     "titolo": "La canzone dell'amore perduto · sezione A",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "A",
+     "accordi": [
+      "A",
+      "F#m",
+      "Bm",
+      "E7",
+      "D",
+      "E",
+      "A",
+      "E:2",
+      "F#m:2",
+      "Bm",
+      "E7"
+     ]
+    },
+    {
+     "id": "amore-B",
+     "titolo": "La canzone dell'amore perduto · sezione B",
+     "artista": "Fabrizio De André",
+     "livello": 2,
+     "ton": "A",
+     "accordi": [
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7",
+      "A",
+      "C#m",
+      "D",
+      "E7"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "Sezione A",
+     "giro": "amore-A"
+    },
+    {
+     "rip": 2,
+     "nome": "Sezione B",
+     "giro": "amore-B"
+    }
+   ],
+   "area": "Brani",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "danzare-giro",
+   "titolo": "Voglio vederti danzare: lo stesso giro, un tono più su",
+   "scopo": "Lo stesso giro in quattro tonalità, un tono più su ogni volta.",
+   "rif": "Brano annunciato alla lezione 6 (min 59:25–63:10)",
+   "testo": "Il brano di Battiato che si vedrà insieme a lezione: lo stesso giro di accordi sale di un tono per quattro volte, si♭ → do → re → mi. Qui c'è il giro dell'introduzione: I–VI–IV | I–V–VI–IV. Destra: l'accordo con 1-3-5. Sinistra: la nota del basso. Prima una tonalità per volta; poi, nel blocco «di fila», le quattro una dopo l'altra come nel brano.",
+   "occhio": "Prima di ogni tonalità di' ad alta voce i tre accordi del giro: si♭, sol minore, mi♭ · do, la minore, fa · re, si minore, sol · mi, do♯ minore, la. Il sesto grado è sempre minore. Al cambio di tonalità ogni accordo sale di un tono: si♭ → do, sol minore → la minore, mi♭ → fa.",
+   "avviso": "Accordi da Hooktheory e da una scheda amatoriale, che concordano sull'introduzione; nel disco il tempo è di circa 135 battiti al minuto, qui 60, e un accordo dura 4 battiti, non il ritmo del disco. Le quattro tonalità sono quelle dette a lezione. Strofa e ritornello si vedono a lezione.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "giro"
+   },
+   "giri": [
+    {
+     "id": "dz-Bb",
+     "titolo": "Voglio vederti danzare · in si♭",
+     "artista": "Franco Battiato",
+     "ton": "Bb",
+     "accordi": [
+      "Bb",
+      "Gm",
+      "Eb",
+      "Bb",
+      "F",
+      "Gm",
+      "Eb"
+     ]
+    },
+    {
+     "id": "dz-C",
+     "titolo": "Voglio vederti danzare · in do",
+     "artista": "Franco Battiato",
+     "ton": "C",
+     "accordi": [
+      "C",
+      "Am",
+      "F",
+      "C",
+      "G",
+      "Am",
+      "F"
+     ]
+    },
+    {
+     "id": "dz-D",
+     "titolo": "Voglio vederti danzare · in re",
+     "artista": "Franco Battiato",
+     "ton": "D",
+     "accordi": [
+      "D",
+      "Bm",
+      "G",
+      "D",
+      "A",
+      "Bm",
+      "G"
+     ]
+    },
+    {
+     "id": "dz-E",
+     "titolo": "Voglio vederti danzare · in mi",
+     "artista": "Franco Battiato",
+     "ton": "E",
+     "accordi": [
+      "E",
+      "C#m",
+      "A",
+      "E",
+      "B",
+      "C#m",
+      "A"
+     ]
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 2,
+     "nome": "In si♭",
+     "giro": "dz-Bb"
+    },
+    {
+     "rip": 2,
+     "nome": "In do",
+     "giro": "dz-C"
+    },
+    {
+     "rip": 2,
+     "nome": "In re",
+     "giro": "dz-D"
+    },
+    {
+     "rip": 2,
+     "nome": "In mi",
+     "giro": "dz-E"
+    }
+   ],
+   "area": "Brani",
+   "lezione": 6,
+   "data": "2026-11-28"
+  },
+  {
+   "id": "scale-tutte",
+   "titolo": "Tutte le scale maggiori",
+   "scopo": "Qualsiasi scala maggiore, in quattro combinazioni di mani.",
+   "rif": "Lezioni 4, 5 e 6 · §1.2, §4.9, §5.2, §6.1, §6.2",
+   "testo": "Scegli la scala e suonala in quattro modi: destra, sinistra, insieme e in moto contrario. Ogni volta si sale e si torna indietro: scendendo le dita sono le stesse, al contrario. La nota accesa è quella da suonare e il numero è il dito. Insieme le mani stanno a un'ottava di distanza; nel moto contrario partono vicine, si allontanano e tornano. Lentissimo: prima giusto, poi veloce. Il punto in alto a destra di un pulsante dice che quella scala oggi l'hai finita.",
+   "occhio": "Il pollice non va mai su un tasto nero. Nelle scale dai tasti neri non si parte e non si arriva né col pollice né col mignolo. A mani unite guarda prima dove cadono i pollici: in re♭ e in sol♭ i due pollici suonano sempre insieme; nelle altre scale no, o solo ogni tanto. Dove non cadono insieme è il punto in cui rallentare.",
+   "avviso": "A lezione le scale sono state fatte a mani separate e poi insieme nello stesso verso; il moto contrario è stato rimandato a dopo («prima in maniera parallela», lezione 4). Il moto contrario è aggiunto su tua richiesta, con le stesse dita. Le cinque scale dai tasti neri a lezione sono state mostrate su un'ottava: su due ottave le dita sono ricavate da quelle, con i pollici sugli stessi tasti.",
+   "bpm": 60,
+   "widget": {
+    "tipo": "scale",
+    "ton": "C",
+    "ottave": 2,
+    "dita": {
+     "C": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "G": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "D": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "A": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "E": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "B": {
+      "d": "1-2-3-1-2-3-4-5",
+      "s": "4-3-2-1-4-3-2-1"
+     },
+     "F": {
+      "d": "1-2-3-4-1-2-3-4",
+      "s": "5-4-3-2-1-3-2-1"
+     },
+     "Bb": {
+      "d": "2-1-2-3-1-2-3-4",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Eb": {
+      "d": "2-1-2-3-4-1-2-3",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Ab": {
+      "d": "2-3-1-2-3-1-2-3",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Db": {
+      "d": "2-3-1-2-3-4-1-2",
+      "s": "3-2-1-4-3-2-1-3"
+     },
+     "Gb": {
+      "d": "2-3-4-1-2-3-1-2",
+      "s": "4-3-2-1-3-2-1-4"
+     }
+    }
+   },
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "Destra",
+     "mano": "r",
+     "variante": "su"
+    },
+    {
+     "rip": 1,
+     "nome": "Sinistra",
+     "mano": "l",
+     "variante": "su"
+    },
+    {
+     "rip": 1,
+     "nome": "Insieme",
+     "mano": "rl",
+     "variante": "su"
+    },
+    {
+     "rip": 1,
+     "nome": "Moto contrario",
+     "mano": "rl",
+     "variante": "apre"
+    }
+   ],
+   "area": "Scale",
+   "lezione": 6,
+   "data": "2026-12-04"
+  },
+  {
+   "id": "rivolti-arpeggio",
+   "titolo": "I rivolti in arpeggio",
+   "scopo": "Passare da un rivolto all'altro senza cercare le note, in ogni tonalità.",
+   "rif": "Lezione 7 · §7.4",
+   "testo": "La triade di tonica e i suoi rivolti, una nota per volta, salendo per due ottave: stato fondamentale, primo rivolto, secondo rivolto, e di nuovo dall'ottava sopra. Tre note per posizione, poi la mano si sposta sulla posizione successiva. Una mano per volta, in tutte le tonalità maggiori: prima quelle senza tasti neri nella triade (do, sol, fa), poi quelle con un tasto nero, con due, e sol♭ che li ha tutti e tre.",
+   "occhio": "Prima di partire guarda la triade: quali tasti neri ha? Qui non valgono le dita delle scale: quando la posizione comincia da un tasto nero, il pollice va sul tasto nero.",
+   "avviso": "A lezione l'esercizio è stato suonato, non descritto nota per nota: questa è la catena delle posizioni su due ottave, con le dita dei rivolti del §1.1. Forma, dita e mani unite sono tra i punti da chiarire.",
+   "bpm": 60,
+   "varianti": [
+    {
+     "id": "C",
+     "nome": "do maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 84,
+          "nome": "do"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 48,
+          "nome": "do"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "G",
+     "nome": "sol maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 47,
+          "nome": "si"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 47,
+          "nome": "si"
+         },
+         {
+          "m": 43,
+          "nome": "sol"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "F",
+     "nome": "fa maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 89,
+          "nome": "fa"
+         },
+         {
+          "m": 84,
+          "nome": "do"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 84,
+          "nome": "do"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "D",
+     "nome": "re maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 86,
+          "nome": "re"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "A",
+     "nome": "la maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 81,
+          "nome": "la"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 73,
+          "nome": "do♯"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 73,
+          "nome": "do♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 73,
+          "nome": "do♯"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 69,
+          "nome": "la"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 61,
+          "nome": "do♯"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 57,
+          "nome": "la"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 49,
+          "nome": "do♯"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         },
+         {
+          "m": 49,
+          "nome": "do♯"
+         },
+         {
+          "m": 45,
+          "nome": "la"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "E",
+     "nome": "mi maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 88,
+          "nome": "mi"
+         },
+         {
+          "m": 83,
+          "nome": "si"
+         },
+         {
+          "m": 80,
+          "nome": "sol♯"
+         },
+         {
+          "m": 83,
+          "nome": "si"
+         },
+         {
+          "m": 80,
+          "nome": "sol♯"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 80,
+          "nome": "sol♯"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 76,
+          "nome": "mi"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 68,
+          "nome": "sol♯"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 64,
+          "nome": "mi"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 56,
+          "nome": "sol♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 56,
+          "nome": "sol♯"
+         },
+         {
+          "m": 52,
+          "nome": "mi"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Bb",
+     "nome": "si♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 74,
+          "nome": "re"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 62,
+          "nome": "re"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 50,
+          "nome": "re"
+         },
+         {
+          "m": 46,
+          "nome": "si♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "B",
+     "nome": "si maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 83,
+          "nome": "si"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 75,
+          "nome": "re♯"
+         },
+         {
+          "m": 78,
+          "nome": "fa♯"
+         },
+         {
+          "m": 75,
+          "nome": "re♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 75,
+          "nome": "re♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 71,
+          "nome": "si"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 66,
+          "nome": "fa♯"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 63,
+          "nome": "re♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 59,
+          "nome": "si"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 51,
+          "nome": "re♯"
+         },
+         {
+          "m": 54,
+          "nome": "fa♯"
+         },
+         {
+          "m": 51,
+          "nome": "re♯"
+         },
+         {
+          "m": 47,
+          "nome": "si"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Eb",
+     "nome": "mi♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 87,
+          "nome": "mi♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 79,
+          "nome": "sol"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 67,
+          "nome": "sol"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 55,
+          "nome": "sol"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Ab",
+     "nome": "la♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 80,
+          "nome": "la♭"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 75,
+          "nome": "mi♭"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 72,
+          "nome": "do"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 63,
+          "nome": "mi♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 60,
+          "nome": "do"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         },
+         {
+          "m": 48,
+          "nome": "do"
+         },
+         {
+          "m": 51,
+          "nome": "mi♭"
+         },
+         {
+          "m": 48,
+          "nome": "do"
+         },
+         {
+          "m": 44,
+          "nome": "la♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Db",
+     "nome": "re♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 85,
+          "nome": "re♭"
+         },
+         {
+          "m": 80,
+          "nome": "la♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 80,
+          "nome": "la♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 77,
+          "nome": "fa"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 68,
+          "nome": "la♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 65,
+          "nome": "fa"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 56,
+          "nome": "la♭"
+         },
+         {
+          "m": 53,
+          "nome": "fa"
+         },
+         {
+          "m": 49,
+          "nome": "re♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    },
+    {
+     "id": "Gb",
+     "nome": "sol♭ maggiore",
+     "figura": {
+      "seq": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      "gruppi": 1,
+      "mani": {
+       "r": {
+        "note": [
+         {
+          "m": 90,
+          "nome": "sol♭"
+         },
+         {
+          "m": 85,
+          "nome": "re♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 85,
+          "nome": "re♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 82,
+          "nome": "si♭"
+         },
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         }
+        ],
+        "dita": [
+         5,
+         2,
+         1,
+         5,
+         3,
+         1,
+         5,
+         3,
+         1,
+         5,
+         2,
+         1,
+         5,
+         3,
+         1
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       },
+       "l": {
+        "note": [
+         {
+          "m": 78,
+          "nome": "sol♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 73,
+          "nome": "re♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         },
+         {
+          "m": 70,
+          "nome": "si♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 66,
+          "nome": "sol♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 61,
+          "nome": "re♭"
+         },
+         {
+          "m": 58,
+          "nome": "si♭"
+         },
+         {
+          "m": 54,
+          "nome": "sol♭"
+         }
+        ],
+        "dita": [
+         1,
+         3,
+         5,
+         1,
+         3,
+         5,
+         1,
+         2,
+         5,
+         1,
+         3,
+         5,
+         1,
+         3,
+         5
+        ],
+        "seq": [
+         14,
+         13,
+         12,
+         11,
+         10,
+         9,
+         8,
+         7,
+         6,
+         5,
+         4,
+         3,
+         2,
+         1,
+         0
+        ],
+        "incerto": "dita dei rivolti del §1.1, da confermare a lezione"
+       }
+      }
+     }
+    }
+   ],
+   "fasi": [
+    {
+     "rip": 1,
+     "nome": "do · destra",
+     "mano": "r",
+     "variante": "C"
+    },
+    {
+     "rip": 1,
+     "nome": "do · sinistra",
+     "mano": "l",
+     "variante": "C"
+    },
+    {
+     "rip": 1,
+     "nome": "sol · destra",
+     "mano": "r",
+     "variante": "G"
+    },
+    {
+     "rip": 1,
+     "nome": "sol · sinistra",
+     "mano": "l",
+     "variante": "G"
+    },
+    {
+     "rip": 1,
+     "nome": "fa · destra",
+     "mano": "r",
+     "variante": "F"
+    },
+    {
+     "rip": 1,
+     "nome": "fa · sinistra",
+     "mano": "l",
+     "variante": "F"
+    },
+    {
+     "rip": 1,
+     "nome": "re · destra",
+     "mano": "r",
+     "variante": "D"
+    },
+    {
+     "rip": 1,
+     "nome": "re · sinistra",
+     "mano": "l",
+     "variante": "D"
+    },
+    {
+     "rip": 1,
+     "nome": "la · destra",
+     "mano": "r",
+     "variante": "A"
+    },
+    {
+     "rip": 1,
+     "nome": "la · sinistra",
+     "mano": "l",
+     "variante": "A"
+    },
+    {
+     "rip": 1,
+     "nome": "mi · destra",
+     "mano": "r",
+     "variante": "E"
+    },
+    {
+     "rip": 1,
+     "nome": "mi · sinistra",
+     "mano": "l",
+     "variante": "E"
+    },
+    {
+     "rip": 1,
+     "nome": "si♭ · destra",
+     "mano": "r",
+     "variante": "Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "si♭ · sinistra",
+     "mano": "l",
+     "variante": "Bb"
+    },
+    {
+     "rip": 1,
+     "nome": "si · destra",
+     "mano": "r",
+     "variante": "B"
+    },
+    {
+     "rip": 1,
+     "nome": "si · sinistra",
+     "mano": "l",
+     "variante": "B"
+    },
+    {
+     "rip": 1,
+     "nome": "mi♭ · destra",
+     "mano": "r",
+     "variante": "Eb"
+    },
+    {
+     "rip": 1,
+     "nome": "mi♭ · sinistra",
+     "mano": "l",
+     "variante": "Eb"
+    },
+    {
+     "rip": 1,
+     "nome": "la♭ · destra",
+     "mano": "r",
+     "variante": "Ab"
+    },
+    {
+     "rip": 1,
+     "nome": "la♭ · sinistra",
+     "mano": "l",
+     "variante": "Ab"
+    },
+    {
+     "rip": 1,
+     "nome": "re♭ · destra",
+     "mano": "r",
+     "variante": "Db"
+    },
+    {
+     "rip": 1,
+     "nome": "re♭ · sinistra",
+     "mano": "l",
+     "variante": "Db"
+    },
+    {
+     "rip": 1,
+     "nome": "sol♭ · destra",
+     "mano": "r",
+     "variante": "Gb"
+    },
+    {
+     "rip": 1,
+     "nome": "sol♭ · sinistra",
+     "mano": "l",
+     "variante": "Gb"
+    }
+   ],
+   "area": "Teoria alla tastiera",
+   "lezione": 7,
+   "data": "2026-12-05"
+  },
+  {
+   "id": "rivolto-vicino",
+   "titolo": "Il rivolto più vicino: il giro in la",
+   "scopo": "Collegare gli accordi muovendo la mano il meno possibile.",
+   "rif": "Lezione 7 · §7.5",
+   "testo": "Il giro armonico in la maggiore, richiuso sul la: la, fa♯ minore, si minore, mi, la. Ogni accordo è nel rivolto più vicino a quello di prima: le note in comune restano ferme, le altre si spostano di un tasto o due. Un accordo per battuta, lentissimo. Quando la destra è sicura, aggiungi a sinistra la nota che dà il nome all'accordo: la, fa♯, si, mi, la.",
+   "occhio": "Prima di cambiare accordo chiediti: quali dita restano dove sono? Da la a fa♯ minore si muove un dito solo.",
+   "avviso": "I rivolti della figura sono calcolati (sono i più vicini), non dettati a lezione: a lezione sono stati suonati senza nominarli.",
+   "bpm": 50,
+   "figura": {
+    "seq": [
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      11,
+      10,
+      9
+     ],
+     [
+      8,
+      7,
+      6
+     ],
+     [
+      5,
+      4,
+      3
+     ],
+     [
+      2,
+      1,
+      0
+     ]
+    ],
+    "gruppi": 1,
+    "valori": [
+     4,
+     2
+    ],
+    "mani": {
+     "r": {
+      "note": [
+       {
+        "m": 69,
+        "nome": "la"
+       },
+       {
+        "m": 64,
+        "nome": "mi"
+       },
+       {
+        "m": 61,
+        "nome": "do♯"
+       },
+       {
+        "m": 68,
+        "nome": "sol♯"
+       },
+       {
+        "m": 64,
+        "nome": "mi"
+       },
+       {
+        "m": 59,
+        "nome": "si"
+       },
+       {
+        "m": 66,
+        "nome": "fa♯"
+       },
+       {
+        "m": 62,
+        "nome": "re"
+       },
+       {
+        "m": 59,
+        "nome": "si"
+       },
+       {
+        "m": 66,
+        "nome": "fa♯"
+       },
+       {
+        "m": 61,
+        "nome": "do♯"
+       },
+       {
+        "m": 57,
+        "nome": "la"
+       },
+       {
+        "m": 64,
+        "nome": "mi"
+       },
+       {
+        "m": 61,
+        "nome": "do♯"
+       },
+       {
+        "m": 57,
+        "nome": "la"
+       }
+      ],
+      "dita": [
+       5,
+       2,
+       1,
+       5,
+       3,
+       1,
+       5,
+       3,
+       1,
+       5,
+       2,
+       1,
+       5,
+       3,
+       1
+      ],
+      "incerto": "rivolti calcolati, dita del §1.1"
+     }
+    }
+   },
+   "fasi": [
+    {
+     "rip": 3,
+     "nome": "Destra",
+     "mano": "r"
+    }
+   ],
+   "area": "Basso e giri",
+   "lezione": 7,
+   "data": "2026-12-05"
+  }
+ ]
+}

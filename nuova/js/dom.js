@@ -34,36 +34,34 @@ export const segmento = (testo, act, premuto, extra) => h("button", Object.assig
 export function annuncia(t){ const el = $("#annuncio"); if (el){ el.textContent = ""; setTimeout(() => { el.textContent = t; }, 30); } }
 /* Sostituisce il contenuto di el con le parti date, saltando quelle vuote. */
 export const metti = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false && k !== "").map(k => k instanceof Node ? k : document.createTextNode(String(k))));
-/* ---------- I pezzi della forma «Strumento» che il kit non ha (app.css) ----------
-   Il tondo: pieno con il numero per la cosa di adesso, vuoto con il numero per quelle in attesa, con la spunta per quelle fatte;
-   la spunta è un disegno, e accanto c'è sempre la parola «fatto» (qui per il lettore di schermo, nella riga anche scritta). */
-const SPUNTA = '<svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.5 7.4 5.6 10.3 11.5 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* ---------- I pezzi della forma «Edizione» che il kit non ha (app.css) ----------
+   Il numero di un blocco, di un passo o la lettera di una fase: in cifre quiete; la cosa di adesso in un riquadro di 2 px,
+   come le lettere di prova di una partitura. Ciò che è fatto resta quieto, e accanto c'è sempre la parola («fatto»):
+   qui per il lettore di schermo, nella riga anche scritta. Il nome resta «tondo» per i ganci di prima. */
 export function tondo(n, stato, extra){
-  const el = h("span", Object.assign({class: "tondo", "data-stato": stato || "attesa"}, extra || {}));
-  if (stato === "fatto"){ el.innerHTML = SPUNTA; el.append(h("span", {class: "sr"}, "fatto")); }
-  else el.textContent = String(n);
+  const el = h("span", Object.assign({class: "tondo", "data-stato": stato || "attesa"}, extra || {}), String(n));
+  if (stato === "fatto") el.append(h("span", {class: "sr"}, ", fatto"));
   return el;
 }
-/* Una tavola: ciò che va insieme, su c-superficie con gli angoli r-2. titolo: la riga in cima (t-corpo, mezzoforte). */
+/* Una tavola: ciò che va insieme, senza fondo (in Edizione i gruppi stanno insieme per spazio e filetti). titolo: la riga in cima. */
 export const tavola = (attrs, titolo, ...kids) => h("section", Object.assign({}, attrs, {class: "tavola" + (attrs && attrs.class ? " " + attrs.class : "")}),
   titolo ? (typeof titolo === "string" ? h("h2", {class: "tavola__titolo"}, titolo) : titolo) : null, ...kids);
-/* Le scelte segmentate: una fila di scelte su un fondo c-superficie-2; la scelta fatta è inchiostro rovesciato. */
+/* Le scelte fra poche cose: parole in fila; la scelta fatta in neretto, con la barra di 3 px sotto (app.css). */
 export const segmenti = (etichetta, scelte, extra) => h("div", Object.assign({class: "segmenti", role: "group", "aria-label": etichetta}, extra || {}), scelte);
 /* La scelta del tema (regola 2 della norma): Automatico, Chiaro, Scuro, Seppia; una sola vale. La legge, la applica e la scrive
-   tema.js, caricato in testa alla pagina: qui c'è il comando, uguale in Oggi sotto «Altro» e nell'indice del quaderno. */
+   tema.js, caricato in testa alla pagina: qui c'è il comando, in «Altro» (un posto solo). */
 const TEMI = [["auto", "Automatico"], ["chiaro", "Chiaro"], ["scuro", "Scuro"], ["seppia", "Seppia"]];
 export function sceltaTema(){
   const ora = window.LeggioTema ? window.LeggioTema.scelto() : "auto";
-  return [segmenti("Tema", TEMI.map(([k, n]) => segmento(n, "tema", k === ora, {"data-valore": k})), {class: "segmenti scelta-tema"}),
-    h("p", {class: "t-nota"}, "Automatico segue il telefono. Seppia è il fondo giallino, come la carta.")];
+  return segmenti("Tema", TEMI.map(([k, n]) => segmento(n, "tema", k === ora, {"data-valore": k})), {class: "segmenti scelta-tema"});
 }
 export function cambiaTema(v){
   if (!window.LeggioTema) return;
   const t = window.LeggioTema.scegli(v), n = TEMI.find(x => x[0] === t);
   annuncia("Tema: " + (n ? n[1] : "Automatico") + ".");
 }
-/* Le pillole che non si toccano (c-etichetta): i fatti di un esercizio, il paragrafo e il capitolo. */
-/* Il testo di una riga col tondo: il titolo a sinistra e, a destra, i minuti o lo stato. A 554 px stanno su una riga
-   (titolo a 17 px, t-voce); dove non stanno, il titolo va a capo e i minuti restano a destra, centrati sulla riga. */
+/* Il testo di una riga: il titolo a sinistra e, a destra, i minuti o lo stato. A 554 px stanno su una riga;
+   dove non stanno, il titolo va a capo e i minuti restano a destra. */
 export const testoRiga = (titolo, ...meta) => h("span", {class: "riga-voce__testo"}, h("span", {class: "c-voce__titolo"}, titolo), h("span", {class: "c-voce__meta"}, ...meta));
+/* I dati di una cosa (il paragrafo, il capitolo, la durata), in corsivo come le indicazioni sopra il rigo, separati da « · ». */
 export const pillole = testi => h("p", {class: "pillole"}, testi.filter(Boolean).map(t => h("span", {class: "c-etichetta"}, t)));

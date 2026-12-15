@@ -57,9 +57,16 @@ MISURA = r"""
     svg.querySelectorAll('*').forEach(e => { for (const at of e.attributes) if (/NaN|Infinity|undefined/.test(at.value)) r.nan.push(`svg${si} <${e.tagName} ${at.name}>`); });
     svg.querySelectorAll('text').forEach(e => { if (/\b(NaN|undefined|null|Infinity)\b/.test(e.textContent)) r.nan.push(`svg${si} «${e.textContent}»`); });
   });
-  // testo HTML: niente sotto 12 px, niente tagliato
+  // testo HTML: niente sotto 12 px, niente tagliato. Il testo nascosto apposta alla vista e lasciato al lettore di schermo non
+  // conta: la classe .sr, o un ritaglio con qualunque nome di classe (clip-path: inset(50%), clip a zero, contenitore di 1 px),
+  // come la riga che ripete il circolo delle quinte (dal 15/12/2026, come tests/contratti.py).
+  const ritagliato = new Map();
+  const nascosto = e => { if (!e || e === document.body) return false; if (ritagliato.has(e)) return ritagliato.get(e);
+    const cs = getComputedStyle(e), q = e.getBoundingClientRect();
+    const si = cs.clipPath === 'inset(50%)' || /^rect\(0px,? 0px,? 0px,? 0px\)$/.test(cs.clip) || (cs.overflow === 'hidden' && q.width <= 1 && q.height <= 1) || nascosto(e.parentElement);
+    ritagliato.set(e, si); return si; };
   for (const e of pt.querySelectorAll('*')) {
-    if (e.closest('svg') || e.closest('.sr')) continue;
+    if (e.closest('svg') || e.closest('.sr') || nascosto(e)) continue;
     const proprio = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     if (!proprio) continue;
     const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < MIN) r.piccoli.push(`<${e.tagName.toLowerCase()} class="${e.className}"> «${e.textContent.trim().slice(0, 24)}» ${fs}px`);

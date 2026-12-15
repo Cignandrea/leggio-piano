@@ -6,8 +6,10 @@
    - i quattro colori dei tipi di accordo (--c-magg, --c-min, --c-dim, --c-aum) e il fondo dei vicini (--vicino), presi dagli
      Schemi della 2.9.3: sono un secondo segnale accanto alla sigla e al nome, mai l'unico;
    - --t-xs sale da 12 a 14 px, il minimo delle Regole d'uso.
-   Forma «Strumento» (12/12): il disegno sta su una tavola (dentro un riquadro chiuso, sulla tavola del riquadro), le scelte
-   sono scelte segmentate, gli accordi sono tessere con in cima la fascia del loro tipo, i comandi sono pieni e senza bordo. */
+   Forma «Edizione» (15/12): il disegno sta sulla pagina, senza tavola né fondo; le scelte sono parole in fila (la scelta fatta
+   in neretto, col filetto spesso sotto); i comandi sono parole sottolineate, «Ascolta» col suo segno ▶ in inchiostro; gli
+   accordi sono tessere con in cima la fascia del loro tipo, e quello scelto sta nella cornice di 2 px; le tonalità vicine
+   del circolo hanno un velo d'inchiostro, non un terzo colore. */
 [data-ui="B"]{
   --paper:var(--c-sfondo); --surface:var(--c-superficie); --ink:var(--c-testo); --ink-2:var(--c-testo-quieto);
   --rule:var(--c-linea); --wash:var(--c-superficie-2); --ebony:var(--c-testo); --ebony-ink:var(--c-sfondo);
@@ -15,7 +17,7 @@
   --key-w:var(--k-bianco); --key-b:var(--k-nero); --key-edge:var(--k-bordo); --key-felt:var(--k-nero);
   --mk-r:var(--k-destra); --mk-l:var(--k-sinistra); --mk-ink:var(--k-su-segno);
   --c-magg:light-dark(#A8620C,#E3A04A); --c-min:light-dark(#1C7A6E,#4FC2B1); --c-dim:light-dark(#6B4E9B,#B49BE0);
-  --c-aum:light-dark(#4F6470,#9DB3C0); --vicino:light-dark(#E9D9B4,#4A3D22);
+  --c-aum:light-dark(#4F6470,#9DB3C0); --vicino:color-mix(in oklab,var(--c-testo) 18%,var(--c-sfondo));
   --f-disp:var(--f-testo); --f-body:var(--f-testo);
   --t-xs:var(--t-nota); --t-s:var(--t-nota); --t-m:1rem; --t-l:1.25rem; --t-xl:1.875rem; /* niente testi sotto i 15 px della scala */
 }
@@ -27,38 +29,51 @@
 .schema > summary > *{grid-column:1}
 .schema > summary::after{grid-column:2;grid-row:1 / span 3;align-self:center}
 .schema__titolo{font-weight:var(--d-mf)}
+/* la riga che dice a che cosa serve lo schema: sotto il titolo, sul filo, in corsivo quieto e senza sottolineatura; sottolineato
+   resta il titolo, che è il comando (la sottolineatura passa dal summary al titolo: in una griglia il summary la darebbe a tutte
+   e due le righe) */
+.schema > summary{text-decoration:none}
+.schema > summary > .schema__titolo{text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em;text-decoration-color:var(--c-testo-quieto)}
+@media (hover:hover){.schema > summary:hover > .schema__titolo{text-decoration-color:currentColor}}
+.c-dettaglio > summary > .schema__serve{grid-column:1 / -1;margin-inline-start:0;margin-block-start:var(--s-1);font-weight:var(--d-p);font-style:italic;color:var(--c-testo-quieto);font-size:var(--t-nota)}
 .schema__serve{font-weight:var(--d-p);color:var(--c-testo-quieto);font-size:var(--t-nota)}
 .schema__alla{font-size:var(--t-corpo)}
 .schema__alla b{font-weight:var(--d-mf)}
-.schema__dove{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
 /* una colonna che non si allarga col suo contenuto: uno schema largo (la riga del tempo degli esercizi) scorre dentro di sé, non allarga la pagina */
 .schema--figura{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
 .schema .pt{display:flex;flex-direction:column;gap:var(--s-3)}
-.schema .pt-graf{background:var(--c-superficie);border:0;border-radius:var(--r-2);padding:var(--s-4) var(--s-3);display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+.schema .pt-graf{background:none;border:0;border-radius:0;padding-block:var(--s-2);display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+.schema .pt-dopo:empty{display:none}
 details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2) 0 0}
 .schema .pt-comandi{display:flex;flex-direction:column;gap:var(--s-3)}
 .schema .pt-comandi:empty{display:none}
 .schema .pt-com{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
 .schema .pt-com-l{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto)}
-.schema .pt-lettura{line-height:1.45;padding:var(--s-3) var(--s-4);background:var(--c-superficie-2);border-radius:var(--r-3);min-height:var(--tocco);text-wrap:pretty}
+.schema .pt-lettura{line-height:1.45;padding-block:0;background:none;border-radius:0;text-wrap:pretty}
+/* lo schema da solo: la riga che ripete il cerchio (tonalità, armatura, relativa, vicine) resta al lettore di schermo */
+.schema--vista[data-tavola="circolo"] .pt-lettura{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .schema .pt-lettura b{font-weight:var(--d-f)}
 .schema .muted{color:var(--c-testo-quieto)}
 .schema .vuoto{display:flex;flex-direction:column;gap:var(--s-3);align-items:flex-start}
-.schema .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--tocco);padding:0 var(--s-4);border-radius:var(--r-1);border:0;background:var(--c-superficie-2);color:var(--c-testo);font:var(--d-mf) var(--t-nota)/1.1 var(--f-testo);cursor:pointer;touch-action:manipulation}
-.schema .btn:hover{background:color-mix(in oklab,var(--c-superficie-2) 86%,var(--c-testo))}
-.schema .scelta{display:grid;gap:var(--s-1);padding:var(--s-1);border-radius:var(--r-3);background:var(--c-superficie-2)}
+.schema .btn{appearance:none;display:inline-flex;align-items:center;justify-content:flex-start;gap:var(--s-2);min-height:var(--tocco);padding:0;border-radius:0;border:0;background:none;color:var(--c-testo);font:var(--d-f) var(--t-corpo)/1.2 var(--f-testo);cursor:pointer;touch-action:manipulation;
+  text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em;text-decoration-color:var(--c-testo-quieto)}
+@media (hover:hover){.schema .btn:hover{background:none;text-decoration-color:currentColor}}
+.schema .scelta{display:grid;gap:0 var(--s-2);padding:0;border-radius:0;background:none}
 .schema .scelta.libera{display:flex;flex-wrap:wrap}
-.schema .scelta button{appearance:none;min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-1);border-radius:calc(var(--r-3) - var(--s-1));border:0;background:transparent;color:var(--c-testo);font:var(--d-mf) 1rem/1 var(--f-testo);cursor:pointer;touch-action:manipulation;white-space:nowrap}
-.schema .scelta button:hover:not([aria-pressed="true"]){background:color-mix(in oklab,var(--c-superficie-2) 86%,var(--c-testo))}
+.schema .scelta button{appearance:none;min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-1);border-radius:0;border:0;background:transparent;color:var(--c-testo);font:var(--d-p) var(--t-corpo)/1 var(--f-testo);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+@media (hover:hover){.schema .scelta button:hover:not([aria-pressed="true"]){background:none;text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em}}
 .schema .scelta.libera button{flex:1 1 auto;padding:0 var(--s-3)}
-.schema .scelta button[aria-pressed="true"]{background:var(--c-testo);color:var(--c-sfondo);border-color:var(--c-testo);font-weight:var(--d-f)}
+/* nella griglia una scelta lunga («Specchio, dai mignoli») va a capo nella sua colonna invece di allargare la pagina: a 360 px
+   la sporgeva di 2 px (15/12/2026, collaudo degli Schemi a tutte le larghezze) */
+.schema .scelta:not(.libera) button{white-space:normal;line-height:1.2;text-wrap:balance;padding-block:var(--s-1)}
+.schema .scelta button[aria-pressed="true"]{background:none;color:var(--c-testo);font-weight:var(--d-f);box-shadow:inset 0 calc(var(--tr-mf) * -1) 0 var(--c-testo)}
 .schema .pt-riga{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
-.schema .ascolta{gap:var(--s-2);padding:0 var(--s-4) 0 var(--s-3)}
-.schema .ascolta-i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c-testo);color:var(--c-sfondo);font-size:.875rem;line-height:1;padding-left:2px}
-.schema .ascolta[aria-pressed="true"] .ascolta-i{padding-left:0;background:var(--k-destra);color:var(--k-su-segno)}
-.schema .pt-leg{list-style:none;margin:0;padding:0 var(--s-2);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-4);font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.schema .ascolta{gap:var(--s-2);padding-inline-end:var(--s-2)}
+.schema .ascolta-i{display:inline-block;font-size:.8125em;line-height:1;color:var(--c-testo);text-decoration:none}
+/* legenda e nota sotto il disegno partono dal filo, come ogni testo (Norma: il filo); il disegno resta al centro della colonna */
+.schema .pt-leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--s-1) var(--s-4);font-size:var(--t-nota);color:var(--c-testo-quieto)}
 .schema .pt-leg li{display:flex;align-items:center;gap:var(--s-1)}
-.schema .pt-leg-i{display:block;width:12px;height:12px;border-radius:50%;flex:none;background:var(--ink)}
+.schema .pt-leg-i{display:block;width:12px;height:12px;border-radius:0;flex:none;background:var(--ink)}
 .schema .pt-leg-i.c-d{background:var(--mk-r)} .schema .pt-leg-i.c-s{background:transparent;border:2px dashed var(--mk-l)} .schema .pt-leg-i.c-n{background:var(--ink)}
 .schema .pt-leg-i.c-magg{background:var(--c-magg)} .schema .pt-leg-i.c-min{background:var(--c-min)} .schema .pt-leg-i.c-dim{background:var(--c-dim)} .schema .pt-leg-i.c-aum{background:var(--c-aum)} .schema .pt-leg-i.c-g{background:var(--ink-2)}
 .schema .pt-leg-i.c-via{width:14px;height:14px;background:transparent;border:2px dashed var(--ink-2)}
@@ -66,11 +81,11 @@ details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2
 .schema .pt-leg-i.c-anello-d{border-color:var(--mk-r)} .schema .pt-leg-i.c-anello-s{border-color:var(--mk-l);border-style:dashed}
 .schema .pt-leg-i.c-passo{width:16px;height:8px;background:transparent;border:2px solid var(--warn);border-bottom:0;border-radius:10px 10px 0 0}
 .schema .pt-leg-i.c-pollice{width:14px;height:14px;background:transparent;border:2.5px solid var(--ink-2)}
-.schema .pt-leg-i.c-scelto{background:var(--ebony)} .schema .pt-leg-i.c-vicino{background:var(--vicino);border:1px solid var(--warn)}
+.schema .pt-leg-i.c-scelto{background:var(--ebony)} .schema .pt-leg-i.c-vicino{background:var(--vicino);border:1px solid var(--c-linea)}
 .schema .pt-sotto{display:flex;flex-direction:column;gap:var(--s-3);padding-top:var(--s-2)}
 .schema .pt-pezzo{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
 .schema .pt-pezzo-t{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto);padding:0 var(--s-1)}
-.schema .pt-fam{font-size:var(--t-nota);color:var(--c-testo-quieto);text-align:center}
+.schema .pt-fam{font-size:var(--t-nota);color:var(--c-testo-quieto);text-align:start}
 .schema .pt-fam b{display:inline-grid;place-items:center;min-width:20px;height:20px;border:1px solid var(--key-edge);color:var(--ink);font-size:var(--t-nota);margin-right:2px}
 
 /* ---------- disegni ---------- */
@@ -142,10 +157,10 @@ details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2
 .schema .acc-sigla{font:800 26px/1.1 var(--f-disp);letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
 .schema .acc-nome{font:600 var(--t-s)/1.2 var(--f-body)}
 .schema .acc-tipo{font:600 var(--t-xs)/1.2 var(--f-body);color:var(--ink)}
-/* l'accordo scelto si accende come ogni scelta (inchiostro pieno); il colore del tipo resta nella fascia in alto: un solo accento per schermata */
-.schema .acc[aria-pressed="true"]{background:var(--c-testo);color:var(--c-sfondo)}
-.schema .acc[aria-pressed="true"] .acc-grado,.schema .acc[aria-pressed="true"] .acc-tipo{color:inherit}
-.schema .acc[aria-pressed="true"] .acc-fam{color:inherit;border-color:currentColor}
+/* l'accordo scelto sta nella cornice di 2 px, come ciò che è di adesso; il colore del tipo resta nella fascia in alto */
+.schema .acc[aria-pressed="true"]{background:none;color:var(--c-testo);box-shadow:inset 0 4px 0 var(--tipo,var(--ink)),inset 0 0 0 var(--tr-mp) var(--c-testo)}
+.schema .acc[aria-pressed="true"] .acc-grado,.schema .acc[aria-pressed="true"] .acc-tipo{color:var(--c-testo)}
+.schema .acc[aria-pressed="true"] .acc-fam{color:var(--c-testo);border-color:currentColor}
 .schema :focus-visible{outline:3px solid var(--c-fuoco);outline-offset:3px}
 @media (prefers-reduced-motion: reduce){ .schema *{transition:none!important;animation:none!important} .schema .k-pallino.suona .k-tondo{transform:none} }
 

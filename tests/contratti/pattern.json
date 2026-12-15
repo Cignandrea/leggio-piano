@@ -1,0 +1,387 @@
+{
+ "schema": 2,
+ "versione": "2026-11-29",
+ "intro": "Schemi da guardare, toccare e ascoltare: scale, tonalità e accordi sulla tastiera.",
+ "nota": "Ogni nota, dito e accordo è calcolato dall'app e ricontrollato da prove automatiche. Tocca un tasto per sentirlo.",
+ "gruppi": [
+  {
+   "id": "scale",
+   "titolo": "Scale e tonalità"
+  },
+  {
+   "id": "accordi",
+   "titolo": "Accordi"
+  },
+  {
+   "id": "accompagnare",
+   "titolo": "Accompagnare"
+  },
+  {
+   "id": "leggere",
+   "titolo": "Leggere e contare"
+  },
+  {
+   "id": "mano",
+   "titolo": "La mano"
+  }
+ ],
+ "tavole": [
+  {
+   "id": "scale-dita",
+   "gruppo": "scale",
+   "titolo": "Le scale: note e dita",
+   "serve": "Che dita uso in questa scala, e dove passa il pollice?",
+   "disegno": "tastiera",
+   "par": [
+    "1.2",
+    "6.1",
+    "6.2"
+   ],
+   "motore": "scale-dita",
+   "param": {
+    "t": 0,
+    "mano": "d"
+   },
+   "tastiera": "Scegli una scala dai tasti neri, per esempio **mi♭**, e suonala piano con la destra guardando solo il pollice: cade sempre su un tasto bianco."
+  },
+  {
+   "id": "circolo",
+   "gruppo": "scale",
+   "titolo": "Il circolo delle quinte",
+   "serve": "Quanti diesis o bemolle ha una tonalità, e quali tonalità le stanno vicine?",
+   "disegno": "circolo",
+   "par": [
+    "4.7",
+    "4.6",
+    "5.1",
+    "4.8"
+   ],
+   "motore": "circolo",
+   "param": {
+    "t": 0
+   },
+   "tastiera": "Suona la scala di **do**, poi quella di **sol** cambiando solo il fa in fa♯: un passo sul circolo è una nota che cambia."
+  },
+  {
+   "id": "accordi-tonalita",
+   "gruppo": "accordi",
+   "titolo": "Gli accordi di una tonalità",
+   "serve": "Quali accordi ci sono in questa tonalità, e quali sono maggiori, minori o diminuiti?",
+   "disegno": "accordi",
+   "par": [
+    "3.7",
+    "2.6"
+   ],
+   "motore": "accordi-tonalita",
+   "param": {
+    "t": 0,
+    "g": 0
+   },
+   "tastiera": "Con la destra suona i sette accordi di **do** uno dopo l'altro, dita 1-3-5 sui tasti bianchi: la mano non cambia forma, cambia il suono (maggiore, minore, diminuito)."
+  },
+  {
+   "id": "triadi-rivolti",
+   "gruppo": "accordi",
+   "titolo": "Triadi e rivolti",
+   "serve": "Che cos'è un rivolto, e che note suono?",
+   "disegno": "tastiera",
+   "par": [
+    "1.1",
+    "3.2",
+    "3.3",
+    "3.6"
+   ],
+   "motore": "triadi-rivolti",
+   "param": {
+    "pc": 0,
+    "tipo": "magg",
+    "inv": 0
+   },
+   "tastiera": "Suona **do – mi – sol**, poi porta la nota più grave un'ottava sopra: **mi – sol – do**. Le note sono le stesse, cambia quella al basso."
+  },
+  {
+   "id": "intervalli",
+   "gruppo": "accordi",
+   "titolo": "Gli intervalli sulla tastiera",
+   "serve": "Quanto distano due note, e come si chiama quella distanza?",
+   "disegno": "tastiera",
+   "par": [
+    "3.1",
+    "2.7",
+    "4.2"
+   ],
+   "motore": "intervalli",
+   "param": {
+    "i": "3M",
+    "da": 0
+   },
+   "tastiera": "Da **do** conta i tasti fino a **mi**, neri compresi: 4 semitoni, cioè 2 toni. Poi da mi sali fino al do sopra: è il resto dell'ottava."
+  },
+  {
+   "id": "giri",
+   "gruppo": "accompagnare",
+   "titolo": "I giri di accordi in ogni tonalità",
+   "serve": "Come suono lo stesso giro in un'altra tonalità?",
+   "disegno": "giro",
+   "par": [
+    "4.3",
+    "4.5",
+    "5.4",
+    "5.5"
+   ],
+   "motore": "giri",
+   "param": {
+    "t": 0,
+    "giro": "armonico"
+   },
+   "tastiera": "Suona il giro armonico in **do** (C Am Dm G): fondamentale con la sinistra, accordo con la destra. Poi scegli **sol** e rifallo: i gradi restano gli stessi, cambiano solo i tasti."
+  },
+  {
+   "id": "rivolto-vicino",
+   "gruppo": "accompagnare",
+   "titolo": "Cambiare accordo muovendo poco la mano",
+   "serve": "Quando cambio accordo, quali dita restano ferme?",
+   "disegno": "tastiera",
+   "par": [
+    "1.1",
+    "2.6",
+    "4.5"
+   ],
+   "motore": "rivolto-vicino",
+   "param": {
+    "t": 0
+   },
+   "tastiera": "Con la destra suona **do – mi – sol**, poi **do – mi – la** senza staccare pollice e medio: si muove solo il mignolo, da sol a la."
+  },
+  {
+   "id": "forma-canzone",
+   "gruppo": "accompagnare",
+   "titolo": "Le sezioni di «La canzone dell'amore perduto»",
+   "serve": "Com'è fatta «La canzone dell'amore perduto» di De André, e che cosa succede dentro ogni sezione?",
+   "disegno": "sezioni",
+   "par": [
+    "6.4",
+    "6.5",
+    "5.5"
+   ],
+   "motore": "forma-canzone",
+   "param": {
+    "t": 3,
+    "forma": [
+     "A",
+     "A",
+     "B"
+    ],
+    "sezioni": {
+     "A": {
+      "battute": [
+       [
+        [
+         "A",
+         "I"
+        ]
+       ],
+       [
+        [
+         "F♯m",
+         "VI"
+        ]
+       ],
+       [
+        [
+         "Bm",
+         "II"
+        ]
+       ],
+       [
+        [
+         "E7",
+         "V7"
+        ]
+       ],
+       [
+        [
+         "D",
+         "IV"
+        ]
+       ],
+       [
+        [
+         "E",
+         "V"
+        ]
+       ],
+       [
+        [
+         "A",
+         "I"
+        ]
+       ],
+       [
+        [
+         "E",
+         "V"
+        ],
+        [
+         "F♯m",
+         "VI"
+        ]
+       ],
+       [
+        [
+         "Bm",
+         "II"
+        ]
+       ],
+       [
+        [
+         "E7",
+         "V7"
+        ]
+       ]
+      ],
+      "etichette": [
+       {
+        "da": 1,
+        "a": 4,
+        "t": "giro armonico",
+        "spiega": "giro armonico: I – VI – II – V"
+       },
+       {
+        "da": 8,
+        "a": 8,
+        "t": "cadenza d'inganno",
+        "spiega": "cadenza d'inganno: dopo il V arriva il VI invece del I"
+       },
+       {
+        "da": 9,
+        "a": 10,
+        "t": "II – V: si torna all'inizio",
+        "spiega": "II – V: porta di nuovo al I, cioè all'inizio della sezione"
+       }
+      ]
+     },
+     "B": {
+      "battute": [
+       [
+        [
+         "D",
+         "IV"
+        ]
+       ],
+       [
+        [
+         "E7",
+         "V7"
+        ]
+       ],
+       [
+        [
+         "A",
+         "I"
+        ]
+       ],
+       [
+        [
+         "C♯m",
+         "III"
+        ]
+       ],
+       [
+        [
+         "D",
+         "IV"
+        ]
+       ],
+       [
+        [
+         "E7",
+         "V7"
+        ]
+       ],
+       [
+        [
+         "A",
+         "I"
+        ]
+       ],
+       [
+        [
+         "C♯m",
+         "III"
+        ]
+       ],
+       [
+        [
+         "D",
+         "IV"
+        ]
+       ],
+       [
+        [
+         "E7",
+         "V7"
+        ]
+       ]
+      ],
+      "etichette": []
+     }
+    }
+   },
+   "tastiera": "Con la sinistra suona solo le fondamentali della sezione A, una per battuta; la battuta 8 ne ha due: dopo il **mi** vai sul **fa♯** invece di tornare sul **la**, e la frase resta aperta."
+  },
+  {
+   "id": "rigo",
+   "gruppo": "leggere",
+   "titolo": "Il rigo: chiave di violino e chiave di basso",
+   "serve": "Che nota è questa sul rigo, e dov'è sulla tastiera?",
+   "disegno": "rigo",
+   "par": [
+    "2.3",
+    "5.1"
+   ],
+   "motore": "rigo",
+   "param": {
+    "chiave": "violino",
+    "p": 2
+   },
+   "tastiera": "Metti la destra sul **sol** sopra il do centrale e la sinistra sul **si** un'ottava sotto quello vicino al do centrale: sul rigo stanno tutti e due sulla seconda riga, uno in chiave di violino e uno in chiave di basso."
+  },
+  {
+   "id": "tempo",
+   "gruppo": "leggere",
+   "titolo": "Metronomo e durate",
+   "serve": "Quante note suono in un battito, e quanto dura?",
+   "disegno": "metronomo",
+   "par": [
+    "2.4",
+    "4.4",
+    "5.3"
+   ],
+   "motore": "tempo",
+   "param": {
+    "bpm": 60,
+    "divisione": "crome"
+   },
+   "tastiera": "Metronomo a **60**: suona un do a ogni battito contando «1 2 3 4», poi due do per battito contando «1 e 2 e». La mano resta morbida, il battito non cambia."
+  },
+  {
+   "id": "esercizi",
+   "gruppo": "mano",
+   "titolo": "La forma degli esercizi",
+   "serve": "Che disegno fa la mano in questo esercizio?",
+   "disegno": "rullo",
+   "par": [
+    "2.1",
+    "3.8",
+    "3.9",
+    "4.1"
+   ],
+   "motore": "esercizi",
+   "param": {
+    "id": "hanon"
+   },
+   "tastiera": "Prima di suonare un esercizio guarda il suo rullo e di' ad alta voce che cosa resta uguale: la figura, il dito fermo o il tasto da cui parti. Poi suonalo pensando solo a quello."
+  }
+ ]
+}
