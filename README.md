@@ -17,6 +17,7 @@ Si installa sul telefono da Chrome (⋮ → «Installa app») e si apre senza ba
 - I vecchi indirizzi restano e portano alla nuova app, tenendo ciò che segue il `#`: `index.html` (quello dell'icona sul telefono; `#oggi`, `#esercizi`), `quaderno.html` (`#cap-4`, `#par-4.7`, `#indice`, `#stampa` e il link con la chiave `#chiave=…`), `pattern.html` (`#t-<id>` porta allo stesso schema, altrimenti all'elenco degli Schemi). Funzionano anche senza JavaScript e senza rete.
 - Il service worker della radice (`sw.js`) tiene per l'uso senza rete solo quelle tre pagine, il manifest e le icone, e cancella le copie della vecchia app (le cache `leggio-` che non sono la sua). L'app ha il suo (`nuova/sw.js`, cache `nuova-leggio-<versione>`); lo registrano le pagine della nuova app, insieme a quello della radice.
 - La vecchia app (2.9.3) sta nella storia del repository: è il commit `bc08ef4`, l'ultimo prima dello scambio.
+- In prova, dal 15/12/2026: `prova/` (e `prova/quaderno.html`) è la versione 3.1.0 con l'identità «Edizione» e i contratti delle schermate, accanto all'app di adesso. Usa gli stessi dati del telefono e un service worker suo (cache `prova-leggio-<versione>`); nasce dal ramo `edizione` con `python3 nuova/strumenti/prova.py prova`, lanciato dalla radice. Dopo la prova: se va, il ramo `edizione` prende il posto di `nuova/` e la cartella `prova/` si toglie nello stesso commit; se non va, si toglie solo `prova/`.
 
 ## Come si torna indietro
 Se la nuova app non va, la vecchia torna con un commit solo:

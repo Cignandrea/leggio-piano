@@ -1,0 +1,90 @@
+/* base.css — la forma NUDA: struttura senza identità.
+   Gli scheletri (UX) usano solo questi token per ogni valore visivo.
+   I temi (UI) ridefiniscono i token e lo stile dei componenti, con regole che cominciano per [data-ui="…"]. */
+:root{color-scheme:light dark;
+  --c-sfondo:light-dark(#ffffff,#121316);--c-superficie:light-dark(#f4f4f5,#1c1e22);--c-superficie-2:light-dark(#e8e8ea,#26292e);
+  --c-testo:light-dark(#111214,#f2f3f5);--c-testo-quieto:light-dark(#55595f,#a6abb3);--c-linea:light-dark(#c9ccd1,#3a3e45);--c-bordo:light-dark(#7c818a,#70757f);
+  --c-accento:light-dark(#111214,#f2f3f5);--c-su-accento:light-dark(#ffffff,#121316);
+  --c-bene:light-dark(#1d6b3a,#6fd39a);--c-attenzione:light-dark(#8a5a00,#f0b84a);--c-errore:light-dark(#b3261e,#ff8a80);--c-fuoco:light-dark(#1a4fd6,#8ab4ff);
+  --f-testo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-titoli:var(--f-testo);--f-numeri:var(--f-testo);--f-mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --t-nota:0.875rem;--t-corpo:1.0625rem;--t-titolo-3:1.1875rem;--t-titolo-2:1.5rem;--t-titolo-1:clamp(1.75rem,1.2rem + 2.4vw,2.5rem);--t-numero:clamp(2.75rem,2rem + 5vw,4.5rem);
+  --p-normale:400;--p-forte:700;--i-testo:1.5;--i-titoli:1.15;
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:40px;
+  --tocco:48px;--r-1:6px;--r-2:12px;--r-pieno:999px;--b-linea:1px;--b-forte:2px;--ombra-1:none;
+  --m-rapido:120ms;--m-calmo:240ms;--m-curva:cubic-bezier(.2,.7,.2,1);--riga:68ch}
+:root[data-modo="chiaro"]{color-scheme:light}
+:root[data-modo="scuro"]{color-scheme:dark}
+/* stampa: sempre chiaro; i fondi che portano il testo si stampano anche senza «grafica di sfondo» */
+@media print{:root,:root[data-modo]{color-scheme:light}
+  .c-fatto,.c-filtro[aria-pressed="true"],.c-azione[data-peso="primaria"]{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--c-sfondo);color:var(--c-testo);font:var(--p-normale) var(--t-corpo)/var(--i-testo) var(--f-testo)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:3px solid var(--c-fuoco);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+
+/* ruoli di testo */
+.t-titolo{font:var(--p-forte) var(--t-titolo-1)/var(--i-titoli) var(--f-titoli);text-wrap:balance}
+.t-titolo-2{font:var(--p-forte) var(--t-titolo-2)/var(--i-titoli) var(--f-titoli);text-wrap:balance}
+.t-titolo-3{font:var(--p-forte) var(--t-titolo-3)/1.25 var(--f-titoli)}
+.t-sopratitolo{font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.t-corpo{max-width:var(--riga)}
+.t-nota{font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.t-numero{font:var(--p-forte) var(--t-numero)/1 var(--f-numeri);font-variant-numeric:tabular-nums}
+
+/* componenti */
+.c-verdetto{display:grid;gap:var(--s-3)}
+.c-verdetto__frase{font:var(--p-forte) var(--t-titolo-2)/var(--i-titoli) var(--f-titoli);text-wrap:balance}
+.c-ripresa{padding:var(--s-3) var(--s-4);background:var(--c-superficie);border-radius:var(--r-2);font-size:var(--t-nota)}
+.c-gruppo{display:grid;gap:var(--s-3)}
+.c-gruppo__titolo{display:flex;align-items:baseline;gap:var(--s-2);font:var(--p-forte) var(--t-titolo-3)/1.25 var(--f-titoli)}
+.c-conteggio{font-variant-numeric:tabular-nums;color:var(--c-testo-quieto);font-weight:var(--p-normale)}
+.c-voce{display:grid;gap:var(--s-1);padding:var(--s-3) var(--s-4);background:var(--c-sfondo);color:var(--c-testo);border:var(--b-linea) solid var(--c-bordo);border-radius:var(--r-2);min-height:var(--tocco);text-align:start}
+button.c-voce,a.c-voce{cursor:pointer;width:100%;text-decoration:none}
+.c-voce[aria-current="true"]{border-color:var(--c-accento);box-shadow:inset 0 0 0 var(--b-forte) var(--c-accento)}
+.c-voce[aria-current="step"],.c-voce[aria-pressed="true"]{border-color:var(--c-testo);box-shadow:inset 0 0 0 var(--b-forte) var(--c-testo)}
+.c-voce__titolo{font-weight:var(--p-forte)}
+.c-voce__breve{color:var(--c-testo)}
+.c-voce__meta{display:flex;flex-wrap:wrap;gap:var(--s-2);font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.c-voce[data-stato="congelato"] .c-voce__titolo{font-weight:var(--p-normale)}
+.c-etichetta{display:inline-flex;align-items:center;gap:var(--s-1);padding:2px var(--s-2);border:var(--b-linea) solid var(--c-linea);border-radius:var(--r-pieno);font-size:var(--t-nota);white-space:nowrap}
+/* grado di verità: il significato sta nella forma, mai nel colore né in una sottolineatura.
+   verificato = nessun segno · stimato = «≈» davanti · asserito = corsivo e «(?)» dopo (sulle cifre il corsivo da solo non si vede).
+   Il lettore di schermo sente «stimato,» o «asserito,» prima del valore: lo dice il kit, la pagina non lo scrive. */
+.c-dato{font-variant-numeric:tabular-nums}
+.c-dato[data-certezza="stimato"]::before{content:"\2248";content:"\2248" / "stimato,";margin-inline-end:.2em}
+.c-dato[data-certezza="asserito"]{font-style:italic}
+.c-dato[data-certezza="asserito"]::before{content:"";content:"" / "asserito,"}
+.c-dato[data-certezza="asserito"]::after{content:"(?)";content:"(?)" / "";font-style:normal;font-size:max(.8em,14px);line-height:0;vertical-align:.45em;margin-inline-start:.12em}
+.c-azione{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-4);border-radius:var(--r-2);border:var(--b-forte) solid var(--c-accento);background:transparent;color:var(--c-testo);font-weight:var(--p-forte);cursor:pointer;text-decoration:none}
+.c-azione[data-peso="primaria"]{background:var(--c-accento);color:var(--c-su-accento)}
+.c-azione[data-peso="quieta"]{border-color:transparent;font-weight:var(--p-normale);text-decoration:underline;text-underline-offset:3px}
+.c-azione:disabled{opacity:.5;cursor:default}
+/* frase da dire: è parlato; il testo in .c-frase__testo, le «» fuori dal testo copiato (aria-hidden); fondo appena diverso, filetto pieno in alto (mai una striscia di lato) */
+.c-frase{padding:var(--s-3) var(--s-4);background:var(--c-superficie);border-block-start:var(--b-forte) solid var(--c-testo)}
+.c-dettaglio{background:var(--c-sfondo);border:var(--b-linea) solid var(--c-linea);border-radius:var(--r-2);padding:var(--s-4)}
+.c-barra{display:flex;gap:var(--s-1);background:var(--c-sfondo);border-top:var(--b-linea) solid var(--c-linea)}
+.c-barra__voce{flex:1;min-height:var(--tocco);display:grid;place-items:center;border:0;background:transparent;font-size:var(--t-nota);cursor:pointer;color:var(--c-testo-quieto)}
+.c-barra__voce[aria-current="true"],.c-barra__voce[aria-current="page"]{color:var(--c-testo);font-weight:var(--p-forte);box-shadow:inset 0 3px 0 var(--c-accento)}
+.c-filtro{min-height:var(--tocco);padding:0 var(--s-4);border:var(--b-linea) solid var(--c-bordo);border-radius:var(--r-pieno);background:transparent;color:var(--c-testo);cursor:pointer;white-space:nowrap}
+.c-filtro[aria-pressed="true"]{background:var(--c-accento);color:var(--c-su-accento);border-color:var(--c-accento)}
+.c-cerca{min-height:var(--tocco);width:100%;padding:0 var(--s-4);border:var(--b-linea) solid var(--c-bordo);border-radius:var(--r-2);background:var(--c-sfondo);color:var(--c-testo)}
+/* avviso: apre con una parola in grassetto scritta dalla pagina («Attenzione:», «Non salvato:»); la gravità è lo spessore del filetto pieno in alto */
+.c-avviso{padding:var(--s-3) var(--s-4);background:var(--c-superficie);border-block-start:var(--b-linea) solid var(--c-testo-quieto)}
+.c-avviso[data-tono="bene"]{border-block-start:var(--b-forte) solid var(--c-bene)}
+.c-avviso[data-tono="attenzione"]{border-block-start:calc(var(--b-forte) * 2) solid var(--c-attenzione)}
+.c-avviso[data-tono="errore"]{border-block-start:calc(var(--b-forte) * 3) solid var(--c-errore)}
+.c-vuoto{padding:var(--s-6) var(--s-4);text-align:center;color:var(--c-testo-quieto);border:var(--b-linea) dashed var(--c-linea);border-radius:var(--r-2)}
+.c-fatto{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-4);background:var(--c-testo);color:var(--c-sfondo);border-radius:var(--r-2)}
+.c-fatto .c-azione{border-color:currentColor;color:inherit}
+.c-fatto .c-azione:focus-visible{outline-color:currentColor}
+.c-scadenza[data-urgenza="scaduta"]{color:var(--c-errore);font-weight:var(--p-forte)}
+.c-scadenza[data-urgenza="vicina"]{color:var(--c-attenzione);font-weight:var(--p-forte)}
+.c-legenda{display:flex;flex-wrap:wrap;gap:var(--s-3);font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* c-linea separa e basta; c-bordo è il bordo dei controlli (cerca, filtri, voci da toccare), almeno 3:1 sul fondo */
+/* ciò che è nascosto resta nascosto anche quando un componente o un tema gli dà un display */
+[hidden]{display:none!important}

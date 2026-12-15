@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it" data-ui="B">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quaderno · Leggio del piano</title>
+<meta name="description" content="Il quaderno di pianoforte: un manuale costruito lezione dopo lezione, con figure e Schemi da toccare.">
+<meta name="color-scheme" content="light dark">
+<meta name="sigle-ammesse" content="I, II, III, IV, V, VI, VII, BPM, AABA">
+<meta name="theme-color" content="#F7F3EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<!-- il tema scelto va messo prima del primo disegno: per questo sta qui in testa, fuori dai moduli -->
+<script src="tema.js?v=3.1.0-prova.1"></script>
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="icone/favicon-64.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<!-- Gli indirizzi con ?v= e la mappa degli import li scrive strumenti/versione.py, mai a mano. -->
+<link rel="stylesheet" href="kit/base.css?v=3.1.0-prova.1">
+<link rel="stylesheet" href="kit/b.css?v=3.1.0-prova.1">
+<link rel="stylesheet" href="app.css?v=3.1.0-prova.1">
+<link rel="stylesheet" href="schemi.css?v=3.1.0-prova.1">
+<link rel="stylesheet" href="quaderno.css?v=3.1.0-prova.1">
+<link rel="stylesheet" href="norma.css?v=3.1.0-prova.1">
+<link rel="stylesheet" href="tema.css?v=3.1.0-prova.1">
+<style id="q-pagine"></style>
+<script src="../vendor/marked.min.js?v=3.1.0-prova.1"></script>
+<script src="../vendor/purify.min.js?v=3.1.0-prova.1"></script>
+<script type="importmap">
+{
+ "imports": {
+  "./js/app.js": "./js/app.js?v=3.1.0-prova.1",
+  "./js/blocchi.js": "./js/blocchi.js?v=3.1.0-prova.1",
+  "./js/blocco.js": "./js/blocco.js?v=3.1.0-prova.1",
+  "./js/dati.js": "./js/dati.js?v=3.1.0-prova.1",
+  "./js/diario.js": "./js/diario.js?v=3.1.0-prova.1",
+  "./js/dom.js": "./js/dom.js?v=3.1.0-prova.1",
+  "./js/esercizi.js": "./js/esercizi.js?v=3.1.0-prova.1",
+  "./js/flusso.js": "./js/flusso.js?v=3.1.0-prova.1",
+  "./js/leggio.js": "./js/leggio.js?v=3.1.0-prova.1",
+  "./js/marchio.js": "./js/marchio.js?v=3.1.0-prova.1",
+  "./js/motore.js": "./js/motore.js?v=3.1.0-prova.1",
+  "./js/oggi.js": "./js/oggi.js?v=3.1.0-prova.1",
+  "./js/palco.js": "./js/palco.js?v=3.1.0-prova.1",
+  "./js/pausa.js": "./js/pausa.js?v=3.1.0-prova.1",
+  "./js/prima.js": "./js/prima.js?v=3.1.0-prova.1",
+  "./js/q-dati.js": "./js/q-dati.js?v=3.1.0-prova.1",
+  "./js/q-testo.js": "./js/q-testo.js?v=3.1.0-prova.1",
+  "./js/quaderno.js": "./js/quaderno.js?v=3.1.0-prova.1",
+  "./js/schemi.js": "./js/schemi.js?v=3.1.0-prova.1",
+  "./js/segni.js": "./js/segni.js?v=3.1.0-prova.1",
+  "./js/stato.js": "./js/stato.js?v=3.1.0-prova.1",
+  "./js/suono.js": "./js/suono.js?v=3.1.0-prova.1",
+  "./js/tastiera.js": "./js/tastiera.js?v=3.1.0-prova.1",
+  "./js/teoria.js": "./js/teoria.js?v=3.1.0-prova.1"
+ }
+}
+</script>
+<script type="module" src="js/quaderno.js?v=3.1.0-prova.1"></script>
+</head>
+<body data-vista="quaderno">
+<main class="schermo" id="schermo"><div class="meta" id="sx"></div><div class="meta" id="dx"></div></main>
+<p class="sr" id="annuncio" aria-live="polite"></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="q-tratteggio" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="q-tr-fondo"/><line x1="0" y1="0" x2="0" y2="5" class="q-tr-linea"/></pattern><pattern id="q-tratteggio-carta" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="5" stroke="#555555" stroke-width="1.6"/></pattern></defs></svg>
+<noscript><p class="c-avviso" data-tono="errore"><strong>Non si apre:</strong> il quaderno ha bisogno di JavaScript.</p></noscript>
+</body>
+</html>

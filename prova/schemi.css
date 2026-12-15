@@ -1,0 +1,171 @@
+/* schemi.css — gli Schemi dentro il quaderno e gli esercizi.
+   I disegni vengono dai motori della vecchia sezione (../pattern/), riusati così come sono: scrivono classi e variabili
+   con i loro nomi (--ink, --mk-r, .k-b, .acc …). Qui quei nomi prendono i valori di «Piano e forte»; ogni regola
+   vive dentro .schema, così non tocca il resto della pagina.
+   Derivati, dichiarati nella consegna:
+   - i quattro colori dei tipi di accordo (--c-magg, --c-min, --c-dim, --c-aum) e il fondo dei vicini (--vicino), presi dagli
+     Schemi della 2.9.3: sono un secondo segnale accanto alla sigla e al nome, mai l'unico;
+   - --t-xs sale da 12 a 14 px, il minimo delle Regole d'uso.
+   Forma «Edizione» (15/12): il disegno sta sulla pagina, senza tavola né fondo; le scelte sono parole in fila (la scelta fatta
+   in neretto, col filetto spesso sotto); i comandi sono parole sottolineate, «Ascolta» col suo segno ▶ in inchiostro; gli
+   accordi sono tessere con in cima la fascia del loro tipo, e quello scelto sta nella cornice di 2 px; le tonalità vicine
+   del circolo hanno un velo d'inchiostro, non un terzo colore. */
+[data-ui="B"]{
+  --paper:var(--c-sfondo); --surface:var(--c-superficie); --ink:var(--c-testo); --ink-2:var(--c-testo-quieto);
+  --rule:var(--c-linea); --wash:var(--c-superficie-2); --ebony:var(--c-testo); --ebony-ink:var(--c-sfondo);
+  --focus:var(--c-fuoco); --warn:var(--c-attenzione);
+  --key-w:var(--k-bianco); --key-b:var(--k-nero); --key-edge:var(--k-bordo); --key-felt:var(--k-nero);
+  --mk-r:var(--k-destra); --mk-l:var(--k-sinistra); --mk-ink:var(--k-su-segno);
+  --c-magg:light-dark(#A8620C,#E3A04A); --c-min:light-dark(#1C7A6E,#4FC2B1); --c-dim:light-dark(#6B4E9B,#B49BE0);
+  --c-aum:light-dark(#4F6470,#9DB3C0); --vicino:color-mix(in oklab,var(--c-testo) 18%,var(--c-sfondo));
+  --f-disp:var(--f-testo); --f-body:var(--f-testo);
+  --t-xs:var(--t-nota); --t-s:var(--t-nota); --t-m:1rem; --t-l:1.25rem; --t-xl:1.875rem; /* niente testi sotto i 15 px della scala */
+}
+
+/* ---------- il riquadro ---------- */
+.schema{min-width:0}
+/* titolo e riga sotto a sinistra, «›» a destra a metà altezza: lo stesso disegno degli altri dettagli */
+.schema > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3);row-gap:0;align-items:center;padding-block:var(--s-2)}
+.schema > summary > *{grid-column:1}
+.schema > summary::after{grid-column:2;grid-row:1 / span 3;align-self:center}
+.schema__titolo{font-weight:var(--d-mf)}
+/* la riga che dice a che cosa serve lo schema: sotto il titolo, sul filo, in corsivo quieto e senza sottolineatura; sottolineato
+   resta il titolo, che è il comando (la sottolineatura passa dal summary al titolo: in una griglia il summary la darebbe a tutte
+   e due le righe) */
+.schema > summary{text-decoration:none}
+.schema > summary > .schema__titolo{text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em;text-decoration-color:var(--c-testo-quieto)}
+@media (hover:hover){.schema > summary:hover > .schema__titolo{text-decoration-color:currentColor}}
+.c-dettaglio > summary > .schema__serve{grid-column:1 / -1;margin-inline-start:0;margin-block-start:var(--s-1);font-weight:var(--d-p);font-style:italic;color:var(--c-testo-quieto);font-size:var(--t-nota)}
+.schema__serve{font-weight:var(--d-p);color:var(--c-testo-quieto);font-size:var(--t-nota)}
+.schema__alla{font-size:var(--t-corpo)}
+.schema__alla b{font-weight:var(--d-mf)}
+/* una colonna che non si allarga col suo contenuto: uno schema largo (la riga del tempo degli esercizi) scorre dentro di sé, non allarga la pagina */
+.schema--figura{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.schema .pt{display:flex;flex-direction:column;gap:var(--s-3)}
+.schema .pt-graf{background:none;border:0;border-radius:0;padding-block:var(--s-2);display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+.schema .pt-dopo:empty{display:none}
+details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2) 0 0}
+.schema .pt-comandi{display:flex;flex-direction:column;gap:var(--s-3)}
+.schema .pt-comandi:empty{display:none}
+.schema .pt-com{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
+.schema .pt-com-l{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto)}
+.schema .pt-lettura{line-height:1.45;padding-block:0;background:none;border-radius:0;text-wrap:pretty}
+/* lo schema da solo: la riga che ripete il cerchio (tonalità, armatura, relativa, vicine) resta al lettore di schermo */
+.schema--vista[data-tavola="circolo"] .pt-lettura{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.schema .pt-lettura b{font-weight:var(--d-f)}
+.schema .muted{color:var(--c-testo-quieto)}
+.schema .vuoto{display:flex;flex-direction:column;gap:var(--s-3);align-items:flex-start}
+.schema .btn{appearance:none;display:inline-flex;align-items:center;justify-content:flex-start;gap:var(--s-2);min-height:var(--tocco);padding:0;border-radius:0;border:0;background:none;color:var(--c-testo);font:var(--d-f) var(--t-corpo)/1.2 var(--f-testo);cursor:pointer;touch-action:manipulation;
+  text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em;text-decoration-color:var(--c-testo-quieto)}
+@media (hover:hover){.schema .btn:hover{background:none;text-decoration-color:currentColor}}
+.schema .scelta{display:grid;gap:0 var(--s-2);padding:0;border-radius:0;background:none}
+.schema .scelta.libera{display:flex;flex-wrap:wrap}
+.schema .scelta button{appearance:none;min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-1);border-radius:0;border:0;background:transparent;color:var(--c-testo);font:var(--d-p) var(--t-corpo)/1 var(--f-testo);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+@media (hover:hover){.schema .scelta button:hover:not([aria-pressed="true"]){background:none;text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em}}
+.schema .scelta.libera button{flex:1 1 auto;padding:0 var(--s-3)}
+/* nella griglia una scelta lunga («Specchio, dai mignoli») va a capo nella sua colonna invece di allargare la pagina: a 360 px
+   la sporgeva di 2 px (15/12/2026, collaudo degli Schemi a tutte le larghezze) */
+.schema .scelta:not(.libera) button{white-space:normal;line-height:1.2;text-wrap:balance;padding-block:var(--s-1)}
+.schema .scelta button[aria-pressed="true"]{background:none;color:var(--c-testo);font-weight:var(--d-f);box-shadow:inset 0 calc(var(--tr-mf) * -1) 0 var(--c-testo)}
+.schema .pt-riga{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+.schema .ascolta{gap:var(--s-2);padding-inline-end:var(--s-2)}
+.schema .ascolta-i{display:inline-block;font-size:.8125em;line-height:1;color:var(--c-testo);text-decoration:none}
+/* legenda e nota sotto il disegno partono dal filo, come ogni testo (Norma: il filo); il disegno resta al centro della colonna */
+.schema .pt-leg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--s-1) var(--s-4);font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.schema .pt-leg li{display:flex;align-items:center;gap:var(--s-1)}
+.schema .pt-leg-i{display:block;width:12px;height:12px;border-radius:0;flex:none;background:var(--ink)}
+.schema .pt-leg-i.c-d{background:var(--mk-r)} .schema .pt-leg-i.c-s{background:transparent;border:2px dashed var(--mk-l)} .schema .pt-leg-i.c-n{background:var(--ink)}
+.schema .pt-leg-i.c-magg{background:var(--c-magg)} .schema .pt-leg-i.c-min{background:var(--c-min)} .schema .pt-leg-i.c-dim{background:var(--c-dim)} .schema .pt-leg-i.c-aum{background:var(--c-aum)} .schema .pt-leg-i.c-g{background:var(--ink-2)}
+.schema .pt-leg-i.c-via{width:14px;height:14px;background:transparent;border:2px dashed var(--ink-2)}
+.schema .pt-leg-i.c-anello,.schema .pt-leg-i.c-anello-d,.schema .pt-leg-i.c-anello-s{width:14px;height:14px;background:transparent;border:2.5px solid var(--ink)}
+.schema .pt-leg-i.c-anello-d{border-color:var(--mk-r)} .schema .pt-leg-i.c-anello-s{border-color:var(--mk-l);border-style:dashed}
+.schema .pt-leg-i.c-passo{width:16px;height:8px;background:transparent;border:2px solid var(--warn);border-bottom:0;border-radius:10px 10px 0 0}
+.schema .pt-leg-i.c-pollice{width:14px;height:14px;background:transparent;border:2.5px solid var(--ink-2)}
+.schema .pt-leg-i.c-scelto{background:var(--ebony)} .schema .pt-leg-i.c-vicino{background:var(--vicino);border:1px solid var(--c-linea)}
+.schema .pt-sotto{display:flex;flex-direction:column;gap:var(--s-3);padding-top:var(--s-2)}
+.schema .pt-pezzo{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
+.schema .pt-pezzo-t{font-size:var(--t-nota);font-weight:var(--d-mf);color:var(--c-testo-quieto);padding:0 var(--s-1)}
+.schema .pt-fam{font-size:var(--t-nota);color:var(--c-testo-quieto);text-align:start}
+.schema .pt-fam b{display:inline-grid;place-items:center;min-width:20px;height:20px;border:1px solid var(--key-edge);color:var(--ink);font-size:var(--t-nota);margin-right:2px}
+
+/* ---------- disegni ---------- */
+.schema .g-svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:visible}
+.schema .k-feltro{fill:var(--key-felt)}
+.schema .k-b{fill:var(--key-w);stroke:var(--key-edge);stroke-width:1;cursor:pointer}
+.schema .k-n{fill:var(--key-b);cursor:pointer}
+.schema .k-b.acceso.c-d{fill:color-mix(in srgb,var(--mk-r) 14%,var(--key-w))} .schema .k-b.acceso.c-s{fill:color-mix(in srgb,var(--mk-l) 14%,var(--key-w))}
+.schema .k-b.acceso.c-n{fill:color-mix(in srgb,var(--key-b) 8%,var(--key-w))}
+.schema .k-b.acceso.c-magg{fill:color-mix(in srgb,var(--c-magg) 16%,var(--key-w))} .schema .k-b.acceso.c-min{fill:color-mix(in srgb,var(--c-min) 16%,var(--key-w))} .schema .k-b.acceso.c-dim{fill:color-mix(in srgb,var(--c-dim) 16%,var(--key-w))} .schema .k-b.acceso.c-aum{fill:color-mix(in srgb,var(--c-aum) 16%,var(--key-w))} .schema .k-b.acceso.c-g{fill:color-mix(in srgb,var(--key-b) 12%,var(--key-w))}
+.schema .k-b.suona{fill:color-mix(in srgb,var(--warn) 34%,var(--key-w))} .schema .k-n.suona{fill:color-mix(in srgb,var(--warn) 55%,var(--key-b))}
+.schema .k-b:focus-visible,.schema .k-n:focus-visible{outline:none;stroke:var(--focus);stroke-width:3}
+.schema .k-centro{fill:var(--key-edge)}
+.schema .k-pallino{pointer-events:none}
+.schema .k-tondo{fill:var(--key-b);transform-box:fill-box;transform-origin:center}
+.schema .c-d .k-tondo{fill:var(--mk-r)} .schema .c-s .k-tondo{fill:var(--mk-l)} .schema .c-n .k-tondo{fill:var(--key-b)}
+.schema .c-magg .k-tondo{fill:var(--c-magg)} .schema .c-min .k-tondo{fill:var(--c-min)} .schema .c-dim .k-tondo{fill:var(--c-dim)} .schema .c-aum .k-tondo{fill:var(--c-aum)} .schema .c-g .k-tondo{fill:color-mix(in srgb,var(--key-b) 45%,var(--key-w))}
+.schema .c-s .k-tondo{stroke:var(--key-w);stroke-width:1.5;stroke-dasharray:3 2}
+.schema .su-nero .k-tondo{stroke:var(--key-b);stroke-width:1.5}
+.schema .k-anello{fill:none;stroke:var(--key-b);stroke-width:2.2}
+.schema .su-nero.c-n .k-anello{stroke:var(--key-w)}
+.schema .c-d .k-anello{stroke:var(--mk-r)} .schema .c-s .k-anello{stroke:var(--mk-l);stroke-dasharray:4 2.5} .schema .c-magg .k-anello{stroke:var(--c-magg)} .schema .c-min .k-anello{stroke:var(--c-min)} .schema .c-dim .k-anello{stroke:var(--c-dim)} .schema .c-aum .k-anello{stroke:var(--c-aum)} .schema .c-g .k-anello{stroke:var(--ink-2)}
+.schema .k-pallino.suona .k-tondo{transform:scale(1.25)}
+.schema .k-dito{fill:var(--mk-ink);font:700 14px var(--f-body);font-variant-numeric:tabular-nums}
+.schema .c-n .k-dito{fill:var(--key-w)}
+.schema .k-nome{fill:var(--ink);font:600 14px var(--f-body)}
+.schema .k-arco{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round;opacity:.7}
+.schema .k-arco.forte{stroke:var(--warn);stroke-width:2.2;opacity:1}
+.schema .k-passo{fill:var(--ink-2);font:600 14px var(--f-body)}
+.schema .k-passo.forte{fill:var(--warn);font-weight:800}
+.schema .k-arco.scuro{stroke:var(--ink);stroke-width:2;opacity:1} .schema .k-arco.tenue{stroke:var(--ink-2);stroke-width:2;opacity:1;stroke-dasharray:4 3}
+.schema .k-passo.scuro{fill:var(--ink);font-weight:700} .schema .k-passo.tenue{fill:var(--ink-2);font-weight:700}
+.schema .k-basso{fill:var(--ink);font:700 14px var(--f-body)}
+.schema .k-via{fill:none;stroke:color-mix(in srgb,var(--key-b) 60%,var(--key-w));stroke-width:2;stroke-dasharray:3 2.4} .schema .k-via.su-nero{stroke:var(--key-w)}
+.schema .k-freccia-alone{fill:none;stroke:var(--key-w);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.schema .k-freccia{fill:none;stroke:var(--key-b);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.schema .k-riga{font:700 15px var(--f-body);font-variant-numeric:tabular-nums}
+.schema .k-riga.c-d{fill:var(--mk-r)} .schema .k-riga.c-s{fill:var(--mk-l)}
+.schema .k-riga.forte{fill:var(--mk-ink)}
+.schema .k-riga-tondo.c-d{fill:var(--mk-r)} .schema .k-riga-tondo.c-s{fill:var(--mk-l)}
+.schema .su-nero.c-n .k-tondo{fill:var(--key-w)}
+.schema .f-nome{fill:var(--ink);font:600 15px var(--f-body)}
+.schema .f-etic{font:600 14px var(--f-body)} .schema .f-etic.c-d{fill:var(--mk-r)} .schema .f-etic.c-s{fill:var(--mk-l)}
+.schema .g-fila{margin-top:-4px}
+.schema .gi-linea{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .schema .gi-punta{fill:var(--ink-2)} .schema .gi-fondo{fill:var(--c-superficie)} .schema .gi-testo{fill:var(--ink-2);font:600 14px var(--f-body)}
+.schema .acc.corta{min-height:84px}
+.schema .c-spicchio{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.schema .c-est{fill:var(--c-sfondo);stroke:var(--c-linea);stroke-width:1}
+.schema .c-int{fill:var(--c-superficie-2);stroke:var(--c-linea);stroke-width:1}
+.schema .c-t-est{fill:var(--ink);font:700 18px var(--f-disp);pointer-events:none}
+.schema .c-t-int{fill:var(--ink-2);font:600 14px var(--f-body);pointer-events:none}
+.schema .c-t-fuori{fill:var(--ink-2);font:600 14px var(--f-body);pointer-events:none;font-variant-numeric:tabular-nums}
+.schema .c-spicchio.vicino .c-est{fill:var(--vicino)} .schema .c-spicchio.vicino .c-int{fill:color-mix(in srgb,var(--vicino) 70%,var(--c-superficie-2))}
+.schema .c-spicchio.scelto .c-est{fill:var(--ebony)} .schema .c-spicchio.scelto .c-int{fill:color-mix(in srgb,var(--ebony) 78%,var(--c-sfondo))}
+.schema .c-spicchio.scelto .c-t-est,.schema .c-spicchio.scelto .c-t-int{fill:var(--ebony-ink)}
+.schema .c-spicchio.scelto .c-t-fuori{fill:var(--ink);font-weight:800}
+.schema .c-spicchio:focus-visible .c-est{stroke:var(--focus);stroke-width:3}
+.schema .c-centro{fill:var(--c-sfondo);stroke:var(--c-linea)}
+.schema .c-grande{fill:var(--ink);font:800 40px var(--f-disp);font-variant-numeric:tabular-nums}
+.schema .c-piccolo{fill:var(--ink-2);font:600 14px var(--f-body)}
+.schema .g-rigo{display:flex;justify-content:center;min-height:124px;color:var(--ink)}
+.schema .g-rigo svg{max-width:100%;height:auto}
+.schema .griglia{display:grid;gap:var(--s-2)}
+.schema .acc{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:104px;min-width:0;padding:calc(var(--s-2) + 4px) var(--s-1) var(--s-2);border-radius:var(--r-3);border:0;box-shadow:inset 0 4px 0 var(--tipo,var(--ink));background:var(--c-superficie-2);color:var(--ink);font-family:var(--f-body);cursor:pointer;touch-action:manipulation}
+.schema .acc[data-tipo="magg"]{--tipo:var(--c-magg)} .schema .acc[data-tipo="min"]{--tipo:var(--c-min)} .schema .acc[data-tipo="dim"]{--tipo:var(--c-dim)} .schema .acc[data-tipo="aum"]{--tipo:var(--c-aum)}
+.schema .acc-testa{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 2px}
+.schema .acc-grado{font:700 var(--t-xs)/1 var(--f-body);color:var(--ink-2)}
+.schema .acc-fam{display:grid;place-items:center;min-width:20px;height:20px;border:1px solid var(--key-edge);font:700 .8rem/1 var(--f-body);color:var(--ink-2)}
+.schema .acc-sigla{font:800 26px/1.1 var(--f-disp);letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
+.schema .acc-nome{font:600 var(--t-s)/1.2 var(--f-body)}
+.schema .acc-tipo{font:600 var(--t-xs)/1.2 var(--f-body);color:var(--ink)}
+/* l'accordo scelto sta nella cornice di 2 px, come ciò che è di adesso; il colore del tipo resta nella fascia in alto */
+.schema .acc[aria-pressed="true"]{background:none;color:var(--c-testo);box-shadow:inset 0 4px 0 var(--tipo,var(--ink)),inset 0 0 0 var(--tr-mp) var(--c-testo)}
+.schema .acc[aria-pressed="true"] .acc-grado,.schema .acc[aria-pressed="true"] .acc-tipo{color:var(--c-testo)}
+.schema .acc[aria-pressed="true"] .acc-fam{color:var(--c-testo);border-color:currentColor}
+.schema :focus-visible{outline:3px solid var(--c-fuoco);outline-offset:3px}
+@media (prefers-reduced-motion: reduce){ .schema *{transition:none!important;animation:none!important} .schema .k-pallino.suona .k-tondo{transform:none} }
+
+/* Gli Schemi di un esercizio (js/schemi.js, nelEsercizio): finché le tavole non arrivano, o se non ce ne sono, non si vede niente. */
+.schemi-esercizio:empty{display:none}
+
+/* a 320 px le tessere degli accordi in tre colonne: «maggiore» resta dentro la sua tessera (la griglia dei motori ne chiede quattro) */
+@media (max-width:380px){ .schema .griglia:has(> .acc){grid-template-columns:repeat(3,minmax(0,1fr))!important} }
