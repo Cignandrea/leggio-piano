@@ -22,11 +22,12 @@ export const libreria = () => (st.LIB && Array.isArray(st.LIB.esercizi) ? st.LIB
 /* Un esercizio è stato fatto almeno una volta: nel diario (sessione o Esercizi) o oggi. */
 const maiFatto = id => giorniDi(id).size === 0 && !st.S.done[id] && !st.S.done["lib:" + id];
 
+/* Una riga per esercizio: il nome e quanti gradini; che cosa si impara lo dice la sua pagina (contratto di Esercizi). */
 function voceGruppo(g, scelto){
   const n = gradiniDi(g).length;
   return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-gruppo", "data-act": "gruppo", "data-id": g.id,
       "aria-current": scelto ? "true" : null},
-    testoRiga([h("span", {class: "c-voce__nome"}, g.titolo), h("span", {class: "c-voce__breve"}, g.breve)], h("span", null, gradiniConti(n)))));
+    testoRiga([h("span", {class: "c-voce__nome"}, g.titolo)], h("span", null, gradiniConti(n)))));
 }
 export function vistaEsercizi(sx, dx, largo){
   const G = gruppiVisibili(), n = G.reduce((a, x) => a + x.es.length, 0);

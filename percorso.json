@@ -18,7 +18,7 @@
     {"n": 12, "titolo": "I rivolti", "breve": "Muovere la mano il meno possibile.", "lezione": 7, "esercizi": ["rivolti-arpeggio", "rivolto-vicino"]}
   ],
   "tipi": [
-    {"id": "dita", "nome": "Dita", "quando": "All'inizio, per scaldare le mani.", "esercizi": [
+    {"id": "dita", "nome": "Dita", "quando": "Per scaldare le mani.", "esercizi": [
       {"id": "cinque-dita", "titolo": "Cinque dita", "breve": "Suono uguale con tutte le dita.", "gradini": [
         {"testo": "Una mano, l'altra, poi insieme, in quattro fasi.", "esercizi": ["cinque"]}]},
       {"id": "mano-a-onda", "titolo": "La mano a onda", "breve": "«13456» e la partenza dal medio.", "gradini": [
@@ -26,7 +26,7 @@
         {"testo": "La partenza dal medio, per le dita deboli.", "esercizi": ["medio"]}]},
       {"id": "dito-perno", "titolo": "Il dito perno", "breve": "Le dita si allontanano da un dito fermo.", "gradini": [
         {"testo": "Un dito fermo sul do, le altre si allontanano e tornano: otto combinazioni.", "esercizi": ["perno"]}]}]},
-    {"id": "scale", "nome": "Scale", "quando": "Ogni giorno, dopo il riscaldamento.", "esercizi": [
+    {"id": "scale", "nome": "Scale", "quando": "Ogni giorno, dopo le dita.", "esercizi": [
       {"id": "scala-maggiore", "titolo": "La scala maggiore", "breve": "Dal passaggio del pollice a tutte le tonalità.", "gradini": [
         {"testo": "Sol maggiore, una mano per volta, lentissima, senza metronomo.", "esercizi": ["scala-sol"]},
         {"testo": "Sol maggiore con le due mani insieme.", "esercizi": ["scala-sol-insieme"]},

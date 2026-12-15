@@ -18,14 +18,14 @@ const minuti = n => n === 1 ? "1 minuto" : n + " minuti";
 const primi = n => h("span", {class: "c-dato", "data-certezza": "stimato"}, h("span", {"aria-hidden": "true"}, n + "′"), h("span", {class: "sr"}, minuti(n)));
 const tappeConti = n => n === 1 ? "1 tappa" : n + " tappe";
 
-/* Una tappa nell'elenco. */
+/* Una tappa nell'elenco: il titolo; che cosa si impara solo per la tappa di adesso (le altre lo dicono quando si aprono). */
 function rigaTappa(t, n0, perc, scelta){
   const adesso = perc && t.n === n0, passata = perc && t.n < n0;
   return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-tappa", "data-act": "tappa", "data-n": t.n,
       "data-stato": adesso ? "tocca-a-te" : passata ? "chiuso" : "in-attesa", "aria-current": adesso ? "step" : scelta ? "true" : null},
     tondo(t.n, adesso ? "adesso" : passata ? "fatto" : "attesa", {"aria-hidden": "true"}),
-    testoRiga([h("span", {class: "c-voce__nome"}, t.titolo), h("span", {class: "c-voce__breve"}, t.breve)],
-      h("span", null, adesso ? "adesso" : passata ? "passata" : `lez. ${t.lezione}`))));
+    testoRiga([h("span", {class: "c-voce__nome"}, t.titolo), adesso ? h("span", {class: "c-voce__breve"}, t.breve) : null],
+      h("span", null, adesso ? "adesso" : passata ? "passata" : perc ? "" : `lez. ${t.lezione}`))));
 }
 export function vistaPercorso(sx, dx, largo){
   const T = tappe(), perc = inPercorso(), n0 = tappaDiAdesso();
@@ -33,7 +33,7 @@ export function vistaPercorso(sx, dx, largo){
     h("header", {class: "frontespizio c-verdetto"}, h("h1", {class: "frontespizio__titolo", id: "titolo", tabindex: "-1"}, "Percorso"),
       h("p", {class: "frontespizio__conti"}, perc ? `${tappeConti(T.length)} · sei alla ${n0}` : `${tappeConti(T.length)}, nell'ordine delle lezioni`)),
     h("ol", {class: "voci indice tappe", "aria-label": "Le tappe"}, T.map(t => rigaTappa(t, n0, perc, largo && t.n === (R.tappa || n0)))),
-    h("p", {class: "t-nota percorso__nota"}, criterio(), " «lez.» è la lezione da cui viene la tappa."),
+    h("p", {class: "t-nota percorso__nota"}, criterio()),
     sezioni("percorso"));
   if (!largo){ metti(dx); return; }
   vistaTappa(dx, R.tappa || n0, {largo: true});
@@ -62,7 +62,7 @@ export function vistaTappa(el, n, o = {}){
       h("p", {class: "t-corpo"}, T.breve)),
     adesso ? h("div", {class: "tappa-attacco"}, prossimo ? attaccoEl("Inizia la seduta", "inizia", hasBeat(prossimo)) : attaccoEl("Com'è andata?", "fine", false)) : null,
     h("section", {class: "sezione", "aria-labelledby": "tappa-es-" + T.n},
-      h("h2", {class: "sezione__titolo", id: "tappa-es-" + T.n}, es.length === 1 ? "L'esercizio" : `Gli esercizi`, h("span", {class: "c-conteggio"}, String(es.length))),
+      h("h2", {class: "sezione__titolo", id: "tappa-es-" + T.n}, es.length === 1 ? "L'esercizio" : "Gli esercizi"),
       h("ol", {class: "voci indice"}, es.map(e => rigaEsercizio(e, adesso && oggi.has(e.id))))),
     h("section", {class: "sezione passa", "aria-labelledby": "tappa-passa-" + T.n},
       h("h2", {class: "sezione__titolo", id: "tappa-passa-" + T.n}, T.n < N ? `La tappa ${T.n + 1}` : "Dopo l'ultima tappa"),
@@ -92,5 +92,5 @@ export function vistaBenvenuto(sx, dx, largo){
   const T = tappe();
   metti(dx, h("section", {class: "sezione", "aria-labelledby": "benv-tappe"}, h("h2", {class: "sezione__titolo", id: "benv-tappe"}, "Le tappe"),
     h("ol", {class: "voci indice tappe"}, T.map(t => h("li", null, h("p", {class: "c-voce riga-voce voce-tappa"}, tondo(t.n, "attesa", {"aria-hidden": "true"}),
-      testoRiga([h("span", {class: "c-voce__nome"}, t.titolo), h("span", {class: "c-voce__breve"}, t.breve)], h("span", null, `lez. ${t.lezione}`))))))));
+      testoRiga([h("span", {class: "c-voce__nome"}, t.titolo)])))))));
 }
