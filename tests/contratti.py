@@ -275,6 +275,7 @@ def apri(pg, nuova, vista, chiave):
     pg.goto(nuova + "app.css")
     if vista in STATI:
         st, ps, *altro = STATI[vista]
+        altro = altro or [{"leggio-nuova": {"modo": "lezioni"}}]   # di norma il telefono di chi fa lezione
         pg.evaluate("([a, b]) => { localStorage.clear(); localStorage.setItem('leggio-v2', a); for (const [k, v] of Object.entries(b)) localStorage.setItem(k, v); }",
                     [json.dumps(dict(st, day=pg.evaluate(DAY))), {k: json.dumps(v) for k, v in (altro[0] if altro else {}).items()}])
         pg.goto(nuova); pg.wait_for_timeout(1100); passi(pg, ps)

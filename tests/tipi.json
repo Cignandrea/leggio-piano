@@ -30,12 +30,12 @@
    "prima": [
     "il nome",
     "chi la propone: la tappa del percorso o la sessione dopo la lezione, col titolo",
-    "minuti e blocchi in una riga",
-    "il blocco di adesso e Inizia"
+    "minuti e blocchi (o esercizi) in una riga",
+    "il blocco di adesso, col percorso anche il suo ruolo (per scaldare le mani, la tappa, il ripasso), e Inizia"
    ],
    "dietro": [
-    "I blocchi di oggi",
-    "le sezioni, come rimandi semplici: Percorso, Esercizi, Per la lezione, Diario, Quaderno, Altro"
+    "I blocchi di oggi (col percorso: Gli esercizi di oggi); col telefono aperto stanno a destra",
+    "le sezioni, come rimandi semplici, in un ordine che segue il modo: col percorso Percorso, Esercizi, Altro; con le lezioni Per la lezione, Diario, Esercizi, Quaderno, Percorso, Altro"
    ],
    "tetti": {
     "parole_primo": 75,
@@ -291,9 +291,8 @@
    "compito": "Vedere le 12 tappe e dove si è arrivati.",
    "azione": "aprire la tappa di adesso",
    "prima": [
-    "le tappe, una per riga: numero, titolo, stato (adesso, passata) o la lezione da cui viene",
-    "che cosa si impara, solo per la tappa di adesso",
-    "la regola per passare alla tappa dopo"
+    "le tappe, una per riga: numero, titolo, stato (adesso, passata); con le lezioni anche la lezione da cui viene",
+    "che cosa si impara, solo per la tappa di adesso"
    ],
    "dietro": [
     "la tappa: si apre col tocco"
@@ -320,14 +319,14 @@
    "compito": "Sapere che cosa si fa in questa tappa, cominciare, passare alla dopo.",
    "azione": "Inizia la seduta (nella tappa di adesso)",
    "prima": [
-    "Tappa N di 12, la lezione da cui viene e il titolo",
+    "Tappa N di 12 e il titolo; con le lezioni anche la lezione da cui viene",
     "che cosa si impara, in una riga",
     "Inizia la seduta (solo nella tappa di adesso)",
     "gli esercizi della tappa: nome e scopo in una riga"
    ],
    "dietro": [
-    "la tappa dopo, con la regola per passarci",
-    "Passo alla tappa N+1 (o Torna a questa tappa)"
+    "la tappa dopo: la regola e quante sedute con tutto «Bene» (K su 3)",
+    "a tre sedute Passo alla tappa N+1; prima, dentro «Passa comunque»; nelle altre tappe, dentro «Comincia da questa tappa» o «Torna a questa tappa»"
    ],
    "tetti": {
     "parole_primo": 100,
@@ -383,7 +382,7 @@
    "prima": [
     "Esercizi, per tornare",
     "nome, tipo e quanti gradini",
-    "un gradino per riga: che cosa si fa e da quale lezione; il gradino di adesso segnato"
+    "un gradino per riga: che cosa si fa e, con le lezioni, da quale lezione; il gradino di adesso segnato (col percorso lo dice la tappa)"
    ],
    "dietro": [
     "la scheda del gradino, con la figura"
@@ -697,7 +696,8 @@
    ],
    "dietro": [
     "la guida dell'app",
-    "azzera la sessione"
+    "Fai lezione con un maestro? (col percorso) o Suoni senza lezioni? (con le lezioni): cambia il modo",
+    "azzera la seduta (col percorso) o la sessione (con le lezioni)"
    ],
    "tetti": {
     "parole_primo": 60,
@@ -725,6 +725,7 @@
     "Inizia dalla prima tappa"
    ],
    "dietro": [
+    "Faccio lezione con un maestro: quieto, sotto Inizia",
     "le 12 tappe (a destra, col telefono aperto)"
    ],
    "tetti": {

@@ -107,9 +107,9 @@ try { document.fonts.ready.then(() => tabelleLarghe(document)); } catch(e){}
 
 /* ---------- pezzi comuni ---------- */
 const voceBarra = (t, href, cur) => h("a", {class: "c-barra__voce", href, "aria-current": cur ? "page" : null}, h("span", null, t));
-/* le stesse sezioni dell'app (dalla 3.2.0): Home, Percorso, Esercizi, Quaderno, Altro */
+/* le sezioni dell'app con le lezioni (dalla 3.2.0): Home, Esercizi, Quaderno, Altro; il Percorso sta fra «Le sezioni» della Home */
 const barra = () => h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
-  voceBarra("Home", "./#home"), voceBarra("Percorso", "./#percorso"), voceBarra("Esercizi", "./#esercizi"),
+  voceBarra("Home", "./#home"), voceBarra("Esercizi", "./#esercizi"),
   voceBarra("Quaderno", "quaderno.html#sommario", true), voceBarra("Altro", "./#altro"));
 const vaiA = (vista, testo, peso, extra) => azione(testo, "vai", peso, Object.assign({"data-vista": vista}, extra || {}));
 // il titolo della vista (h1, dove va il fuoco); il sommario accanto alla lettura, da aperto, è un h2 senza fuoco

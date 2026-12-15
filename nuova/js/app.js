@@ -18,10 +18,10 @@ import { triade, tonNome } from "./teoria.js";
 import { $, $$, h, azione, annuncia, metti, cambiaTema } from "./dom.js";
 import { tastoDa } from "./tastiera.js";
 import { playSus, battito, metroLibero, filaEl } from "./palco.js";
-import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cambiaGuida } from "./flusso.js";
+import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cambiaGuida, tuttiFatti } from "./flusso.js";
 import { vistaEsercizi, vistaGruppo } from "./esercizi.js";
 import { vistaPercorso, vistaTappa, vistaBenvenuto } from "./casa.js";
-import { componi, esercizio, tappe, tappaDiAdesso, vaiAllaTappa, daAccogliere, accolto, cambiaModo, gruppoDi, tappaN } from "./percorso.js";
+import { componi, esercizio, tappe, tappaDiAdesso, vaiAllaTappa, daAccogliere, accolto, cambiaModo, gruppoDi, tappaN, inPercorso } from "./percorso.js";
 import { clone } from "./teoria.js";
 import { vistaLeggio, aggiornaLeggio, adattaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
 import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato, aggiornaMisure } from "./prima.js";
@@ -53,7 +53,7 @@ function render(){
   switch (R.modo){
     case "home": {
       const j = riprendiDa();
-      if (L){ vistaHome(sx, j); vistaSessione(dx, j, {largo: true}); } else { vistaHome(sx, j); metti(dx); }
+      if (L){ vistaHome(sx, j, {largo: true}); vistaSessione(dx, j, {largo: true}); } else { vistaHome(sx, j); metti(dx); }
       break; }
     case "oggi": {
       const j = riprendiDa();
@@ -99,7 +99,7 @@ function normalizza(tieni = false){
   const S = st.S, resta = tieni && LIBERE.has(R.modo) && R.modo !== "benvenuto";
   if (!st.PLAN){ R.modo = resta ? R.modo : S.view === "esercizi" ? "esercizi" : daAccogliere() ? "benvenuto" : "home"; return; } // la sezione chiesta resta: si apre quando la sessione arriva
   if (!S.lib && st.LIB_SEL) st.LIB_SEL = null; // l'ha chiuso un'altra pagina
-  if (S.lib && (!st.LIB_SEL || st.LIB_SEL._lib !== S.lib)){ const e = esercizio(S.lib); if (e && S.view === "blocco"){ st.LIB_SEL = selDi(e); S.cur = 0; } else chiudiEsercizio(); }
+  if (S.lib && (!st.LIB_SEL || st.LIB_SEL._lib !== S.lib)){ const e = esercizio(S.lib); if (e && S.view === "blocco"){ st.LIB_SEL = selDi(e); S.cur = 0; R.da = R.da || leggiDoveEri().da || null; } else chiudiEsercizio(); }
   if (S.view === "esercizi"){ if (st.LIB_SEL) chiudiEsercizio(); R.modo = resta ? R.modo : "esercizi"; R.phase = -1; R.ended = false; R.step = -1; return; }
   if (!(S.cur >= 0 && S.cur < blocks().length)) S.cur = 0;
   if (S.view === "blocco" && (!curBlock() || perLezione(curBlock()))) S.view = "oggi";
@@ -111,6 +111,7 @@ function normalizza(tieni = false){
 /* Cambia schermata. modo: una schermata di R.modo; i: il blocco (indice in blocks()).
    o.finito: il blocco è appena finito, anche se qualche fase è stata saltata (resta «Fatto», con «Ancora»). */
 function go(modo, i, o = {}){
+  if (modo === "lezione" && inPercorso()) modo = "home";   // «Per la lezione» non c'è per chi segue il percorso
   fermaConto();
   const suonava = R.running; R.modo = modo; if (suonava) pause(); metroStop(); freeMetro(false);
   const S = st.S;
@@ -203,14 +204,19 @@ function tocco(ev){
     case "gruppo": R.dopo = null; if (!gruppoDi(t.dataset.id)) break; R.gruppo = t.dataset.id; go(largo.matches ? "esercizi" : "gruppo"); break;
     case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); if (!st.LIB) riprova(); break;
     case "lib": R.dopo = null; { const da = t.dataset.da || "esercizi"; if (!apriEsercizio(t.dataset.id)) break;
-      R.da = {modo: da, tappa: R.tappa || tappaDiAdesso(), gruppo: R.gruppo}; audio(); apri(0, false); } break;
-    case "torna": { const da = R.da || {modo: "esercizi"}; R.dopo = null; if (st.LIB_SEL) chiudiEsercizio();
+      R.da = {modo: da, tappa: R.tappa || tappaDiAdesso(), gruppo: R.gruppo}; scriviDoveEri({da: R.da}); audio(); apri(0, false); } break;
+    case "torna": { const da = R.da || {modo: "esercizi"}; R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); scriviDoveEri({da: null});
       if (da.modo === "tappa"){ R.tappa = da.tappa; go("tappa"); } else if (da.modo === "gruppo" && da.gruppo){ R.gruppo = da.gruppo; go(largo.matches ? "esercizi" : "gruppo"); } else go("esercizi"); } break;
-    case "vai-tappa": { const n = +t.dataset.n; if (!vaiAllaTappa(n)) break; R.tappa = n; componi(); normalizza(true); render();
-      const T = tappaN(n), s = $("#stato-tappa-" + n); annuncia(`Adesso sei alla tappa ${n}: ${T.titolo}.`); if (s) s.textContent = `Adesso sei alla tappa ${n}.`; break; }
+    case "vai-tappa": { const n = +t.dataset.n; if (!vaiAllaTappa(n)) break; R.tappa = n;
+      // la seduta della tappa nuova parte da capo (il diario di oggi resta): niente «fatto» portati dalla tappa di prima
+      fermaConto(); pause(); st.S = carry(S); salvaSubito(); componi(); normalizza(true); render();
+      const T = tappaN(n), s = $("#stato-tappa-" + n); annuncia(`Adesso sei alla tappa ${n}: ${T.titolo}.`); if (s) s.textContent = `Adesso sei alla tappa ${n}.`;
+      { const f = $("#titolo"); if (f) f.focus(); } break; }
     case "accogli": accolto(); R.tappa = tappaDiAdesso(); go(tappe().length ? "tappa" : "home"); if (!st.PLAN) riprova(); break;
-    case "modo": { const m = t.dataset.v; cambiaModo(m); componi(); normalizza(true); R.modo = "altro"; render();
-      annuncia(m === "percorso" ? "La Home propone la seduta del percorso." : "La Home propone la sessione della lezione."); break; }
+    case "modo": { const m = t.dataset.v, daBenvenuto = R.modo === "benvenuto"; cambiaModo(m); componi(); normalizza(true); R.modo = daBenvenuto ? "home" : "altro"; render();
+      annuncia(m === "percorso" ? "La Home propone la seduta del percorso." : "La Home propone la sessione della lezione.");
+      if (daBenvenuto){ if (!st.PLAN) riprova(); const f = $("#titolo"); if (f) f.focus(); break; }
+      const d = $(".scelta-modo-dett"); if (d) d.open = true; const f = $(`[data-act=modo][data-v="${m}"]`); if (f) f.focus(); break; }
     case "fine": R.dopo = null; go("fine"); break;
     case "seguente": R.dopo = null; { const j = seguente(S.cur); j < 0 ? go("fine") : apri(j, false); } break;
     case "pausa": pause(); break;
@@ -251,7 +257,8 @@ function tocco(ev){
       render(); if (eraFinito) diario(); annuncia("Tolta l'ultima volta"); break; }
     case "sus": playSus(t.dataset.k); break;
     case "gusto": S.gusto[t.dataset.id] = t.dataset.v; t.parentNode.querySelectorAll("[data-act=gusto]").forEach(x => x.setAttribute("aria-pressed", String(x === t))); salva(); break;
-    case "rate": { const nt = $("#nota"); if (nt) S.nota = nt.value; S.val[t.dataset.id] = t.dataset.v; salva(); diario(); render(); break; }
+    case "rate": { const nt = $("#nota"); if (nt) S.nota = nt.value; S.val[t.dataset.id] = t.dataset.v; salva(); diario(); render();
+      const f = $(`[data-act=rate][data-id="${t.dataset.id}"][data-v="${t.dataset.v}"]`); if (f) f.focus(); break; }
     case "perclaude": { diario(); const {txt, last} = testoPerClaude(); copia(txt, t, "#pctext", () => segnaCopiato(last)); break; }
     case "copia": copia(st.PLAN.messaggio, t, "#msgtext"); break;
     case "tema": cambiaTema(t.dataset.valore); break;
@@ -339,7 +346,7 @@ window.addEventListener("hashchange", () => { // gli stessi indirizzi scritti a 
 { // «dov'eri»: si dice una volta, alla riapertura, se oggi c'è già qualcosa di fatto
   const d = leggiDoveEri(), b = st.PLAN && (BLOCCO.has(R.modo) || R.modo === "home" || R.modo === "oggi" || R.modo === "fine") ? curBlock() : null, S = st.S;
   const fatto = Object.values(S.done || {}).some(Boolean) || Object.values(S.rep || {}).some(r => (r || []).some(x => x > 0));
-  if (st.PLAN && b && fatto){
+  if (st.PLAN && b && fatto && !((R.modo === "home" || R.modo === "oggi") && tuttiFatti())){
     const quando = d.giorno === S.day && d.visto ? ` alle ${new Date(d.visto).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}` : "";
     R.ripresa = st.LIB_SEL ? `Eri qui${quando}: l'esercizio «${b.titolo}».` : R.modo === "home" || R.modo === "oggi" ? `Dov'eri${quando}: blocco ${romano(numero(b))}, «${b.titolo}».` : `Eri qui${quando}: blocco ${romano(numero(b))}, «${b.titolo}».`;
   }

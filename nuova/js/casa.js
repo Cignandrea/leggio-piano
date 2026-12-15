@@ -12,7 +12,9 @@ import { attaccoEl } from "./prima.js";
 import { nomeLeggio, segnoPf } from "./segni.js";
 import { sezioni } from "./oggi.js";
 import { primoDaFare } from "./flusso.js";
-import { inPercorso, tappe, tappaN, tappaDiAdesso, criterio, esercizio } from "./percorso.js";
+import { inPercorso, tappe, tappaN, tappaDiAdesso, criterio, esercizio, seduteBene, SEDUTE_BENE } from "./percorso.js";
+
+const dettaglio = (titolo, attrs, ...corpo) => h("details", Object.assign({class: "c-dettaglio"}, attrs || {}), h("summary", null, titolo), ...corpo);
 
 const minuti = n => n === 1 ? "1 minuto" : n + " minuti";
 const primi = n => h("span", {class: "c-dato", "data-certezza": "stimato"}, h("span", {"aria-hidden": "true"}, n + "′"), h("span", {class: "sr"}, minuti(n)));
@@ -33,7 +35,6 @@ export function vistaPercorso(sx, dx, largo){
     h("header", {class: "frontespizio c-verdetto"}, h("h1", {class: "frontespizio__titolo", id: "titolo", tabindex: "-1"}, "Percorso"),
       h("p", {class: "frontespizio__conti"}, perc ? `${tappeConti(T.length)} · sei alla ${n0}` : `${tappeConti(T.length)}, nell'ordine delle lezioni`)),
     h("ol", {class: "voci indice tappe", "aria-label": "Le tappe"}, T.map(t => rigaTappa(t, n0, perc, largo && t.n === (R.tappa || n0)))),
-    h("p", {class: "t-nota percorso__nota"}, criterio()),
     sezioni("percorso"));
   if (!largo){ metti(dx); return; }
   vistaTappa(dx, R.tappa || n0, {largo: true});
@@ -43,7 +44,7 @@ export function vistaPercorso(sx, dx, largo){
 function rigaEsercizio(e, inOggi){
   return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-esercizio", "data-act": "lib", "data-id": e.id, "data-da": "tappa"},
     testoRiga([h("span", {class: "c-voce__nome"}, intere(e.titolo)), e.scopo ? h("span", {class: "c-voce__breve"}, e.scopo) : null],
-      inOggi ? h("span", null, "in Oggi") : primi(estMin(e)))));
+      inOggi ? h("span", null, "oggi") : primi(estMin(e)))));
 }
 /* o.largo: da aperto, a destra del Percorso (senza ritorno). */
 export function vistaTappa(el, n, o = {}){
@@ -57,28 +58,45 @@ export function vistaTappa(el, n, o = {}){
   metti(el,
     o.largo ? null : cima(azione("Percorso", "percorso", "secondaria", {class: "c-azione indietro", "aria-label": "Torna al Percorso"})),
     h("header", {class: "testa c-verdetto"},
-      h("p", {class: "t-nota"}, `Tappa ${T.n} di ${N} · dalla lezione ${T.lezione}`),
+      h("p", {class: "t-nota"}, inPercorso() ? `Tappa ${T.n} di ${N}` : `Tappa ${T.n} di ${N} · dalla lezione ${T.lezione}`),
       h(o.largo ? "h2" : "h1", {class: "t-titolo-2", id: tit, tabindex: "-1"}, T.titolo),
       h("p", {class: "t-corpo"}, T.breve)),
     adesso ? h("div", {class: "tappa-attacco"}, prossimo ? attaccoEl("Inizia la seduta", "inizia", hasBeat(prossimo)) : attaccoEl("Com'è andata?", "fine", false)) : null,
     h("section", {class: "sezione", "aria-labelledby": "tappa-es-" + T.n},
       h("h2", {class: "sezione__titolo", id: "tappa-es-" + T.n}, es.length === 1 ? "L'esercizio" : "Gli esercizi"),
       h("ol", {class: "voci indice"}, es.map(e => rigaEsercizio(e, adesso && oggi.has(e.id))))),
-    h("section", {class: "sezione passa", "aria-labelledby": "tappa-passa-" + T.n},
-      h("h2", {class: "sezione__titolo", id: "tappa-passa-" + T.n}, T.n < N ? `La tappa ${T.n + 1}` : "Dopo l'ultima tappa"),
-      h("p", {class: "t-corpo"}, T.n < N ? criterio() : "Le tappe passate restano da ripassare: una a giro entra nella seduta di ogni giorno."),
-      !perc ? null
-        : adesso ? (T.n < N ? azione(`Passo alla tappa ${T.n + 1}`, "vai-tappa", "secondaria", {"data-n": T.n + 1}) : null)
-        : azione(T.n < n0 ? "Torna a questa tappa" : "Comincia da questa tappa", "vai-tappa", "quieta", {"data-n": T.n}),
-      h("p", {class: "t-nota", id: "stato-tappa-" + T.n, "aria-live": "polite"})),
+    passaEl(T, N, perc, adesso, n0),
     o.largo ? null : sezioni("percorso"));
+}
+
+/* Passare di tappa. Nella tappa di adesso: la regola e quante sedute sono andate «Bene» in tutto; arrivati a SEDUTE_BENE il
+   passaggio è un comando, prima sta dietro «Passa comunque». Le altre tappe si scelgono dietro un tocco: la seduta di oggi cambia. */
+function passaEl(T, N, perc, adesso, n0){
+  const stato = h("p", {class: "t-nota", id: "stato-tappa-" + T.n, "aria-live": "polite"});
+  if (!perc || !adesso){
+    const salto = !perc ? null : dettaglio(T.n < n0 ? "Torna a questa tappa" : "Comincia da questa tappa", {class: "c-dettaglio salto"},
+      h("p", {class: "t-corpo"}, `La seduta di oggi riparte da capo, con la tappa ${T.n}.`),
+      azione(T.n < n0 ? `Torno alla tappa ${T.n}` : `Comincio dalla tappa ${T.n}`, "vai-tappa", "quieta", {"data-n": T.n}));
+    return salto ? h("section", {class: "sezione passa", "aria-label": "Scegli questa tappa"}, salto, stato) : null;
+  }
+  if (T.n >= N) return h("section", {class: "sezione passa", "aria-labelledby": "tappa-passa-" + T.n},
+    h("h2", {class: "sezione__titolo", id: "tappa-passa-" + T.n}, "Dopo l'ultima tappa"),
+    h("p", {class: "t-corpo"}, "Le tappe passate restano da ripassare: una a giro entra nella seduta di ogni giorno."));
+  const k = Math.min(seduteBene(T.n), SEDUTE_BENE), pronta = k >= SEDUTE_BENE;
+  const passa = azione(`Passo alla tappa ${T.n + 1}`, "vai-tappa", pronta ? "secondaria" : "quieta", {"data-n": T.n + 1});
+  return h("section", {class: "sezione passa", "aria-labelledby": "tappa-passa-" + T.n},
+    h("h2", {class: "sezione__titolo", id: "tappa-passa-" + T.n}, `La tappa ${T.n + 1}`),
+    h("p", {class: "t-corpo"}, criterio()),
+    h("p", {class: "t-nota conta-bene"}, pronta ? `Tutto «Bene» in ${SEDUTE_BENE} sedute: puoi passare.` : `Tutto «Bene» in ${k} sedute su ${SEDUTE_BENE}.`),
+    pronta ? passa : dettaglio("Passa comunque", {class: "c-dettaglio salto"}, passa),
+    stato);
 }
 
 /* ---------- Il benvenuto: la prima apertura su un telefono nuovo ---------- */
 const PUNTI = [
-  ["A", "12 tappe", "Gli esercizi che un maestro ha dato al suo allievo, lezione dopo lezione, nello stesso ordine."],
-  ["B", "Ogni giorno", "La seduta è pronta nella Home: le dita, la tappa di adesso e un ripasso."],
-  ["C", "Quando passi", "Alla tappa dopo, quando ogni esercizio ti riesce tre volte di fila senza fermarti."]];
+  ["A", "12 tappe", "Gli esercizi che un maestro ha dato, lezione dopo lezione."],
+  ["B", "Ogni giorno", "La seduta è pronta nella Home: dita, tappa e ripasso."],
+  ["C", "Quando passi", "Alla tappa dopo, quando in tre sedute ti è andato tutto bene."]];
 export function vistaBenvenuto(sx, dx, largo){
   const N = tappe().length || 12;
   metti(sx,
@@ -87,7 +105,8 @@ export function vistaBenvenuto(sx, dx, largo){
     h("ol", {class: "voci benvenuto__punti"}, PUNTI.map(([l, t, d]) => h("li", null, tondo(l, "attesa", {"aria-hidden": "true"}),
       h("span", {class: "benvenuto__testo"}, h("span", {class: "c-voce__titolo"}, l === "A" ? `${N} tappe` : t), h("span", {class: "c-voce__breve"}, d))))),
     h("p", {class: "t-nota"}, "Serve una tastiera o un pianoforte, e il telefono sul leggio."),
-    h("div", {class: "piede"}, attaccoEl("Inizia dalla prima tappa", "accogli", false)));
+    h("div", {class: "piede"}, attaccoEl("Inizia dalla prima tappa", "accogli", false)),
+    azione("Faccio lezione con un maestro", "modo", "quieta", {"data-v": "lezioni", class: "c-azione benvenuto__lezioni"}));
   if (!largo){ metti(dx); return; }
   const T = tappe();
   metti(dx, h("section", {class: "sezione", "aria-labelledby": "benv-tappe"}, h("h2", {class: "sezione__titolo", id: "benv-tappe"}, "Le tappe"),

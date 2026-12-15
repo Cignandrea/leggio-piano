@@ -10,8 +10,10 @@ Le prove leggono i dati veri (piano.json, esercizi.json, pattern.json, il quader
 uno schema nuovo non chiedono di cambiare questo file. Che cosa prova, in ordine:
  1. senza browser: versione allineata, le pagine dei vecchi indirizzi, la sessione che richiama solo esercizi che esistono,
     gli Schemi (dati, calcoli e le loro spie), le scale contro music21, il quaderno (schema 3 e le sue spie);
- 2. Oggi: la sessione dei dati, «Altro», i due service worker;
- 3. Esercizi: l'elenco, figure e accordi di ogni esercizio, poi ogni esercizio aperto e portato a «Fatto» come farebbe chi suona;
+ 2. la Home (dalla 3.2): un telefono nuovo (benvenuto, percorso, tappe, seduta, esercizi adattati, scelta in «Altro»);
+    il telefono con le lezioni (la sessione dei dati, i blocchi di oggi, «Altro», i due service worker);
+ 3. Esercizi: gli 11 esercizi coi loro gradini, figure e accordi di ogni esercizio della libreria, poi ognuno aperto dal suo
+    gradino e portato a «Fatto» come farebbe chi suona;
  4. la sessione intera dall'inizio alla fine, il diario, «Com'è andata?», «Copia per Claude», «Per la lezione»;
  5. il quaderno: chiave giusta e sbagliata, ogni capitolo e ogni paragrafo, i due ordini, i compiti, la stampa;
  6. gli Schemi: l'elenco, ogni schema con tutti i suoi comandi, gli Schemi dentro paragrafi ed esercizi;
@@ -100,6 +102,56 @@ PARTI = [p for p in ((QUADERNO.get("manuale") or {}).get("parti") or []) if p.ge
 ids_b = [b["id"] for b in BLOCCHI]
 ids_l = [e["id"] for e in LIB["esercizi"]]
 
+# il percorso (dalla 3.2): 12 tappe con gli esercizi del maestro, e gli stessi esercizi raggruppati in 11 coi loro gradini
+PERC = json.loads((REPO / "percorso.json").read_text(encoding="utf-8"))
+TAPPE = PERC.get("tappe") or []; NT = len(TAPPE)
+NEL_PERCORSO = {i for t in TAPPE for i in t["esercizi"]}
+GRUPPI = [(t, g) for t in PERC.get("tipi") or [] for g in t.get("esercizi") or []]
+GRUPPO_DI = {i: g["id"] for _, g in GRUPPI for x in g["gradini"] for i in x["esercizi"]}
+def gradini_di(g, perc=False):
+    """Come gradiniDi in nuova/js/percorso.js: i gradini con gli esercizi che si vedono (col percorso, solo quelli del percorso)."""
+    G = [[i for i in x["esercizi"] if i in lib and (not perc or i in NEL_PERCORSO)] for x in g["gradini"]]
+    return [x for x in G if x]
+def gruppi_visibili(perc=False):
+    return [(t, [g for g in t.get("esercizi") or [] if gradini_di(g, perc)]) for t in PERC.get("tipi") or [] if any(gradini_di(g, perc) for g in t.get("esercizi") or [])]
+def problemi_percorso(P):
+    """I controlli del percorso: tappe e gruppi richiamano solo esercizi che esistono, ogni esercizio sta in un solo gradino,
+    nessun esercizio in due tappe, e ogni adattamento per chi non fa lezione trova il testo che cambia."""
+    out, T = [], P.get("tappe") or []
+    ids_t = [i for t in T for i in t.get("esercizi") or []]
+    if [t.get("n") for t in T] != list(range(1, len(T) + 1)): out.append("tappe non numerate da 1 in ordine")
+    out += [f"tappa: «{i}» non esiste" for i in ids_t if i not in lib]
+    out += [f"«{i}» sta in due tappe" for i in sorted({i for i in ids_t if ids_t.count(i) > 1})]
+    ids_g = [i for t in P.get("tipi") or [] for g in t.get("esercizi") or [] for x in g.get("gradini") or [] for i in x.get("esercizi") or []]
+    out += [f"gradino: «{i}» non esiste" for i in ids_g if i not in lib]
+    out += [f"«{i}» sta in due gradini" for i in sorted({i for i in ids_g if ids_g.count(i) > 1})]
+    out += [f"«{i}» non sta in nessun gradino" for i in ids_l if i not in ids_g]
+    for i, A in (P.get("adatta") or {}).items():
+        for campo, vecchio, nuovo in A:
+            if i not in lib or not any(vecchio in v for v in valori_in(lib[i], campo)): out.append(f"adatta «{i}»: in «{campo}» non c'è il testo da cambiare")
+    return out
+def valori_in(o, campo):
+    """I testi di un campo dell'esercizio, anche dentro («giri.*.artista»): come campi() in nuova/js/percorso.js."""
+    xs = [o]
+    for k in campo.split("."):
+        nx = []
+        for x in xs:
+            if isinstance(x, dict): nx += list(x.values()) if k == "*" else ([x[k]] if k in x else [])
+            elif isinstance(x, list) and k == "*": nx += x
+        xs = nx
+    return [x for x in xs if isinstance(x, str)]
+def seduta_attesa(n, giorno):
+    """Come seduta() in nuova/js/percorso.js: per scaldare le mani un esercizio delle Dita delle tappe passate (se la tappa non
+    è di Dita), gli esercizi della tappa, un ripasso dalle tappe passate; le scelte girano col giorno."""
+    import datetime
+    dita = {i for t in PERC["tipi"] if t["id"] == "dita" for g in t["esercizi"] for x in g["gradini"] for i in x["esercizi"]}
+    g = int(datetime.datetime.fromisoformat(giorno + "T12:00:00+00:00").timestamp() // 86400)
+    T = next(t for t in TAPPE if t["n"] == n); passate = [t for t in TAPPE if t["n"] < n]
+    scalda = [i for t in passate for i in t["esercizi"] if i in dita]
+    ripasso = [i for t in passate for i in t["esercizi"] if i not in dita]
+    out = [scalda[g % len(scalda)]] if scalda and not any(i in dita for i in T["esercizi"]) else []
+    return out + list(T["esercizi"]) + ([ripasso[g % len(ripasso)]] if ripasso else [])
+
 # le foto del collaudo mostrano il quaderno in chiaro: fuori dal repository
 shots = pathlib.Path(tempfile.gettempdir()) / "leggio-collaudo"; shots.mkdir(exist_ok=True)
 
@@ -125,6 +177,15 @@ check(PIANO.get("schema") == 3 and not MANCANTI and NS > 0, f"sessione «{VER}»
 check(len(set(ids_b)) == len(ids_b), f"sessione: ogni blocco ha un id suo {[i for i in set(ids_b) if ids_b.count(i) > 1]}")
 check(len(set(ids_l)) == NL and all(e.get("titolo") and e.get("area") for e in LIB["esercizi"]), f"libreria: {NL} esercizi, ognuno con id suo, titolo e area")
 check(all(any(b["id"] == v.get("id") for b in BLOCCHI) and v.get("nome") for v in VALUTA), f"«Com'è andata?»: ogni voce ({len(VALUTA)}) corrisponde a un blocco della sessione {[v.get('id') for v in VALUTA if not any(b['id'] == v.get('id') for b in BLOCCHI)]}")
+# il percorso e gli esercizi raggruppati, con le loro spie
+pp = problemi_percorso(PERC)
+check(PERC.get("schema") == 1 and NT == 12 and len(GRUPPI) == 11 and not pp, f"percorso: {NT} tappe, {len(GRUPPI)} esercizi coi gradini; ogni esercizio della libreria in un gradino, ogni adattamento trova il suo testo {pp[:3]}")
+def guasta_p(f):
+    d = copy.deepcopy(PERC); f(d); return problemi_percorso(d)
+check(any("non esiste" in x for x in guasta_p(lambda d: d["tappe"][0]["esercizi"].append("inesistente"))), "spia percorso: una tappa con un esercizio che non esiste viene fermata")
+check(any("due tappe" in x for x in guasta_p(lambda d: d["tappe"][1]["esercizi"].append(d["tappe"][0]["esercizi"][0]))), "spia percorso: un esercizio in due tappe viene fermato")
+check(any("nessun gradino" in x for x in guasta_p(lambda d: d["tipi"][0]["esercizi"][0]["gradini"][0]["esercizi"].pop(0))), "spia percorso: un esercizio fuori dai gradini viene fermato")
+check(any("adatta" in x for x in guasta_p(lambda d: d.setdefault("adatta", {}).update({ids_l[0]: [["titolo", "testo che non c'è", "x"]]}))), "spia percorso: un adattamento che non trova il suo testo viene fermato")
 # gli Schemi: dati, spie, calcoli
 par_q = {str(s["num"]) for l in QUADERNO["lezioni"] for s in l.get("sezioni", [])} if CHIAVE else None
 pr = PD.problemi(PATT, paragrafi=par_q)
@@ -190,6 +251,7 @@ veri = lambda errs: [e for e in errs if "favicon" not in e and "ERR_INTERNET_DIS
 SEME = """([ids, esperti, cur]) => { const p = n => String(n).padStart(2, '0'), g = k => { const d = new Date(Date.now() - 4 * 3600e3 - k * 864e5); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   const bpm = {}; ids.forEach(k => bpm[k] = 176);
   localStorage.setItem('leggio-v2', JSON.stringify({day: g(0), view: 'oggi', cur, bpm, snd: {note: false, clic: false}}));
+  localStorage.setItem('leggio-nuova', JSON.stringify({modo: 'lezioni'}));   // il telefono di chi fa lezione: la Home propone la sessione
   if (esperti.length){
     const quando = k => new Date(Date.now() - k * 864e5).toISOString();
     localStorage.setItem('leggio-diario', JSON.stringify([1, 2].map(k => ({schema: 3, id: g(k) + '-collaudo', giorno: g(k), data: quando(k), piano: 'collaudo', blocchi_fatti: esperti, minuti: 20, secondi: 1200}))));
@@ -222,32 +284,126 @@ try:
             o.update(altro); return b.new_context(**o)
         senza_sw = lambda **altro: contesto(service_workers="block", **altro)
 
-        # ---------- 2. Oggi ----------
-        parte("2. Oggi")
+        # ---------- 2. la Home ----------
+        parte("2. la Home")
+        IN_APP = "async () => (await import('./js/flusso.js')).sessione().map(b => b.id)"
+        GIORNO = "async () => (await import('./js/stato.js')).st.S.day"
+        DOV_ERI = "() => JSON.parse(localStorage.getItem('leggio-nuova') || '{}')"
+        # un telefono che non ha mai aperto il Leggio, di chi non fa lezione: il benvenuto, poi il percorso dalla prima tappa
+        c2 = senza_sw(); p2 = c2.new_page(); p2.set_default_timeout(8000); e2 = ascolta(p2)
+        p2.goto(NUOVA); fino(p2, "() => document.body.dataset.vista === 'benvenuto'")
+        check(vista(p2) == "benvenuto" and p2.locator("[data-act=accogli]").count() == 1 and f"{NT} tappe" in p2.locator("#sx").inner_text() and not p2.evaluate(STORTO),
+              "telefono nuovo: il benvenuto, con le tappe e «Inizia dalla prima tappa»")
+        p2.screenshot(path=str(shots / "0-benvenuto.png"), full_page=True)
+        # il modo, la prima volta: un telefono dove il Leggio è stato solo aperto (la giornata e la copia della sessione si
+        # scrivono da sole) ha il benvenuto; uno dove si è suonato (il diario non è vuoto) va alle lezioni
+        primo_modo = {}
+        for nome_m, valori_m in (("solo aperto", {"leggio-v2": json.dumps({"view": "oggi"}), "leggio-piano-cache": json.dumps(PIANO)}),
+                                 ("col diario", {"leggio-v2": json.dumps({"view": "oggi"}), "leggio-diario": json.dumps([{"schema": 3, "giorno": "2026-12-01", "blocchi_fatti": []}])})):
+            cm = senza_sw(); pm = cm.new_page(); pm.set_default_timeout(8000)
+            pm.goto(NUOVA + "app.css"); pm.evaluate("(v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x); }", valori_m)
+            pm.goto(NUOVA); fino(pm, "() => ['benvenuto', 'home'].includes(document.body.dataset.vista)")
+            primo_modo[nome_m] = (vista(pm), pm.evaluate(DOV_ERI).get("modo")); cm.close()
+        check(primo_modo == {"solo aperto": ("benvenuto", "percorso"), "col diario": ("home", "lezioni")}, f"la prima volta il modo viene dal telefono: solo aperto, il percorso col benvenuto; col diario, le lezioni {primo_modo}")
+        p2.locator("[data-act=accogli]").click(); fino(p2, "() => document.body.dataset.vista === 'tappa'")
+        d2 = p2.evaluate(DOV_ERI)
+        check(p2.locator("#titolo").inner_text().strip() == TAPPE[0]["titolo"] and d2.get("modo") == "percorso" and bool(d2.get("accolto")), "dopo il benvenuto: la prima tappa, e il telefono ricorda che segue il percorso")
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=home]").click(); fino(p2, "() => document.body.dataset.vista === 'home'")
+        giorno2 = p2.evaluate(GIORNO)
+        check(p2.locator("#titolo").inner_text().strip() == TAPPE[0]["titolo"] and f"tappa 1 di {NT}" in p2.locator(".continua__etichetta").inner_text()
+              and p2.evaluate(IN_APP) == seduta_attesa(1, giorno2) and p2.locator(".continua__adesso [data-act=inizia]").count() == 1,
+              f"Home col percorso: la tappa 1, la sua seduta ({seduta_attesa(1, giorno2)}) e «Inizia»")
+        voci2 = [v.strip() for v in p2.locator(".sezioni .c-barra__voce").all_inner_texts()]
+        check(voci2 == ["Home", "Percorso", "Esercizi", "Altro"] and p2.locator("a[href='quaderno.html']").count() == 0, f"col percorso e senza la chiave, niente Quaderno fra le sezioni {voci2}")
+        # dal Percorso si sceglie la tappa: la tappa 5, poi la 6 con «Passo alla tappa 6», poi di nuovo la 5
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=percorso]").click(); fino(p2, "() => document.body.dataset.vista === 'percorso'")
+        check(p2.locator("#sx [data-act=tappa]").count() == NT and p2.locator("#sx [data-act=tappa][aria-current=step]").get_attribute("data-n") == "1", f"Percorso: {NT} tappe, segnata la prima")
+        p2.locator("#sx [data-act=tappa][data-n='5']").click(); fino(p2, "() => document.body.dataset.vista === 'tappa'")
+        es5 = p2.evaluate("() => [...document.querySelectorAll('#sx [data-act=lib]')].map(e => e.dataset.id)")
+        check(es5 == TAPPE[4]["esercizi"] and p2.locator("[data-act=inizia]").count() == 0, f"la tappa 5 aperta dal Percorso: i suoi esercizi {es5}, senza «Inizia la seduta» finché non è quella di adesso")
+        def salta(pg, n):
+            """«Comincia da», «Torna a» e «Passa comunque» stanno dietro un tocco: lo apre, poi tocca il comando."""
+            if pg.locator(f"details.salto:not([open]):has([data-act=vai-tappa][data-n='{n}']) > summary").count():
+                pg.locator(f"details.salto:has([data-act=vai-tappa][data-n='{n}']) > summary").click(); pg.wait_for_timeout(650)
+            pg.locator(f"[data-act=vai-tappa][data-n='{n}']").click(); pg.wait_for_timeout(600)
+        p2.wait_for_timeout(600); salta(p2, 5)
+        check(p2.evaluate(DOV_ERI).get("percorso", {}).get("tappa") == 5 and p2.locator("[data-act=inizia]").count() == 1, "«Comincia da questa tappa»: la tappa 5 diventa quella di adesso, con «Inizia la seduta»")
+        conta5 = p2.locator(".conta-bene").inner_text() if p2.locator(".conta-bene").count() else ""
+        check("0 sedute su 3" in conta5 and p2.locator("details.salto [data-act=vai-tappa][data-n='6']").count() == 1, f"tappa 5 appena cominciata: «{conta5}», e il passaggio alla 6 sta dietro «Passa comunque»")
+        salta(p2, 6)
+        t6 = p2.evaluate(DOV_ERI).get("percorso", {}).get("tappa")
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=percorso]").click(); fino(p2, "() => document.body.dataset.vista === 'percorso'")
+        p2.locator("#sx [data-act=tappa][data-n='5']").click(); fino(p2, "() => document.body.dataset.vista === 'tappa'")
+        p2.wait_for_timeout(600); salta(p2, 5)
+        check(t6 == 6 and p2.evaluate(DOV_ERI).get("percorso", {}).get("tappa") == 5, "«Passo alla tappa 6» passa alla dopo; «Torna a questa tappa» riporta alla 5")
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=home]").click(); fino(p2, "() => document.body.dataset.vista === 'home'")
+        sed5 = p2.evaluate(IN_APP); att5 = seduta_attesa(5, giorno2)
+        ruoli5 = p2.evaluate("async () => (await import('./js/flusso.js')).sessione().map(b => b.ruolo || '')")
+        check(sed5 == att5 and ruoli5[-1].startswith("Ripasso della tappa") and all(r == "Tappa 5" for r in ruoli5[1:-1]),
+              f"la seduta della tappa 5: per scaldare le mani, gli esercizi della tappa, un ripasso ({sed5}, attesi {att5})")
+        # tre sedute della tappa 5 andate «Bene» in tutto (nel diario): il passaggio alla 6 diventa un comando
+        p2.goto("about:blank"); p2.goto(NUOVA + "app.css")
+        p2.evaluate("([ids, n]) => { const v = {}; ids.forEach(i => v[i] = 'bene'); localStorage.setItem('leggio-diario', JSON.stringify([1, 2, 3].map(k => ({schema: 3, giorno: '2026-12-0' + k, piano: 'percorso-tappa-' + n, blocchi_fatti: ids, valutazioni: v})))); }", [TAPPE[4]["esercizi"], 5])
+        p2.goto(NUOVA + "#percorso"); fino(p2, "() => document.body.dataset.vista === 'percorso'")
+        p2.locator("#sx [data-act=tappa][data-n='5']").click(); fino(p2, "() => document.body.dataset.vista === 'tappa'")
+        pronta5 = p2.locator(".passa > [data-act=vai-tappa][data-n='6']").count() == 1 and "puoi passare" in p2.locator(".conta-bene").inner_text()
+        check(pronta5, "dopo tre sedute tutte «Bene» la tappa 5 dice che si può passare, e «Passo alla tappa 6» è un comando")
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=home]").click(); fino(p2, "() => document.body.dataset.vista === 'home'")
+        p2.locator(".continua__adesso [data-act=oggi]").click(); fino(p2, "() => document.body.dataset.vista === 'oggi'")
+        check(p2.locator("#sx [data-act=open]").count() == len(att5) and p2.locator(".c-voce__ruolo").count() == len(att5), f"i blocchi di oggi col percorso: {len(att5)}, ognuno col suo ruolo")
+        # gli esercizi per chi segue il percorso: solo quelli del percorso, e adattati (senza gli avvisi per la lezione)
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=esercizi]").click(); fino(p2, "() => document.body.dataset.vista === 'esercizi'")
+        g2 = p2.evaluate("() => [...document.querySelectorAll('#sx [data-act=gruppo]')].map(e => e.dataset.id)")
+        check(g2 == [g["id"] for _, gs in gruppi_visibili(True) for g in gs], f"Esercizi col percorso: {len(g2)} esercizi, solo quelli del percorso")
+        # ogni testo di ogni esercizio del percorso, anche dentro i giri e le figure: niente lezioni, maestro, paragrafi, PDF, compiti
+        adattati = p2.evaluate("""async (ids) => { const P = await import('./js/percorso.js'), out = [], RX = /maestr|lezion|§|PDF|compit|assegnat/i;
+          const giro = (o, dove) => { if (typeof o === 'string'){ if (RX.test(o)) out.push(dove + ': «' + o.slice(0, 60) + '»'); }
+            else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) giro(v, dove + '.' + k); };
+          for (const id of ids){ const e = P.esercizio(id); if (!e){ out.push(id + ': non si apre'); continue; } if (e.avviso) out.push(id + ': ha ancora l’avviso'); giro(e, id); }
+          return out; }""", sorted(NEL_PERCORSO))
+        check(not adattati, f"col percorso nessun testo degli esercizi parla di lezioni, del maestro, di paragrafi o di PDF ({len(NEL_PERCORSO)} esercizi, {len(PERC.get('adatta') or {})} adattati) {adattati[:3]}")
+        # la scelta in Altro: con le lezioni la Home propone la sessione preparata dopo la lezione
+        p2.wait_for_timeout(600); p2.locator(".c-barra [data-act=altro]").click(); fino(p2, "() => document.body.dataset.vista === 'altro'")
+        su2 = p2.locator("[data-act=modo][data-v=percorso][aria-pressed=true]").count()
+        su2 = su2 and p2.locator("details.scelta-modo-dett:not([open])").count() == 1   # dietro un tocco: con le lezioni compaiono le domande per il maestro
+        p2.locator("details.scelta-modo-dett > summary").click(); p2.wait_for_timeout(650)
+        p2.locator("[data-act=modo][data-v=lezioni]").click(); p2.wait_for_timeout(600)
+        p2.locator(".c-barra [data-act=home]").click(); fino(p2, "() => document.body.dataset.vista === 'home'")
+        check(su2 == 1 and p2.evaluate(DOV_ERI).get("modo") == "lezioni" and p2.locator("#titolo").inner_text().strip() == (PIANO.get("lezione") or "La sessione di oggi"),
+              "Altro: la scelta fra percorso e lezioni sta dietro un tocco; con le lezioni la Home propone la sessione della lezione")
+        check(not veri(e2), f"telefono nuovo: nessun errore in console {veri(e2)[:3]}")
+        c2.close()
+
+        # il telefono di chi fa lezione (ha già i suoi dati): la Home propone la sessione preparata dopo l'ultima lezione
         ctx = contesto(permissions=["clipboard-read", "clipboard-write"])
         pg = ctx.new_page(); pg.set_default_timeout(8000)
         pg.add_init_script("window.print = () => { window.__stampe = (window.__stampe || 0) + 1; }")
         errs = ascolta(pg)
-        pg.goto(NUOVA); fino(pg, "() => !!document.querySelector('[data-act=open]')")
-        check(pg.locator("#titolo").inner_text().strip() == (PIANO.get("lezione") or "La sessione di oggi"), f"Oggi: in cima la lezione, «{PIANO.get('lezione')}»")
+        semina(pg); pg.goto(NUOVA); fino(pg, "() => document.body.dataset.vista === 'home' && !!document.querySelector('.continua__adesso [data-act=inizia]')")
+        check(pg.locator("#titolo").inner_text().strip() == (PIANO.get("lezione") or "La sessione di oggi") and pg.evaluate(DOV_ERI).get("modo") == "lezioni", f"Home con le lezioni: in cima la lezione, «{PIANO.get('lezione')}»")
+        rias = pg.locator("#riassunto").inner_text()
+        check(rias.startswith(f"{NS} blocchi · " if NS != 1 else "1 blocco · ") and "minut" in rias, f"Home: sotto il titolo quanti blocchi e quanti minuti («{rias.strip()}»)")
+        check(pg.locator(".continua__adesso [data-act=inizia]").count() == 1 and SESSIONE[0]["titolo"] in pg.locator(".continua__adesso").inner_text(), "Home: in mano il primo blocco, con «Inizia»")
+        check(pg.locator("[data-act=lezione]").count() == (1 if LEZIONE or PIANO.get("messaggio") else 0), "Home: fra le sezioni «Per la lezione» c'è quando ci sono domande o un messaggio")
+        voci = [v.strip() for v in pg.locator(".sezioni .c-barra__voce").all_inner_texts()]
+        check(voci == ["Home", "Esercizi", "Quaderno", "Altro"] and pg.locator(".sezioni [aria-current='page']").inner_text().strip() == "Home", f"sezioni in basso, con le lezioni: Home, Esercizi, Quaderno, Altro; attiva «Home» {voci}")
+        sto = pg.evaluate(STORTO); check(not sto, f"Home: niente di storto sullo schermo {sto}")
+        pg.screenshot(path=str(shots / "1-home.png"), full_page=True)
+        pg.locator(".continua__adesso [data-act=oggi]").click(); fino(pg, "() => document.body.dataset.vista === 'oggi'")
         righe = pg.evaluate("() => [...document.querySelectorAll('#sx [data-act=open]')].map(e => [+e.dataset.i, e.textContent])")
         attese = [BLOCCHI.index(x) for x in SESSIONE]
-        check(sorted(i for i, _ in righe) == attese and all(BLOCCHI[i]["titolo"] in t for i, t in righe), f"Oggi: {len(righe)} blocchi, quelli della sessione (attesi {NS}), ognuno col suo titolo")
-        rias = pg.locator("#riassunto").inner_text()
-        check(rias.startswith(f"{NS} blocchi · " if NS != 1 else "1 blocco · ") and "minut" in rias, f"Oggi: sotto il titolo quanti blocchi e quanti minuti («{rias.strip()}»)")
-        check(pg.locator(".adesso [data-act=inizia]").count() == 1 and SESSIONE[0]["titolo"] in pg.locator(".adesso").inner_text(), "Oggi: in mano il primo blocco, con «Inizia»")
-        check(pg.locator("[data-act=lezione]").count() == (1 if LEZIONE or PIANO.get("messaggio") else 0), "Oggi: la riga «Per la lezione» c'è quando ci sono domande o un messaggio")
-        check(pg.locator(".sezioni [aria-current='page']").inner_text().strip() == "Oggi" and pg.locator(".sezioni .c-barra__voce").count() == 3, "sezioni in basso: Oggi, Esercizi, Quaderno; attiva «Oggi»")
-        sto = pg.evaluate(STORTO); check(not sto, f"Oggi: niente di storto sullo schermo {sto}")
-        pg.screenshot(path=str(shots / "1-oggi.png"), full_page=True)
-        pg.locator("[data-act=altro]").click(); fino(pg, "() => document.body.dataset.vista === 'altro'")
-        altro = pg.locator("#sx").inner_text()
+        check(sorted(i for i, _ in righe) == attese and all(BLOCCHI[i]["titolo"] in t for i, t in righe) and pg.locator(".oggi-attacco [data-act=inizia]").count() == 1,
+              f"I blocchi di oggi: {len(righe)} blocchi, quelli della sessione (attesi {NS}), ognuno col suo titolo, e «Inizia»")
+        sto = pg.evaluate(STORTO); check(not sto, f"I blocchi di oggi: niente di storto sullo schermo {sto}")
+        pg.wait_for_timeout(600); pg.locator("[data-act=home]").first.click(); fino(pg, "() => document.body.dataset.vista === 'home'")
+        pg.wait_for_timeout(600); pg.locator(".c-barra [data-act=altro]").click(); fino(pg, "() => document.body.dataset.vista === 'altro'")
         colofone = pg.locator(".colofone").inner_text() if pg.locator(".colofone").count() else ""
         check(f"versione {VERSIONE}" in colofone and f"sessione {VER}" in colofone and pg.locator(".colofone svg.segno-pf .pf-f").count() == 1 and pg.locator(".colofone svg.marchio[aria-label=Leggio]").count() == 1,
               f"Altro: in fondo il segno «pf», il nome e le versioni dell'app ({VERSIONE}) e della sessione ({VER})")
-        check(pg.locator("dl.sezioni-spiega:not(.segni-spiega) dt").count() == 4 and pg.locator("dl.segni-spiega dt").count() >= 5, "Altro: «Come funziona il Leggio» spiega le quattro sezioni e i segni dell'Edizione")
+        check(pg.locator("dl.sezioni-spiega:not(.segni-spiega) dt").count() == 5 and pg.locator("dl.segni-spiega dt").count() >= 5, "Altro: «Come funziona il Leggio» spiega le sezioni (Home, Percorso, Al piano, Esercizi, Quaderno) e i segni dell'Edizione")
         check(pg.locator(".scelta-tema [data-act=tema]").count() == 4 and pg.locator(".scelta-tema [aria-pressed=true]").get_attribute("data-valore") == "auto", "Altro: il tema si sceglie qui (quattro, di norma Automatico)")
-        pg.locator("[data-act=home]").first.click(); fino(pg, "() => document.body.dataset.vista === 'oggi'")
+        check(pg.locator("[data-act=modo]").count() == 2 and pg.locator("[data-act=modo][data-v=lezioni][aria-pressed=true]").count() == 1, "Altro: «La Home propone» le lezioni, per chi ha già i suoi dati")
+        pg.locator(".c-barra [data-act=home]").first.click(); fino(pg, "() => document.body.dataset.vista === 'home'")
         # la sessione che l'app suona è quella dei dati
         in_app = pg.evaluate("async () => { const F = await import('./js/flusso.js'), B = await import('./js/blocchi.js'); return {s: F.sessione().map(b => b.id), l: (F.lezione() || {}).id || null, t: B.blocks().map(b => B.hasBeat(b))}; }")
         check(in_app["s"] == [x["id"] for x in SESSIONE] and in_app["l"] == (LEZIONE or {}).get("id") and in_app["t"] == [a_tempo(x) for x in BLOCCHI], f"la sessione che l'app suona è quella dei dati ({len(in_app['s'])} blocchi; a tempo {sum(in_app['t'])})")
@@ -259,10 +415,21 @@ try:
         # ---------- 3. Esercizi ----------
         parte("3. Esercizi")
         pg.locator(".sezioni [data-act=esercizi]").click(); fino(pg, "() => document.body.dataset.vista === 'esercizi'")
-        voci = pg.evaluate("() => [...document.querySelectorAll('#sx section.area:not(#recenti)')].map(s => [s.querySelector('h2 span').textContent, [...s.querySelectorAll('[data-act=lib]')].map(e => e.dataset.id)])")
-        aree = [a for a in LIB.get("aree", []) if any(e["area"] == a for e in LIB["esercizi"])] + sorted({e["area"] for e in LIB["esercizi"]} - set(LIB.get("aree", [])))
-        check([a for a, _ in voci] == aree and [x for _, v in voci for x in v] == [e["id"] for a in aree for e in LIB["esercizi"] if e["area"] == a], f"Esercizi: {sum(len(v) for _, v in voci)} esercizi (attesi {NL}) in {len(voci)} argomenti, nell'ordine dei dati")
-        check(f"{NL} esercizi in {len(aree)} argomenti" in pg.locator("#sx .frontespizio").inner_text(), "Esercizi: sotto il titolo quanti esercizi e quanti argomenti")
+        voci = pg.evaluate("() => [...document.querySelectorAll('#sx section.area')].map(s => [s.querySelector('h2 span').textContent, [...s.querySelectorAll('[data-act=gruppo]')].map(e => e.dataset.id)])")
+        GV = gruppi_visibili(False); NG = sum(len(gs) for _, gs in GV)
+        check(voci == [[t["nome"], [g["id"] for g in gs]] for t, gs in GV], f"Esercizi: {sum(len(v) for _, v in voci)} esercizi (attesi {NG}) in {len(voci)} tipi, nell'ordine del percorso")
+        check(f"{NG} esercizi in {len(GV)} tipi" in pg.locator("#sx .frontespizio").inner_text(), "Esercizi: sotto il titolo quanti esercizi e quanti tipi")
+        # ogni esercizio raggruppato: i suoi gradini, con gli esercizi della libreria in ordine; tutti insieme, la libreria intera
+        guai_g, visti_g = [], []
+        for _, gs in GV:
+            for g in gs:
+                pg.wait_for_timeout(600); pg.locator(f"#sx [data-act=gruppo][data-id='{g['id']}']").click(); fino(pg, "() => document.body.dataset.vista === 'gruppo'")
+                letti_g = pg.evaluate("() => [...document.querySelectorAll('#sx li.gradino')].map(li => [...li.querySelectorAll('[data-act=lib]')].map(e => e.dataset.id))")
+                if letti_g != gradini_di(g): guai_g.append(f"{g['id']}: {letti_g}")
+                visti_g += [i for x in letti_g for i in x]
+                guai_g += [f"{g['id']}: {x}" for x in pg.evaluate(STORTO)]
+                pg.wait_for_timeout(600); pg.locator("[data-act=esercizi]").first.click(); fino(pg, "() => document.body.dataset.vista === 'esercizi'")
+        check(not guai_g and sorted(visti_g) == sorted(ids_l), f"Esercizi: ognuno degli {NG} ha i suoi gradini, e dai gradini si arriva a tutti i {NL} esercizi della libreria, una volta sola {guai_g[:3]}")
         sto = pg.evaluate(STORTO); check(not sto, f"Esercizi: niente di storto sullo schermo {sto}")
         pg.screenshot(path=str(shots / "2-esercizi.png"), full_page=True)
         # figure e accordi di ogni esercizio, letti dal codice dell'app: ogni fase ha una figura che si disegna, ogni giro i suoi accordi
@@ -323,17 +490,23 @@ try:
             return "non arriva alla fine"
 
         c3 = senza_sw(); p3 = c3.new_page(); p3.set_default_timeout(8000); e3 = ascolta(p3)
-        semina(p3); p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
+        semina(p3); p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=gruppo]').length > 0")
         def apri_esercizio(pg, eid):
-            if vista(pg) != "esercizi" or pg.locator("#sx [data-act=lib]").count() == 0:
-                pg.goto(NUOVA + "#esercizi"); fino(pg, "() => document.body.dataset.vista === 'esercizi' && document.querySelectorAll('#sx [data-act=lib]').length > 0")
-            pg.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{eid}']").click()
+            """Da Esercizi: l'esercizio raggruppato che lo contiene, poi il suo gradino (da aperto il gradino sta a destra)."""
+            if pg.locator(f"[data-act=lib][data-id='{eid}']").count() == 0:
+                pg.goto(NUOVA + "#esercizi"); fino(pg, "() => document.body.dataset.vista === 'esercizi' && document.querySelectorAll('#sx [data-act=gruppo]').length > 0")
+                pg.wait_for_timeout(600); pg.locator(f"#sx [data-act=gruppo][data-id='{GRUPPO_DI[eid]}']").click()
+                fino(pg, "(id) => !!document.querySelector(`[data-act=lib][data-id='${id}']`)", 8000, eid)
+                pg.wait_for_timeout(600)   # il prossimo tocco può cadere dove stava la voce dell'elenco: l'app lo prenderebbe per un doppio tocco
+            pg.locator(f"[data-act=lib][data-id='{eid}']").first.click()
             fino(pg, "() => ['prima', 'mano', 'pausa'].includes(document.body.dataset.vista)")
-            pg.wait_for_timeout(600)   # il prossimo tocco può cadere dove stava la voce dell'elenco: l'app lo prenderebbe per un doppio tocco
+            pg.wait_for_timeout(600)
             return vista(pg)
         def torna_a_esercizi(pg):
-            pg.wait_for_timeout(600); pg.locator("[data-act=esercizi]").first.click()
-            return fino(pg, "() => document.body.dataset.vista === 'esercizi'")
+            """Dall'esercizio aperto si torna al suo esercizio raggruppato («‹ Esercizi»), dentro Esercizi."""
+            pg.wait_for_timeout(600)
+            if pg.locator("[data-act=torna]").count(): pg.locator("[data-act=torna]").first.click()
+            return fino(pg, "() => ['gruppo', 'esercizi'].includes(document.body.dataset.vista)")
         # alcuni contenuti, dove i dati li hanno: il basso, le sigle con i diesis, il metronomo, la scelta della scala, il quiz
         if "basso" in lib and ha_giro(lib["basso"]):
             apri_esercizio(p3, "basso")
@@ -407,7 +580,7 @@ try:
         # ogni esercizio, uno per uno: si apre, si suona fino a «Fatto», si torna all'elenco; la sessione di oggi resta dov'era
         c3 = senza_sw(); p3 = c3.new_page(); p3.set_default_timeout(8000); e3 = ascolta(p3)
         CUR = min(2, len(BLOCCHI) - 1)
-        semina(p3, cur=CUR); p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
+        semina(p3, cur=CUR); p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=gruppo]').length > 0")
         schemi_di = p3.evaluate("async () => { const SC = await import('./js/schemi.js'), { st } = await import('./js/stato.js'); await SC.carica(); return Object.fromEntries(st.LIB.esercizi.map(e => [e.id, SC.schemiDiEsercizio(e).map(x => x.tavola.id)])); }")
         guai, schema_provato = [], False
         ES_PROVA = scorcia(LIB["esercizi"], 4)
@@ -439,8 +612,15 @@ try:
         check(sum(1 for v in schemi_di.values() if v) > 0, f"Schemi negli esercizi: {sum(1 for v in schemi_di.values() if v)} esercizi su {NL} hanno il loro schema")
         d3 = p3.evaluate(DIARIO); libero = d3[0].get("libero", []) if d3 else []
         check(len(d3) == 1 and sorted(libero) == sorted(e["id"] for e in ES_PROVA) and not d3[0].get("blocchi_fatti"), f"diario: una voce sola, con tutti gli esercizi ripresi da Esercizi ({len(libero)} su {len(ES_PROVA)}) e nessun blocco della sessione")
-        pg_rec = p3.locator("#recenti [data-act=lib]").count()
-        check(pg_rec == min(3, len(ES_PROVA)), f"Esercizi: in cima «Ripresi di recente» ({pg_rec})")
+        # il gradino di adesso: il primo con un esercizio mai fatto (qui: mai fatto = non ripreso sopra)
+        g_ad = next((g for _, g in GRUPPI if len(gradini_di(g)) > 1 and any(i in [e["id"] for e in ES_PROVA] for x in gradini_di(g) for i in x)), None)
+        if g_ad:
+            fatti3 = {e["id"] for e in ES_PROVA}
+            k_att = next((k for k, x in enumerate(gradini_di(g_ad)) if any(i not in fatti3 for i in x)), None)
+            p3.goto(NUOVA + "#esercizi"); fino(p3, "() => document.querySelectorAll('#sx [data-act=gruppo]').length > 0")
+            p3.wait_for_timeout(600); p3.locator(f"#sx [data-act=gruppo][data-id='{g_ad['id']}']").click(); fino(p3, "() => document.body.dataset.vista === 'gruppo'")
+            k_app = p3.evaluate("() => [...document.querySelectorAll('#sx li.gradino')].findIndex(li => li.getAttribute('aria-current') === 'step')")
+            check(k_app == (-1 if k_att is None else k_att), f"«{g_ad['titolo']}»: segnato il gradino di adesso, il primo con un esercizio mai fatto ({k_app}, atteso {k_att})")
         # riaperta dentro un esercizio, l'app torna lì; l'indirizzo #esercizi riporta all'elenco
         apri_esercizio(p3, ids_l[0]); p3.wait_for_timeout(400); p3.reload(); fino(p3, "() => !!document.querySelector('.c-ripresa')")
         check(p3.evaluate(STATO).get("lib") == ids_l[0] and "Eri qui" in (p3.locator(".c-ripresa").first.inner_text() if p3.locator(".c-ripresa").count() else ""), "riaperta dentro un esercizio, l'app torna lì e lo dice («Eri qui»)")
@@ -456,11 +636,11 @@ try:
         tempo_s = [x for x in SESSIONE if a_tempo(x)]
         NUOVO = tempo_s[-1]["id"] if len(tempo_s) >= 3 else None     # un blocco mai fatto: aspetta «Inizia»; gli altri, già fatti ieri, partono da soli
         semina(p4, esperti=[x["id"] for x in SESSIONE if x["id"] != NUOVO], cur=BLOCCHI.index(SESSIONE[0]))
-        p4.goto(NUOVA); fino(p4, "() => !!document.querySelector('.adesso [data-act=inizia]')")
-        # le sessioni dei giorni prima non ancora copiate: prima di suonare, in fondo a Oggi il rimando «Diario» porta alla Fine,
+        p4.goto(NUOVA); fino(p4, "() => !!document.querySelector('.continua__adesso [data-act=inizia]')")
+        # le sessioni dei giorni prima non ancora copiate: prima di suonare, fra le sezioni della Home il rimando «Diario» porta alla Fine,
         # dove «Copia per Claude» le copia; copiate, il rimando sparisce
         n_vecchie = len(p4.evaluate(DIARIO))
-        p4.evaluate("() => localStorage.removeItem('leggio-copiato-fino')"); p4.reload(); fino(p4, "() => !!document.querySelector('.adesso [data-act=inizia]')")
+        p4.evaluate("() => localStorage.removeItem('leggio-copiato-fino')"); p4.reload(); fino(p4, "() => !!document.querySelector('.continua__adesso [data-act=inizia]')")
         RIM_DIARIO = "#sx button.riga-apri[data-act=fine]"
         t_rim = " ".join(p4.locator(RIM_DIARIO).first.inner_text().split()) if p4.locator(RIM_DIARIO).count() else ""
         copia_v, dopo_rim = "", None
@@ -468,18 +648,18 @@ try:
             p4.locator(RIM_DIARIO).first.click(); fino(p4, "() => document.body.dataset.vista === 'fine'")
             p4.wait_for_timeout(600); p4.locator("#perclaude").click(); p4.wait_for_timeout(800)
             copia_v = p4.evaluate("navigator.clipboard.readText()")
-            p4.wait_for_timeout(600); p4.locator("#sx .piede [data-act=home]").click(); fino(p4, "() => document.body.dataset.vista === 'oggi'")
+            p4.wait_for_timeout(600); p4.locator("#sx .piede [data-act=home]").click(); fino(p4, "() => document.body.dataset.vista === 'home'")
             dopo_rim = p4.locator(RIM_DIARIO).count()
         check(t_rim == f"Diario {n_vecchie} sessioni da copiare per Claude" and copia_v.startswith(f"Leggio del piano, {n_vecchie} sessioni da registrare:") and len(copia_v.split("\n")) == n_vecchie + 1 and dopo_rim == 0,
-              f"Oggi, prima di suonare: «Diario» ricorda le {n_vecchie} sessioni da copiare, porta a «Copia per Claude» e dopo la copia sparisce («{t_rim}», {len(copia_v.splitlines())} righe, dopo: {dopo_rim})")
-        p4.wait_for_timeout(600); p4.locator(".adesso [data-act=inizia]").click(); p4.wait_for_timeout(600)
+              f"Home, prima di suonare: «Diario» ricorda le {n_vecchie} sessioni da copiare, porta a «Copia per Claude» e dopo la copia sparisce («{t_rim}», {len(copia_v.splitlines())} righe, dopo: {dopo_rim})")
+        p4.wait_for_timeout(600); p4.locator(".continua__adesso [data-act=inizia]").click(); p4.wait_for_timeout(600)
         ACCESO = "() => [...document.querySelectorAll('.kb-segno.ora')].map(c => c.getAttribute('cx')).join() + '|' + [...document.querySelectorAll('#battiti .battito')].findIndex(g => g.dataset.stato === 'adesso') + '|' + ((document.querySelector('#sigla') || {}).textContent || '')"
         visti, note, passi, t0 = set(), [], 0, time.time()
         da_solo = ha_aspettato = avanza = eri_qui = diag_nuovo = None
         primo = BLOCCHI.index(SESSIONE[0])
         while passi < 2000 and time.time() - t0 < 900:
             passi += 1; v = vista(p4)
-            if v in ("fine", "oggi"): break
+            if v in ("fine", "home", "oggi"): break
             c = p4.evaluate(CUR_ORA); bl = BLOCCHI[c]; nuovo_qui = (c, v) not in visti; visti.add((c, v))
             if nuovo_qui and v != "leggio": note += [f"{bl['id']}, {v}: {x}" for x in p4.evaluate(STORTO)]
             if v == "prima":
@@ -559,14 +739,15 @@ try:
                 check((n1, salv1, chiuse1, n2, salv2) == (n0 - 1, 1, 1, n0, 0), f"«Per la lezione»: una domanda spuntata conta come chiarita e resta sul telefono; tolta la spunta torna da chiarire ({n0} → {n1} → {n2}, salvate {salv1} poi {salv2})")
             if PIANO.get("messaggio") and VALUTA:
                 check(p4.locator("#msgtext").count() == 0, "il messaggio per il maestro non compare finché non va tutto «Bene»")
-                p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'oggi'"); p4.wait_for_timeout(600)
+                p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'home'"); p4.wait_for_timeout(600)
                 p4.locator("[data-act=fine]").first.click(); fino(p4, "() => document.body.dataset.vista === 'fine'")
                 for v_ in VALUTA:
                     p4.wait_for_timeout(600); p4.locator(f"[data-act=rate][data-id='{v_['id']}'][data-v=bene]").click()
                 p4.wait_for_timeout(600); p4.locator("[data-act=lezione]").click(); fino(p4, "() => document.body.dataset.vista === 'lezione'")
                 check(p4.locator("#msgtext").count() == 1 and p4.locator("#msgtext").inner_text().strip() == PIANO["messaggio"].strip(), "con tutto «Bene» compare il messaggio per il maestro, da copiare")
-        p4.wait_for_timeout(600); p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'oggi'")
-        check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti") and p4.locator(".adesso.finita").count() == 1, f"Oggi dopo la sessione: «{NS} di {NS} fatti», sessione finita")
+        p4.wait_for_timeout(600); p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'home'")
+        check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti") and p4.locator(".continua__adesso [data-act=fine]").count() == 1 and p4.locator(".continua__adesso [data-act=inizia]").count() == 0,
+              f"Home dopo la sessione: «{NS} di {NS} fatti», sessione finita, con «Com'è andata?»")
         p4.reload(); fino(p4, "() => !!document.querySelector('#riassunto')")
         check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti"), "riaperta dopo la sessione, l'app ricorda che è finita")
         # Altro: «Salva una copia» scarica i dati del telefono senza la chiave del quaderno; «Azzera la sessione di oggi» e poi
@@ -588,13 +769,12 @@ try:
         fatti_an = p4.evaluate(STATO).get("done") or {}
         check(not fatti_az and annulla == 1 and fatti_an == fatti_prima and p4.evaluate(DIARIO) == d_prima,
               f"Altro: «Azzera» rimette da capo i blocchi di oggi, «Annulla» li riporta com'erano, e il diario non cambia ({len(fatti_az)} fatti dopo Azzera, {len(fatti_an)} dopo Annulla)")
-        p4.wait_for_timeout(600); p4.locator("[data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'oggi'")
-        check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti"), "dopo «Annulla» Oggi ha di nuovo la sessione finita")
+        p4.wait_for_timeout(600); p4.locator(".c-barra [data-act=home]").first.click(); fino(p4, "() => document.body.dataset.vista === 'home'")
+        check(p4.locator("#riassunto").inner_text().startswith(f"{NS} di {NS} fatti"), "dopo «Annulla» la Home ha di nuovo la sessione finita")
         # dopo la sessione un esercizio preso da Esercizi: la voce di oggi tiene i blocchi della sessione e aggiunge l'esercizio
         e_dopo = next((e["id"] for e in LIB["esercizi"] if not a_tempo(e)), None)
         if e_dopo:
-            p4.wait_for_timeout(600); p4.locator(".c-barra [data-act=esercizi]").first.click(); fino(p4, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
-            p4.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{e_dopo}']").click(); fino(p4, "() => document.body.dataset.vista === 'mano'")
+            p4.wait_for_timeout(600); apri_esercizio(p4, e_dopo); fino(p4, "() => document.body.dataset.vista === 'mano'")
             p4.wait_for_timeout(600); p4.locator("#sx .piede [data-act=fatto]").click(); p4.wait_for_timeout(600)
             d4b = p4.evaluate(DIARIO); oggi4b = d4b[0] if d4b else {}
             check(len(d4b) == 3 and oggi4b.get("blocchi_fatti") == fatti and e_dopo in (oggi4b.get("libero") or []),
@@ -647,8 +827,8 @@ try:
             # --- chiuso a chiave: senza chiave, con la chiave sbagliata, con il link intero incollato nel campo ---
             c5 = senza_sw(); p5 = c5.new_page(); p5.set_default_timeout(8000); e5 = ascolta(p5)
             p5.goto(Q_URL); q_fermo(p5)
-            check(q_titolo(p5) == "Il quaderno è chiuso a chiave" and p5.locator("#q-chiave").count() == 1 and p5.locator(".cima a.indietro[href='./#oggi']").count() == 1,
-                  "quaderno senza chiave: dice che è chiuso, chiede la chiave e in cima riporta a Oggi")
+            check(q_titolo(p5) == "Il quaderno è chiuso a chiave" and p5.locator("#q-chiave").count() == 1 and p5.locator(".cima a.indietro[href='./#home']").count() == 1,
+                  "quaderno senza chiave: dice che è chiuso, chiede la chiave e in cima riporta alla Home")
             sto = p5.evaluate(STORTO); check(not sto, f"quaderno chiuso: niente di storto sullo schermo {sto}")
             p5.fill("#q-chiave", "A" * 43); p5.locator("[data-act=apri-chiave]").click(); q_fermo(p5)
             check(q_titolo(p5) == "Questa chiave non apre il quaderno" and p5.evaluate("() => localStorage.getItem('leggio-chiave')") is None, "chiave sbagliata: lo dice, e non la salva")
@@ -1033,10 +1213,10 @@ try:
 
             # l'indirizzo dell'icona sul telefono, con le cache di prima: della vecchia app, della nuova in prova, di un'altra app del sito
             c7 = contesto(); p7 = c7.new_page(); p7.set_default_timeout(10000); e7 = ascolta(p7)
-            p7.goto(N7 + "app.css")
+            p7.goto(N7 + "app.css"); p7.evaluate(SEME, [TUTTI_GLI_ID, [], 0])   # il telefono di chi fa lezione, coi suoi dati
             p7.evaluate("async () => { for (const n of ['leggio-2.9.3', 'nuova-leggio-3.0.0-prova.5', 'prova-leggio-3.1.0-prova.1', 'altra-app-1']) await (await caches.open(n)).put('/segnaposto-' + n, new Response('x')); }")
-            p7.goto(U7); fino(p7, "() => location.pathname.endsWith('/nuova/') && document.body.dataset.vista === 'oggi' && !!document.querySelector('[data-act=inizia]')", 15000)
-            check(p7.url == N7 and vista(p7) == "oggi", f"l'indirizzo di sempre (quello dell'icona) apre la nuova app, sulla sessione di oggi ({p7.url[len(U7) - 1:]})")
+            p7.goto(U7); fino(p7, "() => location.pathname.endsWith('/nuova/') && document.body.dataset.vista === 'home' && !!document.querySelector('[data-act=inizia]')", 15000)
+            check(p7.url == N7 and vista(p7) == "home", f"l'indirizzo di sempre (quello dell'icona) apre la nuova app, sulla Home ({p7.url[len(U7) - 1:]})")
             finche(p7, "async () => (await navigator.serviceWorker.getRegistrations()).filter(r => r.active && r.active.state === 'activated').length === 2 && !!navigator.serviceWorker.controller", 30000)
             attivi = p7.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).filter(r => r.active).map(r => new URL(r.scope).pathname).sort()")
             check(attivi == ["/", "/nuova/"], f"service worker: quello della nuova app e quello della radice, attivi {attivi}")
@@ -1045,10 +1225,10 @@ try:
             check(cache7 == sorted(["altra-app-1", CACHE_R, f"nuova-leggio-{VERSIONE}"]),
                   f"cache: tolte quella della vecchia app e quelle delle prove; restano le due di adesso e quella dell'altra app {cache7}")
             dentro = p7.evaluate("""async ([v, cr]) => { const r = await (await caches.open(cr)).keys(), n = await (await caches.open('nuova-leggio-' + v)).keys();
-              return {radice: r.map(x => new URL(x.url).pathname).sort(), dati: ['piano.json', 'esercizi.json', 'pattern.json', 'quaderno.cifrato.json'].filter(f => n.some(x => new URL(x.url).pathname === '/' + f))}; }""", [VERSIONE, CACHE_R])
+              return {radice: r.map(x => new URL(x.url).pathname).sort(), dati: ['piano.json', 'esercizi.json', 'percorso.json', 'pattern.json', 'quaderno.cifrato.json'].filter(f => n.some(x => new URL(x.url).pathname === '/' + f))}; }""", [VERSIONE, CACHE_R])
             attese_r = sorted("/" + u[2:] for u in elenco_r)
             check(dentro["radice"] == attese_r, f"cache della radice: le tre pagine dei vecchi indirizzi, il manifest e le icone ({len(dentro['radice'])} file)")
-            check(len(dentro["dati"]) == 4, f"cache della nuova app: la sessione, gli esercizi, gli Schemi e il quaderno, per l'uso senza rete {dentro['dati']}")
+            check(len(dentro["dati"]) == 5, f"cache della nuova app: la sessione, gli esercizi, il percorso, gli Schemi e il quaderno, per l'uso senza rete {dentro['dati']}")
             if CHIAVE:   # la chiave, per aprire il quaderno anche senza rete
                 p7.goto(U7 + "quaderno.html#chiave=" + CHIAVE); fino(p7, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
             check(not veri(e7), f"prima apertura dal vecchio indirizzo: nessun errore in console {veri(e7)[:3]}")
@@ -1056,12 +1236,13 @@ try:
             # via la rete: il sito non risponde più
             srv7.terminate(); srv7.wait(); time.sleep(0.5)
             e7.clear()
-            p7.goto(U7); fino(p7, "() => document.body.dataset.vista === 'oggi' && !!document.querySelector('[data-act=inizia]')", 15000)
-            check(p7.url == N7 and vista(p7) == "oggi" and p7.locator("[data-act=inizia]").count() > 0 and not p7.evaluate(STORTO),
+            p7.goto(U7); fino(p7, "() => document.body.dataset.vista === 'home' && !!document.querySelector('[data-act=inizia]')", 15000)
+            check(p7.url == N7 and vista(p7) == "home" and p7.locator("[data-act=inizia]").count() > 0 and not p7.evaluate(STORTO),
                   "senza rete: l'icona apre lo stesso la nuova app, con la sessione di oggi")
-            p7.goto(U7 + "index.html#esercizi"); fino(p7, "() => document.body.dataset.vista === 'esercizi' && document.querySelectorAll('#sx [data-act=lib]').length > 0", 15000)
-            n_es = p7.locator("#sx section.area:not(#recenti) [data-act=lib]").count()
-            check(vista(p7) == "esercizi" and n_es == NL and "#" not in p7.url, f"senza rete: il vecchio indirizzo index.html#esercizi apre gli esercizi ({n_es} su {NL})")
+            NG7 = sum(len(gs) for _, gs in gruppi_visibili(False))
+            p7.goto(U7 + "index.html#esercizi"); fino(p7, "() => document.body.dataset.vista === 'esercizi' && document.querySelectorAll('#sx [data-act=gruppo]').length > 0", 15000)
+            n_es = p7.locator("#sx [data-act=gruppo]").count()
+            check(vista(p7) == "esercizi" and n_es == NG7 and "#" not in p7.url, f"senza rete: il vecchio indirizzo index.html#esercizi apre gli esercizi ({n_es} su {NG7})")
             if CHIAVE:
                 p7.goto(U7 + "quaderno.html#cap-1"); fino(p7, "() => location.hash === '#cap-1' && document.querySelectorAll('[data-vista^=par-]').length > 0", 15000)
                 check(p7.url.endswith("/nuova/quaderno.html#cap-1") and p7.locator("[data-vista^=par-]").count() > 0,
@@ -1079,7 +1260,9 @@ try:
             # torna la rete: tutto come prima
             srv7 = servi_su(porta7); time.sleep(1)
             # l'app riapre dov'eri (qui Esercizi, aperto prima dal vecchio indirizzo), come la 2.9.3
-            v7 = p7.evaluate("() => (JSON.parse(localStorage.getItem('leggio-v2') || '{}').view) || 'oggi'")
+            p7.goto(N7 + "app.css")   # lasciata la pagina, l'app ha salvato dov'era (lo fa uscendo)
+            v7s = p7.evaluate("() => (JSON.parse(localStorage.getItem('leggio-v2') || '{}').view) || 'oggi'")
+            v7 = {"oggi": "home"}.get(v7s, v7s)   # dalla 3.2 la giornata salvata su «oggi» riapre la Home
             p7.goto(U7); fino(p7, "v => document.body.dataset.vista === v", 15000, v7)
             check(p7.url == N7 and vista(p7) == v7, f"tornata la rete, l'icona apre la nuova app dov'eri ({v7})")
             c7.close()
@@ -1135,10 +1318,10 @@ try:
         BARRA8 = {"chiaro": "#F7F3EA", "scuro": "#141210", "seppia": "#F5ECD6"}
         vicino = lambda a, b: a is not None and all(abs(x - y) <= 2 for x, y in zip(a, b))
         def oggi8(pg):
-            """Riapre l'app su Oggi. Senza «#oggi» riaprirebbe dov'eri (qui, dopo un esercizio, Esercizi), come la 2.9.3."""
-            pg.goto("about:blank"); pg.goto(NUOVA + "#oggi"); fino(pg, "() => document.body.dataset.vista === 'oggi'")
+            """Riapre l'app sulla Home. Senza «#home» riaprirebbe dov'eri (qui, dopo un esercizio, Esercizi), come la 2.9.3."""
+            pg.goto("about:blank"); pg.goto(NUOVA + "#home"); fino(pg, "() => document.body.dataset.vista === 'home'")
         c8 = senza_sw(); p8 = c8.new_page(); p8.set_default_timeout(10000); e8 = ascolta(p8)
-        semina(p8, cur=BLOCCHI.index(SESSIONE[0])); p8.goto(NUOVA); fino(p8, "() => document.body.dataset.vista === 'oggi'")
+        semina(p8, cur=BLOCCHI.index(SESSIONE[0])); p8.goto(NUOVA); fino(p8, "() => document.body.dataset.vista === 'home'")
         barre_auto = p8.evaluate(COME)["barre"]
         p8.locator("[data-act=altro]").first.click(); fino(p8, "() => document.querySelectorAll('[data-act=tema][data-valore]').length === 4")
         scelte8 = p8.evaluate("() => [...document.querySelectorAll('[data-act=tema][data-valore]')].map(b => b.dataset.valore)")
@@ -1154,15 +1337,17 @@ try:
             atteso_barre = [BARRA8[t]] * len(barre_auto) if t in BARRA8 else barre_auto
             if come["modo"] != t or come["premuti"] != [t] or come["memoria"] != (None if t == "auto" else t) or come["barre"] != atteso_barre or not vicino(col["pagina"], atteso_fondo):
                 guai8.append(f"{t}: {come} fondo {col['pagina']}")
-            # il contrasto su quattro schermate: Altro, Oggi, prima di un blocco (la tastiera) e il quaderno (la notazione)
+            # il contrasto su sei schermate: Altro, la Home, i blocchi di oggi, un esercizio coi gradini, prima di un blocco (la
+            # tastiera) e il quaderno (la notazione)
             peggio = [f"altro: {x}" for x in col["peggio"]]
             oggi8(p8)
+            peggio += [f"home: {x}" for x in p8.evaluate(COLORI)["peggio"]]
+            p8.locator(".continua__adesso [data-act=oggi]").click(); fino(p8, "() => document.body.dataset.vista === 'oggi'")
             peggio += [f"oggi: {x}" for x in p8.evaluate(COLORI)["peggio"]]
             if es_tempo:
-                p8.goto(NUOVA + "#esercizi"); fino(p8, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0")
-                p8.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{es_tempo}']").click(); fino(p8, "() => document.body.dataset.vista === 'prima'")
+                apri_esercizio(p8, es_tempo); fino(p8, "() => document.body.dataset.vista === 'prima'")
                 p8.wait_for_timeout(600); peggio += [f"prima: {x}" for x in p8.evaluate(COLORI)["peggio"]]
-                p8.wait_for_timeout(300); p8.locator("[data-act=esercizi]").first.click(); fino(p8, "() => document.body.dataset.vista === 'esercizi'")
+                torna_a_esercizi(p8); peggio += [f"gradini: {x}" for x in p8.evaluate(COLORI)["peggio"]]
             if CHIAVE:
                 p8.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p8, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
                 q_vai(p8, "par-1.1"); fino(p8, "() => !!document.querySelector('#q-titolo')"); p8.wait_for_timeout(500)
@@ -1172,7 +1357,7 @@ try:
             contrasti[t] = peggio
             p8.screenshot(path=str(shots / f"tema-{t}.png"))
         check(not guai8, f"tema: ogni scelta cambia il fondo, il colore della barra del telefono e resta salvata; Automatico la toglie {guai8[:3]}")
-        check(not any(contrasti.values()), "tema: in ognuno dei quattro temi ogni testo si legge (contrasto AA) in Oggi, Altro, prima di un blocco e nel quaderno " + str({t: v[:3] for t, v in contrasti.items() if v}))
+        check(not any(contrasti.values()), "tema: in ognuno dei quattro temi ogni testo si legge (contrasto AA) nella Home, nei blocchi di oggi, in Altro, nei gradini, prima di un blocco e nel quaderno " + str({t: v[:3] for t, v in contrasti.items() if v}))
         # Automatico segue il telefono anche mentre la pagina è aperta
         p8.emulate_media(color_scheme="dark"); p8.wait_for_timeout(300)
         check(vicino(p8.evaluate(COLORI)["pagina"], FONDO8["scuro"]), "tema: con Automatico, se il telefono passa allo scuro la pagina lo segue")
@@ -1180,7 +1365,7 @@ try:
         # la scelta vale in tutta l'app: fatta in «Altro», il quaderno la ha già dal primo disegno (nel quaderno non si sceglie)
         if CHIAVE:
             def tema_nel_quaderno(t):
-                p8.goto(NUOVA + "#oggi"); fino(p8, "() => document.body.dataset.vista === 'oggi'")
+                p8.goto(NUOVA + "#home"); fino(p8, "() => document.body.dataset.vista === 'home'")
                 p8.locator("[data-act=altro]").first.click(); fino(p8, "() => document.body.dataset.vista === 'altro'")
                 p8.locator(f"[data-act=tema][data-valore={t}]").click(); p8.wait_for_timeout(200)
                 p8.goto(NUOVA + "quaderno.html#sommario", wait_until="domcontentloaded")
@@ -1215,23 +1400,24 @@ try:
         # il telefono aperto: due metà, ognuna con il suo compito
         W2, H2 = 1088, 678
         c8b = senza_sw(viewport={"width": W2, "height": H2}, device_scale_factor=1, is_mobile=False); p8b = c8b.new_page(); p8b.set_default_timeout(10000); e8b = ascolta(p8b)
-        semina(p8b, cur=BLOCCHI.index(SESSIONE[0])); p8b.goto(NUOVA); fino(p8b, "() => document.body.dataset.vista === 'oggi' && document.querySelector('#dx').children.length > 0")
+        semina(p8b, cur=BLOCCHI.index(SESSIONE[0])); p8b.goto(NUOVA); fino(p8b, "() => document.body.dataset.vista === 'home' && document.querySelector('#dx').children.length > 0")
         META = """() => { const a = document.querySelector('#sx').getBoundingClientRect(), b = document.querySelector('#dx').getBoundingClientRect();
           return {sx: [Math.round(a.left), Math.round(a.right)], dx: [Math.round(b.left), Math.round(b.right)], testo_dx: document.querySelector('#dx').innerText.slice(0, 400)}; }"""
         piano8 = lambda x: " ".join(str(x).split()).lower()   # lo schermo può andare a capo o scrivere in maiuscoletto
         m8 = p8b.evaluate(META); primo8 = SESSIONE[0]["titolo"]
         check(m8["sx"][1] <= m8["dx"][0] + 1 and m8["sx"][1] - m8["sx"][0] > 300 and m8["dx"][1] - m8["dx"][0] > 300 and piano8(primo8) in piano8(m8["testo_dx"]) and not p8b.evaluate(STORTO),
-              f"telefono aperto, Oggi: a sinistra la sessione, a destra il blocco da cui ripartire («{primo8}») {m8['sx']} {m8['dx']}")
+              f"telefono aperto, Home: a sinistra la Home, a destra i blocchi di oggi, col primo («{primo8}») {m8['sx']} {m8['dx']}")
         p8b.screenshot(path=str(shots / "aperto-oggi.png"))
         p8b.locator("[data-act=altro]").first.click(); fino(p8b, "() => document.body.dataset.vista === 'altro'")
         check("Altro" in p8b.locator("#dx").inner_text() and p8b.locator("#sx [data-act=altro][aria-current=page]").count() == 1 and p8b.locator("#dx [data-act=tema]").count() == 4,
               "telefono aperto, Altro: si apre a destra, e a sinistra la riga resta segnata")
-        p8b.goto(NUOVA + "#esercizi"); fino(p8b, "() => document.body.dataset.vista === 'esercizi' && !!document.querySelector('#dx .vuoto-scelta')")
-        vuoto8 = p8b.locator("#dx .vuoto-scelta").count() == 1
-        e_primo = LIB["esercizi"][0]
-        p8b.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{e_primo['id']}']").click(); p8b.wait_for_timeout(600)
-        check(vuoto8 and vista(p8b) == "esercizi" and piano8(e_primo["titolo"]) in piano8(p8b.locator("#dx").inner_text()) and p8b.locator(f"#sx section.area:not(#recenti) [data-act=lib][data-id='{e_primo['id']}'][aria-current=true]").count() == 1,
-              f"telefono aperto, Esercizi: a destra «Scegli un esercizio»; toccato «{e_primo['titolo']}», si vede lì accanto all'elenco, che resta")
+        p8b.goto(NUOVA + "#esercizi"); fino(p8b, "() => document.body.dataset.vista === 'esercizi' && document.querySelector('#dx').children.length > 0")
+        GV8 = [g for _, gs in gruppi_visibili(False) for g in gs]
+        primo_g8 = piano8(GV8[0]["titolo"]) in piano8(p8b.locator("#dx").inner_text())
+        g8 = GV8[min(3, len(GV8) - 1)]
+        p8b.locator(f"#sx [data-act=gruppo][data-id='{g8['id']}']").click(); p8b.wait_for_timeout(600)
+        check(primo_g8 and vista(p8b) == "esercizi" and piano8(g8["titolo"]) in piano8(p8b.locator("#dx").inner_text()) and p8b.locator(f"#sx [data-act=gruppo][data-id='{g8['id']}'][aria-current=true]").count() == 1,
+              f"telefono aperto, Esercizi: a destra i gradini del primo; toccato «{g8['titolo']}», si vedono i suoi accanto all'elenco, che resta")
         p8b.screenshot(path=str(shots / "aperto-esercizi.png"))
         if CHIAVE:
             p8b.goto(NUOVA + "quaderno.html#chiave=" + CHIAVE); fino(p8b, "() => document.querySelectorAll('[data-vista^=cap-]').length > 0", 15000)
@@ -1261,13 +1447,15 @@ try:
         rete9 = {"giu": True}
         c9.route("**/piano.json*", lambda r: r.abort() if rete9["giu"] else r.continue_())
         c9.route("**/esercizi.json*", lambda r: r.abort() if rete9["giu"] else r.continue_())
-        p9.goto(NUOVA); fino(p9, "() => !!document.querySelector('[data-act=riprova]')", 10000)
-        dice9 = "La sessione non si è caricata" in p9.locator("#sx").inner_text()
+        c9.route("**/percorso.json*", lambda r: r.abort() if rete9["giu"] else r.continue_())
+        p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'benvenuto'", 10000)   # un telefono nuovo: prima il benvenuto
+        p9.locator("[data-act=accogli]").click(); fino(p9, "() => !!document.querySelector('[data-act=riprova]')", 10000)
+        dice9 = "La seduta non si è caricata" in p9.locator("#sx").inner_text()   # col percorso la sessione si chiama seduta
         rete9["giu"] = False
         p9.locator("[data-act=riprova]").first.click(); fino(p9, "() => !!document.querySelector('[data-act=inizia]')", 10000)
         p9.wait_for_timeout(600)   # «Inizia» compare dove era «Riprova»: un secondo tocco entro mezzo secondo nello stesso punto l'app lo ignora apposta
         p9.locator("[data-act=inizia]").first.click(); fino(p9, "() => ['prima', 'mano'].includes(document.body.dataset.vista)", 5000)
-        check(dice9 and vista(p9) in ("prima", "mano"), "prima apertura senza rete: dice che la sessione non si è caricata; con «Riprova» arriva e i comandi funzionano, senza ricaricare")
+        check(dice9 and vista(p9) in ("prima", "mano"), "prima apertura senza rete: dopo il benvenuto dice che la sessione non si è caricata; con «Riprova» arriva e i comandi funzionano, senza ricaricare")
         check(not veri(e9), f"prima apertura senza rete: nessun errore in console {veri(e9)[:3]}")
         c9.close()
 
@@ -1301,11 +1489,11 @@ try:
                 valori = dict(valori, **{"leggio-v2": json.dumps({"day": giorno9, "view": 7, "cur": "x", "done": [], "bpm": None, "rep": "a", "scala": 5, "val": {"x": {}},
                                                                    "played": {"perno": "tanto"}, "snd": "si", "nota": 3, "campo_di_domani": {"resta": True}})})
             p9.evaluate("(v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x); }", valori)
-            p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'oggi' && !!document.querySelector('[data-act=inizia]')", 10000)
-            ok9 = vista(p9) == "oggi" and not p9.evaluate(STORTO)
-            p9.goto(NUOVA + "#esercizi"); fino(p9, "() => document.querySelectorAll('#sx [data-act=lib]').length > 0", 10000)
-            ok9 = ok9 and p9.locator("#sx section.area:not(#recenti) [data-act=lib]").count() == NL
-            p9.locator(".c-barra [data-act=home]").first.click(); fino(p9, "() => document.body.dataset.vista === 'oggi'")
+            p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'home' && !!document.querySelector('[data-act=inizia]')", 10000)
+            ok9 = vista(p9) == "home" and not p9.evaluate(STORTO)
+            p9.goto(NUOVA + "#esercizi"); fino(p9, "() => document.querySelectorAll('#sx [data-act=gruppo]').length > 0", 10000)
+            ok9 = ok9 and p9.locator("#sx [data-act=gruppo]").count() == sum(len(gs) for _, gs in gruppi_visibili(False))
+            p9.locator(".c-barra [data-act=home]").first.click(); fino(p9, "() => document.body.dataset.vista === 'home'")
             p9.locator("[data-act=inizia]").first.click(); fino(p9, "() => ['prima', 'mano'].includes(document.body.dataset.vista)", 5000)
             ok9 = ok9 and vista(p9) in ("prima", "mano")
             if CHIAVE:
@@ -1314,7 +1502,7 @@ try:
             p9.goto(NUOVA); fino(p9, "() => !!document.body.dataset.vista"); p9.wait_for_timeout(300)     # riapre dov'eri (il blocco)
             if nome9 == "del tipo sbagliato":
                 ok9 = ok9 and p9.evaluate("() => (JSON.parse(localStorage.getItem('leggio-v2') || '{}').campo_di_domani || {}).resta === true")
-            check(ok9, f"dati {nome9} sul telefono: Oggi, Esercizi, un blocco e il quaderno si aprono lo stesso" + (", e il campo che l'app non conosce resta" if nome9 == "del tipo sbagliato" else ""))
+            check(ok9, f"dati {nome9} sul telefono: Home, Esercizi, un blocco e il quaderno si aprono lo stesso" + (", e il campo che l'app non conosce resta" if nome9 == "del tipo sbagliato" else ""))
             check(not veri(e9), f"dati {nome9}: nessun errore in console {veri(e9)[:3]}")
             c9.close()
 
@@ -1345,7 +1533,7 @@ try:
         for pct in (130, 200):
             c9 = senza_sw(viewport={"width": 554, "height": 739}, device_scale_factor=1); p9 = c9.new_page(); p9.set_default_timeout(10000); e9 = ascolta(p9)
             c9.new_cdp_session(p9).send("Page.setFontSizes", {"fontSizes": {"standard": round(16 * pct / 100), "fixed": round(13 * pct / 100)}})
-            semina(p9, cur=BLOCCHI.index(SESSIONE[0])); p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'oggi'")
+            semina(p9, cur=BLOCCHI.index(SESSIONE[0])); p9.goto(NUOVA); fino(p9, "() => document.body.dataset.vista === 'home'")
             radice9 = p9.evaluate("() => parseFloat(getComputedStyle(document.documentElement).fontSize)")
             barra9 = p9.evaluate("""() => { const b = document.querySelector('.sezioni, nav.c-barra'); if (!b) return ['nessuna barra'];
               return [...b.querySelectorAll('.c-barra__voce')].filter(v => { const r = v.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(v); const t = g.getBoundingClientRect();
@@ -1353,7 +1541,7 @@ try:
             storto9 = p9.evaluate(STORTO)
             p9.locator("[data-act=inizia]").first.click(); fino(p9, "() => ['prima', 'mano'].includes(document.body.dataset.vista)", 5000)
             storto9 += p9.evaluate(STORTO)
-            check(radice9 >= 16 * pct / 100 - 1 and not barra9 and not storto9, f"testo ingrandito al {pct}%: Oggi e il primo blocco stanno nello schermo, la barra in basso si legge tutta (carattere di base {radice9:g} px) {barra9[:3]} {storto9[:3]}")
+            check(radice9 >= 16 * pct / 100 - 1 and not barra9 and not storto9, f"testo ingrandito al {pct}%: la Home e il primo blocco stanno nello schermo, la barra in basso si legge tutta (carattere di base {radice9:g} px) {barra9[:3]} {storto9[:3]}")
             check(not veri(e9), f"testo ingrandito al {pct}%: nessun errore in console {veri(e9)[:3]}")
             c9.close()
 

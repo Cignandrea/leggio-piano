@@ -4,7 +4,7 @@
    La pagina di un esercizio: il tipo, il nome, che cosa allena, i gradini numerati (quello da fare nel riquadro: il primo con
    un esercizio mai fatto), sotto ogni gradino gli esercizi della libreria, che si aprono e si suonano come un blocco della
    sessione (prima del blocco, al leggio, pausa), fuori dalla sessione; da lì si torna alla pagina dell'esercizio.
-   Chi segue il percorso vede solo gli esercizi del percorso. Da chiuso l'elenco; da aperto l'elenco a sinistra e l'esercizio
+   Chi segue il percorso vede solo gli esercizi del percorso, senza i numeri delle lezioni. Da chiuso l'elenco; da aperto l'elenco a sinistra e l'esercizio
    scelto (o il primo) a destra. */
 import { st, R } from "./stato.js";
 import { estMin } from "./blocchi.js";
@@ -12,7 +12,7 @@ import { h, metti, azione, tondo, testoRiga, intere } from "./dom.js";
 import { sezioni } from "./oggi.js";
 import { cima } from "./blocco.js";
 import { giorniDi } from "./flusso.js";
-import { gruppiVisibili, gruppoDi, gradiniDi, lezioneDi, esercizio } from "./percorso.js";
+import { gruppiVisibili, gruppoDi, gradiniDi, lezioneDi, esercizio, inPercorso, tappaDi, tappaDiAdesso } from "./percorso.js";
 
 const minuti = n => n === 1 ? "1 minuto" : n + " minuti";
 const primi = n => h("span", {class: "c-dato", "data-certezza": "stimato"}, h("span", {"aria-hidden": "true"}, n + "′"), h("span", {class: "sr"}, minuti(n)));
@@ -49,14 +49,17 @@ export function vistaEsercizi(sx, dx, largo){
 /* ---------- Un esercizio coi suoi gradini ---------- */
 function rigaLib(e, oggi){
   return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-esercizio", "data-act": "lib", "data-id": e.id, "data-da": "gruppo"},
-    testoRiga(intere(e.titolo), oggi.has(e.id) ? h("span", null, "in Oggi") : primi(estMin(e)))));
+    testoRiga(intere(e.titolo), oggi.has(e.id) ? h("span", null, "oggi") : primi(estMin(e)))));
 }
 /* o.largo: da aperto, a destra di Esercizi (senza ritorno). */
 export function vistaGruppo(el, id, o = {}){
   if (!el) return;
   const g = gruppoDi(id); if (!g){ metti(el); return; }
   const G = gradiniDi(g), oggi = new Set((st.PLAN ? st.PLAN.blocchi : []).map(b => b.id));
-  const k = G.findIndex(x => x.esercizi.some(maiFatto)), tit = o.largo ? "titolo-gruppo" : "titolo";
+  // il gradino di adesso: col percorso quello della tappa di adesso (i gradini delle tappe passate sono fatti); con le lezioni il
+  // primo con un esercizio mai fatto
+  const perc = inPercorso(), n0 = perc ? tappaDiAdesso() : 0, nT = id => (tappaDi(id) || {n: 99}).n;
+  const k = perc ? G.findIndex(x => x.esercizi.some(id => nT(id) === n0)) : G.findIndex(x => x.esercizi.some(maiFatto)), tit = o.largo ? "titolo-gruppo" : "titolo";
   metti(el,
     o.largo ? null : cima(azione("Esercizi", "esercizi", "secondaria", {class: "c-azione indietro", "aria-label": "Torna a Esercizi"})),
     h("header", {class: "testa c-verdetto"},
@@ -64,13 +67,13 @@ export function vistaGruppo(el, id, o = {}){
       h(o.largo ? "h2" : "h1", {class: "t-titolo-2", id: tit, tabindex: "-1"}, g.titolo),
       h("p", {class: "t-corpo"}, g.breve)),
     h("ol", {class: "gradini", "aria-label": "I gradini"}, G.map((x, i) => {
-      const fatto = !x.esercizi.some(maiFatto), adesso = i === k, lez = lezioneDi(x.esercizi);
+      const fatto = perc ? x.esercizi.every(id => nT(id) < n0) : !x.esercizi.some(maiFatto), adesso = i === k, lez = perc ? null : lezioneDi(x.esercizi);
       return h("li", {class: "gradino", "data-stato": adesso ? "tocca-a-te" : fatto ? "chiuso" : "in-attesa", "aria-current": adesso ? "step" : null},
         h("div", {class: "gradino__testa"}, G.length > 1 ? tondo(x.n, adesso ? "adesso" : fatto ? "fatto" : "attesa", {"aria-hidden": "true"}) : null,
           h("p", {class: "gradino__testo"}, G.length > 1 ? h("span", {class: "sr"}, `Gradino ${x.n}: `) : null, x.testo),
           lez ? h("span", {class: "gradino__lez"}, `lez. ${lez}`) : null),
         h("ol", {class: "voci indice"}, x.esercizi.map(esercizio).filter(Boolean).map(e => rigaLib(e, oggi))));
     })),
-    G.length > 1 ? h("p", {class: "t-nota"}, "Si passa al gradino dopo quando questo riesce tre volte di fila; il riquadro segna il primo con un esercizio mai fatto.") : null,
+    G.length > 1 && !perc ? h("p", {class: "t-nota"}, "Si passa al gradino dopo quando questo riesce tre volte di fila; il riquadro segna il primo con un esercizio mai fatto.") : null,
     o.largo ? null : sezioni("esercizi"));
 }

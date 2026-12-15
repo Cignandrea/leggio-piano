@@ -101,8 +101,10 @@
     // Tutte le note di una fase, colonna per colonna (una colonna = un passo nel tempo)
     colonne(fase) {
       const mani = fase.mano === "rl" ? ["r", "l"] : [fase.mano], fig = fase.figura, N = fig.seq.length * Math.max(1, fig.gruppi || 1);
+      // una mano può avere una sequenza sua più lunga di quella comune: le colonne crescono con lei
       const col = Array.from({ length: N }, () => []);
-      mani.forEach((h) => (calcola.note(fig, h) || []).forEach((x) => col[x.i].push(Object.assign({ h }, x))));
+      mani.forEach((h) => (calcola.note(fig, h) || []).forEach((x) => (col[x.i] || (col[x.i] = [])).push(Object.assign({ h }, x))));
+      for (let i = 0; i < col.length; i++) if (!col[i]) col[i] = [];
       return col;
     },
     fraseMano(f) {

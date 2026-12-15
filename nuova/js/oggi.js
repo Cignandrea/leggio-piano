@@ -18,15 +18,19 @@ import { GUSTO } from "./palco.js";
 import { gruppiDomande, frasi, testoEl, rifEl, cima } from "./blocco.js";
 import { attaccoEl } from "./prima.js";
 import { svg, romano, nomeLeggio, segnoPf } from "./segni.js";
-import { inPercorso, conQuaderno, tappe, tappaN, tappaDiAdesso, gruppiVisibili, modo, criterio } from "./percorso.js";
+import { inPercorso, conQuaderno, tappe, tappaN, tappaDiAdesso, gruppiVisibili, modo, seduteBene, SEDUTE_BENE, parolaSeduta } from "./percorso.js";
 
 const VAL = {bene: "bene", cosi: "così così", no: "non ancora"};
-const SEZIONI = [
-  ["Home", "che cosa c'è da fare oggi: la tappa del percorso, o la sessione preparata dopo l'ultima lezione. Parte con un tocco e va avanti da sola: fra un blocco e l'altro hai 10 secondi; un blocco mai fatto aspetta «Inizia»."],
-  ["Percorso", "dodici tappe con gli esercizi del maestro, nell'ordine delle lezioni: per chi suona senza lezioni. Si passa alla tappa dopo quando ogni esercizio riesce tre volte di fila."],
-  ["Al piano", "mentre suoni lo schermo mostra la fase, la volta, la posizione della mano, il battito e che cosa viene poi. Un tocco dove vuoi mette in pausa: lì riprendi, ricominci la volta, passi alla fase o al blocco dopo, cambi il tempo."],
-  ["Esercizi", "gli esercizi assegnati finora, raggruppati per tipo, ognuno coi suoi gradini: si ripetono quando servono."],
-  ["Quaderno", "il manuale delle lezioni: ogni argomento spiegato e verificato, con gli Schemi."]];
+/* La guida di Altro, nelle parole di chi la legge: col percorso niente lezioni né quaderno (che si apre solo con la chiave). */
+const SEZIONI = () => { const p = inPercorso(); return [
+  ["Home", p ? "la seduta di oggi, per la tappa di adesso. Parte con un tocco e va avanti da sola: fra un esercizio e l'altro hai 10 secondi; uno mai fatto aspetta «Inizia»."
+    : "che cosa c'è da fare oggi: la sessione preparata dopo l'ultima lezione. Parte con un tocco e va avanti da sola: fra un blocco e l'altro hai 10 secondi; un blocco mai fatto aspetta «Inizia»."],
+  ["Percorso", p ? "dodici tappe, una dopo l'altra. Si passa alla tappa dopo quando in tre sedute è andato tutto «Bene»."
+    : "dodici tappe con gli esercizi del maestro, nell'ordine delle lezioni: per chi suona senza lezioni."],
+  ["Al piano", "mentre suoni lo schermo mostra la fase, la volta, la posizione della mano, il battito e che cosa viene poi. Un tocco dove vuoi mette in pausa: lì riprendi, ricominci la volta, passi alla fase o all'esercizio dopo, cambi il tempo."],
+  ["Esercizi", p ? "gli esercizi del percorso, raggruppati per tipo, ognuno coi suoi gradini: si ripetono quando servono."
+    : "gli esercizi assegnati finora, raggruppati per tipo, ognuno coi suoi gradini: si ripetono quando servono."],
+  conQuaderno() ? ["Quaderno", "il manuale delle lezioni: ogni argomento spiegato e verificato, con gli Schemi."] : null].filter(Boolean); };
 /* I segni dell'Edizione, spiegati una volta qui (sulle schermate non si spiegano). */
 const SEGNI = [
   ["I, II, III", "il numero del blocco nella sessione; quello di adesso sta nel riquadro."],
@@ -53,13 +57,15 @@ const indietroHome = () => azione("Home", "home", "secondaria", {class: "c-azion
 /* Il nome di una cosa da valutare: se è un blocco della sessione, il titolo del blocco (una cosa, un nome). */
 const nomeValuta = v => { const b = (st.PLAN && st.PLAN.blocchi || []).find(x => x.id === v.id); return b ? b.titolo : v.nome; };
 
-/* ---------- Le sezioni: in basso, una parola ciascuna; la corrente in neretto col filetto spesso sopra.
-   Il quaderno c'è per chi ha la chiave (o fa lezione) ---------- */
+/* ---------- Le sezioni: in basso, quattro parole; la corrente in neretto col filetto spesso sopra.
+   Col percorso: Home, Percorso, Esercizi, Altro; con le lezioni: Home, Esercizi, Quaderno, Altro. Quattro e non cinque perché
+   col testo ingrandito al 200% cinque parole non stanno nella barra; l'altra sezione resta fra «Le sezioni» della Home. ---------- */
 export function sezioni(cur = "home"){
   const voce = (t, act, k) => h("button", {type: "button", class: "c-barra__voce", "data-act": act, "aria-current": cur === k ? "page" : null}, h("span", null, t));
+  const P = inPercorso();
   return h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
-    voce("Home", "home", "home"), voce("Percorso", "percorso", "percorso"), voce("Esercizi", "esercizi", "esercizi"),
-    conQuaderno() ? h("a", {class: "c-barra__voce", href: "quaderno.html"}, h("span", null, "Quaderno")) : null,
+    voce("Home", "home", "home"), P ? voce("Percorso", "percorso", "percorso") : null, voce("Esercizi", "esercizi", "esercizi"),
+    P ? null : h("a", {class: "c-barra__voce", href: "quaderno.html"}, h("span", null, "Quaderno")),
     voce("Altro", "altro", "altro"));
 }
 
@@ -118,7 +124,7 @@ export function diarioEl(n){
 function conti(){
   const S = sessione(), nd = fattiSessione();
   return tuttiFatti() ? `${S.length} di ${S.length} fatti` : nd ? [`${nd} di ${S.length} fatti · restano `, stimato(minuti(restanti()))]
-    : [`${S.length === 1 ? "1 blocco" : S.length + " blocchi"} · `, stimato(minuti(restanti()))];
+    : [`${S.length} ${inPercorso() ? (S.length === 1 ? "esercizio" : "esercizi") : (S.length === 1 ? "blocco" : "blocchi")} · `, stimato(minuti(restanti()))];
 }
 /* «Dov'eri» alla riapertura e, per chi fa lezione, la sessione nuova che non è arrivata. */
 const avvisiEl = () => [
@@ -145,16 +151,19 @@ export function vistaHome(el, adesso, o = {}){
     avvisiEl(),
     h("section", {class: "continua__adesso", "aria-label": ora ? "Da dove parti" : "Sessione finita"},
       ora ? h("p", {class: "continua__blocco"}, tondo(romano(numero(ora)), "adesso", {"aria-hidden": "true"}),
-        h("span", null, h("span", {class: "sr"}, `Si parte dal blocco ${romano(numero(ora))}: `), intere(ora.titolo))) : null,
+        h("span", null, h("span", {class: "sr"}, `Si parte dal blocco ${romano(numero(ora))}: `),
+          perc && ora.ruolo ? h("span", {class: "continua__ruolo"}, ora.ruolo + ": ") : null, intere(ora.titolo))) : null,
       ora ? attaccoEl(ripresa ? "Riprendi" : "Inizia", "inizia", hasBeat(ora)) : attaccoEl("Com'è andata?", "fine", false),
-      azione("I blocchi di oggi", "oggi", "quieta", {class: "c-azione blocchi-oggi"})),
+      o.largo ? null : azione(perc ? "Gli esercizi di oggi" : "I blocchi di oggi", "oggi", "quieta", {class: "c-azione blocchi-oggi"})),
     h("section", {class: "sezione casa-sezioni", "aria-labelledby": "casa-sez"}, h("h2", {class: "sezione__titolo", id: "casa-sez"}, "Le sezioni"),
+      // prima ciò che serve a chi usa la Home in quel modo: col percorso le tappe; con le lezioni le domande e il diario
       h("ul", {class: "voci rimandi"},
-        N ? rimando("Percorso", T ? `${N} tappe: sei alla ${T.n}.` : `${N} tappe, nell'ordine delle lezioni.`, "percorso") : null,
-        nG ? rimando("Esercizi", `${nG} esercizi in ${G.length} tipi, coi loro gradini.`, "esercizi") : null,
+        perc && N ? rimando("Percorso", `${N} tappe: sei alla ${T ? T.n : 1}.`, "percorso") : null,
         lez ? rimando("Per la lezione", lez, "lezione", o.pagina === "lezione") : null,
         dc ? rimando("Diario", dc === 1 ? "1 sessione da copiare per Claude" : `${dc} sessioni da copiare per Claude`, "fine") : null,
+        nG ? rimando("Esercizi", `${nG} esercizi in ${G.length} tipi, coi loro gradini.`, "esercizi") : null,
         conQuaderno() ? rimandoA("Quaderno", "Il manuale delle lezioni.", "quaderno.html") : null,
+        !perc && N ? rimando("Percorso", `${N} tappe, nell'ordine delle lezioni.`, "percorso") : null,
         rimando("Altro", "Tema, suono, i tuoi dati.", "altro", o.pagina === "altro"))),
     sezioni("home"));
 }
@@ -191,7 +200,7 @@ export function vistaVuota(el){
   const carica = !!R.carica, es = R.modo === "esercizi" || R.modo === "gruppo"; // la sezione chiesta si apre da sola quando arriva la sessione
   const cur = es ? "esercizi" : R.modo === "percorso" || R.modo === "tappa" ? "percorso" : R.modo === "altro" ? "altro" : "home";
   metti(el, h("header", {class: "frontespizio c-verdetto"}, nomeLeggio(20, "marchio"), h("h1", {class: "frontespizio__titolo", id: "titolo", tabindex: "-1"}, "Leggio del piano")),
-    h("div", {class: "c-vuoto", role: "status"}, h("p", {class: "t-titolo-3"}, carica ? (es ? "Carico gli esercizi…" : "Carico la sessione di oggi…") : es ? "Gli esercizi non si sono caricati" : "La sessione non si è caricata"),
+    h("div", {class: "c-vuoto", role: "status"}, h("p", {class: "t-titolo-3"}, carica ? (es ? "Carico gli esercizi…" : `Carico la ${parolaSeduta()} di oggi…`) : es ? "Gli esercizi non si sono caricati" : `La ${parolaSeduta()} non si è caricata`),
       h("p", null, "Serve la rete la prima volta: poi il Leggio funziona anche senza.", carica ? null : " Riprovo da solo quando torna la rete.")),
     carica ? null : attaccoEl("Riprova", "riprova", false),
     sezioni(cur));
@@ -256,24 +265,26 @@ export function vistaAltro(el, o = {}){
       h("div", {class: "filtri", role: "group", "aria-label": "Suono"}, scelta("Note guida", "snd", !!st.S.snd.note, {"data-k": "note"}), scelta("Clic", "snd", !!st.S.snd.clic, {"data-k": "clic"})),
       h("div", {class: "riga-comandi"}, azione("Prova il suono", "prova", "quieta"), h("p", {class: "t-nota", id: "stato-suono", "aria-live": "polite"}))),
     sezione("tema", "alt-tema", "Tema", sceltaTema()),
-    sezione("modo", "alt-modo", "La Home propone",
-      segmenti("La Home propone", MODI.map(([k, n]) => segmento(n, "modo", k === m, {"data-v": k})), {class: "segmenti scelta-modo"}),
-      h("p", {class: "t-nota", id: "stato-modo", "aria-live": "polite"}, m === "percorso" ? "la seduta della tappa di adesso." : "la sessione preparata dopo l'ultima lezione.")),
     sezione("dati", "alt-dati", "I tuoi dati",
-      h("p", {class: "t-corpo"}, "La giornata, il diario e le spunte stanno su questo telefono; la chiave del quaderno resta fuori."),
+      h("p", {class: "t-corpo"}, m === "percorso" ? "La giornata, il diario e la tappa stanno su questo telefono." : "La giornata, il diario e le spunte stanno su questo telefono; la chiave del quaderno resta fuori."),
       azione("Salva una copia", "copia-dati", "quieta"),
       h("p", {class: "t-nota", id: "stato-dati", "aria-live": "polite"})),
     dettaglio("Come funziona il Leggio", {class: "c-dettaglio guida"},
-      h("dl", {class: "sezioni-spiega"}, SEZIONI.map(([n, t]) => h("div", null, h("dt", null, n), h("dd", null, t)))),
+      h("dl", {class: "sezioni-spiega"}, SEZIONI().map(([n, t]) => h("div", null, h("dt", null, n), h("dd", null, t)))),
       h("p", {class: "t-corpo"}, TASTI),
       h("h3", {class: "guida__titolo"}, "I segni"),
       h("dl", {class: "sezioni-spiega segni-spiega"}, SEGNI.map(([n, t]) => h("div", null, h("dt", null, n), h("dd", null, t))))),
-    dettaglio("Azzera la sessione di oggi", {class: "c-dettaglio azzera"},
-      h("p", {class: "t-corpo"}, "I blocchi e le volte di oggi ripartono da capo; il diario resta."),
+    // che cosa propone la Home: si cambia di rado, ed è dietro un tocco (con le lezioni compaiono le domande per il maestro)
+    dettaglio(m === "percorso" ? "Fai lezione con un maestro?" : "Suoni senza lezioni?", {class: "c-dettaglio scelta-modo-dett"},
+      h("p", {class: "t-corpo"}, "Con le lezioni la Home propone la sessione preparata dopo ogni lezione, con le domande per il maestro. Il percorso è per chi suona senza lezioni: dodici tappe, una per volta."),
+      segmenti("La Home propone", MODI.map(([k, n]) => segmento(n, "modo", k === m, {"data-v": k})), {class: "segmenti scelta-modo"}),
+      h("p", {class: "t-nota", id: "stato-modo", "aria-live": "polite"}, m === "percorso" ? "Adesso la Home propone la seduta della tappa." : "Adesso la Home propone la sessione della lezione.")),
+    dettaglio(`Azzera la ${parolaSeduta()} di oggi`, {class: "c-dettaglio azzera"},
+      h("p", {class: "t-corpo"}, `${m === "percorso" ? "Gli esercizi" : "I blocchi"} e le volte di oggi ripartono da capo; il diario resta.`),
       azione("Azzera", "reset", "quieta"),
       h("p", {class: "t-nota", id: "stato-azzera", "aria-live": "polite"})),
     h("footer", {class: "colofone"}, segnoPf(56), nomeLeggio(40, "marchio marchio--grande"),
-      h("p", {class: "t-nota"}, `del piano · versione ${VERSIONE} · sessione ${(P && P.versione) || "di riserva"}`)),
+      h("p", {class: "t-nota"}, `del piano · versione ${VERSIONE}` + (m === "percorso" ? (P && P.percorso ? ` · tappa ${P.percorso}` : "") : ` · sessione ${(P && P.versione) || "di riserva"}`))),
     o.largo ? null : sezioni("altro"));
 }
 
@@ -285,7 +296,7 @@ export function vistaFine(sx, dx){
   nota.value = S.nota || "";
   const min = Math.round(secondiSuonati() / 60), lez = sottoLezione();
   const verdetto = h("header", {class: "testa c-verdetto"},
-    h("h1", {class: "t-titolo-2", id: "titolo-blocco", tabindex: "-1"}, tutti ? "Sessione finita" : nd === 0 ? "Oggi nessun blocco fatto" : nd === 1 ? "1 blocco fatto su " + SS.length : `${nd} blocchi fatti su ${SS.length}`),
+    h("h1", {class: "t-titolo-2", id: "titolo-blocco", tabindex: "-1"}, tutti ? (inPercorso() ? "Seduta finita" : "Sessione finita") : nd === 0 ? "Oggi nessun blocco fatto" : nd === 1 ? "1 blocco fatto su " + SS.length : `${nd} blocchi fatti su ${SS.length}`),
     h("p", {class: "t-nota"}, `${minuti(min)} al piano`, h("span", {id: "dstat", "aria-live": "polite"}, S.savedAt ? ` · nel diario alle ${S.savedAt}` : "")));
   const valuta = V.length ? sezione("valuta-tavola", "val-t", "Com'è andata?",
     V.map(v => h("div", {class: "valuta"}, h("p", {class: "valuta__nome", id: "val-" + v.id}, nomeValuta(v)),
@@ -293,10 +304,11 @@ export function vistaFine(sx, dx){
         {"aria-labelledby": "val-" + v.id})))) : null;
   const notaEl = h("section", {class: "sezione nota-tavola", "aria-labelledby": "nota-t"}, h("h2", {class: "sezione__titolo", id: "nota-t"}, "Nota per il diario"), nota);
   const chiudi = h("div", {class: "piede"}, attaccoEl("Chiudi", "home", false, {"aria-label": "Chiudi: torna alla Home"}));
-  // chi segue il percorso: se a «Com'è andata?» la tappa è andata bene tutta, la tappa è a un tocco (lì si passa alla dopo)
-  const n = P.percorso, tappaBene = n && V.length > 0 && V.every(v => S.val[v.id] === "bene");
+  // chi segue il percorso: se a «Com'è andata?» la tappa è andata bene tutta, quante sedute così e la tappa a un tocco (lì si passa)
+  const n = P.percorso, tappaBene = n && V.length > 0 && V.every(v => S.val[v.id] === "bene"), kb = tappaBene ? Math.min(seduteBene(n), SEDUTE_BENE) : 0;
   const resto = [
-    tappaBene ? h("ul", {class: "voci rimandi"}, rimando(`Tappa ${n}: ti riesce tutto`, criterio(), "tappa", false, {"data-n": n})) : null,
+    tappaBene ? h("ul", {class: "voci rimandi"}, rimando(kb >= SEDUTE_BENE ? `Tappa ${n}: puoi passare alla dopo` : `Tappa ${n}: tutto «Bene» in ${kb} sedute su ${SEDUTE_BENE}`,
+      kb >= SEDUTE_BENE ? "Si passa dalla pagina della tappa." : "Ne servono tre per passare alla tappa dopo.", "tappa", false, {"data-n": n})) : null,
     inPercorso() ? null : h("div", {class: "con-nota"}, azione("Copia per Claude", "perclaude", "quieta", {id: "perclaude"}),
       h("p", {class: "c-frase testo-copia", id: "pctext", hidden: true})),
     lez ? h("ul", {class: "voci rimandi"}, rimando("Per la lezione", lez, "lezione")) : null,

@@ -549,3 +549,10 @@ svg .prova-t{fill:var(--c-testo);font:var(--d-f) 15px var(--f-testo)}
 .benvenuto__punti > li{display:grid;grid-template-columns:var(--tondo) minmax(0,1fr);column-gap:var(--s-3);align-items:baseline;padding-block:var(--s-4);border-top:var(--b-linea) solid var(--b-filo-c)}
 .benvenuto__testo{display:grid;gap:2px}
 .benvenuto__testo > .c-voce__titolo{font-weight:var(--d-f)}
+/* Il benvenuto sta tutto sopra «Inizia» anche in una finestra bassa (il telefono aperto di traverso): meno aria in cima. */
+@media (max-height:52rem){
+  .benvenuto{margin-top:var(--s-3)}
+  .benvenuto > .segno-pf{margin-bottom:var(--s-3)}
+  .benvenuto > h1{margin-top:var(--s-3)}
+  .benvenuto__punti > li{padding-block:var(--s-3)}
+}
