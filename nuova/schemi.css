@@ -63,6 +63,9 @@ details.schema .pt-graf{background:transparent;border-radius:0;padding:var(--s-2
 .schema .scelta button{appearance:none;min-height:var(--tocco);min-width:var(--tocco);padding:0 var(--s-1);border-radius:0;border:0;background:transparent;color:var(--c-testo);font:var(--d-p) var(--t-corpo)/1 var(--f-testo);cursor:pointer;touch-action:manipulation;white-space:nowrap}
 @media (hover:hover){.schema .scelta button:hover:not([aria-pressed="true"]){background:none;text-decoration:underline;text-decoration-thickness:var(--tr-p);text-underline-offset:.32em}}
 .schema .scelta.libera button{flex:1 1 auto;padding:0 var(--s-3)}
+/* nella griglia una scelta lunga («Specchio, dai mignoli») va a capo nella sua colonna invece di allargare la pagina: a 360 px
+   la sporgeva di 2 px (15/12/2026, collaudo degli Schemi a tutte le larghezze) */
+.schema .scelta:not(.libera) button{white-space:normal;line-height:1.2;text-wrap:balance;padding-block:var(--s-1)}
 .schema .scelta button[aria-pressed="true"]{background:none;color:var(--c-testo);font-weight:var(--d-f);box-shadow:inset 0 calc(var(--tr-mf) * -1) 0 var(--c-testo)}
 .schema .pt-riga{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
 .schema .ascolta{gap:var(--s-2);padding-inline-end:var(--s-2)}
