@@ -107,8 +107,10 @@ try { document.fonts.ready.then(() => tabelleLarghe(document)); } catch(e){}
 
 /* ---------- pezzi comuni ---------- */
 const voceBarra = (t, href, cur) => h("a", {class: "c-barra__voce", href, "aria-current": cur ? "page" : null}, h("span", null, t));
+/* le stesse sezioni dell'app (dalla 3.2.0): Home, Percorso, Esercizi, Quaderno, Altro */
 const barra = () => h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
-  voceBarra("Oggi", "./#oggi"), voceBarra("Esercizi", "./#esercizi"), voceBarra("Quaderno", "quaderno.html#sommario", true));
+  voceBarra("Home", "./#home"), voceBarra("Percorso", "./#percorso"), voceBarra("Esercizi", "./#esercizi"),
+  voceBarra("Quaderno", "quaderno.html#sommario", true), voceBarra("Altro", "./#altro"));
 const vaiA = (vista, testo, peso, extra) => azione(testo, "vai", peso, Object.assign({"data-vista": vista}, extra || {}));
 // il titolo della vista (h1, dove va il fuoco); il sommario accanto alla lettura, da aperto, è un h2 senza fuoco
 const titolo = (testo, sotto, livello) => h("header", {class: livello === "h2" ? "testa" : "testa c-verdetto"},
@@ -494,9 +496,9 @@ async function stampaOra(){
 }
 
 /* ---------- stati del quaderno chiuso ---------- */
-/* Una porta: il titolo, una riga, la chiave e «Apri il quaderno». In cima il ritorno a Oggi, perché da qui non si va altrove. */
+/* Una porta: il titolo, una riga, la chiave e «Apri il quaderno». In cima il ritorno alla Home, perché da qui non si va altrove. */
 function vistaChiusa(el){
-  const s = Q.stato, torna = h("div", {class: "cima"}, h("a", {class: "c-azione indietro", "data-peso": "secondaria", href: "./#oggi"}, "Oggi"));
+  const s = Q.stato, torna = h("div", {class: "cima"}, h("a", {class: "c-azione indietro", "data-peso": "secondaria", href: "./#home"}, "Home"));
   const testa = (t, riga, id) => h("header", {class: "testa c-verdetto q-porta"},
     h("h1", {class: "t-titolo q-titolo", id: "q-titolo", tabindex: "-1", text: t}), riga ? h("p", {class: "q-porta__riga", id: id || null, text: riga}) : null);
   if (s === "chiave" || s === "errata"){

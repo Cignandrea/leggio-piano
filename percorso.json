@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "aggiornato": "2026-12-15",
+  "cosa": "Il percorso per chi suona senza lezioni e gli esercizi raggruppati per tipo. Le tappe sono gli esercizi assegnati dal maestro, nell'ordine delle lezioni 2–7; gli id vengono da esercizi.json. «adatta» toglie, per chi non fa lezione, le frasi che parlano della lezione o del maestro: [campo, testo di adesso, testo per il percorso].",
+  "criterio": "Passi alla tappa dopo quando ogni esercizio della tappa ti riesce tre volte di fila, senza fermarti.",
+  "tappe": [
+    {"n": 1, "titolo": "Le cinque dita", "breve": "Suono uguale con tutte e cinque le dita.", "lezione": 2, "esercizi": ["cinque"]},
+    {"n": 2, "titolo": "La mano a onda", "breve": "Dita indipendenti, polso fermo.", "lezione": 3, "esercizi": ["hanon", "medio"]},
+    {"n": 3, "titolo": "Gradi e accordi", "breve": "Trovare a memoria gli accordi di una scala.", "lezione": 3, "esercizi": ["gradi-do", "gradi-re", "sus"]},
+    {"n": 4, "titolo": "Il dito perno", "breve": "Le dita si allontanano da un dito fermo.", "lezione": 4, "esercizi": ["perno"]},
+    {"n": 5, "titolo": "La prima scala", "breve": "Sol maggiore e il passaggio del pollice.", "lezione": 4, "esercizi": ["armature", "scala-sol", "scala-sol-insieme"]},
+    {"n": 6, "titolo": "Il basso", "breve": "La sinistra sotto gli accordi.", "lezione": 4, "esercizi": ["basso", "basso-extra", "quinte"]},
+    {"n": 7, "titolo": "Il primo brano", "breve": "Un giro di quattro accordi su una canzone.", "lezione": 4, "esercizi": ["letitbe"]},
+    {"n": 8, "titolo": "Cinque scale", "breve": "Do, sol, re, la, mi, col metronomo.", "lezione": 5, "esercizi": ["armature-rigo", "passaggio-neri", "scale-cinque", "scale-cinque-insieme"]},
+    {"n": 9, "titolo": "Il giro in cinque tonalità", "breve": "Il giro pop e il giro armonico.", "lezione": 5, "esercizi": ["giri-pop-5", "giri-armonico-5", "amore-la"]},
+    {"n": 10, "titolo": "Tutte le scale maggiori", "breve": "Anche quelle che partono dai tasti neri.", "lezione": 6, "esercizi": ["scale-fa-si", "scale-neri", "scale-tutte"]},
+    {"n": 11, "titolo": "Un brano intero", "breve": "Due sezioni, poi lo stesso giro più in alto.", "lezione": 6, "esercizi": ["amore-ab", "danzare-giro"]},
+    {"n": 12, "titolo": "I rivolti", "breve": "Muovere la mano il meno possibile.", "lezione": 7, "esercizi": ["rivolti-arpeggio", "rivolto-vicino"]}
+  ],
+  "tipi": [
+    {"id": "dita", "nome": "Dita", "quando": "All'inizio, per scaldare le mani.", "esercizi": [
+      {"id": "cinque-dita", "titolo": "Cinque dita", "breve": "Suono uguale con tutte le dita.", "gradini": [
+        {"testo": "Una mano, l'altra, poi insieme, in quattro fasi.", "esercizi": ["cinque"]}]},
+      {"id": "mano-a-onda", "titolo": "La mano a onda", "breve": "«13456» e la partenza dal medio.", "gradini": [
+        {"testo": "«13456»: la mano sale a onda, senza girare il polso.", "esercizi": ["hanon"]},
+        {"testo": "La partenza dal medio, per le dita deboli.", "esercizi": ["medio"]}]},
+      {"id": "dito-perno", "titolo": "Il dito perno", "breve": "Le dita si allontanano da un dito fermo.", "gradini": [
+        {"testo": "Un dito fermo sul do, le altre si allontanano e tornano: otto combinazioni.", "esercizi": ["perno"]}]}]},
+    {"id": "scale", "nome": "Scale", "quando": "Ogni giorno, dopo il riscaldamento.", "esercizi": [
+      {"id": "scala-maggiore", "titolo": "La scala maggiore", "breve": "Dal passaggio del pollice a tutte le tonalità.", "gradini": [
+        {"testo": "Sol maggiore, una mano per volta, lentissima, senza metronomo.", "esercizi": ["scala-sol"]},
+        {"testo": "Sol maggiore con le due mani insieme.", "esercizi": ["scala-sol-insieme"]},
+        {"testo": "Do, sol, re, la, mi: prima il passaggio vicino ai tasti neri, poi col metronomo da 60 a 80.", "esercizi": ["passaggio-neri", "scale-cinque", "scale-cinque-insieme"]},
+        {"testo": "Fa e si: cambia la diteggiatura di una mano sola.", "esercizi": ["scale-fa-si"]},
+        {"testo": "Dai tasti neri, poi qualsiasi scala in quattro modi.", "esercizi": ["scale-neri", "scale-tutte"]}]},
+      {"id": "armatura", "titolo": "Dall'armatura alla tonalità", "breve": "Le alterazioni, poi riconoscerle sul rigo.", "gradini": [
+        {"testo": "Le alterazioni di do, sol, re, la, mi, dette ad alta voce.", "esercizi": ["armature"]},
+        {"testo": "La tonalità dai diesis in chiave, senza guardare la tastiera.", "esercizi": ["armature-rigo"]}]}]},
+    {"id": "accordi", "nome": "Accordi", "quando": "Pochi minuti, quando vuoi.", "esercizi": [
+      {"id": "gradi-accordi", "titolo": "Gradi e accordi", "breve": "L'accordo di ogni grado, a memoria.", "gradini": [
+        {"testo": "In do maggiore.", "esercizi": ["gradi-do"]},
+        {"testo": "In re maggiore.", "esercizi": ["gradi-re"]}]},
+      {"id": "sospesi", "titolo": "Accordi sospesi", "breve": "Sentire sus4 e sus2 e dove vanno.", "gradini": [
+        {"testo": "Ascoltarli, poi suonarli: prima il sospeso, poi l'accordo di do.", "esercizi": ["sus"]}]},
+      {"id": "rivolti", "titolo": "I rivolti", "breve": "In arpeggio, poi il più vicino.", "gradini": [
+        {"testo": "I rivolti in arpeggio, in ogni tonalità.", "esercizi": ["rivolti-arpeggio"]},
+        {"testo": "Il rivolto più vicino: la mano si muove il meno possibile.", "esercizi": ["rivolto-vicino"]}]}]},
+    {"id": "basso", "nome": "Basso e giri", "quando": "Prima dei brani, per la sinistra.", "esercizi": [
+      {"id": "basso-accordi", "titolo": "Il basso sotto gli accordi", "breve": "Fondamentale, quinta, ottava; il cerchio delle quinte.", "gradini": [
+        {"testo": "Fondamentale, quinta e ottava sotto i quattro accordi.", "esercizi": ["basso"]},
+        {"testo": "Facoltativo: il giro di do e il basso ribattuto.", "esercizi": ["basso-extra"]},
+        {"testo": "Le quinte sul cerchio.", "esercizi": ["quinte"]}]},
+      {"id": "giro-tonalita", "titolo": "Il giro in ogni tonalità", "breve": "Il giro pop e il giro armonico.", "gradini": [
+        {"testo": "Il giro pop, I–V–VI–IV, in cinque tonalità.", "esercizi": ["giri-pop-5"]},
+        {"testo": "Il giro armonico, I–VI–II–V, in cinque tonalità.", "esercizi": ["giri-armonico-5"]}]}]},
+    {"id": "brani", "nome": "Brani", "quando": "Dopo tecnica e scale.", "esercizi": [
+      {"id": "brano-giro", "titolo": "Un brano sul giro", "breve": "Let It Be, La canzone dell'amore perduto, Voglio vederti danzare.", "gradini": [
+        {"testo": "Let It Be: il giro di quattro accordi e la discesa del basso.", "esercizi": ["letitbe"]},
+        {"testo": "La canzone dell'amore perduto: il basso, il giro in la, le sezioni A e B.", "esercizi": ["amore", "amore-la", "amore-ab"]},
+        {"testo": "Voglio vederti danzare: lo stesso giro, un tono più su ogni volta.", "esercizi": ["danzare-giro"]},
+        {"testo": "I giri dei brani candidati, per sceglierne uno.", "esercizi": ["brani"]}]}]}
+  ],
+  "adatta": {
+    "medio": [["occhio", "Nessuna scorciatoia con il medio: il maestro ha detto che «non è assolutamente un dettaglio», si perde il lavoro delle dita deboli.", "Nessuna scorciatoia con il medio: si perde il lavoro delle dita deboli."]],
+    "armature": [["testo", "Oggi il maestro a ogni scala ti chiederà le alterazioni. ", "Prima di suonare una scala si dicono le sue alterazioni. "]],
+    "scala-sol": [["occhio", "Polso fermo: a lezione girava. ", "Polso fermo, senza girarlo. "]],
+    "scala-sol-insieme": [["occhio", "Il maestro ha avvisato che insieme è molto più difficile: ancora più lenta", "Insieme è molto più difficile: ancora più lenta"]],
+    "basso-extra": [["testo", "la variante più mossa che il maestro ha accennato per quando ti annoi.", "la variante più mossa, per quando ti annoi."]],
+    "quinte": [["testo", " La quinta che suoni diventa la fondamentale dell'accordo dopo, come ha fatto il maestro a lezione.", " La quinta che suoni diventa la fondamentale dell'accordo dopo."]],
+    "gradi-do": [["occhio", "Niente quaderno davanti: a lezione il maestro dirà «vai al terzo grado» e devi saperlo.", "Niente appunti davanti: l'accordo di ogni grado si trova a memoria."]],
+    "letitbe": [["testo", "Il maestro ha preso Let It Be come esempio dei quattro accordi e della discesa. Qui ci sono la strofa e il ritornello, con il basso del blocco 6 e", "Let It Be è un esempio dei quattro accordi e della discesa del basso. Qui ci sono la strofa e il ritornello, con il basso della tappa 6 e"]],
+    "scale-cinque-insieme": [["testo", "in moto parallelo: è così che vanno fatte vedere alla prossima lezione.", "in moto parallelo."]],
+    "amore-la": [["testo", "«La canzone dell'amore perduto» sarà il primo brano, in la maggiore. Qui c'è la stessa successione che avevi provato in do, portata in la:", "«La canzone dell'amore perduto», in la maggiore. Qui c'è il suo giro:"]],
+    "amore-ab": [["scopo", "Le sezioni A e B del brano, come a lezione.", "Le sezioni A e B del brano."], ["testo", "Lo schema costruito a lezione, in la maggiore.", "Lo schema del brano, in la maggiore."], ["testo", " Alla prossima lezione va suonata e cantata.", " Alla fine, suonata e cantata."]],
+    "danzare-giro": [["testo", "Il brano di Battiato che si vedrà insieme a lezione: lo stesso giro", "Un brano di Battiato: lo stesso giro"]]
+  }
+}

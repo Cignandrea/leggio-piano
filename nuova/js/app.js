@@ -1,10 +1,12 @@
 /* app.js — il Leggio rifatto dalla scena d'uso: il telefono sul leggio, le mani sui tasti.
    Una sessione va avanti da sola: prima del blocco (10 secondi per mettere le mani), l'attacco, mentre suoni, il blocco dopo.
    Le mani lasciano i tasti solo per la pausa (un tocco dove vuoi, la barra spaziatrice o un pedale) e per i blocchi da leggere.
-   Schermate (R.modo): oggi, lezione e altro (le due pagine di Oggi), esercizi, prima, leggio, pausa, mano (un blocco da leggere), fine.
-   Un esercizio aperto da Esercizi si suona con le stesse schermate (st.LIB_SEL, S.lib), come nella 2.9.3.
+   Schermate (R.modo): home (la prima), oggi (i blocchi di oggi), prima, leggio, pausa, mano (un blocco da leggere), fine;
+   le pagine: percorso, tappa, esercizi, gruppo (un esercizio coi gradini), lezione, altro, benvenuto (la prima volta).
+   Dalla 3.2.0 la sessione è quella della lezione o, per chi suona senza lezioni, la seduta del percorso (percorso.js).
+   Un esercizio aperto da Esercizi o da una tappa si suona con le stesse schermate (st.LIB_SEL, S.lib), come nella 2.9.3.
    Da chiuso una colonna; da aperto due metà, con la piega nello spazio fra le due.
-   I dati restano quelli della 2.9.3: S.view vale «oggi», «blocco» o «fine», così la vecchia app li legge come prima. */
+   I dati restano quelli della 2.9.3: S.view vale «oggi», «esercizi», «blocco» o «fine» (alla riapertura «oggi» è la Home). */
 import { st, R } from "./stato.js";
 import { LS, caricaStato, salva, salvaSubito, pianoDallaCache, aggiornaPiano, leggiDiario, cambiataAltrove, testoPerClaude, segnaCopiato,
   copiaDeiDati, carry, leggiDoveEri, scriviDoveEri, oggi, libById, VERSIONE } from "./dati.js";
@@ -17,13 +19,15 @@ import { $, $$, h, azione, annuncia, metti, cambiaTema } from "./dom.js";
 import { tastoDa } from "./tastiera.js";
 import { playSus, battito, metroLibero, filaEl } from "./palco.js";
 import { perLezione, sessione, numero, primoDaFare, dopoDi, seguente, nuovo, cambiaGuida } from "./flusso.js";
-import { vistaEsercizi } from "./esercizi.js";
+import { vistaEsercizi, vistaGruppo } from "./esercizi.js";
+import { vistaPercorso, vistaTappa, vistaBenvenuto } from "./casa.js";
+import { componi, esercizio, tappe, tappaDiAdesso, vaiAllaTappa, daAccogliere, accolto, cambiaModo, gruppoDi, tappaN } from "./percorso.js";
 import { clone } from "./teoria.js";
 import { vistaLeggio, aggiornaLeggio, adattaLeggio, aggiornaConta, attaccoLeggio, colpo } from "./leggio.js";
 import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato, aggiornaMisure } from "./prima.js";
 import { vistaPausa } from "./pausa.js";
 import { vistaMano } from "./blocco.js";
-import { vistaSessione, vistaVuota, vistaFine, vistaLezione, vistaAltro, finitaAnteprima, aggiornaTempo, segnaChiarita } from "./oggi.js";
+import { vistaHome, vistaSessione, vistaVuota, vistaFine, vistaLezione, vistaAltro, finitaAnteprima, aggiornaTempo, segnaChiarita } from "./oggi.js";
 import { romano } from "./segni.js";
 import { scriviDiario } from "./diario.js";
 import { smontaTutti } from "./schemi.js";
@@ -31,16 +35,26 @@ document.documentElement.dataset.versione = VERSIONE; // la versione caricata, l
 
 const largo = matchMedia("(min-width: 760px)");
 const SX = () => $("#sx"), DX = () => $("#dx");
-const PAGINE = {lezione: vistaLezione, altro: vistaAltro}; // le pagine di Oggi: per la vecchia app sei in Oggi
-const vistaSalvata = () => R.modo === "oggi" || PAGINE[R.modo] ? "oggi" : R.modo === "fine" ? "fine" : R.modo === "esercizi" && !st.LIB_SEL ? "esercizi" : "blocco";
+const PAGINE = {lezione: vistaLezione, altro: vistaAltro}; // da aperto stanno a destra della Home
+/* Le schermate di un blocco; tutte le altre sono pagine, e aprendone una si chiude l'esercizio aperto fuori dalla sessione. */
+const BLOCCO = new Set(["prima", "leggio", "pausa", "mano"]);
+const LIBERE = new Set(["home", "oggi", "percorso", "tappa", "esercizi", "gruppo", "lezione", "altro", "benvenuto"]);
+const vistaSalvata = () => R.modo === "fine" ? "fine" : BLOCCO.has(R.modo) ? "blocco" : (R.modo === "esercizi" || R.modo === "gruppo") && !st.LIB_SEL ? "esercizi" : "oggi";
+/* Le pagine che non chiedono la sessione: bastano il percorso e la libreria. */
+const senzaSessione = m => m === "altro" || ((m === "percorso" || m === "tappa") && tappe().length > 0) || ((m === "esercizi" || m === "gruppo") && !!st.LIB && tappe().length > 0);
 
 /* ---------- Disegno ---------- */
 function render(){
   smontaTutti(); // gli Schemi aperti nella schermata di prima si fermano (suoni compresi)
   document.body.dataset.vista = R.modo;
   const sx = SX(), dx = DX(), L = largo.matches;
-  if (!st.PLAN){ vistaVuota(sx); metti(dx); return; }
+  if (R.modo === "benvenuto"){ vistaBenvenuto(sx, dx, L); return; }
+  if (!st.PLAN && !senzaSessione(R.modo)){ vistaVuota(sx); metti(dx); return; }
   switch (R.modo){
+    case "home": {
+      const j = riprendiDa();
+      if (L){ vistaHome(sx, j); vistaSessione(dx, j, {largo: true}); } else { vistaHome(sx, j); metti(dx); }
+      break; }
     case "oggi": {
       const j = riprendiDa();
       vistaSessione(sx, j, {compatta: L});
@@ -49,11 +63,14 @@ function render(){
       else if (hasBeat(blocks()[j])) vistaPrima(dx, {anteprima: true});
       else vistaMano(dx, null, {anteprima: true});
       break; }
-    case "lezione": case "altro": // da aperto Oggi resta a sinistra, con la riga della pagina segnata; la pagina sta a destra
-      if (L){ vistaSessione(sx, riprendiDa(), {compatta: true, pagina: R.modo}); PAGINE[R.modo](dx, {largo: true}); }
+    case "lezione": case "altro": // da aperto la Home resta a sinistra, con la riga della pagina segnata; la pagina sta a destra
+      if (L && st.PLAN){ vistaHome(sx, riprendiDa(), {pagina: R.modo}); PAGINE[R.modo](dx, {largo: true}); }
       else { PAGINE[R.modo](sx); metti(dx); }
       break;
+    case "percorso": vistaPercorso(sx, dx, L); break;
+    case "tappa": if (L){ vistaPercorso(sx, dx, L); } else { vistaTappa(sx, R.tappa || tappaDiAdesso()); metti(dx); } break;
     case "esercizi": vistaEsercizi(sx, dx, L); break;
+    case "gruppo": if (L) vistaEsercizi(sx, dx, L); else { vistaGruppo(sx, R.gruppo); metti(dx); } break;
     case "prima": if (L) vistaPrima(sx, {dx}); else { vistaPrima(sx); metti(dx); } break;
     case "leggio": vistaLeggio(sx, dx, L); break;
     case "pausa": vistaPausa(sx, dx, L); break;
@@ -68,7 +85,7 @@ function modoDelBlocco(b){ return !b ? "oggi" : hasBeat(b) ? (iniziato(b) && !bl
    l'unico blocco (st.LIB_SEL, id «lib:…») e S.lib dice quale, così alla riapertura si torna lì. */
 const selDi = e => Object.assign(clone(e), {id: "lib:" + e.id, _lib: e.id});
 function apriEsercizio(id){
-  const e = libById(id), S = st.S; if (!e) return false;
+  const e = esercizio(id), S = st.S; if (!e) return false;
   if (!st.LIB_SEL) S.curOggi = S.cur;
   st.LIB_SEL = selDi(e); S.lib = e.id; S.cur = 0;
   return true;
@@ -77,33 +94,34 @@ function chiudiEsercizio(){
   const S = st.S; st.LIB_SEL = null; S.lib = null;
   if (typeof S.curOggi === "number" && st.PLAN) S.cur = Math.min(S.curOggi, st.PLAN.blocchi.length - 1);
 }
-function normalizza(){
-  const S = st.S;
-  if (!st.PLAN){ R.modo = S.view === "esercizi" ? "esercizi" : "oggi"; return; } // la sezione chiesta resta: si apre quando la sessione arriva
-  if (!S.lib && st.LIB_SEL) st.LIB_SEL = null; // l'ha chiuso la vecchia app
-  if (S.lib && (!st.LIB_SEL || st.LIB_SEL._lib !== S.lib)){ const e = libById(S.lib); if (e && S.view === "blocco"){ st.LIB_SEL = selDi(e); S.cur = 0; } else chiudiEsercizio(); }
-  if (S.view === "esercizi"){ if (st.LIB_SEL) chiudiEsercizio(); R.modo = "esercizi"; R.phase = -1; R.ended = false; R.step = -1; return; }
+/* Mette d'accordo la schermata con la giornata salvata. tieni: resta sulla pagina aperta (dopo un aggiornamento dalla rete). */
+function normalizza(tieni = false){
+  const S = st.S, resta = tieni && LIBERE.has(R.modo) && R.modo !== "benvenuto";
+  if (!st.PLAN){ R.modo = resta ? R.modo : S.view === "esercizi" ? "esercizi" : daAccogliere() ? "benvenuto" : "home"; return; } // la sezione chiesta resta: si apre quando la sessione arriva
+  if (!S.lib && st.LIB_SEL) st.LIB_SEL = null; // l'ha chiuso un'altra pagina
+  if (S.lib && (!st.LIB_SEL || st.LIB_SEL._lib !== S.lib)){ const e = esercizio(S.lib); if (e && S.view === "blocco"){ st.LIB_SEL = selDi(e); S.cur = 0; } else chiudiEsercizio(); }
+  if (S.view === "esercizi"){ if (st.LIB_SEL) chiudiEsercizio(); R.modo = resta ? R.modo : "esercizi"; R.phase = -1; R.ended = false; R.step = -1; return; }
   if (!(S.cur >= 0 && S.cur < blocks().length)) S.cur = 0;
   if (S.view === "blocco" && (!curBlock() || perLezione(curBlock()))) S.view = "oggi";
   if (S.view === "oggi"){ const j = riprendiDa(); if (j >= 0) S.cur = j; }
   const b = curBlock();
-  R.modo = S.view === "fine" ? "fine" : S.view === "blocco" ? modoDelBlocco(b) : "oggi";
+  R.modo = S.view === "fine" ? "fine" : S.view === "blocco" ? modoDelBlocco(b) : resta ? R.modo : daAccogliere() ? "benvenuto" : "home";
   R.phase = b ? phaseNow(b) : -1; R.ended = blockComplete(b); R.step = -1;
 }
-/* Cambia schermata. modo: oggi, prima, leggio, pausa, mano, fine; i: il blocco (indice in blocks()).
+/* Cambia schermata. modo: una schermata di R.modo; i: il blocco (indice in blocks()).
    o.finito: il blocco è appena finito, anche se qualche fase è stata saltata (resta «Fatto», con «Ancora»). */
 function go(modo, i, o = {}){
   fermaConto();
   const suonava = R.running; R.modo = modo; if (suonava) pause(); metroStop(); freeMetro(false);
   const S = st.S;
-  if ((modo === "oggi" || modo === "fine" || PAGINE[modo]) && st.LIB_SEL) chiudiEsercizio();
+  if (!BLOCCO.has(modo) && st.LIB_SEL) chiudiEsercizio();
   if (typeof i === "number") S.cur = Math.max(0, Math.min(blocks().length - 1, i));
-  if (modo === "oggi"){ const j = riprendiDa(); if (j >= 0) S.cur = j; }
+  if ((modo === "oggi" || modo === "home") && st.PLAN){ const j = riprendiDa(); if (j >= 0) S.cur = j; }
   S.view = vistaSalvata();
   const b = curBlock(); R.ended = !!o.finito || blockComplete(b); R.phase = b ? phaseNow(b) : -1; R.step = -1; R.colpo = null; R.ripresa = null;
   salva(); render();
   window.scrollTo({top: 0}); $$(".meta").forEach(x => { x.scrollTop = 0; });
-  const t = $(modo === "oggi" || (modo === "esercizi" && !st.LIB_SEL) ? "#titolo" : "#titolo-blocco"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
+  const t = $("#titolo") || $("#titolo-blocco"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
 }
 /* Apre un blocco: quelli a tempo da «prima del blocco» (con il conto, se richiesto), quelli da leggere sulla loro schermata. */
 function apri(i, conto){
@@ -139,7 +157,7 @@ let inArrivo = false;
 function riprova(){
   if (inArrivo) return; inArrivo = true;
   R.carica = !st.PLAN; if (R.carica) render();
-  aggiornaPiano().then(() => { inArrivo = false; R.carica = false; if (R.running || R.conto) return; normalizza(); render(); });
+  aggiornaPiano().then(() => { inArrivo = false; R.carica = false; componi(); if (R.running || R.conto) return; normalizza(true); render(); });
 }
 
 /* ---------- I ganci del motore ---------- */
@@ -174,16 +192,25 @@ function tocco(ev){
   if (!t || t.disabled) return;
   const act = t.dataset.act, b = curBlock(), S = st.S;
   switch (act){
-    case "inizia": R.dopo = null; { const j = st.PLAN ? (R.modo === "oggi" ? riprendiDa() : S.cur) : -1; if (j < 0){ go("fine"); break; }
+    case "inizia": R.dopo = null; { const j = st.PLAN ? (BLOCCO.has(R.modo) && !st.LIB_SEL ? S.cur : riprendiDa()) : -1; if (j < 0){ go("fine"); break; }
       if (!hasBeat(blocks()[j])){ go("mano", j); break; } if (R.modo !== "prima") go("prima", j); contoAllaRovescia(true); } break;
     case "inizia-ora": fermaConto(); audio(); start(); break;
     case "aspetta": aspetta(); break;
     case "open": R.dopo = null; audio(); apri(+t.dataset.i, false); break;
-    case "home": R.dopo = null; go("oggi"); if (!st.PLAN) riprova(); break;
-    case "lezione": case "altro": R.dopo = null; go(act); break;
-    case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); if (!st.PLAN) riprova(); break;
-    case "lib": R.dopo = null; if (!apriEsercizio(t.dataset.id)) break; audio();
-      if (largo.matches && R.modo === "esercizi"){ S.view = vistaSalvata(); salva(); render(); annuncia(st.LIB_SEL.titolo); } else apri(0, false); break;
+    case "home": case "oggi": R.dopo = null; go(act); if (!st.PLAN) riprova(); break;
+    case "lezione": case "altro": case "percorso": R.dopo = null; go(act); break;
+    case "tappa": R.dopo = null; R.tappa = +t.dataset.n || tappaDiAdesso(); go(largo.matches && R.modo === "percorso" ? "percorso" : "tappa"); break;
+    case "gruppo": R.dopo = null; if (!gruppoDi(t.dataset.id)) break; R.gruppo = t.dataset.id; go(largo.matches ? "esercizi" : "gruppo"); break;
+    case "esercizi": R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go("esercizi"); if (!st.LIB) riprova(); break;
+    case "lib": R.dopo = null; { const da = t.dataset.da || "esercizi"; if (!apriEsercizio(t.dataset.id)) break;
+      R.da = {modo: da, tappa: R.tappa || tappaDiAdesso(), gruppo: R.gruppo}; audio(); apri(0, false); } break;
+    case "torna": { const da = R.da || {modo: "esercizi"}; R.dopo = null; if (st.LIB_SEL) chiudiEsercizio();
+      if (da.modo === "tappa"){ R.tappa = da.tappa; go("tappa"); } else if (da.modo === "gruppo" && da.gruppo){ R.gruppo = da.gruppo; go(largo.matches ? "esercizi" : "gruppo"); } else go("esercizi"); } break;
+    case "vai-tappa": { const n = +t.dataset.n; if (!vaiAllaTappa(n)) break; R.tappa = n; componi(); normalizza(true); render();
+      const T = tappaN(n), s = $("#stato-tappa-" + n); annuncia(`Adesso sei alla tappa ${n}: ${T.titolo}.`); if (s) s.textContent = `Adesso sei alla tappa ${n}.`; break; }
+    case "accogli": accolto(); R.tappa = tappaDiAdesso(); go(tappe().length ? "tappa" : "home"); if (!st.PLAN) riprova(); break;
+    case "modo": { const m = t.dataset.v; cambiaModo(m); componi(); normalizza(true); R.modo = "altro"; render();
+      annuncia(m === "percorso" ? "La Home propone la seduta del percorso." : "La Home propone la sessione della lezione."); break; }
     case "fine": R.dopo = null; go("fine"); break;
     case "seguente": R.dopo = null; { const j = seguente(S.cur); j < 0 ? go("fine") : apri(j, false); } break;
     case "pausa": pause(); break;
@@ -232,9 +259,9 @@ function tocco(ev){
       const blob = new Blob([JSON.stringify(copiaDeiDati(), null, 2)], {type: "application/json"}), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = `leggio-dati-${oggi()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       const s = $("#stato-dati"); if (s) s.textContent = `Copia salvata nei download: leggio-dati-${oggi()}.json.`; break; }
-    case "reset": { const m = R.modo; azzerato = JSON.stringify(S); fermaConto(); pause(); st.S = carry(S); salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
+    case "reset": { azzerato = JSON.stringify(S); fermaConto(); pause(); st.S = carry(S); salvaSubito(); componi(); normalizza(true); render();
       const s = $("#stato-azzera"); if (s){ s.replaceChildren("La sessione di oggi è azzerata. ", azione("Annulla", "annulla-reset", "quieta")); const d = s.closest("details"); if (d) d.open = true; } break; }
-    case "annulla-reset": if (azzerato){ const m = R.modo; st.S = JSON.parse(azzerato); azzerato = null; salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
+    case "annulla-reset": if (azzerato){ st.S = JSON.parse(azzerato); azzerato = null; salvaSubito(); componi(); normalizza(true); render();
       const s = $("#stato-azzera"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; const d = s.closest("details"); if (d) d.open = true; } } break;
     case "riprova": riprova(); break;
   }
@@ -281,7 +308,7 @@ window.addEventListener("resize", () => { clearTimeout(rid); rid = setTimeout(()
 document.addEventListener("toggle", () => { if (R.modo === "prima" || R.modo === "oggi") adattaPrima(); }, true); // aperta la scelta della scala: il conto resta in vista
 
 /* ---------- Un'altra pagina (la vecchia app) ha scritto la giornata: si rilegge ---------- */
-function rileggi(){ if (R.running || R.conto || !cambiataAltrove()) return; caricaStato(); st.DIARIO = leggiDiario(); normalizza(); render(); }
+function rileggi(){ if (R.running || R.conto || !cambiataAltrove()) return; caricaStato(); st.DIARIO = leggiDiario(); componi(); normalizza(true); render(); }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden"){ if (R.conto) aspetta(); return; }
   rileggi(); // prima la giornata: un'altra pagina può averla scritta mentre questa era nascosta, anche senza l'evento «storage»
@@ -295,28 +322,31 @@ window.addEventListener("pagehide", () => { salvaSubito(); scriviDoveEri({visto:
 caricaStato();
 pianoDallaCache();
 st.DIARIO = leggiDiario();
+componi(); // il modo si sceglie qui la prima volta, prima di ogni scrittura (percorso.js)
 normalizza();
-{ // gli indirizzi #oggi e #esercizi (li usa il quaderno) aprono quella sezione, come nella 2.9.3
+/* Gli indirizzi #home, #oggi, #percorso, #esercizi (li usa il quaderno), #lezione e #altro aprono quella pagina, come nella 2.9.3. */
+const INDIRIZZI = new Set(["home", "oggi", "percorso", "esercizi", "lezione", "altro"]);
+{
   const H = location.hash.slice(1);
-  if (H === "oggi" || H === "esercizi" || PAGINE[H]){ const S = st.S; S.view = H === "esercizi" ? "esercizi" : "oggi"; if (S.lib && typeof S.curOggi === "number") S.cur = S.curOggi; S.lib = null; st.LIB_SEL = null;
-    try { history.replaceState(null, "", location.pathname); } catch(e){} normalizza(); if (PAGINE[H] && st.PLAN) R.modo = H; }
+  if (INDIRIZZI.has(H)){ const S = st.S; S.view = H === "esercizi" ? "esercizi" : "oggi"; if (S.lib && typeof S.curOggi === "number") S.cur = S.curOggi; S.lib = null; st.LIB_SEL = null;
+    try { history.replaceState(null, "", location.pathname); } catch(e){} normalizza(); if (H !== "esercizi" && (st.PLAN || senzaSessione(H))) R.modo = H; }
 }
 window.addEventListener("hashchange", () => { // gli stessi indirizzi scritti a pagina aperta
-  const H = location.hash.slice(1); if (H !== "oggi" && H !== "esercizi" && !PAGINE[H]) return;
+  const H = location.hash.slice(1); if (!INDIRIZZI.has(H)) return;
   try { history.replaceState(null, "", location.pathname); } catch(e){}
   R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go(H);
 });
 { // «dov'eri»: si dice una volta, alla riapertura, se oggi c'è già qualcosa di fatto
-  const d = leggiDoveEri(), b = st.PLAN && R.modo !== "esercizi" ? curBlock() : null, S = st.S;
+  const d = leggiDoveEri(), b = st.PLAN && (BLOCCO.has(R.modo) || R.modo === "home" || R.modo === "oggi" || R.modo === "fine") ? curBlock() : null, S = st.S;
   const fatto = Object.values(S.done || {}).some(Boolean) || Object.values(S.rep || {}).some(r => (r || []).some(x => x > 0));
   if (st.PLAN && b && fatto){
     const quando = d.giorno === S.day && d.visto ? ` alle ${new Date(d.visto).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}` : "";
-    R.ripresa = st.LIB_SEL ? `Eri qui${quando}: l'esercizio «${b.titolo}».` : R.modo === "oggi" ? `Dov'eri${quando}: blocco ${romano(numero(b))}, «${b.titolo}».` : `Eri qui${quando}: blocco ${romano(numero(b))}, «${b.titolo}».`;
+    R.ripresa = st.LIB_SEL ? `Eri qui${quando}: l'esercizio «${b.titolo}».` : R.modo === "home" || R.modo === "oggi" ? `Dov'eri${quando}: blocco ${romano(numero(b))}, «${b.titolo}».` : `Eri qui${quando}: blocco ${romano(numero(b))}, «${b.titolo}».`;
   }
 }
 render();
 if (!st.PLAN) riprova(); // la prima volta la sessione arriva dalla rete
-else { inArrivo = true; aggiornaPiano().then(({cambiato}) => { inArrivo = false; if (R.running || R.conto) return; if (cambiato || st.PLAN_ERR){ normalizza(); render(); } }); }
+else { inArrivo = true; aggiornaPiano().then(({cambiato}) => { inArrivo = false; if (cambiato) componi(); if (R.running || R.conto) return; if (cambiato || st.PLAN_ERR){ normalizza(true); render(); } }); }
 if ("serviceWorker" in navigator && (/\.github\.io$/.test(location.hostname) || ["localhost", "127.0.0.1"].includes(location.hostname))){
   // il secondo è quello della radice: tiene per l'uso senza rete le tre pagine dei vecchi indirizzi, che portano qui (../sw.js)
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.serviceWorker.register("../sw.js").catch(() => {}); });
