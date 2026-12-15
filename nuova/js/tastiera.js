@@ -14,10 +14,10 @@ function keysSVG(lo, hi, g){
   const x0 = m => (wi(m) - wi(lo)) * g.W, n = wi(hi) - wi(lo) + 1;
   let s = `<rect class="kb-feltro" x="0" y="0" width="${n * g.W}" height="${g.FT}"/>`;
   for (let m = lo; m <= hi; m++) if (!isBlack(m)){
-    s += `<rect class="kb-b" x="${x0(m) + .75}" y="${g.FT}" width="${g.W - 1.5}" height="${g.H}" rx="4"/>`;
+    s += `<rect class="kb-b" x="${x0(m) + .75}" y="${g.FT}" width="${g.W - 1.5}" height="${g.H}"/>`;
     if (m === 60) s += `<circle class="kb-dc" cx="${x0(m) + g.W / 2}" cy="${g.FT + g.H - 7}" r="3.5"/>`;
   }
-  for (let m = lo - 1; m <= hi + 1; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + g.W - g.BW / 2}" y="${g.FT}" width="${g.BW}" height="${g.BH}" rx="3"/>`;
+  for (let m = lo - 1; m <= hi + 1; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + g.W - g.BW / 2}" y="${g.FT}" width="${g.BW}" height="${g.BH}"/>`;
   return s;
 }
 function marksSVG(lo, hi, marks, g){
@@ -81,10 +81,10 @@ export function adatta(box, lo, hi, m, liscio){
    prima del blocco e in pausa anche i nomi delle note segnate (quelli dei tasti neri su una seconda riga, per non accavallarsi).
    segni: [{m, f, h ("r"|"l"), k ("ora"|"poi"|"pos"), nome}]. Le misure sono unità del disegno: l'altezza dei tasti
    si adatta allo spazio che c'è, così la tastiera prende tutta la larghezza senza uscire dallo schermo. */
-export const GRANDE = {W:52, H:196, BW:32, BH:120, FT:8, rB:19, rN:17, fB:31, fN:28, fNome:28, fDo:26, basso:16};
+export const GRANDE = {W:52, H:196, BW:32, BH:120, FT:8, rB:19, rN:17, fB:31, fN:31, fNome:28, fDo:28, basso:16};
 /* La tastiera da tenere in mano (prima del blocco, in pausa, nella libreria): segni più piccoli, che non toccano i neri,
    e i nomi delle note quieti, perché non pesino quanto il titolo. Al leggio e nel conto resta GRANDE. */
-export const VICINO = {H:104, BH:62, rB:14, rN:12, fB:20, fN:18, fNome:17, fDo:16, basso:10, vicino:true};
+export const VICINO = {H:104, BH:62, rB:14, rN:12, fB:20, fN:20, fNome:17, fDo:17, basso:10, vicino:true};
 /* i neri si fermano sopra i segni dei bianchi, con 8 unità d'aria: un disco non copre mai un tasto nero */
 const neriSopra = G => { G.BH = Math.min(G.BH, G.H - 2 * G.rB - G.basso - 8); return G; };
 const opz = o => neriSopra(Object.assign({}, GRANDE, o));
@@ -122,19 +122,19 @@ function tastiGrande(lo, hi, segni, G){
   const x0 = m => (wi(m) - wi(lo)) * G.W, n = wi(hi) - wi(lo) + 1;
   let s = `<rect class="kb-feltro" x="0" y="0" width="${n * G.W}" height="${G.FT}"/>`;
   for (let m = lo; m <= hi; m++) if (!isBlack(m)){
-    s += `<rect class="kb-b" x="${x0(m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}" rx="5"/>`;
+    s += `<rect class="kb-b" x="${x0(m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}"/>`;
     if (m === 60) s += `<circle class="kb-dc" cx="${x0(m) + G.W / 2}" cy="${G.FT + G.H - 9}" r="5"/>`;
   }
   s += `<g class="kb-tinte">${tinte(lo, hi, segni, G)}</g>`;
   // ai bordi niente mezzi neri: la finestra comincia e finisce su un tasto bianco intero
-  for (let m = lo + 1; m < hi; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}" rx="4"/>`;
+  for (let m = lo + 1; m < hi; m++) if (isBlack(m)) s += `<rect class="kb-n" x="${x0(m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}"/>`;
   return s;
 }
 /* il tasto bianco della nota di adesso, tinto col colore della mano: un segnale in più, oltre al disco pieno (sotto i neri) */
 function tinte(lo, hi, segni, G){
   const x0 = m => (wi(m) - wi(lo)) * G.W;
   return segni.filter(g => g.k === "ora" && !isBlack(g.m) && g.m >= lo && g.m <= hi)
-    .map(g => `<rect class="kb-tinta ${g.h === "l" ? "l" : "r"}" x="${x0(g.m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}" rx="5"/>`).join("");
+    .map(g => `<rect class="kb-tinta ${g.h === "l" ? "l" : "r"}" x="${x0(g.m) + .75}" y="${G.FT}" width="${G.W - 1.5}" height="${G.H}"/>`).join("");
 }
 function segniGrande(lo, hi, segni, G){
   const x0 = m => (wi(m) - wi(lo)) * G.W, riga = Math.max(G.fNome, G.fDo) + 8, y1 = G.FT + G.H + riga;
@@ -143,7 +143,7 @@ function segniGrande(lo, hi, segni, G){
     if (g.m < lo - 1 || g.m > hi + 1) continue;
     const N = isBlack(g.m), r = N ? G.rN : G.rB, x = N ? x0(g.m - 1) + G.W : x0(g.m) + G.W / 2,
       y = N ? G.FT + G.BH - r - 8 : G.FT + G.H - r - G.basso, h = g.h === "l" ? "l" : "r", k = g.k || "pos";
-    if (k === "ora" && N) s += `<rect class="kb-tinta-n ${h}" x="${x0(g.m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}" rx="4"/>`;
+    if (k === "ora" && N) s += `<rect class="kb-tinta-n ${h}" x="${x0(g.m - 1) + G.W - G.BW / 2}" y="${G.FT}" width="${G.BW}" height="${G.BH}"/>`;
     if (k === "ora" && h === "l") s += `<circle class="kb-alone" cx="${x}" cy="${y}" r="${r + 6}"/>`;
     s += `<circle class="kb-segno ${h} ${k}" cx="${x}" cy="${y}" r="${r}"/>`;
     if (g.f !== "" && g.f != null) s += `<text class="kb-dito ${k === "ora" ? "pieno" : h}" x="${x}" y="${y + 1}" style="font-size:${N ? G.fN : G.fB}px">${esc(g.f)}</text>`;
@@ -162,9 +162,14 @@ export function dipingiGrande(box, lo, hi, segni, o = {}){
   const n = wi(hi) - wi(lo) + 1, G = perFinestra(opz(o), n);
   if (G.adatta){
     const w = box.clientWidth, hh = G.alto || box.clientHeight;
+    // al leggio (minPx) cifre e nomi non scendono sotto quel corpo sullo schermo: con una finestra larga, come il giro a due mani,
+    // crescono nel disegno, e i tondi con loro (contratto «Al leggio»: niente sotto i 24 px)
+    if (w && G.minPx){ const f = Math.ceil(G.minPx * n * G.W / w);
+      if (f > G.fB){ G.fB = G.fN = f; G.rB = Math.max(G.rB, Math.round(f * .62)); G.rN = Math.max(G.rN, Math.round(f * .55)); }
+      G.fDo = Math.max(G.fDo, f); G.fNome = Math.max(G.fNome, f); }
     if (w && hh){ const sc = w / (n * G.W), H = Math.round(Math.max(G.Hmin || 110, Math.min(G.Hmax || 320, hh / sc - G.FT - altoSotto(lo, hi, segni, G) - 2))); G.H = H; G.BH = Math.round(H * .61); neriSopra(G); }
   }
-  const key = [lo, hi, G.H, G.BH, G.nomi ? 1 : 0, G.doNomi ? 1 : 0, etichette(lo, hi, segni, G).righe].join(":");
+  const key = [lo, hi, G.H, G.BH, G.fB, G.fDo, G.nomi ? 1 : 0, G.doNomi ? 1 : 0, etichette(lo, hi, segni, G).righe].join(":");
   if (box.dataset.win !== key){ box.innerHTML = kbGrande(lo, hi, segni, G); box.dataset.win = key; }
   else {
     const g = box.querySelector(".kb-segni"); if (g) g.innerHTML = segniGrande(lo, hi, segni, G);

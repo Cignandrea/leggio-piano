@@ -23,7 +23,8 @@ import { vistaLeggio, aggiornaLeggio, adattaLeggio, aggiornaConta, attaccoLeggio
 import { vistaPrima, avviaConto, fermaConto, adattaPrima, iniziato, aggiornaMisure } from "./prima.js";
 import { vistaPausa } from "./pausa.js";
 import { vistaMano } from "./blocco.js";
-import { vistaSessione, vistaVuota, vistaFine, vistaLezione, vistaAltro, finitaAnteprima, aggiornaTempo } from "./oggi.js";
+import { vistaSessione, vistaVuota, vistaFine, vistaLezione, vistaAltro, finitaAnteprima, aggiornaTempo, segnaChiarita } from "./oggi.js";
+import { romano } from "./segni.js";
 import { scriviDiario } from "./diario.js";
 import { smontaTutti } from "./schemi.js";
 document.documentElement.dataset.versione = VERSIONE; // la versione caricata, leggibile anche dalle prove
@@ -131,7 +132,7 @@ function aspetta(){
   fermaConto(); render(); annuncia("In attesa");
   const t = $(".piede [data-act=inizia]"); if (t){ try { t.focus({preventScroll: true}); } catch(e){} }
 }
-function diario(){ const t = scriviDiario(); if (t){ const s = $("#dstat"); if (s) s.textContent = `Salvato nel diario alle ${t}.`; } }
+function diario(){ const t = scriviDiario(); if (t){ const s = $("#dstat"); if (s) s.textContent = ` · nel diario alle ${t}`; } }
 /* La sessione dalla rete. Se manca (la prima apertura senza rete) si riprova con «Riprova», toccando una sezione, quando la rete
    torna e quando si torna sulla pagina: senza ricaricare. Mentre arriva, la schermata lo dice. */
 let inArrivo = false;
@@ -155,7 +156,8 @@ Object.assign(ui, {
   annuncia, attacco: attaccoLeggio, battito, metroLibero, tempoSuonato: aggiornaTempo, colpo,
   bloccoFinito(){ diario(); if (hasBeat(curBlock())) avanti(); },
 });
-suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "on" ? "Suono attivo." : s === "no" ? "Questo browser non riproduce suoni." : "Il suono parte al primo tocco."; });
+// in Altro, accanto a «Prova il suono», si scrive solo quando il suono non può partire: se parte, basta sentirlo
+suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "no" ? "Questo browser non riproduce suoni." : ""; });
 
 /* ---------- Tocchi ---------- */
 let azzerato = null;
@@ -185,6 +187,7 @@ function tocco(ev){
     case "fine": R.dopo = null; go("fine"); break;
     case "seguente": R.dopo = null; { const j = seguente(S.cur); j < 0 ? go("fine") : apri(j, false); } break;
     case "pausa": pause(); break;
+    case "tempo": { const p = $("#tempo-pannello"); if (!p) break; p.hidden = !p.hidden; t.setAttribute("aria-expanded", String(!p.hidden)); adattaPrima(); break; }
     case "riprendi-blocco": audio(); start(); break;
     case "ricomincia": S.group[b.id] = 0; S.giroPos[b.id] = 0; salva(); audio(); start(); break;
     case "fatto": S.done[b.id] = true; salva(); diario(); if (st.LIB_SEL){ render(); annuncia("Fatto"); } else avanti(); break;
@@ -222,7 +225,7 @@ function tocco(ev){
     case "sus": playSus(t.dataset.k); break;
     case "gusto": S.gusto[t.dataset.id] = t.dataset.v; t.parentNode.querySelectorAll("[data-act=gusto]").forEach(x => x.setAttribute("aria-pressed", String(x === t))); salva(); break;
     case "rate": { const nt = $("#nota"); if (nt) S.nota = nt.value; S.val[t.dataset.id] = t.dataset.v; salva(); diario(); render(); break; }
-    case "perclaude": { diario(); const {txt, last} = testoPerClaude(); copia(txt, t, R.modo === "fine" ? "#pctext" : "#pctext-oggi", () => segnaCopiato(last)); break; }
+    case "perclaude": { diario(); const {txt, last} = testoPerClaude(); copia(txt, t, "#pctext", () => segnaCopiato(last)); break; }
     case "copia": copia(st.PLAN.messaggio, t, "#msgtext"); break;
     case "tema": cambiaTema(t.dataset.valore); break;
     case "copia-dati": {
@@ -230,9 +233,9 @@ function tocco(ev){
       a.href = URL.createObjectURL(blob); a.download = `leggio-dati-${oggi()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       const s = $("#stato-dati"); if (s) s.textContent = `Copia salvata nei download: leggio-dati-${oggi()}.json.`; break; }
     case "reset": { const m = R.modo; azzerato = JSON.stringify(S); fermaConto(); pause(); st.S = carry(S); salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
-      const s = $("#stato-dati"); if (s){ s.replaceChildren("La sessione di oggi è azzerata. ", azione("Annulla", "annulla-reset", "secondaria")); const d = s.closest("details"); if (d) d.open = true; } break; }
+      const s = $("#stato-azzera"); if (s){ s.replaceChildren("La sessione di oggi è azzerata. ", azione("Annulla", "annulla-reset", "quieta")); const d = s.closest("details"); if (d) d.open = true; } break; }
     case "annulla-reset": if (azzerato){ const m = R.modo; st.S = JSON.parse(azzerato); azzerato = null; salvaSubito(); normalizza(); if (PAGINE[m]) R.modo = m; render();
-      const s = $("#stato-dati"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; const d = s.closest("details"); if (d) d.open = true; } } break;
+      const s = $("#stato-azzera"); if (s){ s.textContent = "Ripristinata la sessione di oggi."; const d = s.closest("details"); if (d) d.open = true; } } break;
     case "riprova": riprova(); break;
   }
 }
@@ -253,6 +256,7 @@ document.addEventListener("click", ev => {
   tocco(ev);
   ultimoTocco = {t: ora, x: ev.clientX, y: ev.clientY, schermata: prima, cmd};
 });
+document.addEventListener("change", ev => { const t = ev.target; if (t && t.dataset && t.dataset.act === "chiarita") segnaChiarita(t.dataset.k, t.checked); });
 let notaT = null;
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "nota"){ st.S.nota = ev.target.value; salva(); clearTimeout(notaT); notaT = setTimeout(diario, 900); } });
 
@@ -294,11 +298,11 @@ st.DIARIO = leggiDiario();
 normalizza();
 { // gli indirizzi #oggi e #esercizi (li usa il quaderno) aprono quella sezione, come nella 2.9.3
   const H = location.hash.slice(1);
-  if (H === "oggi" || H === "esercizi"){ const S = st.S; S.view = H; if (S.lib && typeof S.curOggi === "number") S.cur = S.curOggi; S.lib = null; st.LIB_SEL = null;
-    try { history.replaceState(null, "", location.pathname); } catch(e){} normalizza(); }
+  if (H === "oggi" || H === "esercizi" || PAGINE[H]){ const S = st.S; S.view = H === "esercizi" ? "esercizi" : "oggi"; if (S.lib && typeof S.curOggi === "number") S.cur = S.curOggi; S.lib = null; st.LIB_SEL = null;
+    try { history.replaceState(null, "", location.pathname); } catch(e){} normalizza(); if (PAGINE[H] && st.PLAN) R.modo = H; }
 }
 window.addEventListener("hashchange", () => { // gli stessi indirizzi scritti a pagina aperta
-  const H = location.hash.slice(1); if (H !== "oggi" && H !== "esercizi") return;
+  const H = location.hash.slice(1); if (H !== "oggi" && H !== "esercizi" && !PAGINE[H]) return;
   try { history.replaceState(null, "", location.pathname); } catch(e){}
   R.dopo = null; if (st.LIB_SEL) chiudiEsercizio(); go(H);
 });
@@ -307,7 +311,7 @@ window.addEventListener("hashchange", () => { // gli stessi indirizzi scritti a 
   const fatto = Object.values(S.done || {}).some(Boolean) || Object.values(S.rep || {}).some(r => (r || []).some(x => x > 0));
   if (st.PLAN && b && fatto){
     const quando = d.giorno === S.day && d.visto ? ` alle ${new Date(d.visto).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"})}` : "";
-    R.ripresa = st.LIB_SEL ? `Eri qui${quando}: l'esercizio «${b.titolo}».` : R.modo === "oggi" ? `Dov'eri${quando}: blocco ${numero(b)}, «${b.titolo}».` : `Eri qui${quando}: blocco ${numero(b)} di ${sessione().length}.`;
+    R.ripresa = st.LIB_SEL ? `Eri qui${quando}: l'esercizio «${b.titolo}».` : R.modo === "oggi" ? `Dov'eri${quando}: blocco ${romano(numero(b))}, «${b.titolo}».` : `Eri qui${quando}: blocco ${romano(numero(b))}, «${b.titolo}».`;
   }
 }
 render();

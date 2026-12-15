@@ -6,6 +6,7 @@ import { curBlock, bpmOf, valOf, giroOf, chordsOf, isMetro, isScale, scSel, scTo
 import { wi, fromWi, scala, tonNome, scArmatura, keyInfo, grado, inScale, triade, GR_NOMI, GR_TIPI, ROM, ORD } from "./teoria.js";
 import { kbStatic } from "./tastiera.js";
 import { h, $, $$, azione, scelta, segmenti, segmento } from "./dom.js";
+import { svg, semiminima } from "./segni.js";
 import { audio, chord } from "./suono.js";
 
 export const GUSTO = {si: "sì", forse: "forse", no: "no"};
@@ -20,8 +21,8 @@ export function palco(b){
 export function aggiornaPalco(){}
 
 /* ---------- La scala del giorno: si sceglie prima del blocco o in pausa ----------
-   aperta: le dodici tonalità in una griglia di scelte e le ottave segmentate, sotto «Oggi: si♭ maggiore»;
-   chiusa (mentre parte il conto): una riga sola, «si♭ maggiore · 2♭ · 2 ottave · cambia». */
+   aperta: le dodici tonalità in una griglia di scelte e le ottave, sotto «Oggi: si♭ maggiore»;
+   chiusa: una riga sola, «si♭ maggiore · 2♭ · 2 ottave», sottolineata: toccandola si apre la scelta. */
 export function sceltaScala(b, aperta){
   const sel = scSel(b), fatte = (st.S.scalaFatte || {})[sk(b)] || [];
   const nota = `${scArmatura(sel.ton)} · ` + (fatte.length ? "fatte oggi: " + fatte.map(t => scala(t)[0].nome).join(", ") : "nessuna scala fatta oggi");
@@ -31,7 +32,8 @@ export function sceltaScala(b, aperta){
   if (aperta) return h("section", {class: "scelta-scala", "aria-labelledby": "scala-t"},
     h("h3", {class: "scelta-scala__nome", id: "scala-t"}, `Oggi: ${tonNome(sel.ton)}`), h("p", {class: "t-nota"}, nota), griglia, ottave);
   return h("details", {class: "c-dettaglio scelta-scala"},
-    h("summary", null, h("span", {class: "scelta-scala__nome"}, tonNome(sel.ton)), h("span", {class: "t-nota"}, `${scArmatura(sel.ton)} · ${sel.ott === 1 ? "1 ottava" : "2 ottave"} · `, h("span", {class: "cambia"}, "cambia"))),
+    h("summary", {"aria-label": `${tonNome(sel.ton)}, ${sel.ott === 1 ? "una ottava" : "due ottave"}: cambia la scala`},
+      h("span", {class: "scelta-scala__nome"}, tonNome(sel.ton)), h("span", {class: "t-nota"}, `${scArmatura(sel.ton)} · ${sel.ott === 1 ? "1 ottava" : "2 ottave"}`)),
     griglia, ottave, h("p", {class: "t-nota"}, nota));
 }
 /* ---------- Il giro in pausa: la sequenza con i gradi e «Ti piace suonarlo?» ---------- */
@@ -113,7 +115,7 @@ export function tempoEl(b, F, conSuono = true){
   return h("div", {class: "tempo"},
     h("div", {class: "passo-tempo", role: "group", "aria-label": "Velocità del metronomo"},
       azione("−", "bpm", "secondaria", {"data-d": "-5", "aria-label": "Più lento"}),
-      h("p", {class: "passo-tempo__valore"}, h("span", {class: "passo-tempo__v", id: "bpmv"}, String(bpmOf(b))), h("span", {class: "t-nota"}, "al minuto")),
+      h("p", {class: "passo-tempo__valore"}, svg(semiminima(21)), h("span", {"aria-hidden": "true"}, "="), h("span", {class: "passo-tempo__v", id: "bpmv"}, String(bpmOf(b))), h("span", {class: "sr"}, "al minuto")),
       azione("+", "bpm", "secondaria", {"data-d": "5", "aria-label": "Più veloce"})),
     V && V.length > 1 ? h("div", {class: "tempo__note"}, h("p", {class: "valuta__nome", id: "ogni-nota"}, "Ogni nota"),
       segmenti(null, V.map(x => h("button", {type: "button", class: "segmento", "data-act": "valore", "data-v": x, "aria-pressed": x === v ? "true" : "false"}, x === 1 ? "1 quarto" : x + " quarti")), {"aria-labelledby": "ogni-nota"})) : null,
@@ -123,8 +125,8 @@ export function tempoEl(b, F, conSuono = true){
 /* ---------- Giuste di fila (blocchi con «fila») ---------- */
 export function filaEl(b){
   const n = st.S.fila[b.id] || 0, best = st.S.best[b.id] || 0;
-  return h("section", {class: "tavola fila", id: "fila", "aria-labelledby": "fila-t"},
-    h("div", {class: "tavola__testa"}, h("h2", {class: "tavola__titolo", id: "fila-t"}, "Giuste di fila"), h("p", {class: "fila__n"}, String(n))),
+  return h("section", {class: "fila", id: "fila", "aria-labelledby": "fila-t"},
+    h("div", {class: "fila__testa"}, h("h2", {class: "fila__titolo", id: "fila-t"}, "Giuste di fila"), h("p", {class: "fila__n"}, String(n))),
     h("div", {class: "comandi"}, azione("Giusta", "fila", "secondaria", {"data-v": "1"}), azione("Sbagliata", "fila", "secondaria", {"data-v": "0"})),
     h("p", {class: "t-nota"}, n >= 3 ? "Fissato: puoi alzare di 5 al minuto." : best ? `Record di oggi: ${best} di fila.` : "Quando sbagli, rallenta e riparti da zero."));
 }

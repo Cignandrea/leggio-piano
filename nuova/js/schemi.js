@@ -118,10 +118,13 @@ function ricco(t){
 const montati = new Set();
 export function smontaTutti(){ for (const m of [...montati]) m.smonta(); try { if (window.PG) window.PG.zitto(); } catch(e){} }
 
-/* Monta una tavola in el (il disegno, i comandi, la riga di lettura); ritorna { smonta }. */
-export async function monta(el, t, param){
+/* Monta una tavola in el (il disegno, i comandi, la riga di lettura); ritorna { smonta }.
+   o.comandiSotto: i comandi subito sotto il primo disegno, e il resto (legenda, altri disegni) dopo i comandi, anche nell'ordine
+   del documento (la vista di uno schema: «Ascolta» si vede sotto il cerchio, senza scorrere). */
+export async function monta(el, t, param, o = {}){
   const graf = h("div", {class: "pt-graf"}), comandi = h("div", {class: "pt-comandi"}), lettura = h("p", {class: "pt-lettura", "aria-live": "polite"});
-  el.replaceChildren(h("div", {class: "pt"}, graf, comandi, lettura));
+  const dopo = o.comandiSotto ? h("div", {class: "pt-graf pt-dopo"}) : null;
+  el.replaceChildren(h("div", {class: "pt"}, graf, comandi, dopo, lettura));
   lettura.textContent = "Apro lo schema…";
   let attiva = null, chiuso = false;
   const io = { smonta(){ chiuso = true; montati.delete(io); if (attiva && typeof attiva.smonta === "function"){ try { attiva.smonta(); } catch(e){} } attiva = null; try { if (window.PG) window.PG.zitto(); } catch(e){} } };
@@ -134,9 +137,10 @@ export async function monta(el, t, param){
     // dopo un ridisegno chi usa la tastiera ritrova il punto su cui era
     const metti = graf.replaceChildren.bind(graf);
     graf.replaceChildren = (...n) => {
-      const a = document.activeElement, k = a && graf.contains(a) ? a.getAttribute("aria-label") : null;
+      const a = document.activeElement, k = a && (graf.contains(a) || (dopo && dopo.contains(a))) ? a.getAttribute("aria-label") : null;
       metti(...n.filter(x => x != null && x !== false));
-      if (k){ const e = [...graf.querySelectorAll("[aria-label]")].find(x => x.getAttribute("aria-label") === k); if (e && e.focus) e.focus({preventScroll: true}); }
+      if (dopo) dopo.replaceChildren(...[...graf.children].slice(1));
+      if (k){ const e = [...el.querySelectorAll(".pt-graf [aria-label]")].find(x => x.getAttribute("aria-label") === k); if (e && e.focus) e.focus({preventScroll: true}); }
     };
     const ctx = { graf, comandi, lettura: testo => lettura.replaceChildren(...ricco(testo)), tavola: t };
     attiva = def.disegna(ctx, param || t.param || {}) || {};
@@ -174,12 +178,12 @@ export function nelEsercizio(e, o = {}){
 }
 
 /* Lo schema già aperto, al posto di una figura (il circolo delle quinte della figura 4.3 «diventa da toccare»). */
-export function inFigura(t, param){
+export function inFigura(t, param, o = {}){
   const corpo = h("div", {class: "schema__corpo"});
-  const box = h("div", {class: "schema schema--figura", "data-tavola": t.id}, corpo,
+  const box = h("div", {class: o.vista ? "schema schema--figura schema--vista" : "schema schema--figura", "data-tavola": t.id}, corpo,
     t.tastiera ? h("p", {class: "schema__alla"}, h("b", null, "Alla tastiera. "), ricco(t.tastiera)) : null);
   // si monta quando arriva sullo schermo: niente lavoro per ciò che non si guarda
-  const vai = () => monta(corpo, t, param);
+  const vai = () => monta(corpo, t, param, {comandiSotto: !!o.vista});
   if ("IntersectionObserver" in window){
     const os = new IntersectionObserver(v => { if (v.some(x => x.isIntersecting)){ os.disconnect(); vai(); } }, {rootMargin: "200px"});
     queueMicrotask(() => os.observe(box));

@@ -2,13 +2,13 @@
    Va caricato in testa alla pagina, senza defer e fuori dai moduli: mette la scelta su <html data-modo> prima del primo
    disegno, così la pagina non lampeggia nel tema sbagliato. I colori stanno in kit/base.css (chiaro, scuro) e in tema.css (seppia).
    La scelta sta sul telefono nella memoria della nuova app (leggio-nuova, voce «tema»), accanto a «dov'eri»; Automatico non
-   salva niente. Se la memoria manca o è rovinata vale Automatico. La scelta si fa in Oggi sotto «Altro» e nell'indice del
-   quaderno (js/dom.js: sceltaTema); qui si legge, si applica e si scrive. */
+   salva niente. Se la memoria manca o è rovinata vale Automatico. La scelta si fa in Altro (js/dom.js: sceltaTema; dalla
+   3.1.0 solo lì: ogni cosa in un posto solo); qui si legge, si applica e si scrive. */
 (function(){
   "use strict";
   var MEMORIA = "leggio-nuova", radice = document.documentElement;
   // il colore della barra del telefono per ogni tema; con Automatico restano i due scritti nella pagina (chiaro e scuro)
-  var BARRA = {chiaro: "#F5F4F0", scuro: "#161719", seppia: "#F5ECD6"};
+  var BARRA = {chiaro: "#F7F3EA", scuro: "#141210", seppia: "#F5ECD6"};
   function memoria(){
     try { var o = JSON.parse(localStorage.getItem(MEMORIA) || "null"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
     catch (e) { return {}; }

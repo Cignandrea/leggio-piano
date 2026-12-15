@@ -27,9 +27,9 @@
    di --g-dentro e il suo testo sta dentro di --g-dentro: così cade sul filo. */
 .schermo{padding-inline:var(--g-margine);max-width:calc(var(--g-riga) + 2 * var(--g-filo));
   --g-margine:var(--g-filo);--g-sporge:var(--g-dentro);--g-imbottito:var(--g-dentro)}
-/* la barra delle sezioni e il piede vanno da un bordo all'altro dello schermo (o della metà); nel piede il comando è largo quanto le tavole */
+/* la barra delle sezioni e il piede vanno da un bordo all'altro dello schermo (o della metà); nel piede il comando comincia sul filo */
 .sezioni,.piede{margin-inline:calc(var(--g-margine) * -1)}
-.piede{padding-inline:calc(var(--g-margine) - var(--g-sporge))}
+.piede{padding-inline:var(--g-margine)}
 .piede > *{--g-sporge:0px}
 /* da aperto le metà sono due, ognuna col suo filo anche verso la piega: fra le tavole delle due metà restano 48 px */
 @media (min-width:760px){
@@ -37,27 +37,26 @@
   #sx,#dx{padding-inline:var(--g-margine)}
 }
 
-/* ---------- 3. le tavole: sulla pagina sporgono dal filo, e il loro testo sta sul filo ---------- */
-:is(.tavola,.c-dettaglio,.c-avviso,.c-ripresa,.c-vuoto,.c-legenda,.c-frase,.c-fatto,.comandi,.segmenti,.q-scelta,.q-carta),
+/* ---------- 3. le tavole: sulla pagina sporgono dal filo, e il loro testo sta sul filo ----------
+   Con «Edizione» (15/12/2026) le tavole non hanno più fondo: restano gruppi, e il loro testo sta sul filo come prima.
+   Le scelte in fila (.segmenti), le righe di comandi (.comandi) e il vuoto (.c-vuoto) sono testo: stanno sul filo, non sporgono. */
+:is(.tavola,.c-dettaglio,.c-avviso,.c-ripresa,.c-legenda,.c-frase,.c-fatto,.q-carta),
 :is(ol,ul):has(> li > .c-voce){margin-inline:calc(var(--g-sporge,0px) * -1)}
 /* dentro una tavola niente sporge più, e il testo di una tavola più piccola sta un rientro più dentro */
-:is(.tavola,.c-dettaglio,.c-avviso,.c-ripresa,.c-vuoto,.c-legenda,.c-frase,.c-fatto,.comandi,.segmenti,.q-scelta,.q-carta) > *,
+:is(.tavola,.c-dettaglio,.c-avviso,.c-ripresa,.c-legenda,.c-frase,.c-fatto,.q-carta) > *,
 :is(ol,ul):has(> li > .c-voce) > *{--g-sporge:0px;--g-imbottito:var(--g-rientro)}
 /* --g-pad: quanto questa tavola tiene dentro il suo testo; lo leggono le righe che devono arrivare al suo bordo */
-.tavola,[data-ui="B"] :is(.c-dettaglio,.c-avviso,.c-ripresa,.c-legenda,.c-frase),.q-scelta{--g-pad:var(--g-imbottito,var(--g-dentro));padding-inline:var(--g-pad)}
+.tavola,[data-ui="B"] :is(.c-dettaglio,.c-avviso,.c-ripresa,.c-legenda,.c-frase){--g-pad:var(--g-imbottito,var(--g-dentro));padding-inline:var(--g-pad)}
 [data-ui="B"] .c-fatto{padding-inline-start:var(--g-imbottito,var(--g-dentro))}
-/* una scelta a tendina è larga quanto le tavole */
-.q-scelta{inline-size:calc(100% + 2 * var(--g-sporge,0px));max-inline-size:none}
-/* un comando largo è una tavola anche lui: sulla pagina arriva al bordo delle tavole, la scritta resta al centro */
-.c-azione.largo{margin-inline:calc(var(--g-sporge,0px) * -1);inline-size:calc(100% + 2 * var(--g-sporge,0px))}
+/* il comando rosso non è largo: comincia sul filo, come il testo (Edizione; prima era una tavola larga quanto le altre) */
 /* un campo da scrivere è una tavola col bordo: sulla pagina sporge e il suo testo resta sul filo;
    dentro una tavola parte dal filo e il suo testo rientra di un passo */
 [data-ui="B"] .c-cerca{margin-inline:calc(var(--g-sporge,0px) * -1);inline-size:calc(100% + 2 * var(--g-sporge,0px));
   padding-inline:calc(var(--g-imbottito,var(--s-4)) - var(--b-linea))}
 /* i tasselli dei numeri sono tavole piccole dentro una tavola: il primo testo rientra di un passo */
 .tassello{padding-inline:var(--g-imbottito,var(--s-4)) var(--s-3)}
-/* le righe di un elenco: la tavola ha 4 px di cornice, la riga il resto (--g-voce lo passa alle righe) */
-:is(ol,ul):has(> li > .c-voce){--g-voce:calc(var(--g-imbottito,var(--g-dentro)) - var(--s-1))}
+/* le righe di un elenco: in Edizione l'elenco non ha fondo né cornice, la riga prende tutto lo spazio (--g-voce lo passa alle righe) */
+:is(ol,ul):has(> li > .c-voce){--g-voce:var(--g-imbottito,var(--g-dentro))}
 [data-ui="B"] .c-voce{padding-inline:var(--g-voce,var(--s-4))}
 [data-ui="B"] li + li > .c-voce::before{inset-inline:var(--g-voce,var(--s-4))}
 /* le righe dentro un dettaglio aperto (i fatti di oggi, i blocchi fatti nella fine) stanno nella sua superficie:
@@ -78,14 +77,7 @@
 /* a destra della riga: la scritta di un comando quieto finisce sul filo; se ha un fondo arriva al bordo delle tavole */
 .riga-quieta > .avanti[data-peso="quieta"]{margin-inline-end:calc(var(--s-2) * -1)}
 .riga-quieta > .avanti:not([data-peso="quieta"]){margin-inline-end:calc(var(--g-sporge,0px) * -1)}
-/* le righe di pillole (le scelte che si accendono, le etichette, i rimandi): la riga parte dal bordo delle tavole,
-   la scritta della prima pillola sta sul filo (dentro una tavola, un rientro più dentro) */
-.filtri,.pillole,.q-refs,.schema__dove{margin-inline:calc(var(--g-sporge,0px) * -1)}
-[data-ui="B"] :is(.filtri > .c-filtro,.filtri > .c-azione:not([data-peso="quieta"]),.pillole > .c-etichetta),.q-chip{padding-inline:var(--g-imbottito,var(--s-4))}
-/* in una riga di pillole un comando quieto è testo: la sua scritta comincia dove comincia lui, un passo di spazio dopo la pillola */
-.filtri:has(> .c-azione[data-peso="quieta"]){column-gap:var(--s-3)}
-.filtri > .c-azione[data-peso="quieta"]{padding-inline:0;margin-inline-start:var(--g-sporge,0px)}
-.schema__dove > .t-nota{flex-basis:100%;margin-inline-start:var(--g-sporge,0px)}
+/* le scelte che si accendono (un quadratino e la parola) e i rimandi del quaderno sono testo: stanno sul filo (Edizione) */
 /* gli Schemi da toccare: il disegno, le scelte, le righe di comandi (.pt-riga; nello schema del rigo .rg-frecce) e la riga che legge sono tavole */
 .schema :is(.pt-graf,.scelta,.pt-lettura,.pt-riga,.rg-frecce){margin-inline:calc(var(--g-sporge,0px) * -1)}
 .schema :is(.pt-graf,.scelta,.pt-lettura) > *{--g-sporge:0px;--g-imbottito:var(--g-rientro)}
@@ -108,20 +100,33 @@
 /* righe col numero davanti: il numero sul filo, il titolo due rientri più dentro; il filo muto parte dal titolo */
 [data-ui="B"] .q-voce-num{grid-template-columns:calc(2 * var(--g-rientro) - var(--s-2)) minmax(0,1fr)}
 [data-ui="B"] li + li > .q-voce-num::before{inset-inline-start:calc(var(--g-voce,var(--s-4)) + 2 * var(--g-rientro))}
-/* righe col tondo davanti (i blocchi di Oggi, i fatti, le domande per la lezione): il tondo sul filo, il testo due rientri
-   più dentro. Fra tondo e testo la riga ha già 12 px: il tondo aggiunge ciò che manca a due rientri. */
-:is(.riga-voce,.adesso__apri,.elenco__voci li,.fatto-prima) > .tondo{margin-inline-end:calc(2 * var(--g-rientro) - var(--tondo) - var(--s-3))}
-[data-ui="B"] li + li > .riga-voce::before{inset-inline-start:calc(var(--g-voce,var(--s-4)) + 2 * var(--g-rientro))}
+/* righe col numero davanti (i blocchi di Oggi, i fatti, le domande per la lezione): il numero nella sua colonna, che comincia
+   sul filo, il testo due rientri più dentro. Colonna (--tondo, 36 px) e spazio dopo (12 px) fanno due rientri. */
+:is(.riga-voce,.elenco__voci li,.adesso,.titolo-brano,.spunta) > .tondo{margin-inline-end:calc(2 * var(--g-rientro) - var(--tondo) - var(--s-3))}
 /* compiti: la casella sul filo, il testo due rientri più dentro */
 .q-compiti li{grid-template-columns:var(--g-rientro) minmax(0,1fr);gap:var(--g-rientro)}
+/* sotto il titolo col numero davanti (la scheda di un blocco, il blocco da leggere) tutto sta nella colonna del titolo, due rientri
+   più dentro del filo, come nei blocchi di Oggi e nella prova Edizione; la tastiera resta un oggetto largo, piede e dettagli restano
+   larghi come prima e solo il loro testo rientra. Dal 15/12/2026, dalla lettura indipendente: prima «Inizia», «Come si fa» e il testo
+   del blocco da leggere stavano sul filo, il titolo due rientri più dentro. Al leggio e nel conto vale la parte 6. */
+.titolo-brano:has(> .tondo) ~ :is(.rif,.testo-domande,.t-corpo,.elenco,.avvertenza,.palco,.fila){padding-inline-start:calc(2 * var(--g-rientro))}
+[data-ui="B"] .titolo-brano:has(> .tondo) ~ .c-dettaglio,
+[data-ui="B"] .prima-su:has(> .titolo-brano > .tondo) ~ .c-dettaglio{padding-inline-start:calc(var(--g-pad) + 2 * var(--g-rientro))}
+[data-ui="B"] .titolo-brano:has(> .tondo) ~ .c-fatto{padding-inline-start:calc(var(--g-imbottito,var(--g-dentro)) + 2 * var(--g-rientro))}
+.titolo-brano:has(> .tondo) ~ .piede{padding-inline-start:calc(var(--g-margine) + 2 * var(--g-rientro))}
 
 /* ---------- 5. gli oggetti larghi: figure e griglie usano la larghezza delle tavole; le loro scritte stanno sul filo ---------- */
+/* la tastiera da cui partire (prima del blocco, in pausa): arriva al bordo delle tavole; il nome della mano resta sul filo */
+:is(.figura-kb,.figura .kb-mano){margin-inline:calc(var(--g-sporge,0px) * -1)}
+:is(.figura-kb,.figura .kb-mano) .mano-et,.figura .kb-mano > .mano-et{padding-inline:var(--g-sporge,0px)}
 /* la figura che è uno schema da toccare resta sul filo: a sporgere sono i suoi pezzi (il disegno, il comando, la riga che legge), come sopra */
 [data-vista="quaderno"] .q-testo > :is(.q-fig:not(.q-fig--schema),.q-griglia){margin-inline:calc(var(--g-sporge,0px) * -1)}
 [data-vista="quaderno"] .q-testo > .q-fig:not(.q-fig--schema) > figcaption,[data-vista="quaderno"] .q-testo > .q-griglia > :is(.q-g-tit,p){margin-inline:var(--g-sporge,0px)}
 [data-vista="quaderno"] .q-testo > .q-griglia .q-g-et{padding-inline:var(--g-sporge,0px)}
 /* una tabella comincia sul filo; a destra può arrivare al bordo delle tavole, e oltre scorre di lato */
 [data-vista="quaderno"] .q-testo > .q-md > .q-tab{margin-inline-end:calc(var(--g-sporge,0px) * -1)}
+/* così anche la fila dei fogli nell'anteprima di stampa: il foglio dopo s'interrompe sul bordo delle tavole, non sul filo (15/12/2026) */
+[data-vista="stampa"] .q-anteprima{margin-inline-end:calc(var(--g-sporge,0px) * -1)}
 
 /* ---------- 6. al leggio: mentre parte il conto e mentre suoni lo schermo è uno strumento, da leggere a 70 cm ----------
    Lì non c'è testo da leggere in fila: poche parole grandi e la tastiera, che devono prendere tutta la larghezza.
