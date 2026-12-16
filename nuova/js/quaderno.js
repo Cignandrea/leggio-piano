@@ -107,10 +107,10 @@ try { document.fonts.ready.then(() => tabelleLarghe(document)); } catch(e){}
 
 /* ---------- pezzi comuni ---------- */
 const voceBarra = (t, href, cur) => h("a", {class: "c-barra__voce", href, "aria-current": cur ? "page" : null}, h("span", null, t));
-/* le sezioni dell'app con le lezioni (dalla 3.2.0): Home, Esercizi, Quaderno, Altro; il Percorso sta fra «Le sezioni» della Home */
+/* tre sezioni, come nella 3.1 (Oggi è diventata Home): Home, Esercizi, Quaderno. Percorso e Altro stanno nella Home; con una
+   quarta voce il sommario passerebbe i 12 comandi nella prima schermata (contratto «sommario»). */
 const barra = () => h("nav", {class: "c-barra sezioni", "aria-label": "Sezioni del Leggio"},
-  voceBarra("Home", "./#home"), voceBarra("Esercizi", "./#esercizi"),
-  voceBarra("Quaderno", "quaderno.html#sommario", true), voceBarra("Altro", "./#altro"));
+  voceBarra("Home", "./#home"), voceBarra("Esercizi", "./#esercizi"), voceBarra("Quaderno", "quaderno.html#sommario", true));
 const vaiA = (vista, testo, peso, extra) => azione(testo, "vai", peso, Object.assign({"data-vista": vista}, extra || {}));
 // il titolo della vista (h1, dove va il fuoco); il sommario accanto alla lettura, da aperto, è un h2 senza fuoco
 const titolo = (testo, sotto, livello) => h("header", {class: livello === "h2" ? "testa" : "testa c-verdetto"},
