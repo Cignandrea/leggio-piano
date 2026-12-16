@@ -1,67 +1,79 @@
-/* esercizi.js — Esercizi: tutti gli esercizi assegnati finora, per argomento, da ripetere quando servono. Nella forma «Edizione»
-   è un indice: l'argomento in corsivo col conteggio, poi una riga per esercizio, il nome e quanto dura («in Oggi» se è anche
-   nella sessione); a che cosa serve si legge nella Scheda. In cima, se ci sono, gli ultimi ripresi da qui; in fondo, dietro
-   un tocco, a che cosa serve ogni argomento e quando suonarlo (aree_info, che la 3.0.0 scriveva sotto ogni argomento).
-   Un esercizio si apre e si suona come un blocco della sessione (prima del blocco, al leggio, pausa), fuori dalla sessione.
-   Da chiuso l'elenco; da aperto l'elenco a sinistra e l'esercizio scelto a destra. */
-import { st } from "./stato.js";
-import { estMin, hasBeat } from "./blocchi.js";
-import { h, metti, testoRiga, intere } from "./dom.js";
+/* esercizi.js — Esercizi (dalla 3.2.0): gli esercizi assegnati dal maestro, raggruppati per tipo (Dita, Scale, Accordi, Basso
+   e giri, Brani) in 11 esercizi semplici, ognuno coi suoi gradini (percorso.json). Nella forma «Edizione» è un indice: il tipo
+   col conteggio e quando farlo, poi una riga per esercizio, il nome, che cosa allena e quanti gradini.
+   La pagina di un esercizio: il tipo, il nome, che cosa allena, i gradini numerati (quello da fare nel riquadro: il primo con
+   un esercizio mai fatto), sotto ogni gradino gli esercizi della libreria, che si aprono e si suonano come un blocco della
+   sessione (prima del blocco, al leggio, pausa), fuori dalla sessione; da lì si torna alla pagina dell'esercizio.
+   Chi segue il percorso vede solo gli esercizi del percorso, senza i numeri delle lezioni. Da chiuso l'elenco; da aperto l'elenco a sinistra e l'esercizio
+   scelto (o il primo) a destra. */
+import { st, R } from "./stato.js";
+import { estMin } from "./blocchi.js";
+import { h, metti, azione, tondo, testoRiga, intere } from "./dom.js";
 import { sezioni } from "./oggi.js";
-import { vistaPrima } from "./prima.js";
-import { vistaMano } from "./blocco.js";
+import { cima } from "./blocco.js";
+import { giorniDi } from "./flusso.js";
+import { gruppiVisibili, gruppoDi, gradiniDi, lezioneDi, esercizio, inPercorso, tappaDi, tappaDiAdesso } from "./percorso.js";
 
 const minuti = n => n === 1 ? "1 minuto" : n + " minuti";
-const idArea = a => "area-" + a.toLowerCase().normalize("NFD").replace(/[^a-z]+/g, "-").replace(/-$/, "");
+const primi = n => h("span", {class: "c-dato", "data-certezza": "stimato"}, h("span", {"aria-hidden": "true"}, n + "′"), h("span", {class: "sr"}, minuti(n)));
+const gradiniConti = n => n === 1 ? "" : `${n} gradini`;
 export const libreria = () => (st.LIB && Array.isArray(st.LIB.esercizi) ? st.LIB.esercizi : []);
 
-/* Ripreso da qui: dal diario (libero) e da oggi. */
-function ripreso(e){
-  let ultimo = null;
-  (st.DIARIO || []).forEach(d => { if (d && d.giorno && (d.libero || []).includes(e.id) && (!ultimo || d.giorno > ultimo)) ultimo = d.giorno; });
-  const S = st.S;
-  if (S.done["lib:" + e.id] || (S.rep["lib:" + e.id] || []).some(x => x > 0)) ultimo = S.day;
-  return ultimo;
-}
-const giorniFra = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+/* Un esercizio è stato fatto almeno una volta: nel diario (sessione o Esercizi) o oggi. */
+const maiFatto = id => giorniDi(id).size === 0 && !st.S.done[id] && !st.S.done["lib:" + id];
 
-/* «≈ 4′», come nell'indice di Oggi (lo stesso numero); il lettore di schermo sente «4 minuti». */
-const primi = n => h("span", {class: "c-dato", "data-certezza": "stimato"}, h("span", {"aria-hidden": "true"}, n + "′"), h("span", {class: "sr"}, minuti(n)));
-function voce(e, scelto, inSessione){
-  return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-esercizio", "data-act": "lib", "data-id": e.id,
-      "data-stato": scelto ? "tocca-a-te" : null, "aria-current": scelto ? "true" : null}, // in libreria nessuno aspetta: il peso di base
-    testoRiga(intere(e.titolo), inSessione ? h("span", null, "in Oggi") : primi(estMin(e)))));
+/* Una riga per esercizio: il nome e quanti gradini; che cosa si impara lo dice la sua pagina (contratto di Esercizi). */
+function voceGruppo(g, scelto){
+  const n = gradiniDi(g).length;
+  return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-gruppo", "data-act": "gruppo", "data-id": g.id,
+      "aria-current": scelto ? "true" : null},
+    testoRiga([h("span", {class: "c-voce__nome"}, g.titolo)], h("span", null, gradiniConti(n)))));
 }
-/* A che cosa serve ogni argomento e quando: le stesse frasi della 3.0.0, una voce per argomento, dietro un tocco. */
-const cap1 = t => String(t || "").replace(/^\p{Ll}/u, c => c.toUpperCase());
-function areeInfo(gruppi){
-  const I = (st.LIB && st.LIB.aree_info) || {}, voci = gruppi.filter(a => I[a] && (I[a].serve || I[a].quando));
-  if (!voci.length) return null;
-  return h("details", {class: "c-dettaglio aree-info"}, h("summary", null, "A che cosa serve ogni argomento"),
-    h("dl", {class: "sezioni-spiega"}, voci.map(a => h("div", null, h("dt", null, a),
-      h("dd", null, [I[a].serve ? cap1(I[a].serve) : null, I[a].quando ? cap1(I[a].quando) : null].filter(Boolean).join(" "))))));
-}
-function gruppo(titolo, id, es, sel, oggi){
-  return h("section", {class: "c-gruppo area", id, "aria-labelledby": id + "-t"},
-    h("h2", {class: "c-gruppo__titolo", id: id + "-t"}, h("span", null, titolo), h("span", {class: "c-conteggio"}, String(es.length))),
-    h("ol", {class: "voci indice"}, es.map(e => voce(e, sel === e.id, oggi.has(e.id)))));
-}
-
 export function vistaEsercizi(sx, dx, largo){
-  const L = libreria(), aree = (st.LIB && st.LIB.aree) || [];
-  const sel = st.LIB_SEL ? st.LIB_SEL._lib : null, oggi = new Set((st.PLAN ? st.PLAN.blocchi : []).map(b => b.id));
-  const gruppi = aree.filter(a => L.some(e => e.area === a)).concat([...new Set(L.map(e => e.area))].filter(a => a && !aree.includes(a)));
-  const recenti = L.map(e => [e, ripreso(e)]).filter(([, g]) => g && giorniFra(g, st.S.day) <= 14).sort((a, b) => (b[1] > a[1]) - (b[1] < a[1])).slice(0, 3).map(([e]) => e);
+  const G = gruppiVisibili(), n = G.reduce((a, x) => a + x.es.length, 0);
+  const sel = largo ? (R.gruppo && gruppoDi(R.gruppo) ? R.gruppo : (G[0] && G[0].es[0].id)) : null;
   metti(sx,
     h("header", {class: "frontespizio c-verdetto"}, h("h1", {class: "frontespizio__titolo", id: "titolo", tabindex: "-1"}, "Esercizi"),
-      L.length ? h("p", {class: "frontespizio__conti"}, `${L.length} esercizi in ${gruppi.length} argomenti`) : null),
-    L.length ? null : h("div", {class: "c-vuoto"}, h("p", {class: "t-titolo-3"}, "Gli esercizi arrivano con la rete"),
+      n ? h("p", {class: "frontespizio__conti"}, `${n} esercizi in ${G.length} tipi`) : null),
+    n ? null : h("div", {class: "c-vuoto"}, h("p", {class: "t-titolo-3"}, "Gli esercizi arrivano con la rete"),
       h("p", {class: "t-nota"}, "Apri il Leggio una volta in rete: poi restano anche senza.")),
-    recenti.length ? gruppo("Ripresi di recente", "recenti", recenti, sel, oggi) : null,
-    gruppi.map(a => gruppo(a, idArea(a), L.filter(e => e.area === a), sel, oggi)),
-    areeInfo(gruppi),
+    G.map(({t, es}) => h("section", {class: "c-gruppo area", id: "tipo-" + t.id, "aria-labelledby": "tipo-" + t.id + "-t"},
+      h("h2", {class: "c-gruppo__titolo", id: "tipo-" + t.id + "-t"}, h("span", null, t.nome), h("span", {class: "c-conteggio"}, String(es.length))),
+      t.quando ? h("p", {class: "t-nota tipo__quando"}, t.quando) : null,
+      h("ol", {class: "voci indice"}, es.map(g => voceGruppo(g, sel === g.id))))),
     sezioni("esercizi"));
   if (!largo){ metti(dx); return; }
-  if (st.LIB_SEL) hasBeat(st.LIB_SEL) ? vistaPrima(dx, {anteprima: true}) : vistaMano(dx, null, {anteprima: true});
-  else metti(dx, h("div", {class: "c-vuoto vuoto-scelta"}, h("p", {class: "t-titolo-3"}, "Scegli un esercizio")));
+  if (sel) vistaGruppo(dx, sel, {largo: true}); else metti(dx);
+}
+
+/* ---------- Un esercizio coi suoi gradini ---------- */
+function rigaLib(e, oggi){
+  return h("li", null, h("button", {type: "button", class: "c-voce riga-voce voce-esercizio", "data-act": "lib", "data-id": e.id, "data-da": "gruppo"},
+    testoRiga(intere(e.titolo), oggi.has(e.id) ? h("span", null, "oggi") : primi(estMin(e)))));
+}
+/* o.largo: da aperto, a destra di Esercizi (senza ritorno). */
+export function vistaGruppo(el, id, o = {}){
+  if (!el) return;
+  const g = gruppoDi(id); if (!g){ metti(el); return; }
+  const G = gradiniDi(g), oggi = new Set((st.PLAN ? st.PLAN.blocchi : []).map(b => b.id));
+  // il gradino di adesso: col percorso quello della tappa di adesso (i gradini delle tappe passate sono fatti); con le lezioni il
+  // primo con un esercizio mai fatto
+  const perc = inPercorso(), n0 = perc ? tappaDiAdesso() : 0, nT = id => (tappaDi(id) || {n: 99}).n;
+  const k = perc ? G.findIndex(x => x.esercizi.some(id => nT(id) === n0)) : G.findIndex(x => x.esercizi.some(maiFatto)), tit = o.largo ? "titolo-gruppo" : "titolo";
+  metti(el,
+    o.largo ? null : cima(azione("Esercizi", "esercizi", "secondaria", {class: "c-azione indietro", "aria-label": "Torna a Esercizi"})),
+    h("header", {class: "testa c-verdetto"},
+      h("p", {class: "t-nota"}, [g.tipo.nome, gradiniConti(G.length)].filter(Boolean).join(" · ")),
+      h(o.largo ? "h2" : "h1", {class: "t-titolo-2", id: tit, tabindex: "-1"}, g.titolo),
+      h("p", {class: "t-corpo"}, g.breve)),
+    h("ol", {class: "gradini", "aria-label": "I gradini"}, G.map((x, i) => {
+      const fatto = perc ? x.esercizi.every(id => nT(id) < n0) : !x.esercizi.some(maiFatto), adesso = i === k, lez = perc ? null : lezioneDi(x.esercizi);
+      return h("li", {class: "gradino", "data-stato": adesso ? "tocca-a-te" : fatto ? "chiuso" : "in-attesa", "aria-current": adesso ? "step" : null},
+        h("div", {class: "gradino__testa"}, G.length > 1 ? tondo(x.n, adesso ? "adesso" : fatto ? "fatto" : "attesa", {"aria-hidden": "true"}) : null,
+          h("p", {class: "gradino__testo"}, G.length > 1 ? h("span", {class: "sr"}, `Gradino ${x.n}: `) : null, x.testo),
+          lez ? h("span", {class: "gradino__lez"}, `lez. ${lez}`) : null),
+        h("ol", {class: "voci indice"}, x.esercizi.map(esercizio).filter(Boolean).map(e => rigaLib(e, oggi))));
+    })),
+    G.length > 1 && !perc ? h("p", {class: "t-nota"}, "Si passa al gradino dopo quando questo riesce tre volte di fila; il riquadro segna il primo con un esercizio mai fatto.") : null,
+    o.largo ? null : sezioni("esercizi"));
 }

@@ -12,6 +12,13 @@
    - i colori della tastiera (--k-*): tasti d'avorio, dita rosse; il carattere dei segni ♯ ♭ ♮, che Literata non ha. */
 @font-face{font-family:"B Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+0100-0101,U+0103-0130,U+0132-0151,U+0154-017F,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+2070,U+2074-2079,U+2190,U+2192,U+2194-2195,U+21D2,U+21D4,U+221A,U+221E,U+2260,U+2264-2265,U+25A0,U+25B6,U+25C0,U+25CB,U+25CF,U+2669-266A,U+266D-266F;font-display:swap}
 @font-face{font-family:"B Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+0100-0101,U+0103-0130,U+0132-0151,U+0154-017F,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+2070,U+2074-2079,U+2190,U+2192,U+2194-2195,U+21D2,U+21D4,U+221A,U+221E,U+2260,U+2264-2265,U+25A0,U+25B6,U+25C0,U+25CB,U+25CF,U+2669-266A,U+266D-266F;font-display:swap}
+/* Dalla 3.2.0 l'app scrive in Atkinson Hyperlegible Next (Braille Institute, OFL: fonts/OFL-atkinson.txt), il carattere fatto
+   per chi legge poco bene, scelto per la leggibilità al leggio: lettere che non si confondono (I l 1, O 0). Il segno, il nome e
+   il quaderno restano in Literata; i segni che Atkinson non ha (≈ ′ ″) vengono da Literata, quelli della musica da «B Segni».
+   Vale solo dove la pagina lo chiede (data-voce sull'<html> di index.html): il quaderno, che usa questo foglio, non cambia. */
+@font-face{font-family:"B Atkinson";src:url("fonts/b-atkinson-tondo.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"B Atkinson";src:url("fonts/b-atkinson-corsivo.woff2") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+[data-ui="B"][data-voce="atkinson"]{--f-testo:"B Atkinson","B Literata","B Segni",system-ui,sans-serif}
 [data-ui="B"]{
   --f-testo:"B Literata","B Segni",Georgia,"Times New Roman",serif;
   --l-1:2.8rem;      /* 45 px: il minimo da leggere dal leggio (x di 17,7′ d'arco) */
@@ -502,4 +509,50 @@ svg .prova-t{fill:var(--c-testo);font:var(--d-f) 15px var(--f-testo)}
   body[data-vista="leggio"] .accordo__nome{font-size:var(--t-titolo-3)}
   .titolo-leggio,.parte{font-size:var(--t-titolo-1)}
   .parte__n{font-size:var(--l-2)}
+}
+
+/* ---------- dalla 3.2.0: la Home, i blocchi di oggi, il percorso, gli esercizi coi gradini, il benvenuto ----------
+   Pezzi derivati dalla regola del kit, da dichiarare nella consegna: la Home (l'etichetta quieta, il titolo a 32 px, che cosa
+   si impara, i conti in corsivo, da dove si parte col suo numero, «Inizia»); il ruolo nella riga di un blocco (le dita, la
+   tappa, il ripasso), quieto sopra il titolo; il gradino (il numero, il testo, la lezione a destra, sotto i suoi esercizi);
+   «La tappa dopo» sotto il filetto spesso, come la chiusa di un capitolo. */
+.continua{gap:0}
+.continua__etichetta{margin-top:var(--s-6);font-size:var(--t-nota);line-height:1.4667;color:var(--c-testo-quieto)}
+.continua .frontespizio__titolo{margin-top:var(--s-2);font:680 var(--t-titolo-1)/1.125 var(--f-titoli);font-variation-settings:"opsz" 72;letter-spacing:-.01em}
+.continua__breve{margin-top:var(--s-3);font-size:var(--t-corpo);line-height:1.4706}
+.continua .frontespizio__conti{margin-top:var(--s-1)}
+.continua__adesso{display:grid;justify-items:start;gap:var(--s-4);margin-top:var(--s-5)}
+.continua__blocco{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s-3);align-items:baseline;font-size:var(--t-corpo);line-height:1.4706}
+.continua__blocco > .tondo{min-width:0;justify-self:start}
+.blocchi-oggi{margin-top:calc(var(--s-1) * -1)}
+.casa-sezioni{margin-top:var(--s-5)}
+.riga-voce .c-voce__ruolo,.riga-voce .c-voce__breve{display:block}
+.c-voce__ruolo{font-size:var(--t-nota);line-height:1.4667;font-style:italic;font-weight:var(--d-p);color:var(--c-testo-quieto)}
+.c-voce__nome{display:block}
+.oggi-attacco,.tappa-attacco{margin-top:var(--s-4)}
+.passa{margin-top:var(--s-5);padding-top:var(--s-4);border-top:var(--tr-mf) solid var(--c-testo)}
+.passa > .c-azione{justify-self:start}
+.percorso__nota{margin-top:var(--s-3)}
+.tipo__quando{margin-top:calc(var(--s-2) * -1)}
+.gradini{display:grid;gap:var(--s-5);margin-top:var(--s-3)}
+.gradino{display:grid;gap:var(--s-1)}
+.gradino__testa{display:grid;grid-template-columns:var(--tondo) minmax(0,1fr) auto;column-gap:var(--s-3);align-items:baseline}
+.gradino__testa:not(:has(> .tondo)){grid-template-columns:minmax(0,1fr) auto}
+.gradino__testo{font-size:var(--t-corpo);line-height:1.4706}
+.gradino[aria-current="step"] .gradino__testo{font-weight:var(--d-f)}
+.gradino__lez{font-size:var(--t-nota);font-style:italic;color:var(--c-testo-quieto);white-space:nowrap}
+.gradino:has(.gradino__testa > .tondo) > .voci{padding-inline-start:calc(var(--tondo) + var(--s-3))}
+.benvenuto{display:grid;justify-items:start;gap:0;margin-top:var(--s-6)}
+.benvenuto > .segno-pf{margin-bottom:var(--s-5)}
+.benvenuto > h1{margin-top:var(--s-5)}
+.benvenuto__punti{display:grid;margin-top:var(--s-4);border-bottom:var(--b-linea) solid var(--b-filo-c)}
+.benvenuto__punti > li{display:grid;grid-template-columns:var(--tondo) minmax(0,1fr);column-gap:var(--s-3);align-items:baseline;padding-block:var(--s-4);border-top:var(--b-linea) solid var(--b-filo-c)}
+.benvenuto__testo{display:grid;gap:2px}
+.benvenuto__testo > .c-voce__titolo{font-weight:var(--d-f)}
+/* Il benvenuto sta tutto sopra «Inizia» anche in una finestra bassa (il telefono aperto di traverso): meno aria in cima. */
+@media (max-height:52rem){
+  .benvenuto{margin-top:var(--s-3)}
+  .benvenuto > .segno-pf{margin-bottom:var(--s-3)}
+  .benvenuto > h1{margin-top:var(--s-3)}
+  .benvenuto__punti > li{padding-block:var(--s-3)}
 }

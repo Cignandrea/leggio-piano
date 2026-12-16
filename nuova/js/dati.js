@@ -2,13 +2,13 @@
    così la vecchia app e la nuova leggono e scrivono gli stessi dati e si può passare dall'una all'altra.
    Chiavi: leggio-v2 (la giornata e le preferenze), leggio-diario (le sessioni, al più 300),
    leggio-copiato-fino (fin dove è stato copiato per Claude), leggio-piano-cache e leggio-esercizi-cache (le copie di riserva).
-   Nuova: leggio-nuova, per «dov'eri» (solo la nuova app la usa). */
+   Nuove: leggio-nuova, per «dov'eri», il modo e la tappa (solo la nuova app la usa); leggio-percorso-cache, la copia del percorso. */
 import { st } from "./stato.js";
 import { clone } from "./teoria.js";
 
-export const VERSIONE = "3.1.0";
+export const VERSIONE = "3.2.0";
 export const LS = "leggio-v2", LS_PLAN = "leggio-piano-cache", LS_DIARY = "leggio-diario", LS_COPIED = "leggio-copiato-fino",
-  LS_LIB = "leggio-esercizi-cache", LS_NUOVA = "leggio-nuova";
+  LS_LIB = "leggio-esercizi-cache", LS_NUOVA = "leggio-nuova", LS_PERCORSO = "leggio-percorso-cache";
 
 /* ---------- Tempo: il giorno di studio cambia alle 4 del mattino ---------- */
 export const pad = n => String(n).padStart(2, "0");
@@ -95,26 +95,37 @@ export function resolvePlan(d){
   const r = Object.assign({}, clone(d), {blocchi: out}); delete r.sessione;
   return {piano: r, mancanti};
 }
-export function usePlan(d){ const {piano, mancanti} = resolvePlan(d); if (mancanti.length || !piano.blocchi.length) return false; st.PLAN = Object.assign({valuta: [], messaggio: ""}, piano); return true; }
-export function pianoDallaCache(){ try { st.LIB = JSON.parse(localStorage.getItem(LS_LIB) || "null"); const c = JSON.parse(localStorage.getItem(LS_PLAN) || "null"); if (validPlan(c)) usePlan(c); } catch(e){} }
+/* La sessione della lezione va in st.PIANO; quale sessione l'app usa (st.PLAN) lo decide componi() di percorso.js. */
+export function usePlan(d){ const {piano, mancanti} = resolvePlan(d); if (mancanti.length || !piano.blocchi.length) return false; st.PIANO = Object.assign({valuta: [], messaggio: ""}, piano); return true; }
+const percorsoOk = P => !!P && P.schema >= 1 && Array.isArray(P.tappe) && P.tappe.length > 0 && Array.isArray(P.tipi);
+export function pianoDallaCache(){
+  try { st.LIB = JSON.parse(localStorage.getItem(LS_LIB) || "null"); const c = JSON.parse(localStorage.getItem(LS_PLAN) || "null"); if (validPlan(c)) usePlan(c); } catch(e){}
+  try { const P = JSON.parse(localStorage.getItem(LS_PERCORSO) || "null"); if (percorsoOk(P)) st.PERCORSO = P; } catch(e){}
+}
 async function fetchJson(u){ const r = await fetch(u, {cache: "no-store"}); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
 /* Come la 2.9.3: esercizi e sessione dalla rete; se la sessione nuova richiama esercizi che non ci sono, resta quella di prima. */
 export async function aggiornaPiano(){
   let cambiato = false;
   try {
-    const [lib, d] = await Promise.all([fetchJson("../esercizi.json").catch(() => null), fetchJson("../piano.json")]);
+    // il percorso arriva per conto suo: se manca, la sessione della lezione non ne risente
+    const [lib, d, per] = await Promise.all([fetchJson("../esercizi.json").catch(() => null), fetchJson("../piano.json").catch(() => null), fetchJson("../percorso.json").catch(() => null)]);
     if (lib && Array.isArray(lib.esercizi)){
       const t = JSON.stringify(lib); let o = null; try { o = localStorage.getItem(LS_LIB); } catch(e){}
       if (t !== o || !st.LIB){ st.LIB = lib; cambiato = true; try { localStorage.setItem(LS_LIB, t); } catch(e){} }
     }
-    if (!validPlan(d)) return {cambiato, errore: !st.PLAN};
+    if (percorsoOk(per)){
+      const t = JSON.stringify(per); let o = null; try { o = localStorage.getItem(LS_PERCORSO); } catch(e){}
+      if (t !== o || !st.PERCORSO){ st.PERCORSO = per; cambiato = true; try { localStorage.setItem(LS_PERCORSO, t); } catch(e){} }
+    }
+    if (d === null){ if (!st.PIANO) st.PLAN_ERR = true; return {cambiato, errore: !st.PIANO}; } // la rete non ha risposto
+    if (!validPlan(d)) return {cambiato, errore: !st.PIANO};
     const txt = JSON.stringify(d); let old = null; try { old = localStorage.getItem(LS_PLAN); } catch(e){}
     if (resolvePlan(d).mancanti.length){ st.PLAN_ERR = true; return {cambiato, errore: true}; }
     st.PLAN_ERR = false;
     try { localStorage.setItem(LS_PLAN, txt); } catch(e){}
-    if (txt !== old || !st.PLAN || cambiato){ usePlan(d); cambiato = true; }
+    if (txt !== old || !st.PIANO || cambiato){ usePlan(d); cambiato = true; }
     return {cambiato, errore: false};
-  } catch(e){ if (!st.PLAN) st.PLAN_ERR = true; return {cambiato, errore: !st.PLAN}; }
+  } catch(e){ if (!st.PIANO) st.PLAN_ERR = true; return {cambiato, errore: !st.PIANO}; }
 }
 
 /* ---------- Il diario (leggio-diario): una voce per sessione, la più recente prima, al più 300 ---------- */

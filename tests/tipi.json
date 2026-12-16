@@ -1,6 +1,6 @@
 {
- "versione": "nell'app dalla 3.1.0 (identità Edizione, scelta il 15/12/2026): questo file è la casa dei contratti; la Norma del Leggio li riassume",
- "dati": "le viste si misurano sui dati fermi di tests/contratti/ (sessione, esercizi, Schemi e quaderno cifrato del 14/12/2026), come le pagine campione di un negozio: una lezione nuova non cambia gli esiti, li cambia solo il codice delle schermate",
+ "versione": "nell'app dalla 3.1.0 (identità Edizione, scelta il 15/12/2026); Home, Oggi al piano, Percorso, Tappa, Esercizio coi gradini e Benvenuto dalla 3.2.0 (in prova): questo file è la casa dei contratti; la Norma del Leggio li riassume",
+ "dati": "le viste si misurano sui dati fermi di tests/contratti/ (sessione, esercizi, Schemi e quaderno cifrato del 14/12/2026; percorso del 15/12/2026), come le pagine campione di un negozio: una lezione nuova non cambia gli esiti, li cambia solo il codice delle schermate",
  "schermo": "telefono chiuso, 554 × 739, tema scuro; «prima schermata» = ciò che si vede senza scorrere, non coperto dalle barre fisse",
  "generali": {
   "accenti_max": 1,
@@ -14,45 +14,79 @@
    "Un solo accento per schermata, sulla cosa da fare adesso: l'azione principale se c'è (al leggio, dove non c'è, il battito di adesso). Dove l'azione principale è un comando, l'accento c'è (accento_azione: 1).",
    "Niente riquadri arrotondati e niente pillole: i gruppi si separano con filetti e spazio; uno smusso di 4 px solo su ciò che si tocca.",
    "L'app non si spiega: nessuna riga d'aiuto sotto un comando; ciò che serve di rado sta dietro un tocco.",
-   "Ogni cosa in un posto solo: compiti e domande in Per la lezione; tema e suono in Altro; «Copia per Claude» in Fine.",
-   "Una cosa, un nome: lo stesso blocco ha lo stesso nome e la stessa durata in Oggi, Esercizi e Fine.",
+   "Ogni cosa in un posto solo: compiti e domande in Per la lezione; tema, suono e la scelta fra lezioni e percorso in Altro; «Copia per Claude» in Fine.",
+   "Una cosa, un nome: lo stesso blocco ha lo stesso nome e la stessa durata in Home, Oggi al piano, Tappa, Esercizi e Fine.",
    "In sessione la figura viene prima delle parole."
   ]
  },
  "tipi": [
   {
-   "id": "oggi",
-   "nome": "Oggi",
-   "percorso": "sessione",
-   "negozio": "la home, col carrello già pronto",
-   "compito": "Vedere la sessione di oggi e cominciarla.",
-   "azione": "Inizia (a metà sessione: Riprendi)",
+   "id": "home",
+   "nome": "Home",
+   "percorso": "casa",
+   "negozio": "la home, che porta ai reparti e propone l'acquisto del giorno",
+   "compito": "Vedere che cosa c'è da fare oggi e cominciare; andare alle altre sezioni.",
+   "azione": "Inizia (a metà: Riprendi; finita: Com'è andata?)",
    "prima": [
-    "titolo e avanzamento in una riga",
-    "il blocco di adesso: nome, scopo in una riga, durata",
-    "Inizia",
-    "il blocco dopo in una riga, al piede della prima schermata (gli altri sotto la piega, una riga ciascuno)"
+    "il nome",
+    "chi la propone: la tappa del percorso o la sessione dopo la lezione, col titolo",
+    "minuti e blocchi (o esercizi) in una riga",
+    "il blocco di adesso, col percorso anche il suo ruolo (per scaldare le mani, la tappa, il ripasso), e Inizia"
    ],
    "dietro": [
-    "la settimana",
-    "Per la lezione e Altro, in fondo come rimandi semplici"
+    "I blocchi di oggi (col percorso: Gli esercizi di oggi); col telefono aperto stanno a destra",
+    "le sezioni, come rimandi semplici, in un ordine che segue il modo: col percorso Percorso, Esercizi, Altro; con le lezioni Per la lezione, Diario, Esercizi, Quaderno, Percorso, Altro"
    ],
    "tetti": {
-    "parole_primo": 50,
-    "comandi_primo": 6,
+    "parole_primo": 75,
+    "comandi_primo": 10,
+    "schermate": 2,
+    "accento_azione": 1
+   },
+   "stati": [
+    "con le lezioni: inizio, a metà, finita",
+    "col percorso: la tappa di adesso",
+    "giorno senza sessione",
+    "telefono aperto: i blocchi di oggi a destra"
+   ],
+   "viste": [
+    "home",
+    "home-meta",
+    "home-percorso"
+   ]
+  },
+  {
+   "id": "oggi",
+   "nome": "Oggi al piano",
+   "percorso": "sessione",
+   "negozio": "il carrello",
+   "compito": "Vedere i blocchi di oggi e cominciare da uno.",
+   "azione": "Inizia (a metà sessione: Riprendi dal blocco N)",
+   "prima": [
+    "Home, per tornare",
+    "titolo e minuti in una riga",
+    "un blocco per riga: nome, durata, stato; nel percorso anche il suo ruolo (tappa, ripasso)",
+    "Inizia"
+   ],
+   "dietro": [
+    "Finisci qui"
+   ],
+   "tetti": {
+    "parole_primo": 100,
+    "comandi_primo": 16,
     "schermate": 2,
     "accento_azione": 1
    },
    "stati": [
     "inizio",
     "a metà",
-    "finita",
-    "giorno senza sessione",
-    "telefono aperto"
+    "col percorso: riscaldamento, tappa, ripasso",
+    "telefono aperto: a destra della Home"
    ],
    "viste": [
     "oggi",
-    "oggi-meta"
+    "oggi-meta",
+    "oggi-percorso"
    ]
   },
   {
@@ -250,18 +284,79 @@
    ]
   },
   {
+   "id": "percorso",
+   "nome": "Percorso",
+   "percorso": "percorso",
+   "negozio": "il catalogo per livelli",
+   "compito": "Vedere le 12 tappe e dove si è arrivati.",
+   "azione": "aprire la tappa di adesso",
+   "prima": [
+    "le tappe, una per riga: numero, titolo, stato (adesso, passata); con le lezioni anche la lezione da cui viene",
+    "che cosa si impara, solo per la tappa di adesso"
+   ],
+   "dietro": [
+    "la tappa: si apre col tocco"
+   ],
+   "tetti": {
+    "parole_primo": 85,
+    "comandi_primo": 18,
+    "schermate": 2
+   },
+   "stati": [
+    "prima tappa",
+    "a metà del percorso",
+    "telefono aperto: la tappa a destra"
+   ],
+   "viste": [
+    "percorso"
+   ]
+  },
+  {
+   "id": "tappa",
+   "nome": "Tappa",
+   "percorso": "percorso",
+   "negozio": "la scheda del pacchetto",
+   "compito": "Sapere che cosa si fa in questa tappa, cominciare, passare alla dopo.",
+   "azione": "Inizia la seduta (nella tappa di adesso)",
+   "prima": [
+    "Tappa N di 12 e il titolo; con le lezioni anche la lezione da cui viene",
+    "che cosa si impara, in una riga",
+    "Inizia la seduta (solo nella tappa di adesso)",
+    "gli esercizi della tappa: nome e scopo in una riga"
+   ],
+   "dietro": [
+    "la tappa dopo: la regola e quante sedute con tutto «Bene» (K su 3)",
+    "a tre sedute Passo alla tappa N+1; prima, dentro «Passa comunque»; nelle altre tappe, dentro «Comincia da questa tappa» o «Torna a questa tappa»"
+   ],
+   "tetti": {
+    "parole_primo": 100,
+    "comandi_primo": 10,
+    "schermate": 2,
+    "accento_azione": 1
+   },
+   "stati": [
+    "tappa di adesso",
+    "tappa passata",
+    "tappa più avanti"
+   ],
+   "viste": [
+    "tappa"
+   ]
+  },
+  {
    "id": "esercizi",
    "nome": "Esercizi",
    "percorso": "esercizi",
    "negozio": "l'elenco prodotti",
-   "compito": "Trovare un esercizio fuori dalla sessione.",
+   "compito": "Trovare un esercizio, per tipo.",
    "azione": "aprirlo",
    "prima": [
-    "gli argomenti col conteggio",
-    "una riga per esercizio: nome e durata; lo stato solo quando conta («in Oggi»)"
+    "i tipi (Dita, Scale, Accordi, Basso e giri, Brani), col conteggio e quando si fanno",
+    "una riga per esercizio: nome e quanti gradini"
    ],
    "dietro": [
-    "la descrizione: sta nella Scheda"
+    "che cosa si impara e i gradini: stanno nell'Esercizio coi gradini",
+    "la descrizione di ogni gradino: sta nella Scheda"
    ],
    "tetti": {
     "parole_primo": 80,
@@ -269,12 +364,42 @@
     "schermate": 3
    },
    "stati": [
-    "30 esercizi",
-    "uno in Oggi",
+    "11 esercizi in 5 tipi",
+    "col percorso: senza i brani scelti a lezione",
     "telefono aperto con il primo esercizio aperto"
    ],
    "viste": [
     "esercizi"
+   ]
+  },
+  {
+   "id": "gruppo",
+   "nome": "Esercizio coi gradini",
+   "percorso": "esercizi",
+   "negozio": "la scheda prodotto con le misure in ordine",
+   "compito": "Vedere i gradini di un esercizio, dal più semplice, e aprirne uno.",
+   "azione": "aprire il gradino di adesso",
+   "prima": [
+    "Esercizi, per tornare",
+    "nome, tipo e quanti gradini",
+    "un gradino per riga: che cosa si fa e, con le lezioni, da quale lezione; il gradino di adesso segnato (col percorso lo dice la tappa)"
+   ],
+   "dietro": [
+    "la scheda del gradino, con la figura"
+   ],
+   "tetti": {
+    "parole_primo": 120,
+    "comandi_primo": 12,
+    "lunghi_primo": 0,
+    "schermate": 3
+   },
+   "stati": [
+    "nessun gradino fatto",
+    "a metà",
+    "col percorso: senza i brani scelti a lezione"
+   ],
+   "viste": [
+    "gruppo"
    ]
   },
   {
@@ -571,7 +696,8 @@
    ],
    "dietro": [
     "la guida dell'app",
-    "azzera la sessione"
+    "Fai lezione con un maestro? (col percorso) o Suoni senza lezioni? (con le lezioni): cambia il modo",
+    "azzera la seduta (col percorso) o la sessione (con le lezioni)"
    ],
    "tetti": {
     "parole_primo": 60,
@@ -583,6 +709,37 @@
    ],
    "viste": [
     "altro"
+   ]
+  },
+  {
+   "id": "benvenuto",
+   "nome": "Benvenuto",
+   "percorso": "casa",
+   "negozio": "la prima visita",
+   "compito": "Capire in pochi secondi che cosa fa l'app e cominciare.",
+   "azione": "Inizia dalla prima tappa",
+   "prima": [
+    "il segno e il nome",
+    "che cos'è, in una riga",
+    "come funziona, in tre punti",
+    "Inizia dalla prima tappa"
+   ],
+   "dietro": [
+    "Faccio lezione con un maestro: quieto, sotto Inizia",
+    "le 12 tappe (a destra, col telefono aperto)"
+   ],
+   "tetti": {
+    "parole_primo": 70,
+    "comandi_primo": 2,
+    "schermate": 1.5,
+    "accento_azione": 1
+   },
+   "stati": [
+    "telefono nuovo, una volta",
+    "telefono aperto"
+   ],
+   "viste": [
+    "benvenuto"
    ]
   }
  ]

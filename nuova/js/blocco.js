@@ -115,11 +115,13 @@ export function fasiEl(b){
         testoRiga(f.nome || `Fase ${j + 1}`, h("span", null, `${c} di ${N} ${volteDi(N)}`)))); })));
 }
 
-/* Il ritorno: la parola in neretto sottolineata in alto a sinistra, a Oggi dalla sessione, a Esercizi da un esercizio aperto lì. */
+/* Il ritorno: la parola in neretto sottolineata in alto a sinistra: ai blocchi di oggi dalla sessione; da un esercizio aperto
+   fuori dalla sessione, alla pagina da cui lo si è aperto (una tappa, o Esercizi). */
+export const nomeRitorno = () => R.da && R.da.modo === "tappa" ? `Tappa ${R.da.tappa}` : "Esercizi";
 export const indietro = extra => {
   const x = Object.assign({}, extra || {}, {class: "c-azione indietro" + (extra && extra.class ? " " + extra.class : "")});
-  return inEsercizio() ? azione("Esercizi", "esercizi", "secondaria", Object.assign({"aria-label": "Torna a Esercizi"}, x))
-    : azione("Oggi", "home", "secondaria", Object.assign({"aria-label": "Torna a Oggi"}, x));
+  return inEsercizio() ? azione(nomeRitorno(), "torna", "secondaria", Object.assign({"aria-label": "Torna a " + nomeRitorno()}, x))
+    : azione("Oggi", "oggi", "secondaria", Object.assign({"aria-label": "Torna ai blocchi di oggi"}, x));
 };
 
 /* ---------- La schermata di un blocco da leggere ----------
@@ -143,7 +145,7 @@ export function vistaMano(sx, dx, o = {}){
     es ? nelEsercizio({...b, id: b._lib}) : null,
     fatto ? h("p", {class: "c-fatto", role: "status"}, "Fatto.") : null,
     h("div", {class: "piede"}, h("div", {class: "attacco"}, es
-      ? (fatto ? azione("Esercizi", "esercizi", "primaria", {"aria-label": "Fatto: torna agli esercizi"})
+      ? (fatto ? azione(nomeRitorno(), "torna", "primaria", {"aria-label": "Fatto: torna a " + nomeRitorno()})
         : azione("Fatto", "fatto", "primaria", {"aria-label": "Fatto: segna l'esercizio come fatto oggi"}))
       : azione(fatto ? "Avanti" : "Fatto", "fatto", "primaria", {"aria-label": fatto ? "Avanti, al blocco dopo" : "Fatto: segna il blocco e vai avanti"})))];
   if (dx){ metti(sx, testa); metti(dx, lato); } else metti(sx, testa, lato);

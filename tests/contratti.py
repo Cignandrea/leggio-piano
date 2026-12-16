@@ -4,7 +4,7 @@ Come in un negozio online si collauda ogni tipo di pagina (elenco, scheda, carre
 di schermata del Leggio ha il suo contratto in tests/tipi.json: compito, azione principale, che cosa sta nella prima schermata
 e i tetti misurabili (parole e comandi nella prima schermata, stili di testo, accento, riquadri arrotondati, pillole, blocchi
 lunghi, testo più piccolo, bersaglio da toccare più piccolo, altezza in schermate). Le viste si misurano sul telefono chiuso (554 × 739, tema scuro) e sui dati
-fermi di tests/contratti/ (sessione, esercizi, Schemi e quaderno cifrato del 14/12/2026): una lezione nuova non cambia gli
+fermi di tests/contratti/ (sessione, esercizi, Schemi e quaderno cifrato del 14/12/2026; percorso del 15/12/2026): una lezione nuova non cambia gli
 esiti, li cambia solo il codice delle schermate. Se un giorno i dati fermi si rinnovano, gli indici degli STATI qui sotto
 vanno riletti (dicono quale blocco della sessione si apre).
 
@@ -15,7 +15,8 @@ prova Edizione; nei disegni il corpo è quello che si vede sullo schermo (corpo 
 testo e accenti. Non conta il testo che non si vede: dentro un <details> chiuso (checkVisibility: in Chromium il contenuto di
 un <details> chiuso ha misure vere anche se non si vede), con la classe .sr, o nascosto alla vista con un ritaglio (clip-path:
 inset(50%), clip a zero, contenitore di 1 px), con qualunque nome di classe. Nei blocchi di testo contano solo le parole che si
-vedono. Il bersaglio più piccolo è il lato minore di ogni cosa da toccare che si vede, in tutta la pagina.
+vedono, e solo le loro (dal 15/12/2026, per la 3.2): una voce che contiene un elenco, come un gradino con i suoi esercizi, non è
+un blocco di testo; lo sono le voci e i paragrafi che ha dentro. Il bersaglio più piccolo è il lato minore di ogni cosa da toccare che si vede, in tutta la pagina.
 L'autoprova fa scattare ogni spia su una pagina con un errore voluto per ogni controllo (anche parole nascoste al lettore di
 schermo ma visibili, e una scritta piccola in un disegno), e fa passare una pagina pulita, che porta parole .sr, ritagliate e
 dentro un <details> chiuso: se non torna, gli esiti non valgono.
@@ -68,11 +69,13 @@ MISURE = r"""([eccezioni, accento]) => {
       }
     }
   }
-  // blocchi di testo: il più lungo della pagina, e quelli oltre 30 parole che si vedono nella prima schermata (solo le parole che si vedono)
+  // blocchi di testo: il più lungo della pagina, e quelli oltre 30 parole che si vedono nella prima schermata (solo le parole che si vedono,
+  // e solo le sue: una voce che contiene un elenco o un paragrafo non è un blocco, lo sono le voci e i paragrafi che ha dentro)
+  const BLOCCHI = 'p, li, dd, blockquote, figcaption, td';
   const paroleIn = e => { let n = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t;
-    while ((t = w.nextNode())){ const pe = t.parentElement; if (pe && vis(pe)) n += (t.nodeValue.match(parolaRe) || []).length; } return n; };
+    while ((t = w.nextNode())){ const pe = t.parentElement; if (pe && vis(pe) && pe.closest(BLOCCHI) === e) n += (t.nodeValue.match(parolaRe) || []).length; } return n; };
   let bloccoMax = 0, lunghiPrimo = 0;
-  for (const e of document.querySelectorAll('p, li, dd, blockquote, figcaption, td')){
+  for (const e of document.querySelectorAll(BLOCCHI)){
     if (!vis(e) || figura(e)) continue; const n = paroleIn(e);
     bloccoMax = Math.max(bloccoMax, n);
     if (n > 30){ const r = e.getBoundingClientRect(); if (r.top < H && r.bottom > 0) lunghiPrimo++; }
@@ -221,17 +224,29 @@ IDS = ["perno", "rivolti-arpeggio", "rivolti-arpeggio-neri", "scale-tutte", "riv
 MUTO = {"snd": {"note": False, "clic": False}}
 def stato(**k): return dict(MUTO, **k)
 SUONA = ["clic:.piede [data-act=inizia]", "aspetta:700", "clic?:[data-act=inizia-ora]", "aspetta:2600"]
+# chi segue il percorso (dalla 3.2): la Home propone la tappa; qui la tappa 5, «Le armature»
+PERCORSO = {"leggio-nuova": {"modo": "percorso", "accolto": 1, "percorso": {"tappa": 5}}}
+# un telefono nuovo, alla prima apertura: il benvenuto
+NUOVO = {"leggio-nuova": {"modo": "percorso"}}
 STATI = {
-    "oggi": (stato(view="oggi", cur=0), []),
-    "oggi-meta": (stato(view="oggi", cur=1, done={"perno": True}, rep={"perno": [2, 2], "rivolti-arpeggio": [1]}, played={"perno": 95, "rivolti-arpeggio": 70}), []),
+    "home": (stato(view="oggi", cur=0), []),
+    "home-meta": (stato(view="oggi", cur=1, done={"perno": True}, rep={"perno": [2, 2], "rivolti-arpeggio": [1]}, played={"perno": 95, "rivolti-arpeggio": 70}), []),
+    "home-percorso": (stato(view="oggi", cur=0), [], PERCORSO),
+    "oggi": (stato(view="oggi", cur=0), ["clic:[data-act=oggi]"]),
+    "oggi-meta": (stato(view="oggi", cur=1, done={"perno": True}, rep={"perno": [2, 2], "rivolti-arpeggio": [1]}, played={"perno": 95, "rivolti-arpeggio": 70}), ["clic:[data-act=oggi]"]),
+    "oggi-percorso": (stato(view="oggi", cur=0), ["clic:[data-act=oggi]"], PERCORSO),
+    "percorso": (stato(view="oggi", cur=0), ["clic:.c-barra [data-act=percorso]"], PERCORSO),
+    "tappa": (stato(view="oggi", cur=0), ["clic:.c-barra [data-act=percorso]", "clic:[data-act=tappa][data-n='5']"], PERCORSO),
+    "benvenuto": (stato(view="oggi", cur=0), [], NUOVO),
     "lezione": (stato(view="oggi", cur=0), ["clic:[data-act=lezione]"]),
-    "altro": (stato(view="oggi", cur=0), ["clic:[data-act=altro]"]),
+    "altro": (stato(view="oggi", cur=0), ["clic:.c-barra [data-act=altro]"]),
     "prima": (stato(view="blocco", cur=0), []),
     "prima-scale": (stato(view="blocco", cur=3), []),
     "mano": (stato(view="blocco", cur=6, done={"perno": True}), []),
     "pausa": (stato(view="blocco", cur=0), SUONA + ["tocco", "aspetta:700"]),
     "fine": (stato(view="fine", cur=8, done={i: True for i in IDS}, rep={"perno": [2, 2]}, played={"perno": 95, "scale-tutte": 140}), []),
     "esercizi": (stato(view="esercizi", cur=1, done={"perno": True}), []),
+    "gruppo": (stato(view="esercizi", cur=1, done={"perno": True}), ["clic:[data-act=gruppo][data-id=scala-maggiore]"]),
     "esercizio": (stato(view="blocco", cur=0, curOggi=1, lib="scale-tutte", done={"perno": True}), []),
     "conto": (stato(view="blocco", cur=0), ["clic:.piede [data-act=inizia]", "aspetta:900"]),
     "leggio": (stato(view="blocco", cur=0), SUONA),
@@ -240,9 +255,9 @@ STATI = {
 
 
 def dati_fermi(contesto):
-    """Nel contesto del browser la sessione, gli esercizi, gli Schemi e il quaderno arrivano dai dati fermi, al posto dei veri."""
+    """Nel contesto del browser la sessione, gli esercizi, il percorso, gli Schemi e il quaderno arrivano dai dati fermi, al posto dei veri."""
     def da(f): return lambda r: r.fulfill(path=str(FERMI / f), content_type="application/json")
-    for f in ("piano.json", "esercizi.json", "pattern.json", "quaderno.cifrato.json"):
+    for f in ("piano.json", "esercizi.json", "percorso.json", "pattern.json", "quaderno.cifrato.json"):
         contesto.route(f"**/{f}*", da(f))
 
 
@@ -259,8 +274,10 @@ def apri(pg, nuova, vista, chiave):
     """Porta la pagina nella vista: le viste dell'app con il loro stato sul telefono, quelle del quaderno dal loro indirizzo."""
     pg.goto(nuova + "app.css")
     if vista in STATI:
-        st, ps = STATI[vista]
-        pg.evaluate("(a) => { localStorage.clear(); localStorage.setItem('leggio-v2', a); }", json.dumps(dict(st, day=pg.evaluate(DAY))))
+        st, ps, *altro = STATI[vista]
+        altro = altro or [{"leggio-nuova": {"modo": "lezioni"}}]   # di norma il telefono di chi fa lezione
+        pg.evaluate("([a, b]) => { localStorage.clear(); localStorage.setItem('leggio-v2', a); for (const [k, v] of Object.entries(b)) localStorage.setItem(k, v); }",
+                    [json.dumps(dict(st, day=pg.evaluate(DAY))), {k: json.dumps(v) for k, v in (altro[0] if altro else {}).items()}])
         pg.goto(nuova); pg.wait_for_timeout(1100); passi(pg, ps)
     else:
         pg.evaluate("() => localStorage.clear()")
