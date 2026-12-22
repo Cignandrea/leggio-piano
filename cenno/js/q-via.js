@@ -28,6 +28,8 @@ export const frasePosizione = p => p.di > 1 ? `${p.nome}, ${p.n} di ${p.di}` : p
 
 export function ricorda(w, via){ segna({vista: "par-" + w.num, titolo: nomePar(w), via, visto: new Date().toISOString(), capVisto: Math.max(Number(memoria().capVisto) || 0, w.l._n)}); }
 export const lezioneVista = l => segna({capVisto: Math.max(Number(memoria().capVisto) || 0, l._n)});
+/* Un quaderno mai aperto: si comincia dal primo paragrafo, non dall'ultima lezione. */
+export const maiLetto = () => { const q = memoria(); return !q.visto && !q.vista && !(Number(q.capVisto) > 0); };
 /* Finito l'ultimo paragrafo non c'è niente da riprendere. */
 export const niente = () => segna({vista: null, titolo: null});
 

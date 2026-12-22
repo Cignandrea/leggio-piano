@@ -4,7 +4,7 @@ import { $, $$, h, metti, azione, icona, testata, voce, elenco, dettaglio, scelt
 import { Q, str, lezioni, paragrafi, parti, haManuale, ultima, arr, dLunga } from "./q-dati.js";
 import { md } from "./q-testo.js";
 import * as SC from "./schemi.js";
-import { nomePar, nomeLezione, breve, ordine, posizione, frasePosizione, daRiprendere, lezioneNuova } from "./q-via.js";
+import { nomePar, nomeLezione, breve, ordine, posizione, frasePosizione, daRiprendere, lezioneNuova, maiLetto } from "./q-via.js";
 import { cerca, forse } from "./q-cerca.js";
 import { figSchemi, figGlossario, figStampa } from "./q-figure.js";
 
@@ -13,8 +13,17 @@ const giorno = d => dLunga(d).replace(/ \d{4}$/, "");         // «5 dicembre»
 export const frasePar = n => conta(n, "paragrafo", "paragrafi");
 
 /* ---------- La scena: da dove riprendere ---------- */
+/* La prima volta: da dove si comincia a leggere, e sotto l'ultima lezione per chi viene da lì. */
+function scenaPrima(u){
+  const w = haManuale() && parti().length ? parti()[0].sez[0] : paragrafi()[0], via = haManuale() ? "argomenti" : "lezioni"; if (!w) return null;
+  return h("section", {class: "c-scena", id: "q-scena", "aria-labelledby": "q-scena-t"},
+    h("div", {class: "c-scena__riga"}, h("div", null, h("p", {class: "t-nota"}, "Se è la prima volta, comincia da qui"), h("h2", {class: "t-titolo-2", id: "q-scena-t"}, intere(nomePar(w))), h("p", {class: "t-nota"}, `${frasePosizione(posizione(w.num, via))}`)),
+      azione("Leggi", "vai", "primaria", {"data-vista": "par-" + w.num, "data-via": via})),
+    u ? h("div", {class: "c-scena__sotto"}, azione("Vai all’ultima lezione", "vai", "quieta", {"data-vista": "cap-" + u._n})) : null);
+}
 function scena(){
   const r = daRiprendere(), u = ultima(), nuova = r && lezioneNuova(); if (!r && !u) return null;
+  if (!r && maiLetto()) return scenaPrima(u);
   const apri = (v, testo, peso) => azione(testo, "vai", peso, {"data-vista": v, "data-via": r ? r.via : "lezioni"});
   return h("section", {class: "c-scena", id: "q-scena", "aria-labelledby": "q-scena-t"},
     h("div", {class: "c-scena__riga"},
@@ -90,7 +99,7 @@ const testa = sotto => testata("Quaderno", sotto);
 export function disegna(){
   const u = ultima();
   if (!u) return metti($("#pagina"), testa("Ancora vuoto"), h("section", {class: "c-vuoto"}, h("h2", {class: "t-titolo-2"}, "Il primo capitolo arriva dopo la lezione")));
-  metti($("#pagina"), testa(`Aggiornato alla lezione del ${giorno(u.data)}`),
+  metti($("#pagina"), testa(maiLetto() ? "Un manuale di piano, lezione dopo lezione" : `Aggiornato alla lezione del ${giorno(u.data)}`),
     h("div", {class: "c-colonne q-casa"}, scena(), campo(), h("section", {class: "c-scheda", id: "q-elenco", "aria-label": "Il quaderno"}), porte()));
   $("#q-cerca").value = domanda; scriviFila();
 }

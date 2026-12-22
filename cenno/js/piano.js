@@ -187,6 +187,7 @@ function giraScala(){
 /* ---------- La risposta ---------- */
 /* La regola dice che cosa cambia nel percorso; negli altri due modi l'ordine non cambia mai, e la frase non lo promette. */
 function frasePer(frase, e, esito, b, conTempo){
+  if (b && b.guidato && esito === "bene") return "Ti riesce.";       // serve a cominciare: una volta basta
   if (modo() === "percorso" || !b) return frase;
   const piano = esito === "no" && conTempo && e.tipo === "compito" ? ", un po’ più lento" : "";
   if (inZero() && !(voce(b.id) || {}).lezione){
@@ -235,4 +236,6 @@ export function aChePunto(e){
 /* I ripassi arrivati alla loro data, per la pagina Esercizi. */
 export const daRipassare = () => scaduti([...PUNTI.values()].filter(e => e.ultimo !== oggiN()), oggiN()).map(e => ({e, v: st.VOCI.get(e.id), b: st.VOCI.get(e.id).b, quando: e.maiSuonato ? `dalla ${st.VOCI.get(e.id).da}` : giorni(oggiN() - e.ultimo)}));
 /* Col percorso: quanti esercizi della tappa di adesso ti riescono (si passa alla dopo quando sono tutti). */
-export function tappaFatta(){ const C = compiti().filter(c => c.v.attuale); return {n: C.filter(c => riesce(c.e)).length, di: C.length}; }
+/* La tappa di adesso è fatta e ce n'è un'altra: quale. */
+export function tappaDopo(){ if (modo() !== "percorso") return null; const f = tappaFatta(); return f.di && f.n === f.di ? tappaN(tappaDiAdesso() + 1) : null; }
+export function tappaFatta(){ const C = compiti().filter(c => c.v.attuale); const basta = (tappaN(tappaDiAdesso()) || {}).basta; return {n: C.filter(c => riesce(c.e) || (basta && c.e.bene >= basta)).length, di: C.length}; }

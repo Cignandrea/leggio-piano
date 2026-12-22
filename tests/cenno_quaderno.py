@@ -108,7 +108,8 @@ async def prova_chiave(b):
 async def prova_casa(b):
     print("\n2. la prima schermata")
     c = await contesto(b, CHIUSO); p = await pagina(c); await apri(p)
-    ok(await p.locator("[data-peso=primaria]").count() == 0 and "L’ultima lezione" in await p.inner_text("#q-scena"), "niente da riprendere: niente giallo, c'è l'ultima lezione")
+    t = await p.inner_text("#q-scena"); ok(await p.locator("[data-peso=primaria]").count() == 1 and "comincia da qui" in t and "ltima lezione" in t, "mai letto: si comincia dal primo paragrafo, e l'ultima lezione è a un tocco", t)
+    ok("manuale" in await p.inner_text("#pagina .c-testata"), "mai letto: la testata dice che cos'è")
     nomi = await p.eval_on_selector_all("#q-elenco details summary b", "x => x.map(e => e.textContent)")
     ok(nomi == [x["titolo"] for x in PARTI], "gli argomenti, nell'ordine del manuale", nomi)
     await p.evaluate("() => document.querySelectorAll('#q-elenco details').forEach(d => d.open = true)")

@@ -138,7 +138,7 @@ export function rispondi(v, prima = ""){
   const b = curBlock(), id = base(b), era = voce(id), S = st.S;
   S.done[b.id] = true; delete S.saltati[b.id];
   const compito = era && (punto(id) || {}).tipo === "compito";
-  R.risposta = Object.assign(segna(id, v), {esito: v}); if (prima) R.risposta.frase = S.frasi[id] = prima + R.risposta.frase; R.risposta.compito = compito || R.risposta.e.tipo === "compito";
+  R.risposta = Object.assign(segna(id, v), {esito: v}); if (prima) R.risposta.frase = S.frasi[id] = prima + R.risposta.frase; R.risposta.compito = !b.guidato && (compito || R.risposta.e.tipo === "compito");
   componi(); scriviDiario(); disegnaSotto();
   if (!st.SOLO && dopoDi(S.cur) < 0) prossimo(); else { vai("risposta", {finito: true}); if (!st.SOLO) daSola(LEGGI, prossimo); }
   annuncia(R.risposta.frase);
