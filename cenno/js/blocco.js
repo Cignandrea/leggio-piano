@@ -28,9 +28,12 @@ export function rifEl(t){
 }
 const occhioEl = t => h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), curva(t));
 
+/* Le parole nuove di una tappa, ognuna con che cosa vuol dire. */
+export const paroleEl = b => b.parole && b.parole.length ? h("dl", {class: "parole"}, b.parole.map(([p, s]) => [h("dt", null, p), h("dd", null, s)])) : null;
+
 /* ---------- Come si fa: il testo, «Occhio», l'avvertenza, da dove viene; dietro un tocco ---------- */
 export function comeSiFa(b){
-  const corpo = [b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(b.avviso) : null, b.rif ? rifEl(b.rif) : null].filter(Boolean);
+  const corpo = [b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(b.avviso) : null, b.rif ? rifEl(b.rif) : null, paroleEl(b)].filter(Boolean);
   return corpo.length ? dettaglio("Come si fa", null, corpo) : null;
 }
 
@@ -76,9 +79,13 @@ export function testoEl(t0){
 /* ---------- La schermata di un esercizio da leggere ---------- */
 export function vistaMano(b, fatto, solo){
   const w = palco(b);
+  // il quiz: prima la domanda col suo comando, che si tocca sette volte; come si fa sta dietro un tocco
+  if (isQuiz(b)) return [h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": "Il quiz"}, w),
+    h("section", {class: "c-scheda s-righe", "aria-label": "Il resto"}, h("div", {class: "c-elenco"}, comeSiFa(b)), solo && b._lib ? nelEsercizio({...b, id: b._lib}) : null),
+    h("div", {class: "s-piede"}, azione("Finisci qui", "fatto"))];
   return [
     h("div", {class: "s-corpo"}, b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(b.avviso) : null, b.rif ? rifEl(b.rif) : null),
-    w ? h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": isQuiz(b) ? "Il quiz" : isMetro(b) ? "Il metronomo" : "Da ascoltare"}, w) : null,
+    w ? h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": isMetro(b) ? "Il metronomo" : "Da ascoltare"}, w) : null,
     solo && b._lib ? h("div", {class: "s-righe"}, nelEsercizio({...b, id: b._lib})) : null,
     h("div", {class: "s-piede"}, azione(fatto ? "Fatto di nuovo" : "Fatto", "fatto", "primaria"))];
 }

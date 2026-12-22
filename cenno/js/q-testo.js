@@ -1,13 +1,12 @@
 /* q-testo.js — il testo del quaderno: markdown, rimandi §, figure (tastiera, notazione, circolo), esempi, approfondimenti,
-   griglie di battute, fonti e verifiche. Gli stessi blocchi della 2.9.3, con l'aspetto di «Piano e forte».
+   griglie di battute, fonti e verifiche. Gli stessi blocchi dell'app in uso: qui nascono, il foglio di stile li veste.
    o.carta è vero nella stampa: in bianco e nero il rosso delle figure diventa grigio pieno e il blu un tratteggio, e le parole
    del testo lo seguono («in rosso» → «in grigio», «in blu» → «a tratteggio», «rossi» → «grigi»). */
 import { h } from "./dom.js";
-import { str, arr, paragrafo, numeri, domanda } from "./q-dati.js";
+import { str, arr, paragrafo, numeri } from "./q-dati.js";
 import { schemiDelParagrafo, inFigura, abcjs } from "./schemi.js";
 
-const METODO = { calcolo: "calcolo", fonte: "fonte", registrazione: "registrazione" };
-const ESITO = { verificato: "verificato", precisazione: "precisazione", da_chiedere: "da chiedere", incerto: "poco chiaro" };
+const METODO = { calcolo: "Calcolo", fonte: "Fonte", registrazione: "Registrazione" };
 
 export function perCarta(t, o){
   if (!o || !o.carta) return str(t);
@@ -93,13 +92,12 @@ function rimandi(el){
     const fr = document.createDocumentFragment(), txt = n.nodeValue, re = /§\s?(\d+\.\d+)/g; let i = 0;
     for (let m = re.exec(txt); m; m = re.exec(txt)){
       if (!paragrafo(m[1])) continue;
-      fr.append(txt.slice(i, m.index), h("a", {class: "q-ref", href: "#par-" + m[1], "data-act": "vai", "data-vista": "par-" + m[1]}, "§" + m[1]));
+      fr.append(txt.slice(i, m.index), h("a", {class: "q-ref", href: "quaderno.html#par-" + m[1], "data-act": "vai", "data-vista": "par-" + m[1]}, "§" + m[1]));
       i = m.index + m[0].length;
     }
     fr.append(txt.slice(i)); n.replaceWith(fr);
   }
 }
-const ricco = t => { const out = [], re = /\*\*([^*]+)\*\*/g; let i = 0, m; t = str(t); while ((m = re.exec(t))){ if (m.index > i) out.push(t.slice(i, m.index)); out.push(h("b", {text: m[1]})); i = re.lastIndex; } if (i < t.length) out.push(t.slice(i)); return out; };
 
 /* ---------- figure ---------- */
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -174,39 +172,28 @@ export function circolo(fig){
   });
   return svg;
 }
-/* La notazione si disegna con abcjs, che si carica alla prima figura (è grande): disegnaAbc la ridisegna anche al cambio di tema. */
-const abcBox = abc => h("div", {class: "q-abc", "data-abc": str(abc), role: "img", "aria-label": "Notazione musicale"});
-/* abcjs scriverebbe accordi, diteggiature e sillabe in Helvetica e Times: le direttive in testa gli danno il carattere del
-   testo (sulla carta quello statico), con B Segni per ♯ e °, e misura le scritte con quello. Le misure restano le sue.
+/* La notazione si disegna con abcjs, che si carica alla prima figura (è grande). Sullo schermo l'inchiostro è currentColor: segue il
+   tema da sé. Sulla carta è nero.
+   abcjs scriverebbe accordi, diteggiature e sillabe in Helvetica e Times: le direttive in testa gli danno il carattere del testo
+   (sulla carta quello statico) coi segni della musica, e misura le scritte con quello.
    Il titolo (T:) non si disegna: lo dicono già il titolo dell'esempio o la didascalia, e una riga lunga uscirebbe dal margine. */
+const abcBox = abc => h("div", {class: "q-abc", "data-abc": str(abc), role: "img", "aria-label": "Notazione musicale"});
 const SCRITTE = ["gchordfont", "annotationfont", "vocalfont", "wordsfont", "textfont", "tempofont", "titlefont", "subtitlefont",
   "composerfont", "partsfont", "measurefont", "voicefont", "infofont", "historyfont", "repeatfont"];
-const conCaratteri = (abc, nero) => SCRITTE.map(k => `%%${k} "${nero ? "B Literata Carta" : "B Literata"}, B Segni, serif"`).join("\n") + "\n"
-  + String(abc || "").split("\n").filter(r => !/^T:/.test(r.trim())).join("\n");
-export function disegnaAbc(radice, nero){
-  const boxes = [...(radice || document).querySelectorAll(".q-abc[data-abc]")];
-  if (!boxes.length) return Promise.resolve();
-  return abcjs().then(A => {
-    let ink = "#111111";
-    if (!nero){ const p = h("span", {style: "position:absolute;visibility:hidden;color:var(--c-testo)"}); document.body.append(p); ink = getComputedStyle(p).color; p.remove(); }
-    boxes.forEach(el => {
-      try { A.renderAbc(el, conCaratteri(el.getAttribute("data-abc"), nero || !!el.closest(".q-carta")), {responsive: "resize", staffwidth: 460, scale: 1, foregroundColor: ink, paddingleft: 0, paddingright: 0, paddingtop: 4, paddingbottom: 4}); }
-      catch(e){ el.replaceChildren(h("p", {class: "t-nota", text: "Questa notazione non è leggibile."})); }
-    });
-  }, () => boxes.forEach(el => el.replaceChildren(h("p", {class: "t-nota", text: "La notazione non si è caricata: serve la rete almeno la prima volta."}))));
+const conCaratteri = (abc, carta) => SCRITTE.map(k => `%%${k} ${carta ? '"B Literata Carta", B Segni, serif' : '"Cenno Atkinson", Segni, sans-serif'}`).join("\n") + "\n"
+  + str(abc).split("\n").filter(r => !/^T:/.test(r.trim())).join("\n");
+export function disegnaAbc(radice, carta){
+  const boxes = [...radice.querySelectorAll(".q-abc[data-abc]")]; if (!boxes.length) return Promise.resolve();
+  const avviso = t => h("p", {class: "t-nota", text: t});
+  const disegna = A => boxes.forEach(el => {
+    try { A.renderAbc(el, conCaratteri(el.dataset.abc, carta), {responsive: "resize", staffwidth: 460, scale: 1, foregroundColor: carta ? "#111111" : "currentColor", paddingleft: 0, paddingright: 0, paddingtop: 4, paddingbottom: 4}); }
+    catch(e){ el.replaceChildren(avviso("Questa notazione non è leggibile.")); }
+  });
+  if (window.ABCJS){ disegna(window.ABCJS); return Promise.resolve(); } // già caricata: si disegna subito, senza far saltare la pagina
+  return abcjs().then(disegna, () => boxes.forEach(el => el.replaceChildren(avviso("La notazione non è arrivata: la prima volta serve la rete."))));
 }
 
 /* ---------- blocchi ---------- */
-function nota(b, o){
-  const q = b.domanda ? domanda(b.domanda) : null;
-  const corpo = md(b.md, o);
-  const primo = corpo.querySelector("p");
-  const tipo = h("b", {class: "q-nota__tipo"}, (ESITO[str(b.esito)] || "precisazione") + ". ");
-  if (primo) primo.prepend(tipo); else corpo.prepend(h("p", null, tipo));
-  return h("div", {class: "q-nota"}, corpo,
-    q && str(q.stato) === "risolta" && str(q.risposta) ? h("p", null, h("b", null, "Risposta: "), str(q.risposta)) : q ? h("p", {class: "t-nota", text: "Nell'elenco dei punti da chiarire."}) : null,
-    b.fonte ? h("p", {class: "t-nota", text: "Fonte: " + str(b.fonte)}) : null);
-}
 /* Griglia di battute: una casella per battuta (numero, grado, sigla); una battuta con due accordi è divisa a metà. */
 function griglia(b){
   let n = 1;
@@ -230,12 +217,11 @@ export function blocchi(w, o = {}){
     if (!b || typeof b !== "object") return null;
     const t = str(b.tipo);
     if (t === "testo") return md(b.md, o);
-    if (t === "nota") return nota(b, o);
     if (t === "figura"){
       const f = b.figura || {}, ft = str(f.tipo);
       const cap = h("figcaption", null, h("b", null, `Figura ${num.get(b) || ""}. `), perCarta(b.didascalia, o));
       const schemaCircolo = ft === "circolo" ? sch.find(x => x.motore === "circolo") : null;
-      if (schemaCircolo){ usati.add(schemaCircolo); return h("figure", {class: "q-fig q-fig--schema"}, inFigura(schemaCircolo), cap); }
+      if (schemaCircolo){ usati.add(schemaCircolo); return h("figure", {class: "q-fig"}, inFigura(schemaCircolo), cap); }
       const dentro = ft === "tastiera" ? tastiera(f) : ft === "abc" ? abcBox(f.abc) : ft === "circolo" ? circolo(f) : null;
       return h("figure", {class: "q-fig"}, dentro ? h("div", {class: "q-fig__disegno"}, dentro) : null, cap);
     }
@@ -249,11 +235,8 @@ export function blocchi(w, o = {}){
   });
   return {nodi: out, usati};
 }
-export function verifiche(sez, o = {}){
-  const vs = arr(sez.verifiche).filter(v => v && str(v.md));
-  if (!vs.length || o.carta) return null;
-  return h("details", {class: "c-dettaglio q-verifiche"},
-    h("summary", null, "Fonti e verifiche", h("span", {class: "c-conteggio", text: " " + vs.length})),
-    h("ul", {class: "q-verifiche__lista"}, vs.map(v => h("li", null, h("span", {class: "q-metodo", text: METODO[str(v.metodo)] || "verifica"}), md(v.md, o)))));
+export function verifiche(sez){
+  const vs = arr(sez.verifiche).filter(v => v && str(v.md)); if (!vs.length) return null;
+  return h("details", {class: "c-dettaglio q-verifiche"}, h("summary", null, h("span", null, "Fonti e verifiche"), h("span", {class: "valore", text: String(vs.length)})),
+    h("ul", {class: "q-verifiche__lista"}, vs.map(v => h("li", null, h("b", {text: METODO[str(v.metodo)] || "Verifica"}), md(v.md)))));
 }
-export { ricco };

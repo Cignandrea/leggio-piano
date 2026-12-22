@@ -5,8 +5,8 @@
    esercizio già noto. «Ferma il conto» lo ferma; se il telefono è già sul leggio lo ferma anche un tocco dove vuoi. */
 import { st, R } from "./stato.js";
 import { curFig, groupOf, fasiOf, phaseNow, targetOf, repsOf, isGiro, isScale, scSel, giroOf, chordsOf, giroWin } from "./blocchi.js";
-import { posizioni, finestraSu } from "./flusso.js";
-import { kbGrande, VICINO } from "./tastiera.js";
+import { posizioni, finestraSu, nuovo } from "./flusso.js";
+import { kbGrande, dipingiGrande, VICINO } from "./tastiera.js";
 import { wi, fromWi, nomeDi } from "./teoria.js";
 import { h, $, azione, annuncia, dettaglio, svg, conta } from "./dom.js";
 import { comeSiFa } from "./blocco.js";
@@ -42,30 +42,29 @@ export const nomeFase = (f, i) => (f.nome || `fase ${i + 1}`).replace(/ · /g, "
 export const nelTesto = (f, i) => { const n = nomeFase(f, i); return f.giro ? n : n.charAt(0).toLowerCase() + n.slice(1); };
 
 /* ---------- La tastiera da cui partire: una per mano ---------- */
-function partenza(b, grande){
-  const out = [], o = grande ? {doNomi: true} : {...VICINO, nomi: true, ...(largo.matches ? {H: 150, BH: 92} : {})};
+function partenza(b){
+  const out = [];
   if (isGiro(b)){
     const C = chordsOf(giroOf(b)), W = giroWin(C), ch = C[(st.S.giroPos[b.id] || 0) % C.length];
     [["r", ch.rh, W.r, "destra, l'accordo"], ["l", ch.bass, W.l, "sinistra, il basso"]].forEach(([hd, ns, lo, et]) => {
-      const segni = ns.map(n => ({m: n.m, f: n.f, h: hd, k: "poi", nome: n.nome}));
-      out.push({hd, et, svg: kbGrande(lo, fromWi(wi(lo) + W.n - 1), segni, {...o, ...(grande ? {H: 150, BH: 92} : {}), tocca: true, label: `Mano ${et}: ${ns.map(n => n.nome || nomeDi(n.m)).join(", ")}`})});
+      out.push({hd, et, lo, hi: fromWi(wi(lo) + W.n - 1), segni: ns.map(n => ({m: n.m, f: n.f, h: hd, k: "poi", nome: n.nome})), label: `Mano ${et}: ${ns.map(n => n.nome || nomeDi(n.m)).join(", ")}`});
     });
     return out;
   }
   const F = curFig(); if (!F) return out;
-  const g = groupOf(b, F), G = F.groups[g], due = F.hands.length > 1;
+  const g = groupOf(b, F), G = F.groups[g];
   F.hands.forEach(hd => {
     const {P, dove} = posizioni(F, hd), p = P[(dove[g] && dove[g][0]) || 0]; if (!p) return;
     const primi = new Set(G.steps[0].filter(n => n.h === hd).map(n => n.m));
     const segni = [...p.note.values()].map(n => ({m: n.m, f: n.f, h: hd, k: primi.has(n.m) ? "poi" : "pos", nome: n.nome}));
     const [lo, hi] = finestraSu(segni.map(x => x.m), 7), et = hd === "r" ? "destra" : "sinistra";
-    out.push({hd, et, svg: kbGrande(lo, hi, segni, {...o, ...(grande ? {H: due ? 150 : 180, BH: due ? 92 : 110} : {}), tocca: true,
-      label: `Dove parte la mano ${et}: ` + segni.slice().sort((a, b2) => a.m - b2.m).map(x => `${x.nome || nomeDi(x.m)}, dito ${x.f}`).join("; ")})});
+    out.push({hd, et, lo, hi, segni, label: `Dove parte la mano ${et}: ` + segni.slice().sort((a, b2) => a.m - b2.m).map(x => `${x.nome || nomeDi(x.m)}, dito ${x.f}`).join("; ")});
   });
   return out;
 }
 export const manoEt = (hd, testo) => h("p", {class: "mano-et " + hd}, h("i", {"aria-hidden": "true"}), testo);
-const figura = (b, grande) => { const K = partenza(b, grande); return K.map(k => h("div", {class: "kb-mano"}, K.length > 1 ? manoEt(k.hd, k.et) : null, h("div", {class: "kb-box"}, svg(k.svg)))); };
+const figura = (b, tasti) => { const K = partenza(b); return K.map(k => h("div", {class: "kb-mano"}, K.length > 1 && tasti ? manoEt(k.hd, k.et) : null, h("div", {class: "kb-box"}, tasti && tasti(k)))); };
+const daVicino = k => svg(kbGrande(k.lo, k.hi, k.segni, {...VICINO, nomi: true, ...(largo.matches ? {H: 150, BH: 92} : {}), tocca: true, label: k.label}));
 
 /* ---------- La scheda ---------- */
 const riga = (nome, valore, id, ...corpo) => dettaglio([h("span", null, nome), h("span", {class: "valore", id}, valore)], null, corpo);
@@ -76,20 +75,27 @@ function fasiEl(b){
 }
 export function vistaScheda(b, solo){
   return [
-    h("section", {class: "c-scheda s-figura", "aria-label": "Da dove parte la mano"}, figura(b, false)),
+    h("section", {class: "c-scheda s-figura", "aria-label": "Da dove parte la mano"}, figura(b, daVicino)),
     h("section", {class: "c-scheda s-righe", "aria-label": "Come si suona"}, h("div", {class: "c-elenco"},
       isScale(b) ? riga("Scala", scalaDetta(b), null, sceltaScala(b)) : null, fasiEl(b),
       riga("Tempo", tempoDetto(b), "tempo-detto", tempoEl(b, isGiro(b) ? null : curFig())), comeSiFa(b)),
       solo && b._lib ? nelEsercizio({...b, id: b._lib}, {ton: isScale(b) ? scSel(b).ton : null}) : null),
-    h("div", {class: "s-piede"}, azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia-conto", "primaria"))];
+    h("div", {class: "s-piede"}, nuovo(b) && !iniziato(b) ? h("p", {class: "l-secondo aspetta-te"}, "È nuovo: parte quando vuoi tu") : null, azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia-conto", "primaria"))];
 }
 
-/* ---------- Il conto ---------- */
+/* ---------- Il conto ----------
+   La tastiera è già quella del leggio: senza il nome della mano (da lontano parlano tratto e colore), larga quanto la pagina, coi tasti alti quanto lo spazio che resta (adattaConto, dopo che la
+   pagina c'è e quando cambia la finestra). */
+export function adattaConto(b){
+  const B = [...document.querySelectorAll(".conto__figura .kb-box")]; B.forEach(x => { x.replaceChildren(); delete x.dataset.win; });
+  const alto = B.map(x => x.clientHeight);
+  partenza(b).forEach((k, i) => dipingiGrande(B[i], k.lo, k.hi, k.segni, {doNomi: true, tocca: true, adatta: true, alto: Math.max(96, alto[i]), minPx: 24, label: k.label}));
+}
 export function vistaConto(b){
   const s = restaConto(), F = fasiOf(b), i = phaseNow(b);
   return [
     h("div", {class: "s-corpo conto__parole"}, F.length > 1 ? h("p", {class: "l-secondo"}, "Parti da: ", h("b", null, nomeFase(F[i], i))) : null),
-    h("div", {class: "s-figura conto__figura"}, figura(b, true)),
+    h("div", {class: "s-figura conto__figura"}, figura(b)),
     h("div", {class: "s-piede"}, h("p", {class: "parte", role: "timer"}, h("span", null, "Parte fra "), h("span", {class: "parte__n", id: "parte-n"}, String(s)), " ", h("span", {id: "parte-u"}, secondi(s))),
       h("div", {class: "comandi comandi--larghi"}, azione("Parti ora", "inizia-ora"), azione("Ferma il conto", "aspetta")))];
 }

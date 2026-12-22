@@ -9,7 +9,7 @@
 import { st } from "./stato.js";
 import { clone } from "./teoria.js";
 
-export const VERSIONE = "4.0.0-prova.1";
+export const VERSIONE = "4.0.0-prova.2";
 const V2 = "leggio-v2", NUOVA = "leggio-nuova";                       // dell'app in uso: solo lettura
 export const LS = "leggio-cenno-giornata", LS_STATO = "leggio-cenno-stato", LS_LEZIONI = "leggio-cenno-lezioni";
 const LS_PLAN = "leggio-cenno-piano-cache", LS_LIB = "leggio-cenno-esercizi-cache", LS_PERCORSO = "leggio-cenno-percorso-cache";
@@ -26,12 +26,13 @@ export const ora = sep => { const d = new Date(); return pad(d.getHours()) + (se
 
 /* ---------- La giornata: i campi della 3.2, più quelli della seduta ----------
    min: quanti minuti hai (10, 20, 30); coda: la seduta cominciata, [{id, perche}]; finita: per oggi hai finito;
-   saltati: gli esercizi passati senza risposta; frasi: che cosa cambia dopo ogni risposta. */
-export function fresh(){ return {day:oggi(), cur:0, min:20, coda:null, finita:false, saltati:{}, frasi:{}, el:{}, done:{}, fila:{}, best:{}, bpm:{}, vsel:{}, played:{}, ph:{}, rep:{}, qerr:{}, giroPos:{}, gusto:{}, group:{}, quiz:{}, gview:{}, val:{}, scala:{}, scalaFatte:{}, nota:"", sessionId:null, savedAt:null, snd:{note:true, clic:true}}; }
+   saltati: gli esercizi passati senza risposta; frasi: che cosa cambia dopo ogni risposta; domani: il tempo più lento con cui
+   ricomincia domani un esercizio andato «Non ancora» (piano.js, segna). */
+export function fresh(){ return {day:oggi(), cur:0, min:20, coda:null, finita:false, saltati:{}, frasi:{}, domani:{}, el:{}, done:{}, fila:{}, best:{}, bpm:{}, vsel:{}, played:{}, ph:{}, rep:{}, qerr:{}, giroPos:{}, gusto:{}, group:{}, quiz:{}, gview:{}, val:{}, scala:{}, scalaFatte:{}, nota:"", sessionId:null, savedAt:null, snd:{note:true, clic:true}}; }
 export function carry(o){ // ciò che resta da un giorno all'altro: tempi, durate, suono, gusti, scala scelta, pesi del quiz e i minuti
   const s = fresh();
   if ([10, 20, 30].includes(o.min)) s.min = o.min;
-  if (o.bpm) s.bpm = o.bpm; if (o.vsel) s.vsel = o.vsel; if (o.snd) s.snd = o.snd; if (o.gusto) s.gusto = o.gusto; if (o.scala) s.scala = o.scala;
+  if (o.bpm || o.domani) s.bpm = Object.assign({}, o.bpm, o.domani); if (o.vsel) s.vsel = o.vsel; if (o.snd) s.snd = o.snd; if (o.gusto) s.gusto = o.gusto; if (o.scala) s.scala = o.scala;
   if (o.quiz) Object.keys(o.quiz).forEach(k => { const q = o.quiz[k]; if (q && Array.isArray(q.err)) s.quiz[k] = {err:q.err}; });
   return s;
 }
@@ -46,7 +47,7 @@ const intero = x => Number.isInteger(x) && x >= 0;
 const FORMA = { // per ogni tabella della giornata: quando una sua voce si legge
   el: numero, fila: numero, best: numero, bpm: x => numero(x) && x >= 20 && x <= 300, vsel: numero, played: numero, ph: intero, giroPos: intero, group: intero,
   rep: Array.isArray, qerr: Array.isArray, scalaFatte: Array.isArray, gusto: testo, gview: testo, val: testo, scala: oggetto, done: () => true,
-  saltati: () => true, frasi: testo,
+  saltati: () => true, frasi: testo, domani: x => numero(x) && x >= 20 && x <= 300,
   quiz: q => oggetto(q) && Array.isArray(q.err) && (q.queue == null || (Array.isArray(q.queue) && q.queue.every(intero))) && (q.done == null || Array.isArray(q.done)),
 };
 export function sana(S){

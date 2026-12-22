@@ -17,12 +17,13 @@
    Un compito di una lezione passata che non ti riesce ancora resta fra i compiti: la prova si ricorda le sessioni che ha visto
    (leggio-cenno-lezioni). */
 import { st } from "./stato.js";
-import { estMin, isScale, sk, scSel, scTons } from "./blocchi.js";
+import { estMin, isScale, hasBeat, bpmOf, sk, scSel, scTons } from "./blocchi.js";
 import { clone, scala, tonNome } from "./teoria.js";
 import { libById, resolvePlan, lezioniViste, segnaLezione, leggiStato } from "./dati.js";
 import { secondiSuonati } from "./diario.js";
 import { perLezione } from "./flusso.js";
-import { inPercorso, tappaN, tappaDiAdesso, tappe, esercizio, adatta, gruppoDi } from "./percorso.js";
+import { inZero, modo, inPercorso, tappaN, tappaDiAdesso, tappe, esercizio, adatta, gruppoDi } from "./percorso.js";
+import { ordineZero, percheZero, esercizioZero, dalZero, tonScelta, T as TAPPE_ZERO, tappaZero } from "./zero.js";
 import { seduta, rispondi, ordina, scaduti, giorni, PASSI, PIENO } from "./regola.js";
 
 const eDita = b => b.area === "Ginnastica delle dita";
@@ -81,6 +82,19 @@ function delPercorso(R){
   }
 }
 
+/* «Da zero»: gli esercizi della tappa (valgono per passare la cosa nuova e la canzone) e, sotto, i compiti del maestro, che si
+   possono suonare dalla Tappa e contano come sempre. */
+const VALGONO = ["nuovo", "prepara", "canzone"];
+function delloZero(R){
+  const t = TAPPE_ZERO[tappaZero() - 1], dal = giornoN(dalZero() || st.S.day);
+  ["zero-ton", ...["prova", "punto", "nuovo", "prepara", "canzone", "inventa"].map(r => `zero-${t.id}-${r}`)].forEach(id => { const b = esercizioZero(id); if (!b) return;
+    const vale = VALGONO.includes(b.ruolo); R.set(id, {id, b, tipo: vale ? "compito" : "libero", arrivo: dal, attuale: vale}); });
+  if (st.PIANO) st.PIANO.blocchi.filter(b => !perLezione(b)).forEach(b => R.set(b.id, {id: b.id, b, tipo: isScale(b) ? "scala" : eDita(b) ? "dita" : "compito", arrivo: arrivoDi(st.PIANO), dal: arrivoDi(st.PIANO), lezione: true}));
+}
+/* I compiti del maestro non ancora suonati da quando sono arrivati. */
+export const dellaLezioneOggi = () => [...st.VOCI.values()].filter(v => v.lezione);
+export const mai = v => (PUNTI.get(v.id) || {}).ultimo == null;
+
 /* ---------- A che punto è ogni esercizio: il diario riletto con la regola ---------- */
 let PUNTI = new Map();
 /* Le risposte e gli esercizi fatti, giorno per giorno. La voce di oggi della prova la dà la giornata, che è sempre aggiornata. */
@@ -113,7 +127,7 @@ function rileggi(){
 export const punto = id => PUNTI.get(id) || null;
 export const voce = id => st.VOCI.get(id) || null;
 /* I minuti già suonati oggi, contati come li conta la regola (la stima di ogni esercizio fatto). */
-const giaFatti = () => [...PUNTI.values()].filter(e => e.ultimo === oggiN()).reduce((a, e) => a + e.min, 0);
+export const giaFatti = () => [...PUNTI.values()].filter(e => e.ultimo === oggiN()).reduce((a, e) => a + e.min, 0);
 export const minutiAlPiano = () => Math.round(secondiSuonati() / 60);
 /* Due frasi della regola danno per noto qualcosa che qui può mancare: chi non ha ancora una risposta, e un ripasso che non è mai
    passato di qui (di quello si sa solo la lezione da cui viene). */
@@ -123,14 +137,30 @@ function percheDi(x){
   if (e.tipo === "ripasso" && e.maiSuonato) return `ripasso, dalla ${voce(e.id).da}`;
   return x.perche;
 }
-const proposta = minuti => seduta([...PUNTI.values()], oggiN(), minuti).map(x => ({id: x.e.id, perche: percheDi(x)}));
+/* Col maestro: la lista della lezione, nel suo ordine. Si riparte dal primo dopo quelli suonati l'ultima volta; quando il
+   prossimo non sta più nei minuti ci si ferma lì. Nessuno passa davanti e niente si aggiunge. */
+function sedutaMaestro(minuti){
+  const L = st.PIANO.blocchi.map(b => PUNTI.get(b.id)).filter(Boolean), n = oggiN(), N = L.length, out = []; if (!N) return out;
+  const ultimo = Math.max(...L.map(e => e.ultimo ?? -1)), fatto = e => ultimo >= 0 && e.ultimo === ultimo;
+  const da = Math.max(0, L.findIndex((e, i) => !fatto(e) && fatto(L[(i + N - 1) % N])));
+  let restano = minuti - giaFatti();
+  for (let k = 0; k < N && restano > 0; k++){ const e = L[(da + k) % N]; if (e.ultimo === n) continue; if (out.length && e.min > restano) break; out.push(e); restano -= e.min; }
+  return out;
+}
+/* Da dove viene: «compito della lezione 7», «riscaldamento», «ripasso». */
+const origine = b => { const r = String(b.rif || "").split(" · ")[0].replace(/\s*\(.*$/, "").toLowerCase(); return /^lezion/.test(r) ? "dalla " + r : r || "dalla lista del maestro"; };
+function proposta(minuti){
+  if (inZero()) return ordineZero(st.S.finita ? 20 : minuti).filter(id => st.VOCI.has(id) && !(st.S.finita && st.S.done[id])).map(id => ({id, perche: percheZero(voce(id).b.ruolo)}));
+  if (!inPercorso()) return sedutaMaestro(minuti).map(e => ({id: e.id, perche: origine(voce(e.id).b)}));
+  return seduta([...PUNTI.values()], oggiN(), minuti).map(x => ({id: x.e.id, perche: percheDi(x)}));
+}
 /* Compone la seduta: quella cominciata resta com'è (S.coda), altrimenti la propone la regola. Finita quella di oggi, «Ancora»
    propone altri dieci minuti. */
 export function componi(){
   st.PLAN = null; st.FILA = []; st.VOCI = new Map(); PUNTI = new Map();
-  const base = inPercorso() ? (tappe().length ? {versione: `percorso-tappa-${tappaDiAdesso()}`, percorso: tappaDiAdesso(), valuta: [], messaggio: ""} : null) : st.PIANO;
+  const base = inZero() ? {versione: `zero-${tappaDiAdesso()}`, percorso: tappaDiAdesso(), valuta: [], messaggio: ""} : inPercorso() ? (tappe().length ? {versione: `percorso-tappa-${tappaDiAdesso()}`, percorso: tappaDiAdesso(), valuta: [], messaggio: ""} : null) : st.PIANO;
   if (!base || !st.LIB) return;
-  if (inPercorso()) delPercorso(st.VOCI); else { ricordaLezione(); dellaLezione(st.VOCI); }
+  if (inZero()) delloZero(st.VOCI); else if (inPercorso()) delPercorso(st.VOCI); else { ricordaLezione(); dellaLezione(st.VOCI); }
   giraScala(); rileggi();
   const S = st.S, coda = S.coda || proposta(S.finita ? giaFatti() + 10 : S.min);
   st.FILA = coda.map(c => ({id: c.id, perche: c.perche, b: (st.VOCI.get(c.id) || {}).b, e: PUNTI.get(c.id)})).filter(x => x.b);
@@ -155,6 +185,17 @@ function giraScala(){
 }
 
 /* ---------- La risposta ---------- */
+/* La regola dice che cosa cambia nel percorso; negli altri due modi l'ordine non cambia mai, e la frase non lo promette. */
+function frasePer(frase, e, esito, b, conTempo){
+  if (modo() === "percorso" || !b) return frase;
+  const piano = esito === "no" && conTempo && e.tipo === "compito" ? ", un po’ più lento" : "";
+  if (inZero() && !(voce(b.id) || {}).lezione){
+    if (e.tipo === "libero") return "Segnato nel diario.";
+    return esito !== "bene" ? `Domani la rifai${piano}.` : e.bene >= PIENO ? "Ti riesce." : frase;
+  }
+  if (e.tipo === "scala") return "La prossima volta la scala cambia.";
+  return esito !== "bene" || e.tipo === "dita" ? `Torna al prossimo giro della lista${piano}.` : e.bene >= PIENO ? "Ti riesce." : frase;
+}
 /* Segna la risposta a un esercizio (id senza «lib:») e dice che cosa cambia. */
 export function segna(id, esito){
   const S = st.S, prima = Object.assign({tipo: "libero", bene: 0, ultimo: null}, PUNTI.get(id));
@@ -163,7 +204,10 @@ export function segna(id, esito){
   const e = Object.assign({}, PUNTI.get(id) || prima); if (e.ultimo === oggiN()) e.ultimo = oggiN() - 1; // fatto altrove senza risposta
   const r = rispondi(e, esito, oggiN());
   S.val[id] = esito; S.done[id] = era || PUNTI.has(id) || undefined; if (!S.done[id]) delete S.done[id];
-  S.frasi[id] = r.frase; rileggi();
+  // «Domani torna per primo, più lento»: domani il tempo parte un decimo sotto; chi non ha un tempo torna e basta
+  const b = (st.VOCI.get(id) || {}).b, conTempo = b && hasBeat(b); if (b) delete S.domani[sk(b)];
+  if (esito === "no" && e.tipo === "compito"){ if (!conTempo) r.frase = r.frase.replace(", più lento", ""); else if (/più lento/.test(r.frase)) S.domani[sk(b)] = Math.max(40, Math.floor(bpmOf(b) * .45) * 2); }
+  r.frase = frasePer(r.frase, e, esito, b, conTempo); S.frasi[id] = r.frase; rileggi();
   return Object.assign(r, {e: PUNTI.get(id) || e});
 }
 /* I compiti saliti di un passo oggi. */
@@ -174,12 +218,14 @@ export const saliti = () => compiti().filter(c => c.e.ultimo === oggiN() && c.e.
    preso, nell'ordine della regola, poi quelli che ti riescono. */
 export const riesce = e => e.tipo === "ripasso";
 export function compiti(){
-  const C = [...st.VOCI.values()].filter(v => (v.tipo === "compito" && v.attuale) || (PUNTI.get(v.id) || {}).tipo === "compito").map(v => PUNTI.get(v.id));
+  const C = [...st.VOCI.values()].filter(v => (v.tipo === "compito" && v.attuale) || (!inZero() && (PUNTI.get(v.id) || {}).tipo === "compito")).map(v => PUNTI.get(v.id));
+  if (modo() !== "percorso") return C.map(e => ({e, v: st.VOCI.get(e.id), b: st.VOCI.get(e.id).b})); // nell'ordine del maestro, o della tappa
   return [...ordina(C.filter(e => !riesce(e)), oggiN()), ...C.filter(riesce)].map(e => ({e, v: st.VOCI.get(e.id), b: st.VOCI.get(e.id).b}));
 }
 export const ogniGiorno = () => [...st.VOCI.values()].filter(v => v.attuale && (v.tipo === "dita" || v.tipo === "scala"));
 export function aChePunto(e){
   const n = oggiN();
+  if (riesce(e) && modo() !== "percorso") return "ti riesce";
   if (riesce(e)){ const fra = PASSI[e.passo] - (n - e.ultimo); return fra > 0 ? `ti riesce, torna ${fra === 1 ? "domani" : `fra ${fra} giorni`}` : "ti riesce, oggi si ripassa"; }
   if (e.ultimo == null) return "mai provato";
   const quando = giorni(n - e.ultimo), come = e.esito === "no" ? `, ${quando}: non ancora` : e.esito === "cosi" ? `, ${quando}: così così` : "";

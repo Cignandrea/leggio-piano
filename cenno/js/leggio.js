@@ -9,6 +9,7 @@ import { curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, countOf, isGiro,
 import { posizioni, primeNote, finestraFase, guida } from "./flusso.js";
 import { dipingiGrande } from "./tastiera.js";
 import { wi, fromWi } from "./teoria.js";
+import { RITMI } from "./armonia.js";
 import { h, $, $$, passi } from "./dom.js";
 import { battitiEl, accendi } from "./palco.js";
 import { nomeFase, nelTesto } from "./prima.js";
@@ -64,7 +65,8 @@ function giro(b, hd){
   const cur = hd === "r" ? ch.rh : ch.bass, dopo = nx ? (hd === "r" ? nx.rh : nx.bass) : [];
   const out = new Map(), mk = (n, kk) => ({m: n.m, f: n.f, h: hd, k: kk, nome: n.nome});
   if (ultimo && on) dopo.forEach(n => out.set(n.m, mk(n, "poi")));
-  cur.forEach(n => out.set(n.m, mk(n, !running ? "poi" : on ? "ora" : "pos")));
+  const suona = !g.ritmo || g.ritmo === "lungo" || !running || RITMI[g.ritmo].colpi[R.step % 4].includes(hd === "r" ? "a" : "b"); // col ritmo una mano per volta
+  cur.forEach(n => out.set(n.m, mk(n, !running ? "poi" : on && suona ? "ora" : "pos")));
   const lo = hd === "r" ? W.r : W.l;
   return {lo, hi: fromWi(wi(lo) + W.n - 1), segni: [...out.values()], ch};
 }
@@ -91,6 +93,8 @@ export function vistaLeggio(b, posto){
    qualcosa ha smesso di starci. */
 const ZOOM_MIN = .4;
 let adattando = false, arreso = false; // arreso: nemmeno al minimo ci sta, e non si riprova a ogni colpo
+let moto = [];                         // finché la tastiera scorre al suo posto (suona.js) le misure non valgono
+export const inMoto = animazioni => { moto = animazioni; };
 const pagina = () => $("#suona > .c-pagina");
 const largo = el => el.scrollWidth <= el.clientWidth + 1, alto = el => el.scrollHeight <= el.clientHeight + 1;
 const ciSta = () => { const p = pagina(), t = $(".l-tastiere", p); return largo(p) && alto(p) && largo(t) && alto(t) && largo($(".l-parole", p)); };
@@ -101,7 +105,7 @@ function zoom(k){
 }
 export function adattaLeggio(){
   if (R.modo !== "leggio" || !$("#battiti") || adattando) return;
-  adattando = true;
+  adattando = true; moto.forEach(x => x.finish());
   try {
     const p = pagina(); p.removeAttribute("data-stretto"); zoom(1);
     if (!ciSta()){ p.setAttribute("data-stretto", ""); zoom(1); }
@@ -128,7 +132,7 @@ export function aggiornaLeggio(){
     const C = chordsOf(giroOf(b)), i = (st.S.giroPos[b.id] || 0) % C.length, ch = C[i], nx = C[i + 1];
     const tiene = ch.slash && i > 0 && sameRh(C[i - 1], ch);
     $("#sigla").textContent = ch.disp;
-    $("#accordo-nome").textContent = tiene ? `solo il basso: ${ch.bass[0].nome}` : ch.nome;
+    $("#accordo-nome").textContent = tiene ? `solo il basso: ${ch.bass[0].nome}` : ch.grado ? `${ch.nome}, ${ch.grado}` : ch.nome;
     const dopo = poi(b); // a fine giro: da capo se resta un'altra volta, altrimenti la fase dopo o la fine
     p.textContent = "Poi " + (nx ? nx.disp : /^ancora/.test(dopo) ? `da capo, ${C[0].disp}` : dopo);
   } else p.textContent = "Poi " + poi(b);
@@ -141,7 +145,7 @@ export function aggiornaLeggio(){
   else F.hands.forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
     const t = figura(b, F, hd), [lo, hi] = finestraFigura(F, hd, t.k, 7);
     dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto: altezza, Hmax: 320, minPx: 24, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
-  if (!adattando && !arreso && !ciSta()) adattaLeggio(); // un «poi» più lungo o un accordo col nome lungo: si rifà la misura
+  if (!adattando && !arreso && !moto.some(x => x.playState === "running") && !ciSta()) adattaLeggio(); // un «poi» più lungo o un accordo col nome lungo: si rifà la misura
 }
 /* I battiti: una casella per battito (nel giro, quanti sono quelli dell'accordo). All'attacco si accendono 1, 2, 3, 4; mentre
    suoni quello di adesso; nell'ultima battuta prima di una fase nuova i numeri scendono: 4, 3, 2, 1. */

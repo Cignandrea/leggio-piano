@@ -1,5 +1,93 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quaderno</title><meta name="referrer" content="no-referrer">
-<!-- Finché il Quaderno nuovo non è pronto, si apre quello in uso, nello stesso punto. -->
-<script>location.replace("../nuova/quaderno.html" + location.hash);</script></head>
-<body><p><a href="../nuova/quaderno.html">Apri il quaderno</a></p></body></html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quaderno · Leggio del piano</title>
+<meta name="description" content="Il quaderno di pianoforte: un manuale costruito lezione dopo lezione, con figure e Schemi da toccare.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<!-- il tema scelto va messo prima del primo disegno: per questo sta qui in testa, fuori dai moduli -->
+<script src="tema.js?v=4.0.0-prova.2"></script>
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="icone/favicon-64.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Gli indirizzi con ?v= e la mappa degli import li scrive strumenti/versione.py, mai a mano. -->
+<link rel="stylesheet" href="kit/cenno.css?v=4.0.0-prova.2">
+<link rel="stylesheet" href="app.css?v=4.0.0-prova.2">
+<link rel="stylesheet" href="schemi.css?v=4.0.0-prova.2">
+<link rel="stylesheet" href="quaderno.css?v=4.0.0-prova.2">
+<link rel="stylesheet" href="q-carta.css?v=4.0.0-prova.2">
+<link rel="stylesheet" href="tema.css?v=4.0.0-prova.2">
+<style id="q-pagine"></style>
+<script src="../vendor/marked.min.js?v=4.0.0-prova.2"></script>
+<script src="../vendor/purify.min.js?v=4.0.0-prova.2"></script>
+<script type="importmap">
+{
+ "imports": {
+  "./js/app.js": "./js/app.js?v=4.0.0-prova.2",
+  "./js/armonia.js": "./js/armonia.js?v=4.0.0-prova.2",
+  "./js/blocchi.js": "./js/blocchi.js?v=4.0.0-prova.2",
+  "./js/blocco.js": "./js/blocco.js?v=4.0.0-prova.2",
+  "./js/casa.js": "./js/casa.js?v=4.0.0-prova.2",
+  "./js/compiti.js": "./js/compiti.js?v=4.0.0-prova.2",
+  "./js/dati.js": "./js/dati.js?v=4.0.0-prova.2",
+  "./js/diario.js": "./js/diario.js?v=4.0.0-prova.2",
+  "./js/dom.js": "./js/dom.js?v=4.0.0-prova.2",
+  "./js/esercizi.js": "./js/esercizi.js?v=4.0.0-prova.2",
+  "./js/esito.js": "./js/esito.js?v=4.0.0-prova.2",
+  "./js/figure.js": "./js/figure.js?v=4.0.0-prova.2",
+  "./js/flusso.js": "./js/flusso.js?v=4.0.0-prova.2",
+  "./js/impostazioni.js": "./js/impostazioni.js?v=4.0.0-prova.2",
+  "./js/leggio.js": "./js/leggio.js?v=4.0.0-prova.2",
+  "./js/motore.js": "./js/motore.js?v=4.0.0-prova.2",
+  "./js/pagine.js": "./js/pagine.js?v=4.0.0-prova.2",
+  "./js/palco.js": "./js/palco.js?v=4.0.0-prova.2",
+  "./js/pausa.js": "./js/pausa.js?v=4.0.0-prova.2",
+  "./js/percorso.js": "./js/percorso.js?v=4.0.0-prova.2",
+  "./js/piano.js": "./js/piano.js?v=4.0.0-prova.2",
+  "./js/prima.js": "./js/prima.js?v=4.0.0-prova.2",
+  "./js/q-casa.js": "./js/q-casa.js?v=4.0.0-prova.2",
+  "./js/q-cerca.js": "./js/q-cerca.js?v=4.0.0-prova.2",
+  "./js/q-dati.js": "./js/q-dati.js?v=4.0.0-prova.2",
+  "./js/q-figure.js": "./js/q-figure.js?v=4.0.0-prova.2",
+  "./js/q-lettura.js": "./js/q-lettura.js?v=4.0.0-prova.2",
+  "./js/q-lezione.js": "./js/q-lezione.js?v=4.0.0-prova.2",
+  "./js/q-pagine.js": "./js/q-pagine.js?v=4.0.0-prova.2",
+  "./js/q-schemi.js": "./js/q-schemi.js?v=4.0.0-prova.2",
+  "./js/q-stampa.js": "./js/q-stampa.js?v=4.0.0-prova.2",
+  "./js/q-testo.js": "./js/q-testo.js?v=4.0.0-prova.2",
+  "./js/q-via.js": "./js/q-via.js?v=4.0.0-prova.2",
+  "./js/quaderno.js": "./js/quaderno.js?v=4.0.0-prova.2",
+  "./js/regola.js": "./js/regola.js?v=4.0.0-prova.2",
+  "./js/schemi.js": "./js/schemi.js?v=4.0.0-prova.2",
+  "./js/stato.js": "./js/stato.js?v=4.0.0-prova.2",
+  "./js/suona.js": "./js/suona.js?v=4.0.0-prova.2",
+  "./js/suono.js": "./js/suono.js?v=4.0.0-prova.2",
+  "./js/tastiera.js": "./js/tastiera.js?v=4.0.0-prova.2",
+  "./js/teoria.js": "./js/teoria.js?v=4.0.0-prova.2",
+  "./js/zero-dati.js": "./js/zero-dati.js?v=4.0.0-prova.2",
+  "./js/zero-viste.js": "./js/zero-viste.js?v=4.0.0-prova.2",
+  "./js/zero.js": "./js/zero.js?v=4.0.0-prova.2"
+ }
+}
+</script>
+<script src="kit/cenno.js?v=4.0.0-prova.2"></script>
+<script type="module" src="js/quaderno.js?v=4.0.0-prova.2"></script>
+</head>
+<body>
+<main class="c-pagina" id="pagina"></main>
+<nav class="c-barra" id="barra" aria-label="Le parti del Leggio">
+  <a class="c-barra__voce" href="./"><span data-icona="casa"></span><span>Home</span></a>
+  <a class="c-barra__voce" href="./#compiti" data-parte="compiti"><svg></svg><span>Compiti</span></a>
+  <a class="c-barra__voce" href="quaderno.html#sommario" data-act="casa" aria-current="page"><span data-icona="libro"></span><span>Quaderno</span></a>
+  <a class="c-barra__voce" href="./#esercizi"><span data-icona="barre"></span><span>Esercizi</span></a>
+</nav>
+<dialog class="c-foglio" id="foglio"></dialog>
+<p class="sr" id="annuncio" role="status" aria-live="polite"></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="q-tratteggio" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="q-tr-fondo"/><line x1="0" y1="0" x2="0" y2="5" class="q-tr-linea"/></pattern><pattern id="q-tratteggio-carta" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="5" stroke="#555555" stroke-width="1.6"/></pattern></defs></svg>
+<noscript><p class="c-avviso" data-tono="errore"><b>Il quaderno non si apre: ha bisogno di JavaScript.</b></p></noscript>
+</body>
+</html>
