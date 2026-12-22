@@ -39,7 +39,7 @@ const senzaLezioni = () => modo() === "percorso";
 export function cambiaModo(m){ if (MODI.includes(m)) scriviStato({modo: m, accolto: leggiStato().accolto || (st.S ? st.S.day : true)}); }
 /* Il quaderno si legge con la chiave: chi segue il percorso senza chiave non lo vede fra le sezioni. */
 export function conQuaderno(){
-  if (!inPercorso()) return true;
+  if (!senzaLezioni()) return true;
   try { return !!localStorage.getItem("leggio-chiave"); } catch(e){ return false; }
 }
 /* La prima apertura su un telefono nuovo: il benvenuto, una volta. */
