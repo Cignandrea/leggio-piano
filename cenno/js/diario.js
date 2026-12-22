@@ -5,7 +5,7 @@
 import { st } from "./stato.js";
 import { hasBeat, isMetro, bpmOf, sk, fasiOf, targetOf, isQuiz, countOf } from "./blocchi.js";
 import { ROM, tonNome } from "./teoria.js";
-import { scriviSessione, salvaSubito, ora } from "./dati.js";
+import { scriviSessione, leggiDiario, salvaSubito, ora } from "./dati.js";
 
 export const secondiSuonati = () => Math.round(Object.values(st.S.played || {}).reduce((a, x) => a + (+x || 0), 0));
 
@@ -37,6 +37,9 @@ export function daScrivere(){
 export function scriviDiario(){
   const S = st.S; if (!st.PLAN || !daScrivere()) return null;
   if (!S.sessionId) S.sessionId = `${S.day}-${ora()}-cenno`;
-  try { scriviSessione(Object.assign({id: S.sessionId}, docSessione())); S.savedAt = ora(":"); salvaSubito(); return S.savedAt; }
+  // se non è cambiato niente la voce resta com'è: una data nuova la farebbe tornare fra quelle da copiare per Claude
+  const doc = Object.assign({id: S.sessionId}, docSessione()), senza = d => JSON.stringify(Object.assign({}, d, {data: ""})), c = leggiDiario().find(d => d.id === doc.id);
+  if (c && senza(c) === senza(doc)) return S.savedAt;
+  try { scriviSessione(doc); S.savedAt = ora(":"); salvaSubito(); return S.savedAt; }
   catch(e){ return null; }
 }

@@ -44,16 +44,16 @@ export function gustoEl(b){
 /* ---------- Gradi della scala: quiz e tabella ---------- */
 function gradi(b){
   const ton = b.widget.ton, q = qz(b.id), v = st.S.gview[b.id] || "quiz", out = [scelta("Quiz o tabella", "gview", [["quiz", "Quiz"], ["tab", "Tabella"]], v)];
-  if (v === "tab") out.push(h("table", {class: "c-tabella"}, h("thead", null, h("tr", null, ["Grado", "Nota", "Nome", "Accordo"].map(x => h("th", {scope: "col"}, x)), h("th", {scope: "col"}, h("span", {class: "sr"}, "Ascolta")))),
+  if (v === "tab") out.push(h("div", {class: "tab"}, h("table", {class: "c-tabella"}, h("thead", null, h("tr", null, ["Grado", "Nota", "Nome", "Accordo"].map(x => h("th", {scope: "col"}, x)), h("th", {scope: "col"}, h("span", {class: "sr"}, "Ascolta")))),
     h("tbody", null, [0, 1, 2, 3, 4, 5, 6].map(i => h("tr", null, h("td", null, ROM[i]), h("td", null, triade(ton, i)[0].nome), h("td", null, GR_NOMI[i]), h("td", null, GR_TIPI[i]),
-      h("td", null, azione("Suona", "tri", "quieta", {"data-i": i, "aria-label": `Suona l'accordo sul ${ORD[i]} grado`})))))));
+      h("td", null, azione("Suona", "tri", "quieta", {"data-i": i, "aria-label": `Suona l'accordo sul ${ORD[i]} grado`}))))))));
   else if (R.ended){
     const errs = (st.S.qerr[b.id] || []).map((x, i) => x ? `${ROM[i]} ×${x}` : "").filter(Boolean);
     out.push(h("p", {class: "t-titolo-3"}, "Fatti tutti e 7 i gradi"), h("p", {class: "t-nota"}, errs.length ? "Sbagliati oggi: " + errs.join(", ") : "Nessun errore oggi"), azione("Un altro giro", "ancora-quiz"));
   } else {
     const i = q.queue[0], tri = triade(ton, i);
     out.push(h("p", {class: "t-numero"}, ROM[i]), h("p", {class: "t-nota"}, `${ORD[i]} grado di ${tonNome(ton)}`));
-    if (!q.rev) out.push(h("p", {class: "t-corpo"}, "Dillo ad alta voce: nota, nome del grado, tipo di accordo. Poi suonalo."), azione("Mostra", "mostra"));
+    if (!q.rev) out.push(h("p", {class: "t-corpo"}, "Dillo ad alta voce: nota, nome del grado, tipo di accordo. Poi suonalo."), azione("Mostra", "mostra", "primaria"));
     else out.push(h("p", {class: "t-titolo-3"}, `${tri[0].nome}, ${GR_NOMI[i]}, ${GR_TIPI[i]}`),
       kbEl(fromWi(wi(tri[0].m) - 1), fromWi(wi(tri[0].m) + 6), tri.map((x, j) => ({m: x.m, f: ["1", "3", "5"][j], h: "r", k: "pos", nome: x.nome})), "L'accordo: " + tri.map(x => x.nome).join(", ")),
       h("div", {class: "comandi"}, azione("Riascolta", "tri", "quieta", {"data-i": i}), azione("Da ripassare", "quiz", "secondaria", {"data-v": "0"}), azione("Sapevo", "quiz", "secondaria", {"data-v": "1"})));

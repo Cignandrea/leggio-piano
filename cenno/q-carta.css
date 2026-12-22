@@ -1,0 +1,79 @@
+/* q-carta.css — la carta: A4, bianco e nero, Literata. I fogli sono quelli dell'app in uso, uguali uno per uno: chi li ha già
+   stampati aggiunge i nuovi senza che si veda la differenza. Per questo misure e colori stanno scritti qui, fermi, e non vengono da
+   Cenno: se il kit cambia, la carta no (tests/cenno_quaderno.py confronta le due stampe pagina per pagina).
+   Tutto vale dentro .q-carta, che si vede solo nell'anteprima e sul foglio: le regole sono le stesse per tutti e due, tranne come si
+   va a capo pagina (in fondo).
+   I caratteri «B Literata Carta» sono istanze ferme di Literata senza contorni sovrapposti: da quelli variabili alcune stampanti
+   lasciano le lettere vuote. */
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-400.woff2") format("woff2");font-weight:100 549;font-style:normal;font-display:block}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-tondo-700.woff2") format("woff2");font-weight:550 1000;font-style:normal;font-display:block}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-corsivo-400.woff2") format("woff2");font-weight:100 549;font-style:italic;font-display:block}
+@font-face{font-family:"B Literata Carta";src:url("fonts/b-literata-carta-corsivo-700.woff2") format("woff2");font-weight:550 1000;font-style:italic;font-display:block}
+@font-face{font-family:"B Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+0100-0101,U+0103-0130,U+0132-0151,U+0154-017F,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+2070,U+2074-2079,U+2190,U+2192,U+2194-2195,U+21D2,U+21D4,U+221A,U+221E,U+2260,U+2264-2265,U+25A0,U+25B6,U+25C0,U+25CB,U+25CF,U+2669-266A,U+266D-266F;font-display:swap}
+@font-face{font-family:"B Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+0100-0101,U+0103-0130,U+0132-0151,U+0154-017F,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+2070,U+2074-2079,U+2190,U+2192,U+2194-2195,U+21D2,U+21D4,U+221A,U+221E,U+2260,U+2264-2265,U+25A0,U+25B6,U+25C0,U+25CB,U+25CF,U+2669-266A,U+266D-266F;font-display:swap}
+.q-carta{--c-testo:#111;--quieto:#444;--linea:#bbb;--serif:"B Literata Carta","B Segni",Georgia,"Times New Roman",serif;
+  display:block;color-scheme:light;color:#111;font:400 11pt/1.5 var(--serif);font-kerning:normal;text-rendering:optimizeLegibility;hanging-punctuation:first;overflow-wrap:normal}
+.q-carta *{min-width:auto}
+.q-carta :is(.q-foglio,.q-sez,.q-md,.q-c-testa,.q-riassunto,.q-oltre,.q-esempio,.q-schede,.q-analitico,.q-somm ol){display:block}
+.q-carta>*+*,.q-carta :is(.q-foglio,.q-sez,.q-md,.q-c-testa,.q-riassunto,.q-oltre,.q-esempio)>*+*{margin-top:.75rem}
+.q-carta .q-foglio>.q-sez+.q-sez{margin-top:1.6rem}
+.q-carta .q-num{font-variant-numeric:tabular-nums lining-nums;color:var(--quieto)}
+.q-carta .q-copertina{display:grid;gap:.6rem;align-content:center;justify-items:center;min-height:235mm;text-align:center}.q-carta .q-copertina__t{font-size:30pt;line-height:1.1;font-weight:700}.q-carta .q-copertina__s{font-style:italic}
+.q-carta .q-c-corsa{display:flex;justify-content:space-between;gap:1rem;font-size:.85rem;color:#444;border-bottom:1px solid #bbb;padding-bottom:.3rem}
+.q-carta .q-c-titolo{font-size:1.9rem;line-height:1.15;font-weight:700}.q-carta .q-etichetta{font-weight:580}.q-carta .q-agg{font-size:.85rem;color:#444}
+.q-carta .q-sez__titolo{font-size:1.3rem;line-height:1.25;font-weight:700}
+.q-carta .q-riassunto{padding:1rem;border:1px solid #bbb}.q-carta .q-riassunto .q-schede{columns:2 14rem;column-gap:1.75rem}.q-carta .q-riassunto .q-scheda{margin:0 0 .85rem}.q-carta .q-riassunto .q-scheda:last-child{margin-bottom:0}
+.q-carta .q-riassunto .q-scheda>h4{margin:0 0 .3rem;font-weight:580}.q-carta .q-riassunto .q-md{font-size:.9em;line-height:1.4}.q-carta .q-riassunto .q-md>*+*{margin-top:.35rem}
+.q-carta .q-somm ol{margin:0;padding:0}.q-carta .q-somm__t{font-weight:700;font-size:1.1rem}.q-carta .q-somm ul{padding:0 0 0 2rem;display:grid;gap:.1rem}
+
+/* il testo */
+.q-carta .q-md{line-height:1.5}.q-carta .q-md>*{max-width:none}.q-carta .q-md strong{font-weight:700}.q-carta .q-md code{font-size:.92em}.q-carta .q-md :is(h3,h4){font-size:1.35rem;font-weight:580;line-height:1.3}
+.q-carta .q-md :is(ul,ol){display:grid;gap:.21875rem;padding-inline-start:1.25em;list-style:disc}.q-carta .q-md ol{list-style:decimal}.q-carta .q-md li::marker{color:var(--quieto)}
+.q-carta a{color:inherit;text-decoration:none}.q-carta .dita{letter-spacing:normal}
+.q-carta .q-tab{overflow:visible;mask-image:none}.q-carta .q-tab table{line-height:inherit;font-variant-numeric:tabular-nums lining-nums}.q-carta .q-tab :is(th,td){padding:.21875rem .4375rem;border-bottom:1px solid var(--linea)}.q-carta .q-tab :is(th,td):last-child{padding-inline-end:.4375rem}.q-carta .q-tab tr:last-child td{border-bottom:1px solid var(--linea)}
+.q-carta .q-tab th{font-size:inherit;font-weight:580;color:inherit;vertical-align:top;border-bottom:2px solid #111}
+.q-carta .q-esempio{padding-block-start:.65625rem;border-block-start:3px solid var(--quieto)}.q-carta .q-esempio__titolo b{font-weight:580;color:inherit}.q-carta .q-esempio__titolo em{font-style:italic;font-weight:inherit}
+.q-carta .q-oltre{padding:.75rem 1rem;border:1px solid #bbb}.q-carta .q-oltre__titolo{font-weight:580}
+
+/* le figure in bianco e nero: la destra grigia, la sinistra a tratteggio */
+.q-carta .q-fig{display:grid;gap:.4375rem;justify-items:center}.q-carta .q-fig__disegno{width:100%;display:flex;justify-content:center}.q-carta .q-fig figcaption{justify-self:stretch;font-size:.9375rem;line-height:1.5;color:var(--quieto)}.q-carta .q-fig figcaption b{font-weight:580;color:#111}
+.q-carta .q-kb{max-width:34rem;max-height:46mm}.q-carta .q-circ{max-width:24rem;max-height:78mm}
+.q-carta :is(.q-kw,.q-kw.b){stroke:#222;stroke-width:1.2;stroke-dasharray:none;fill:#fff}.q-carta :is(.q-kn,.q-kn.b){fill:#111;stroke:none;stroke-dasharray:none}
+.q-carta .q-kw.a{fill:#c4c4c4}.q-carta .q-kn.a{fill:#9a9a9a;stroke:#222;stroke-width:1.2}.q-carta .q-kw.b{fill:url(#q-tratteggio-carta);stroke:#111;stroke-width:2}.q-carta .q-kn.b{fill:url(#q-tratteggio-carta);stroke:#111;stroke-width:1.2}
+.q-carta :is(.q-lab,.q-labn,.q-passo){fill:#000;font-family:var(--serif)}.q-carta .q-kb-fondo{fill:#fff}
+.q-carta .q-c-bordo{stroke:#111}.q-carta .q-c-linea{stroke:#999}.q-carta .q-c-mag{fill:#111;font-family:var(--serif)}.q-carta :is(.q-c-min,.q-c-alt){fill:#444;font-family:var(--serif)}.q-carta .q-c-alt{font-size:12px}
+.q-carta .q-abc{max-width:34rem}.q-carta .q-abc svg{display:inline}
+/* la griglia degli accordi */
+.q-carta .q-griglia{display:grid;gap:.65625rem}.q-carta .q-g-tit b{font-weight:580}.q-carta .q-g-tit span{color:var(--quieto)}.q-carta .q-g-riga{display:grid;gap:.21875rem;margin:0}
+.q-carta .q-g-et{gap:.4375rem;align-items:baseline;font-size:.9375rem;font-weight:580;color:inherit}.q-carta .q-g-volte{color:var(--quieto);font-weight:400}
+.q-carta .q-g-batt{border-inline-start:2px solid #111}.q-carta .q-g-b{min-height:3.6rem;border:solid #111;border-width:1px 2px 1px 0;border-block-color:var(--linea)}
+.q-carta .q-g-n{inset-block-start:2px;inset-inline-start:4px;font-size:.875rem;line-height:inherit;color:var(--quieto)}
+.q-carta .q-g-acc{place-content:center;padding:.65625rem 2px .21875rem;text-align:center}.q-carta .q-g-gr{font-size:.875rem;line-height:inherit;font-weight:580;color:#6b6b6b}.q-carta .q-g-acc b{font-size:1.05rem;line-height:inherit;font-weight:700}
+.q-carta .q-g-b.due .q-g-acc+.q-g-acc{border-inline-start:1px dashed var(--linea)}
+/* l'indice analitico, in due colonne */
+.q-carta .q-ind .q-analitico{columns:2 16rem;column-gap:2rem}.q-carta .q-lettera{margin-bottom:1rem}.q-carta .q-lettera__t{font-size:1.35rem;line-height:1.2727;font-weight:620}.q-carta .q-voce{margin-bottom:.6rem}
+.q-carta .q-area{font-size:.9375rem;line-height:1.5;font-style:italic;color:var(--quieto)}.q-carta .q-def{color:var(--quieto)}.q-carta .q-refs{display:flex;flex-wrap:wrap;gap:.2rem 1rem}.q-carta .q-ref-carta{font-size:.92em}
+
+/* dove non si va a capo pagina */
+.q-carta :is(figure,.q-griglia,.q-esempio,.q-oltre,.q-tab,.q-voce,.q-somm__cap,.q-riassunto :is(li,p),tr,h1,h2,h3,h4,.q-capo){break-inside:avoid}
+.q-carta :is(h1,h2,h3,h4,.q-c-corsa,.q-etichetta,.q-esempio__titolo,.q-capo){break-after:avoid}
+.q-carta :is(.q-riassunto,.q-oltre){box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.q-carta .q-foglio,.q-carta>:first-child{break-before:auto}
+
+/* ---------- il foglio vero. A piè di pagina il nome del foglio, scritto da q-stampa.js in #q-pagine ---------- */
+@page{size:A4;margin:18mm 17mm 20mm}
+@media print{
+  html,body{background:#fff!important;overflow:visible!important}
+  .q-carta>*+.q-foglio{break-before:page}.q-carta .q-copertina{break-after:page}
+  /* si stampa solo la carta: tutto ciò che le sta attorno non lascia traccia, né spazio né bordi */
+  body:has(.q-carta){padding:0}body:has(.q-carta) :is(#pagina,.c-pagina-sopra:not(:has(.q-carta)),.c-velo,.c-testata,.c-scheda,.c-scena__riga){display:none!important}
+  :is(.c-pagina-sopra,.c-pagina,.c-colonne,.q-stampa,.q-anteprima):has(.q-carta){display:block!important;position:static!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;break-inside:auto!important;clip-path:none!important}
+}
+/* ---------- l'anteprima: ogni pagina è una colonna larga quanto la riga del foglio (176 mm), i margini (17 + 17) fanno lo spazio fra
+   una e l'altra; poi tutto si rimpicciolisce (--z). I fogli sono disegnati dal fondo: bianchi, coi bordi, staccati di 3 mm ---------- */
+@media screen{
+  .q-carta>*+.q-foglio{break-before:column}.q-carta .q-copertina{break-after:column}
+  .q-anteprima>.q-carta{box-sizing:content-box;width:calc(var(--fogli,1)*210mm - 34mm);height:259mm;padding:18mm 17mm 20mm;margin:0;columns:176mm auto;column-gap:34mm;column-fill:auto;transform:scale(var(--z));transform-origin:0 0;margin-inline-start:-1.5mm;
+    --f:transparent 0 1.5mm,#b9b7ad 1.5mm calc(1.5mm + 3px),transparent calc(1.5mm + 3px) calc(208.5mm - 3px),#b9b7ad calc(208.5mm - 3px) 208.5mm,transparent 208.5mm 210mm;--o:transparent 0 1.5mm,#b9b7ad 1.5mm 208.5mm,transparent 208.5mm 210mm;
+    background:repeating-linear-gradient(90deg,var(--f)),repeating-linear-gradient(90deg,var(--o)) top left/100% 3px no-repeat,repeating-linear-gradient(90deg,var(--o)) bottom left/100% 3px no-repeat,repeating-linear-gradient(90deg,transparent 0 1.5mm,#fff 1.5mm 208.5mm,transparent 208.5mm 210mm)}
+}

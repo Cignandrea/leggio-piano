@@ -1,6 +1,7 @@
 /* percorso.js — il percorso per chi suona senza lezioni: le 12 tappe e gli 11 esercizi raggruppati di percorso.json.
    Il modo dice da dove vengono gli esercizi di ogni giorno: «lezioni» (la sessione preparata dopo ogni lezione, piano.json) o
-   «percorso» (la tappa di adesso). La seduta la compone per tutti e due la stessa regola (piano.js).
+   «percorso» (la tappa di adesso), o «zero» (sette tappe costruite intorno a una canzone che vuoi cantare: zero.js).
+   La seduta la compone piano.js, per ogni modo la sua.
    La prima volta il modo si sceglie dal telefono: dove qualcuno ha già suonato col Leggio (il diario non è vuoto) o ha aperto il
    quaderno (c'è la chiave) vale «lezioni», altrove «percorso»; poi resta scritto e si cambia in Impostazioni o dal benvenuto.
    Per chi segue il percorso gli esercizi perdono ciò che parla della lezione: le frasi elencate in «adatta» di percorso.json,
@@ -8,9 +9,10 @@
 import { st } from "./stato.js";
 import { leggiStato, scriviStato, libById } from "./dati.js";
 import { clone } from "./teoria.js";
+import { tappeZero, tappaZero, vaiZero, esercizioZero } from "./zero.js";
 
 /* st.PERCORSO c'è solo se è leggibile (dati.js lo controlla quando arriva). */
-export const tappe = () => (st.PERCORSO ? st.PERCORSO.tappe : []);
+export const tappe = () => inZero() ? tappeZero : (st.PERCORSO ? st.PERCORSO.tappe : []);
 export const tipi = () => (st.PERCORSO ? st.PERCORSO.tipi : []);
 
 /* ---------- Il modo ---------- */
@@ -21,34 +23,40 @@ function giaUsato(){
     return d != null && d.trim() !== "" && d.trim() !== "[]";   // un diario che non si legge conta: qualcuno ci ha suonato
   } catch(e){ return false; }
 }
+const MODI = ["lezioni", "zero", "percorso"];
 export function modo(){
   const d = leggiStato();
-  if (d.modo === "percorso" || d.modo === "lezioni") return d.modo;
+  if (MODI.includes(d.modo)) return d.modo;
   const m = giaUsato() ? "lezioni" : "percorso";
   scriviStato({modo: m});
   return m;
 }
-export const inPercorso = () => modo() === "percorso";
+export const inZero = () => modo() === "zero";
+/* A tappe: il percorso per chi suona senza lezioni, o «Da zero». */
+export const inPercorso = () => modo() !== "lezioni";
+const senzaLezioni = () => modo() === "percorso";
 /* Scelto a mano (in Impostazioni o dal benvenuto): il benvenuto non torna. */
-export function cambiaModo(m){ if (m === "percorso" || m === "lezioni") scriviStato({modo: m, accolto: leggiStato().accolto || (st.S ? st.S.day : true)}); }
+export function cambiaModo(m){ if (MODI.includes(m)) scriviStato({modo: m, accolto: leggiStato().accolto || (st.S ? st.S.day : true)}); }
 /* Il quaderno si legge con la chiave: chi segue il percorso senza chiave non lo vede fra le sezioni. */
 export function conQuaderno(){
   if (!inPercorso()) return true;
   try { return !!localStorage.getItem("leggio-chiave"); } catch(e){ return false; }
 }
 /* La prima apertura su un telefono nuovo: il benvenuto, una volta. */
-export const daAccogliere = () => inPercorso() && !leggiStato().accolto;
+export const daAccogliere = () => senzaLezioni() && !leggiStato().accolto;
 export const accolto = () => scriviStato({accolto: st.S ? st.S.day : true});
 
 /* ---------- Le tappe ---------- */
 export const tappaN = n => tappe().find(t => t.n === n) || null;
 export function tappaDiAdesso(){
+  if (inZero()) return tappaZero();
   const T = tappe(), n = Math.round(+((leggiStato().percorso || {}).tappa) || 1);
   return T.length ? Math.max(T[0].n, Math.min(T[T.length - 1].n, n)) : 1;
 }
 /* Si passa a una tappa (la dopo, o una qualsiasi per ricominciare da lì): da subito, anche per la seduta di oggi. */
 export function vaiAllaTappa(n){
   if (!tappaN(n)) return false;
+  if (inZero()){ vaiZero(n); return true; }
   scriviStato({percorso: Object.assign({}, leggiStato().percorso, {tappa: n, dal: st.S ? st.S.day : null})});
   return true;
 }
@@ -59,7 +67,7 @@ export const nelPercorso = id => !!tappaDi(id);
 export const raggruppati = () => tipi().flatMap(t => (t.esercizi || []).map(e => Object.assign({}, e, {tipo: t})));
 export const gruppoDi = id => raggruppati().find(e => e.id === id) || null;
 /* Gli esercizi che si vedono: chi segue il percorso vede solo quelli del percorso (i brani scelti a lezione restano fuori). */
-export const visibile = id => !!libById(id) && (!inPercorso() || nelPercorso(id));
+export const visibile = id => !!libById(id) && (!senzaLezioni() || nelPercorso(id));
 export function gradiniDi(g){
   return (g.gradini || []).map((x, i) => ({n: i + 1, testo: x.testo, esercizi: (x.esercizi || []).filter(visibile)})).filter(x => x.esercizi.length);
 }
@@ -77,7 +85,7 @@ function campi(o, parti, fn){
   chiavi.forEach(c => { if (!(c in o)) return; if (resto.length) campi(o[c], resto, fn); else fn(o, c); });
 }
 export function adatta(b, id = b.id){
-  if (!inPercorso()) return b;
+  if (!senzaLezioni()) return b;
   const A = (st.PERCORSO && st.PERCORSO.adatta && st.PERCORSO.adatta[id]) || [];
   A.forEach(([k, da, a]) => { if (typeof k !== "string" || typeof da !== "string") return;
     campi(b, k.split("."), (o, c) => { if (typeof o[c] !== "string" || !o[c].includes(da)) return; if (a === null) delete o[c]; else o[c] = o[c].split(da).join(a); }); });
@@ -87,4 +95,4 @@ export function adatta(b, id = b.id){
   return b;
 }
 /* L'esercizio della libreria, pronto per chi lo apre da Esercizi o da una tappa. */
-export const esercizio = id => { const e = libById(id); return e ? adatta(clone(e), id) : null; };
+export const esercizio = id => { const z = esercizioZero(id); if (z) return z; const e = libById(id); return e ? adatta(clone(e), id) : null; };

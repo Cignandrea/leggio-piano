@@ -1,7 +1,7 @@
 /* schemi.js — gli Schemi dentro il quaderno e gli esercizi (scelta dell'11/12/2026: «Sì, Schemi dentro»).
    I disegni sono quelli della vecchia sezione, riusati così come sono: ../pattern.json (le 11 tavole), ../pattern/nucleo.js
    (il calcolo), ../pattern/grafico.js (i disegni comuni) e un motore per tavola in ../pattern/motori/.
-   Qui si caricano alla prima apertura di un riquadro, si montano dentro e si smontano quando il riquadro si chiude.
+   Qui si caricano alla prima apertura di un riquadro, si montano dentro e si smontano quando il riquadro (o la sua pagina) si chiude.
    Dove stanno:
    - nel quaderno, nei paragrafi elencati dalla tavola («par» in pattern.json, che le lezioni tengono aggiornato), più i due
      del capitolo 7 scelti nel progetto del 10/12 (PIU_PARAGRAFI);
@@ -108,7 +108,7 @@ export function pronto(motore){
 }
 
 // Testo delle tavole: solo **grassetto**, costruito con nodi.
-function ricco(t){
+export function ricco(t){
   const out = [], re = /\*\*([^*]+)\*\*/g; let i = 0, m; t = String(t || "");
   while ((m = re.exec(t))){ if (m.index > i) out.push(t.slice(i, m.index)); out.push(h("b", {text: m[1]})); i = re.lastIndex; }
   if (i < t.length) out.push(t.slice(i));
@@ -116,7 +116,10 @@ function ricco(t){
 }
 
 const montati = new Set();
-export function smontaTutti(){ for (const m of [...montati]) m.smonta(); try { if (window.PG) window.PG.zitto(); } catch(e){} }
+export function smontaTutti(){ smontaIn(document); }
+/* Solo gli schemi di una pagina: quelli delle pagine sotto restano come sono. */
+export function smontaIn(radice){ for (const m of [...montati]) if (radice.contains(m.el)) m.smonta(); zitto(); }
+const zitto = () => { try { if (window.PG) window.PG.zitto(); } catch(e){} };
 
 /* Monta una tavola in el (il disegno, i comandi, la riga di lettura); ritorna { smonta }.
    o.comandiSotto: i comandi subito sotto il primo disegno, e il resto (legenda, altri disegni) dopo i comandi, anche nell'ordine
@@ -125,9 +128,9 @@ export async function monta(el, t, param, o = {}){
   const graf = h("div", {class: "pt-graf"}), comandi = h("div", {class: "pt-comandi"}), lettura = h("p", {class: "pt-lettura", "aria-live": "polite"});
   const dopo = o.comandiSotto ? h("div", {class: "pt-graf pt-dopo"}) : null;
   el.replaceChildren(h("div", {class: "pt"}, graf, comandi, dopo, lettura));
-  lettura.textContent = "Apro lo schema…";
+  graf.append(h("div", {class: "c-attesa schema__attesa", role: "status", "aria-label": "Apro lo schema"}));
   let attiva = null, chiuso = false;
-  const io = { smonta(){ chiuso = true; montati.delete(io); if (attiva && typeof attiva.smonta === "function"){ try { attiva.smonta(); } catch(e){} } attiva = null; try { if (window.PG) window.PG.zitto(); } catch(e){} } };
+  const io = { el, smonta(){ chiuso = true; montati.delete(io); if (attiva && typeof attiva.smonta === "function"){ try { attiva.smonta(); } catch(e){} } attiva = null; zitto(); } };
   montati.add(io);
   try {
     const def = await pronto(t.motore);
@@ -139,28 +142,27 @@ export async function monta(el, t, param, o = {}){
     graf.replaceChildren = (...n) => {
       const a = document.activeElement, k = a && (graf.contains(a) || (dopo && dopo.contains(a))) ? a.getAttribute("aria-label") : null;
       metti(...n.filter(x => x != null && x !== false));
-      if (dopo) dopo.replaceChildren(...[...graf.children].slice(1));
+      if (dopo){ const F = [...graf.children]; dopo.replaceChildren(...F.slice(F.findIndex(x => !x.matches(".pt-pezzo-t")) + 1)); } // il primo disegno resta sopra i comandi, col suo titolo
       if (k){ const e = [...el.querySelectorAll(".pt-graf [aria-label]")].find(x => x.getAttribute("aria-label") === k); if (e && e.focus) e.focus({preventScroll: true}); }
     };
     const ctx = { graf, comandi, lettura: testo => lettura.replaceChildren(...ricco(testo)), tavola: t };
     attiva = def.disegna(ctx, param || t.param || {}) || {};
   } catch(e){
     if (chiuso) return io;
-    lettura.textContent = "Questo schema non si è aperto: serve la rete almeno la prima volta.";
-    graf.replaceChildren(h("div", {class: "vuoto"}, h("button", {type: "button", class: "btn", text: "Riprova", "data-schema-riprova": ""})));
-    graf.querySelector("[data-schema-riprova]").addEventListener("click", () => { io.smonta(); monta(el, t, param); });
+    const di = h("button", {type: "button", class: "c-azione", text: "Riprova"});
+    di.addEventListener("click", () => { io.smonta(); monta(el, t, param, o); });
+    graf.replaceChildren(h("p", null, "Lo schema non è arrivato: la prima volta serve la rete."), di);
   }
   return io;
 }
 
-/* Il riquadro chiuso che si apre: titolo, a che cosa serve, lo schema e «Alla tastiera». Si monta alla prima apertura. */
+const allaTastiera = t => t.tastiera ? h("p", {class: "schema__alla"}, h("b", null, "Alla tastiera. "), ricco(t.tastiera)) : null;
+/* Il riquadro chiuso che si apre: titolo, a che cosa serve, lo schema e «Alla tastiera». Si monta quando si apre. */
 export function riquadro(t, o = {}){
   const corpo = h("div", {class: "schema__corpo"});
   const det = h("details", {class: "c-dettaglio schema", "data-tavola": t.id},
-    h("summary", null, h("span", {class: "schema__titolo"}, (o.prefisso || "Schema da toccare: ") + t.titolo), t.serve ? h("span", {class: "schema__serve"}, t.serve) : null),
-    corpo,
-    t.tastiera ? h("p", {class: "schema__alla"}, h("b", null, "Alla tastiera. "), ricco(t.tastiera)) : null,
-    o.dopo || null);
+    h("summary", null, h("span", null, "Schema: " + t.titolo, t.serve ? h("small", null, t.serve) : null)),
+    corpo, allaTastiera(t));
   let io = null;
   det.addEventListener("toggle", () => {
     if (det.open && !io) monta(corpo, t, o.param).then(x => { io = x; if (!det.open && io){ io.smonta(); io = null; } });
@@ -172,21 +174,16 @@ export function riquadro(t, o = {}){
 /* Gli Schemi di un esercizio, chiusi sotto «Come si fa»: il suo disegno, da aprire quando serve (progetto del 10/12).
    Il contenitore si riempie quando le tavole sono arrivate; se non ce ne sono, resta vuoto e non si vede. */
 export function nelEsercizio(e, o = {}){
-  const box = h("div", {class: "chiusi schemi-esercizio"});
+  const box = h("div", {class: "schemi-esercizio"});
   carica().then(() => { for (const x of schemiDiEsercizio(e, o)) box.append(riquadro(x.tavola, {param: x.param})); }).catch(() => {});
   return box;
 }
 
-/* Lo schema già aperto, al posto di una figura (il circolo delle quinte della figura 4.3 «diventa da toccare»). */
+/* Lo schema già aperto: al posto di una figura (il circolo delle quinte nel testo «diventa da toccare») o, con o.vista, nella sua
+   pagina, dove «Alla tastiera» sta accanto (q-schemi.js). Si disegna quando arriva sullo schermo. */
 export function inFigura(t, param, o = {}){
-  const corpo = h("div", {class: "schema__corpo"});
-  const box = h("div", {class: o.vista ? "schema schema--figura schema--vista" : "schema schema--figura", "data-tavola": t.id}, corpo,
-    t.tastiera ? h("p", {class: "schema__alla"}, h("b", null, "Alla tastiera. "), ricco(t.tastiera)) : null);
-  // si monta quando arriva sullo schermo: niente lavoro per ciò che non si guarda
-  const vai = () => monta(corpo, t, param, {comandiSotto: !!o.vista});
-  if ("IntersectionObserver" in window){
-    const os = new IntersectionObserver(v => { if (v.some(x => x.isIntersecting)){ os.disconnect(); vai(); } }, {rootMargin: "200px"});
-    queueMicrotask(() => os.observe(box));
-  } else queueMicrotask(vai);
+  const corpo = h("div", {class: "schema__corpo"}), box = h("div", {class: "schema", "data-tavola": t.id}, corpo, o.vista ? null : allaTastiera(t));
+  const os = new IntersectionObserver(v => { if (v.some(x => x.isIntersecting)){ os.disconnect(); monta(corpo, t, param, {comandiSotto: !!o.vista}); } }, {rootMargin: "200px"});
+  queueMicrotask(() => os.observe(box));
   return box;
 }

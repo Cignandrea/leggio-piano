@@ -1,6 +1,7 @@
 /* blocchi.js — il modello di un esercizio (nei dati si chiama blocco): fasi, volte, figure, giri, scale e quiz.
    Lo stato vive in st (stato.js), così lo condividono la seduta e gli esercizi aperti da soli. */
 import { st } from "./stato.js";
+import { giroIn } from "./armonia.js";
 import { wi, fromWi, wUp, isBlack, midiOf, parseChord, scala, scDita, SC_TON, scOk, clone } from "./teoria.js";
 /* Senza la sessione (la prima apertura senza rete) non ci sono blocchi: i comandi devono rispondere lo stesso. */
 export const blocks = () => st.SOLO ? [st.SOLO] : st.PLAN ? st.PLAN.blocchi : [];
@@ -44,7 +45,7 @@ export function giroWin(C){
   const n = Math.max(8, hi - lo + 1, hiL - ll + 1);
   return {r: fromWi(lo), l: fromWi(ll), n};
 }
-export function chordsOf(g){ let c = GIRC.get(g); if (!c){ c = (g.accordi || []).map(x => { const m = /^(.*?)(?::(\d+))?$/.exec(String(x).trim()), ch = parseChord(m[1]); if (ch) ch.beats = m[2] ? Math.max(1, +m[2]) : (g.battiti || 4); return ch; }).filter(Boolean); GIRC.set(g, c); } return c; }
+export function chordsOf(g){ let c = GIRC.get(g); if (!c){ c = g.gradi ? giroIn(g.gradi, g.ton) : (g.accordi || []).map(x => { const m = /^(.*?)(?::(\d+))?$/.exec(String(x).trim()), ch = parseChord(m[1]); if (ch) ch.beats = m[2] ? Math.max(1, +m[2]) : (g.battiti || 4); return ch; }).filter(Boolean); GIRC.set(g, c); } return c; }
 export const sameRh = (a, b) => !!(a && b) && a.rh.map(n => n.m).join() === b.rh.map(n => n.m).join();
 export const phaseOf = b => fasiOf(b)[phaseNow(b)];
 export const FIGC = new WeakMap();

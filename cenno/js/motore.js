@@ -2,10 +2,12 @@
    Suoni e tempi sono quelli dell'app in uso (pianificazione in anticipo sull'orologio dell'audio,
    salto se il sistema rallenta il timer, ripartenza dopo ogni volta). La pagina si aggiorna attraverso ui.
    Aggiunto nella 3.0: ui.colpo, che a ogni colpo dice alla pagina quanti colpi mancano alla fine della volta
-   (i cerchi al leggio e il preavviso del cambio di fase). Suoni e tempi restano quelli di prima. */
+   (le caselle al leggio e il preavviso del cambio di fase). Aggiunto con Cenno: il segno a schermo aspetta il tempo che il suono
+   impiega a uscire (fra). Suoni e tempi restano quelli di prima. */
 import { st, R } from "./stato.js";
 import { curBlock, curFig, groupOf, bpmOf, valOf, giroOf, chordsOf, sameRh, isFig, isGiro, isMetro, hasBeat,
   fasiOf, phaseNow, repsOf, targetOf, isScale, sk, scSel, addPlayed } from "./blocchi.js";
+import { RITMI } from "./armonia.js";
 import { audio, click, tone, chime, phaseSound } from "./suono.js";
 import { salva, salvaSubito } from "./dati.js";
 
@@ -19,6 +21,10 @@ export const ui = {
   colpo(){},            // (n, resta): il colpo n della volta (da 0) e quanti colpi restano, compreso questo
 };
 
+/* Fra quanti millisecondi si sente un suono programmato per l'istante t: il segno a schermo parte allora. outputLatency è il tempo
+   che il suono impiega a uscire (su una cassa senza fili anche due decimi di secondo). */
+const fra = (a, t) => Math.max(0, (t - a.currentTime + (a.outputLatency || 0)) * 1000);
+
 export function metroStop(){ if (R.metro){ clearInterval(R.metro.timer); R.metro = null; } clearTimeout(R.restartT); R.step = -1; }
 export function metroStart(countIn){
   const a = audio(), b = curBlock(); if (!a || !b) return;
@@ -26,7 +32,7 @@ export function metroStart(countIn){
   const L = F.groups[0].steps.length, NG = F.groups.length, g0 = groupOf(b, F), total = (NG - g0) * L;
   let next = a.currentTime + 0.15, c = 0, k = -1, sub = 0, g = g0;
   const me = {}; R.metro = me;
-  const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, Math.max(0, (t - a.currentTime) * 1000));
+  const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t));
   me.timer = setInterval(() => {
     if (next < a.currentTime - 0.3) next = a.currentTime + 0.05; // timer rallentato dal sistema: si salta, niente raffica di note
     while (next < a.currentTime + 0.15){
@@ -55,7 +61,7 @@ export function giroStart(countIn){
   for (let i = i0; i < C.length; i++) for (let j = 0; j < C[i].beats; j++) seq.push([i, j]);
   let next = a.currentTime + 0.15, c = 0, k = -1;
   const me = {}; R.metro = me;
-  const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, Math.max(0, (t - a.currentTime) * 1000));
+  const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t));
   me.timer = setInterval(() => {
     if (next < a.currentTime - 0.3) next = a.currentTime + 0.05;
     while (next < a.currentTime + 0.15){
@@ -65,7 +71,11 @@ export function giroStart(countIn){
       else {
         k++; const [idx, bb] = seq[k], ch = C[idx];
         if (st.S.snd.clic) click(next, bb === 0);
-        if (st.S.snd.note){
+        if (st.S.snd.note && g.ritmo){ // «Da zero»: il basso e l'accordo sui colpi dell'accompagnamento
+          const che = RITMI[g.ritmo].colpi[bb % 4], lungo = Math.min(3, beat * ch.beats * 0.9);
+          if (che.includes("b")) ch.bass.forEach(n => tone(n.m, next, lungo, 0.17));
+          if (che.includes("a")) ch.rh.forEach(n => tone(n.m, next, g.ritmo === "lungo" ? lungo : beat * 0.9, 0.15));
+        } else if (st.S.snd.note){
           const d = Math.min(3, beat * ch.beats * 0.9), q = beat * 0.9;
           if (bb === 0){
             const hold = ch.slash && idx > 0 && sameRh(C[idx - 1], ch); // sul passaggio del basso la destra tiene
@@ -88,7 +98,7 @@ export function freeMetro(on){
     let next = a.currentTime + 0.12, n = 0; const me = {free: true}; R.metro = me;
     me.timer = setInterval(() => {
       if (next < a.currentTime - 0.3) next = a.currentTime + 0.05;
-      while (next < a.currentTime + 0.15){ click(next, n % 4 === 0); const k = n % 4; setTimeout(() => { if (R.metro === me) ui.battito(k); }, Math.max(0, (next - a.currentTime) * 1000)); n++; next += 60 / bpmOf(b); }
+      while (next < a.currentTime + 0.15){ click(next, n % 4 === 0); const k = n % 4; setTimeout(() => { if (R.metro === me) ui.battito(k); }, fra(a, next)); n++; next += 60 / bpmOf(b); }
     }, 25);
     wake();
   }

@@ -10,25 +10,28 @@ import { curBlock, curFig, groupOf, hasBeat, bpmOf, scSel, sk, qz, newRound, qui
 import { start, pause, freeMetro, metroStop, onPhaseChange, blockEnded } from "./motore.js";
 import { audio, chord, tone, prova, suStatoSuono } from "./suono.js";
 import { triade, tonNome } from "./teoria.js";
-import { $, $$, annuncia } from "./dom.js";
+import { $, $$, metti, annuncia } from "./dom.js";
 import { tastoDa } from "./tastiera.js";
 import { playSus, aggiornaTempoDetto } from "./palco.js";
 import { cambiaGuida } from "./flusso.js";
-import { cambiaModo, vaiAllaTappa, accolto, esercizio, tappaN, inPercorso, conQuaderno } from "./percorso.js";
+import { modo as quale, cambiaModo, vaiAllaTappa, accolto, esercizio, tappaN, inPercorso, conQuaderno } from "./percorso.js";
 import { iconaCompiti } from "./figure.js";
 import { componi, daSuonare, finisci, voce, curva } from "./piano.js";
 import { scriviDiario } from "./diario.js";
 import { vistaHome, vistaSeduta, aggiornaScena, aggiornaSeduta, suonaScena, foglioRegola } from "./casa.js";
-import { vistaCompiti, testoDomande } from "./compiti.js";
+import { vistaCompiti, testoDomande, contaDomande } from "./compiti.js";
 import { vistaEsercizi, vistaGruppo, vistaPercorso, vistaTappa, scegliGruppo, scegliTappa } from "./esercizi.js";
 import { vistaImpostazioni, spiegaModo } from "./impostazioni.js";
-import { vista, apri, chiudi, aperta, inCima, aggiorna, disegna, vaiAllaParte } from "./pagine.js";
+import { vista, apri, chiudi, aperta, inCima, aggiorna, disegna, disegnaSotto, vaiAllaParte } from "./pagine.js";
+import { bilancio, rigaFine } from "./esito.js";
+import { comandiZero } from "./zero-viste.js";
+import { esercizioIdea } from "./zero.js";
 import * as SU from "./suona.js";
 document.documentElement.dataset.versione = VERSIONE; // la versione caricata, leggibile anche dalle prove
 
 vista("home", vistaHome); vista("seduta", vistaSeduta); vista("compiti", vistaCompiti); vista("esercizi", vistaEsercizi);
 vista("gruppo", vistaGruppo); vista("percorso", vistaPercorso); vista("tappa", vistaTappa); vista("impostazioni", vistaImpostazioni);
-document.addEventListener("pagina-chiusa", e => { if (e.detail === "suona"){ SU.chiusa(); aggiorna(); const b = $(`#${inCima() === "home" ? "scena" : inCima()} [data-act=inizia]`); if (inCima() === "home" && b) b.focus({preventScroll: true}); } });
+document.addEventListener("pagina-chiusa", e => { if (e.detail === "suona"){ SU.chiusa(); if (st.S.day !== oggi()) rileggi(); else aggiorna(); const b = $(`#${inCima() === "home" ? "scena" : inCima()} [data-act=inizia]`); if (inCima() === "home" && b) b.focus({preventScroll: true}); } });
 
 /* La barra: le parti dell'app. Col percorso «Compiti» diventa «Tappa»; il quaderno c'è solo se si può aprire. */
 function barra(){
@@ -53,7 +56,7 @@ function copia(testo, bottone, fatto){
     box.textContent = testo; box.hidden = false; const r = document.createRange(), s = getSelection(); r.selectNodeContents(box); s.removeAllRanges(); s.addRange(r); Cenno.fatto("Il testo è selezionato: copialo da lì"); };
   try { navigator.clipboard.writeText(testo).then(() => dopo(bottone), seleziona); } catch(e){ seleziona(); }
 }
-const riscrivi = () => { salva(); SU.disegna(); };
+const riscrivi = () => { salva(); SU.disegna(); if (!Cenno.ridotto()) $$("#palco .strumento>*+*").forEach(x => x.animate([{opacity: 0}, {opacity: 1}], {duration: 170})); };
 /* Dopo un cambio nella pagina «Suona» che non cambia schermata: si ridisegna sul posto. */
 const sulPosto = () => { salva(); aggiornaSuona(); };
 function aggiornaSuona(){ const p = $("#suona > .c-pagina"), y = $("#suona").scrollTop, a = document.activeElement, chi = a && a.dataset.act ? [a.dataset.act, a.dataset.v, a.dataset.i, a.value] : null;
@@ -68,6 +71,8 @@ const COMANDI = {
   impostazioni: (t, da) => apri("impostazioni", da),
   seduta: (t, da) => apri("seduta", da),
   pagina: (t, da) => { if (t.dataset.id === "gruppo") scegliGruppo(t.dataset.v); if (t.dataset.id === "tappa") scegliTappa(+t.dataset.n); apri(t.dataset.id, da); },
+  ...comandiZero,
+  "idea-apri": (t, da) => { const b = esercizioIdea(+t.dataset.i); if (b) SU.suonaSolo(b, da); },
   chi: () => foglioRegola(),
   "chiudi-foglio": () => Cenno.chiudiFoglio($("#foglio")),
   riprova,
@@ -85,6 +90,7 @@ const COMANDI = {
   fatto: () => SU.chiediEsito(),
   "finisci-qui": () => SU.chiediEsito(),
   esito: t => SU.rispondi(t.dataset.v),
+  "esito-dopo": t => { const id = t.parentElement.dataset.id; SU.rispondiDopo(id, t.value); Cenno.aggiorna(t.closest(".c-elenco"), () => t.closest(".c-voce").replaceWith(rigaFine(id))); metti($("#bilancio"), bilancio()); },
   salta: () => { if (SU.salta()) chiudi("suona"); },
   prossimo: () => SU.prossimo(),
   chiudi: () => chiudi("suona"),
@@ -119,14 +125,18 @@ const COMANDI = {
   modo: t => modo(t.dataset.v || t.value),
   "vai-tappa": t => { const prima = (leggiStato().percorso || {}).tappa || 1, n = +t.dataset.n; if (!vaiAllaTappa(n)) return; nuovaSeduta();
     if (aperta("tappa")) chiudi("tappa"); Cenno.fatto(`Sei alla tappa ${n}: ${tappaN(n).titolo}`, () => { vaiAllaTappa(prima); nuovaSeduta(); }); },
-  tema: t => window.LeggioTema.scegli(t.value),
+  tema: t => { // come Cenno.tema, una dissolvenza sola per tutta la pagina; qui le scelte sono quattro e le tiene tema.js
+    const d = document.documentElement; d.classList.add("fermo"); const fai = () => { window.LeggioTema.scegli(t.value); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("fermo"))); };
+    if (!Cenno.ridotto() && document.startViewTransition) document.startViewTransition(fai); else fai(); },
   "copia-dati": () => { const blob = new Blob([JSON.stringify(copiaDeiDati(), null, 2)], {type: "application/json"}), a = document.createElement("a"), nomeFile = `leggio-dati-${oggi()}.json`;
     a.href = URL.createObjectURL(blob); a.download = nomeFile; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); Cenno.fatto(`Salvata nei download: ${nomeFile}`); },
   azzera: () => { const era = JSON.stringify(st.S); nuovaSeduta(); Cenno.fatto("Seduta ricomposta", () => { st.S = JSON.parse(era); salvaSubito(); componi(); scriviDiario(); ridisegna(); }); },
 };
 /* La seduta di oggi si compone di nuovo: ciò che hai già suonato resta nel diario e conta. */
 function nuovaSeduta(){ Object.assign(st.S, {coda: null, finita: false, saltati: {}, cur: 0, rep: {}, ph: {}, group: {}, giroPos: {}}); salvaSubito(); componi(); ridisegna(); }
-function modo(m){ cambiaModo(m); st.S.coda = null; st.S.finita = false; salva(); componi(); barra();
+/* Ogni modo tiene la sua seduta: cambiando, quella lasciata a metà resta dov'era. */
+function modo(m){ const S = st.S, era = quale(); if (m === era) return; S.code = Object.assign({}, S.code, {[era]: S.finita ? null : S.coda}); cambiaModo(m);
+  S.coda = Array.isArray(S.code[m]) && S.code[m].length ? S.code[m] : null; S.finita = false; S.cur = 0; salva(); componi(); barra();
   if (inCima() === "impostazioni"){ const s = $("#modo-spiega"); if (s) s.textContent = spiegaModo(m); disegna("home"); } else { ridisegna(); $("#home h1")?.focus({preventScroll: true}); }
   if (!st.PLAN) riprova(); }
 function scala(x){ const S = st.S, b = curBlock(), k = sk(b); if (R.running) pause(); metroStop(); S.scala[k] = Object.assign(scSel(b), x); S.rep[b.id] = []; S.ph[b.id] = 0; S.group[b.id] = 0; R.ended = false; R.phase = 0;
@@ -138,6 +148,7 @@ function tocco(ev){
   if (R.modo === "leggio"){ ev.preventDefault(); pause(); return; }              // al leggio ogni tocco mette in pausa
   const t = ev.target.closest("[data-act]");
   if (R.modo === "conto" && !t){ if (R.conto && !R.conto.tocco) SU.aspetta(); return; } // dal leggio un tocco dove vuoi ferma il conto
+  if (!t) SU.fermaDaSola();                                                          // e ciò che dopo la risposta va avanti da sé
   const kb = ev.target.closest("svg.kb-tocca");
   if (kb){ const m = tastoDa(kb, ev.clientX, ev.clientY), a = m == null ? null : audio(); if (a) tone(m, a.currentTime + 0.02, 1.3); return; }
   if (!t || t.disabled || t.type === "checkbox") return;
@@ -159,7 +170,7 @@ document.addEventListener("click", ev => {
   ultimo = {t: ora, x: ev.clientX, y: ev.clientY, schermata: prima, cmd};
 });
 document.addEventListener("change", ev => { const t = ev.target; if (t.dataset && t.dataset.act === "domanda"){
-  scriviStato({domande: Object.assign({}, leggiStato().domande, {[t.dataset.k]: t.checked})}); aggiorna(); annuncia(t.checked ? "Chiarita" : "Da chiarire"); } });
+  scriviStato({domande: Object.assign({}, leggiStato().domande, {[t.dataset.k]: t.checked})}); contaDomande(); disegnaSotto(); annuncia(t.checked ? "Chiarita" : "Da chiarire"); } });
 let notaT = null;
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "nota"){ st.S.nota = ev.target.value; salva(); clearTimeout(notaT); notaT = setTimeout(scriviDiario, 900); } });
 suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "no" ? "Questo browser non riproduce suoni." : ""; });
@@ -176,8 +187,8 @@ document.addEventListener("keydown", ev => {
   if (!PEDALE.has(ev.key)) return;
   if (R.modo === "leggio"){ ev.preventDefault(); pause(); return; }
   if ((/^(BUTTON|A|SUMMARY)$/.test(tg) && (ev.key === " " || ev.key === "Enter")) || ev.key === "ArrowUp" || ev.key === "ArrowDown") return; // sul comando col fuoco fanno il suo lavoro; le frecce su e giù scorrono
-  const b = curBlock(), via = {pausa: () => { audio(); start(); }, scheda: () => SU.conto(false), conto: () => { audio(); start(); }, risposta: () => st.SOLO ? chiudi("suona") : SU.prossimo()}[R.modo];
-  if (via && (R.modo === "risposta" || (b && hasBeat(b)))){ ev.preventDefault(); via(); }
+  const b = curBlock(), via = {pausa: () => { audio(); start(); }, scheda: () => SU.conto(false), conto: () => { audio(); start(); }, esito: () => { if (!st.SOLO && st.S.done[b.id]) SU.salta(); }, risposta: () => st.SOLO ? chiudi("suona") : SU.prossimo()}[R.modo];
+  if (via && (["esito", "risposta"].includes(R.modo) || (b && hasBeat(b)))){ ev.preventDefault(); via(); }
 });
 let rid = null;
 window.addEventListener("resize", () => { clearTimeout(rid); rid = setTimeout(SU.misura, 150); });
