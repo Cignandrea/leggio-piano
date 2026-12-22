@@ -1,6 +1,6 @@
 # Domande per il maestro risolte senza di lui (22 dicembre 2026)
 
-Le nove domande erano nella sessione preparata dopo la lezione 7 (piano.json, «Da chiarire a lezione»). Sette sono chiuse, due restano per lui. Le risposte che si vedono nell'app nuova stanno in `cenno/js/risposte.js`.
+Le nove domande erano nella sessione preparata dopo la lezione 7 (piano.json, «Da chiarire a lezione»). Sette sono chiuse con le fonti; le altre due le ha tolte Andrea lo stesso giorno (10:27). Le risposte che si vedono nell'app nuova stanno in `cenno/js/risposte.js`.
 
 Metodo: pagine aperte il 22/12/2026, lette da un estratto automatico o nel browser. Le schede di accordi sono amatoriali e spesso copiate l'una dall'altra; Chordify ricava gli accordi dal suono, quindi conta come prova a parte, ma può sbagliare un battito.
 
@@ -35,8 +35,8 @@ Metodo: pagine aperte il 22/12/2026, lette da un estratto automatico o nel brows
 ## 7. «Voglio vederti danzare»: chiusa
 - Giro e strofa: https://www.ukulele-tabs.com/uke-songs/franco-battiato/voglio-vederti-danzare-uke-tab-82412.html, uguali ai calcoli del 5/12. Il ritornello è quello di Accordi e Spartiti già verificato allora: oggi non è stato riaperto.
 
-## 8. Mano sinistra nelle scale: resta per il maestro
+## 8. Mano sinistra nelle scale: tolta da Andrea
 - In generale (dossier A del 21/11, voce A2): non gira il polso, il braccio accompagna di lato. Dove si irrigidisce Andrea lo vede solo chi lo guarda suonare.
 
-## 9. Perno e partenza dal medio: resta per il maestro
+## 9. Perno e partenza dal medio: tolta da Andrea
 - Le figure sono ricostruite dalle registrazioni: solo chi le ha mostrate può dire se sono quelle.

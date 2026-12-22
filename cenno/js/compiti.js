@@ -25,8 +25,7 @@ const rigaGiorno = v => voce({titolo: nome(v.b), breve: v.tipo === "scala" ? "Og
 function domandaEl(v){
   const m = /^([^:?]{2,80}):\s+(.+)$/s.exec(v.t), D = frasi(m ? m[2] : v.t), tema = m ? m[1] : D.shift(), id = "dom-" + v.n;
   return h("li", {class: "domanda", "data-chiave": id}, h("input", {type: "checkbox", id, "data-act": "domanda", "data-k": v.t, checked: v.chiarita || null, "aria-describedby": D.length ? id + "-d" : null}),
-    h("label", {for: id}, h("b", null, curva(tema))), D.length ? h("p", {id: id + "-d"}, D.map(x => maiuscola(curva(x))).join(" ")) : null,
-    v.risposta ? h("p", {class: "t-nota"}, v.risposta.testo) : null);
+    h("label", {for: id}, h("b", null, curva(tema))), D.length ? h("p", {id: id + "-d"}, D.map(x => maiuscola(curva(x))).join(" ")) : null);
 }
 function rispostaEl(v){
   const m = /^([^:?]{2,80}):\s+(.+)$/s.exec(v.t), r = v.risposta;
@@ -35,11 +34,13 @@ function rispostaEl(v){
 function schedaDomande(){
   const G = domande(), n = aperteDomande().length; if (!G.length) return scheda("Da chiedere al maestro", h("p", {class: "t-corpo"}, "Nessuna domanda da questa lezione."));
   const tutte = G.flatMap(g => g.voci), S = tutte.filter(risolta), [prime, ...altre] = G.map(g => ({...g, voci: g.voci.filter(v => !risolta(v))})).filter(g => g.voci.length).map((g, i, A) => S.length ? (i ? null : {...g, voci: A.flatMap(x => x.voci)}) : g).filter(Boolean);
+  const chiuse = nome => dettaglio([h("span", null, nome), h("span", {class: "valore"}, String(S.length))], null, h("ul", {class: "risolte", role: "list"}, S.map(rispostaEl)));
+  if (!prime) return scheda("Domande e risposte", h("p", {class: "t-nota"}, "Le domande dell’ultima lezione, risolte con le fonti."), chiuse("Le risposte"));
   return scheda("Da chiedere al maestro",
     h("p", {class: "t-nota", id: "domande-conto", tabindex: "-1"}, quante(n)),
-    prime ? h("ul", {class: "domande", role: "list"}, prime.voci.map(domandaEl)) : null,
+    h("ul", {class: "domande", role: "list"}, prime.voci.map(domandaEl)),
     altre.map(g => dettaglio([h("span", null, curva(g.titolo || "Altre domande")), h("span", {class: "valore"}, String(g.voci.length))], null, h("ul", {class: "domande", role: "list"}, g.voci.map(domandaEl)))),
-    S.length ? dettaglio([h("span", null, "Risolte senza di lui"), h("span", {class: "valore"}, String(S.length))], null, h("ul", {class: "risolte", role: "list"}, S.map(rispostaEl))) : null,
+    S.length ? chiuse("Già risolte") : null,
     azione("Copia le domande", "copia-domande", "secondaria", {hidden: !n}));
 }
 const quante = n => n ? `${conta(n, "domanda aperta", "domande aperte")}. Spunta quelle chiarite.` : "Tutte chiarite.";
