@@ -358,6 +358,14 @@ def parte4(br):
     t.pulito("già suonato")
 
 
+def con_domande(t):
+    "Una lezione con due domande che nessuno ha ancora risolto: la sessione vera, coi testi cambiati."
+    p = (RAD / "piano.json").read_text()
+    for a, b in (("Mano sinistra nelle scale: che cosa sale nel passaggio, mano, polso o gomito?", "Prova due: e questa? Con che dita?"), ("Perno e partenza dal medio: le figure ricostruite sono giuste?", "Prova uno: va bene così?")):
+        assert a in p; p = p.replace(a, b)
+    t.g.route("**/piano.json", lambda r: r.fulfill(body=p, content_type="application/json")); t.g.reload(); t.fermo(1200)
+
+
 def parte5(br):
     "Compiti, domande, diario, «Copia per Claude»"
     t = Tel(br); t.tocca("#home .c-porta[data-parte=compiti]")
@@ -370,9 +378,10 @@ def parte5(br):
         t.tocca("#suona [data-act=chiudi]")
     ok(t.testo("#barra [aria-current=page]") == "Compiti", "si torna ai Compiti", t.testo("#barra [aria-current=page]"))
     # le domande
-    n = lambda: t.js("document.querySelectorAll('.domanda input:checked').length")
-    ok(t.testo("#domande-conto").startswith("2 domande aperte"), "restano le due domande per cui serve lui", t.testo("#domande-conto"))
-    ok(t.js("document.querySelectorAll('.risolte .risolta').length") == 7 and t.js("[...document.querySelectorAll('.risolta')].every(x=>/Fonti: .+/.test(x.textContent))"), "le altre sette hanno la risposta e la fonte"); ok(t.js("document.querySelectorAll('.domanda').length") == 2 and "Intanto" in t.testo(".domanda"), "quelle aperte dicono che cosa fare intanto", t.testo(".domanda"))
+    ok("domand" not in t.testo("#home").lower() and "Da chiedere" not in t.testo("#compiti") and t.js("document.querySelectorAll('.domanda').length") == 0, "niente da chiedere al maestro", t.testo("#compiti")[:300])
+    ok(t.js("document.querySelectorAll('.risolte .risolta').length") == 7 and t.js("[...document.querySelectorAll('.risolta')].every(x=>/Fonti: .+/.test(x.textContent))"), "sette risposte, ognuna con la fonte")
+    con_domande(t); t.tocca("#home .c-porta[data-parte=compiti]"); n = lambda: t.js("document.querySelectorAll('.domanda input:checked').length")
+    ok(t.testo("#domande-conto").startswith("2 domande aperte"), "una lezione nuova con domande nuove le mostra", t.testo("#domande-conto"))
     t.tocca(".domanda input"); ok(n() == 1 and t.testo("#domande-conto").startswith("1 domanda aperta"), "una spunta: il conto scende", t.testo("#domande-conto"))
     t.tocca("[data-act=copia-domande]"); ok(t.js("navigator.clipboard.readText()").count("\n") == 1, "«Copia le domande» copia quelle aperte")
     t.g.reload(); t.fermo(1200); ok("1 domanda per il maestro" in t.testo("#home .c-porta[data-parte=compiti]"), "la spunta resta", t.testo("#home .c-porta[data-parte=compiti]"))
@@ -383,8 +392,8 @@ def parte5(br):
     t.g.reload(); t.fermo(1200); t.tocca("#home .c-porta[data-parte=compiti]"); t.tocca("#compiti [data-act=compito]"); t.tocca("#suona [data-act=chiudi]"); ok("Già tutto copiato" in t.testo("#compiti"), "aprire e chiudere non la fa tornare da copiare")
     t.pulito("Compiti")
     # le domande già spuntate nell'app in uso
-    dom = "Perno e partenza dal medio: le figure ricostruite sono giuste?"
-    t = Tel(br, seme={**SEME, "leggio-nuova": json.dumps({"modo": "lezioni", "chiarite": [dom]})}); ok("1 domanda per" in t.testo("#home .c-porta[data-parte=compiti]"), "le spunte dell'app in uso valgono anche qui", t.testo("#home .c-porta[data-parte=compiti]")); t.pulito("spunte condivise")
+    dom = "Prova uno: va bene così?"
+    t = Tel(br, seme={**SEME, "leggio-nuova": json.dumps({"modo": "lezioni", "chiarite": [dom]})}); con_domande(t); ok("1 domanda per" in t.testo("#home .c-porta[data-parte=compiti]"), "le spunte dell'app in uso valgono anche qui", t.testo("#home .c-porta[data-parte=compiti]")); t.pulito("spunte condivise")
 
 
 def parte6(br):
@@ -483,7 +492,7 @@ def parte9(br):
     t.js("()=>[...document.querySelectorAll('button')].find(b=>/Inizia/.test(b.textContent)).click()"); t.passa(14); t.passa(70); t.g.keyboard.press(" "); t.passa(1); uno = t.js(foto); ok("leggio-v2" in uno, "l'app in uso ha i suoi dati")
     suo = json.loads(uno["leggio-diario"])
     t.vai("cenno/index.html"); prima = t.js("()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))")
-    t.tocca("#scena [value='10']"); t.tocca("#scena [data-act=inizia]"); seduta(t, ["bene", "no"]); t.tocca("[data-act=chiudi]"); t.tocca("#barra [data-parte=compiti]"); t.tocca(".domanda input"); t.tocca("#barra [data-parte=home]"); t.tocca("[data-act=impostazioni]"); t.tocca("#impostazioni [value=chiaro]"); t.tocca("#impostazioni [data-k=clic]"); t.tocca("#impostazioni [value=percorso]"); t.passa(1)
+    t.tocca("#scena [value='10']"); t.tocca("#scena [data-act=inizia]"); seduta(t, ["bene", "no"]); t.tocca("[data-act=chiudi]"); t.tocca("[data-act=impostazioni]"); t.tocca("#impostazioni [value=chiaro]"); t.tocca("#impostazioni [data-k=clic]"); t.tocca("#impostazioni [value=percorso]"); t.passa(1)
     dopo = t.js(foto); camb = sorted(k for k in set(prima) | set(dopo) if prima.get(k) != dopo.get(k))
     permesse = {"leggio-diario", "leggio-spunte", "leggio-ordine", "leggio-chiave", "leggio-copiato-fino"}
     ok(all(k.startswith("leggio-cenno-") or k in permesse for k in camb), "la prova scrive solo nelle sue chiavi e in quelle condivise", camb); print("      la prova ha scritto:", ", ".join(camb))

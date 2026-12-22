@@ -1,6 +1,7 @@
 /* risposte.js — le domande per il maestro che si sono chiuse senza di lui (22/12/2026), con la risposta e da dove viene.
    La chiave è il testo della domanda com'è in piano.json: con la sessione della lezione dopo cambiano le domande e queste
-   risposte smettono da sole di comparire. `resta`: la domanda è ancora per lui, la risposta dice solo che cosa fare intanto.
+   risposte smettono da sole di comparire. TOLTE: domande che Andrea non vuole
+   (22/12/2026): non compaiono da nessuna parte.
    Il dettaglio delle fonti sta in cenno/fonti/2026-12-22-domande-risolte.md. */
 const R = [
   ["Rivolti in arpeggio: la forma è quella dell'app (tre note per posizione, salendo due ottave)? Anche scendendo? Solo sulla triade di tonica? Con quali dita? «Staccato» era per questo esercizio?",
@@ -24,21 +25,22 @@ const R = [
   ["«Voglio vederti danzare»: giro, strofa e ritornello sono quelli del §6.6?",
     "Sì. Una scheda in più dà lo stesso giro e la stessa strofa; il ritornello è quello di Accordi e Spartiti, già usato nel §6.6.",
     "Ukulele-tabs, Hooktheory, Accordi e Spartiti"],
-  ["Mano sinistra nelle scale: che cosa sale nel passaggio, mano, polso o gomito?",
-    "Intanto: la mano sale appena quando passa il pollice, il polso non gira, il braccio la accompagna di lato. Ma dove ti irrigidisci lo vede solo chi ti guarda: fagli guardare la sinistra.",
-    null, true],
-  ["Perno e partenza dal medio: le figure ricostruite sono giuste?",
-    "Intanto continua con le figure dell’app. A lezione suonagliele e chiedi: è così?",
-    null, true],
 ];
 const chiave = t => String(t).replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
-const MAPPA = new Map(R.map(([d, testo, fonte, resta]) => [chiave(d), {testo, fonte, resta: !!resta}]));
+const MAPPA = new Map(R.map(([d, testo, fonte]) => [chiave(d), {testo, fonte}]));
 export const rispostaA = t => MAPPA.get(chiave(t)) || null;
+const TOLTE = new Set(["Mano sinistra nelle scale: che cosa sale nel passaggio, mano, polso o gomito?", "Perno e partenza dal medio: le figure ricostruite sono giuste?"].map(chiave));
+export const tolta = t => TOLTE.has(chiave(t));
 
-/* Le avvertenze degli esercizi che rimandavano a queste domande. Valgono finché l'avvertenza dice «da chiarire». */
+/* Le avvertenze degli esercizi che rimandavano al maestro, senza il rimando. Valgono finché l'avvertenza originale lo contiene. */
 const AVVISI = {
   "amore-ab": "le mezze battute di mi e fa♯m sono quelle del foglio della lezione. Nel disco mi dura come gli altri accordi, fa♯m il doppio, e si conta in tre.",
   "rivolti-arpeggio": "a lezione è stato suonato, non spiegato nota per nota. La forma è quella giusta: quando sale pulito fallo anche scendendo, con le stesse dita.",
   "scale-neri": "a lezione sono state mostrate una volta ciascuna. Comincia da si♭ e mi♭, poi la♭ e re♭, per ultima sol♭; a mani unite solo quando ognuna viene pulita.",
+  "scale-cinque": "do non ha alterazioni; sol fa♯; re fa♯ e do♯; la fa♯, do♯ e sol♯; mi fa♯, sol♯, do♯ e re♯. Una nota per clic e un’ottava sono una scelta nostra.",
+  "scala-sol": "a lezione «inizia a farne due» poteva voler dire due scale o due ottave. Qui è un’ottava.",
+  "basso-extra": "la variante in quarti è ricostruita dalla registrazione, dove si sente solo «do do do do».",
+  "medio": "le figure sono ricostruite dai vocali della lezione 3.",
+  "perno": "a lezione sono stati mostrati la destra che sale e che scende, la sinistra che scende e lo specchio dai pollici, qui ricostruiti dalla registrazione. Le altre quattro combinazioni sono aggiunte per simmetria.",
 };
-export const avvisoDi = b => /chiarire/.test(b.avviso || "") && AVVISI[b._da || b._lib || b.id] || b.avviso;
+export const avvisoDi = b => /chiarire|confermare|domande per il maestro/.test(b.avviso || "") && AVVISI[b._da || b._lib || b.id] || b.avviso;
