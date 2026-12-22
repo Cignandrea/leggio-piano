@@ -67,6 +67,6 @@ export function vistaTappa(el){
   metti(el, testata(T.titolo, `Tappa ${T.n} di ${N}${perc ? "" : `, dalla lezione ${T.lezione}`}`, {indietro: true}),
     h("div", {class: perc ? "c-colonne" : "una"},
       scheda(null, h("p", {class: "t-corpo"}, T.breve), elenco(T.esercizi.map(esercizio).filter(Boolean).map(e => rigaLib(e, e.scopo ? curva(e.scopo) : null)))),
-      !perc ? null : T.n === n0 ? scheda("Sei qui", h("p", {class: "t-corpo"}, `Si passa alla dopo quando ogni esercizio ti è andato bene in ${PIENO} giorni. Adesso ${f.n} su ${f.di}.`))
+      !perc ? null : T.n === n0 ? scheda("Sei qui", h("p", {class: "t-corpo"}, `Si passa alla dopo quando ogni esercizio ti è andato bene ${T.basta === 1 ? "una volta" : `in ${PIENO} giorni`}. Adesso ${f.n} su ${f.di}.`))
         : scheda(T.n < n0 ? "L’hai già passata" : "Più avanti", h("p", {class: "t-corpo"}, `Se ${T.n < n0 ? "torni" : "salti"} qui, da oggi la seduta ha gli esercizi della tappa ${T.n}.`), azione(`${T.n < n0 ? "Torna" : "Salta"} alla tappa ${T.n}`, "vai-tappa", "secondaria", {"data-n": T.n}))));
 }

@@ -1,24 +1,29 @@
-/* percorso.js — il percorso per chi suona senza lezioni: le 12 tappe e gli 11 esercizi raggruppati di percorso.json.
+/* percorso.js — il percorso per chi suona senza lezioni: una prima tappa per chi comincia, le 12 e gli 11 esercizi raggruppati di percorso.json.
    Il modo dice da dove vengono gli esercizi di ogni giorno: «lezioni» (la sessione preparata dopo ogni lezione, piano.json) o
    «percorso» (la tappa di adesso), o «zero» (sette tappe costruite intorno a una canzone che vuoi cantare: zero.js).
    La seduta la compone piano.js, per ogni modo la sua.
    La prima volta il modo si sceglie dal telefono: dove qualcuno ha già suonato col Leggio (il diario non è vuoto) o ha aperto il
-   quaderno (c'è la chiave) vale «lezioni», altrove «percorso»; poi resta scritto e si cambia in Impostazioni o dal benvenuto.
+   quaderno (c'è la chiave) vale «lezioni», altrove «percorso»; poi resta scritto e si cambia in Impostazioni.
    Per chi segue il percorso gli esercizi perdono ciò che parla della lezione: le frasi elencate in «adatta» di percorso.json,
    l'avvertenza (sono note sulle lezioni) e il rimando al quaderno, al cui posto c'è la tappa. */
 import { st } from "./stato.js";
 import { leggiStato, scriviStato, libById } from "./dati.js";
 import { clone } from "./teoria.js";
 import { tappeZero, tappaZero, vaiZero, esercizioZero } from "./zero.js";
+import { TAPPA_OSPITE, esercizioOspite } from "./ospite.js";
 
 /* st.PERCORSO c'è solo se è leggibile (dati.js lo controlla quando arriva). */
-export const tappe = () => inZero() ? tappeZero : (st.PERCORSO ? st.PERCORSO.tappe : []);
+/* Senza lezioni prima delle dodici ce n'è una per chi non ha mai suonato (ospite.js), e i numeri scalano di uno. */
+let conPrima = null, da = null;
+function tappeOspite(){ if (da !== st.PERCORSO){ da = st.PERCORSO; conPrima = [TAPPA_OSPITE, ...da.tappe.map(t => Object.assign({}, t, {n: t.n + 1}))]; } return conPrima; }
+export const tappe = () => inZero() ? tappeZero : !st.PERCORSO ? [] : senzaLezioni() ? tappeOspite() : st.PERCORSO.tappe;
 export const tipi = () => (st.PERCORSO ? st.PERCORSO.tipi : []);
 
 /* ---------- Il modo ---------- */
-function giaUsato(){
+function giaUsato(soloChiave){
   try {
     if (localStorage.getItem("leggio-chiave")) return true;
+    if (soloChiave) return false;
     const d = localStorage.getItem("leggio-diario");
     return d != null && d.trim() !== "" && d.trim() !== "[]";   // un diario che non si legge conta: qualcuno ci ha suonato
   } catch(e){ return false; }
@@ -35,8 +40,12 @@ export const inZero = () => modo() === "zero";
 /* A tappe: il percorso per chi suona senza lezioni, o «Da zero». */
 export const inPercorso = () => modo() !== "lezioni";
 const senzaLezioni = () => modo() === "percorso";
-/* Scelto a mano (in Impostazioni o dal benvenuto): il benvenuto non torna. */
-export function cambiaModo(m){ if (MODI.includes(m)) scriviStato({modo: m, accolto: leggiStato().accolto || (st.S ? st.S.day : true)}); }
+/* Il Leggio di chi fa lezione: ci si entra da un telefono che ha già dati suoi o dal link #lezioni, e resta anche provando gli altri
+   modi. Chi è arrivato da fuori non vede né la lista della lezione né le scelte che la riguardano. */
+export const conLezioni = () => { const d = leggiStato(); return modo() !== "percorso" || d.conLezioni === true || giaUsato(true); };
+export const entraLezioni = () => { scriviStato({conLezioni: true}); cambiaModo("lezioni"); };
+/* Scelto a mano (in Impostazioni): il benvenuto non torna. */
+export function cambiaModo(m){ if (MODI.includes(m)) scriviStato({modo: m, conLezioni: conLezioni(), accolto: leggiStato().accolto || (st.S ? st.S.day : true)}); }
 /* Il quaderno si legge con la chiave: chi segue il percorso senza chiave non lo vede fra le sezioni. */
 export function conQuaderno(){
   if (!senzaLezioni()) return true;
@@ -50,14 +59,14 @@ export const accolto = () => scriviStato({accolto: st.S ? st.S.day : true});
 export const tappaN = n => tappe().find(t => t.n === n) || null;
 export function tappaDiAdesso(){
   if (inZero()) return tappaZero();
-  const T = tappe(), n = Math.round(+((leggiStato().percorso || {}).tappa) || 1);
+  const T = tappe(), P = leggiStato().percorso || {}, n = Math.round(+P.tappa || (P.prima ? 1 : 0)) + (P.prima ? 0 : 1); // senza «prima» il numero è quello di quando le tappe erano dodici
   return T.length ? Math.max(T[0].n, Math.min(T[T.length - 1].n, n)) : 1;
 }
 /* Si passa a una tappa (la dopo, o una qualsiasi per ricominciare da lì): da subito, anche per la seduta di oggi. */
 export function vaiAllaTappa(n){
   if (!tappaN(n)) return false;
   if (inZero()){ vaiZero(n); return true; }
-  scriviStato({percorso: Object.assign({}, leggiStato().percorso, {tappa: n, dal: st.S ? st.S.day : null})});
+  scriviStato({percorso: Object.assign({}, leggiStato().percorso, {tappa: n, prima: true, dal: st.S ? st.S.day : null})});
   return true;
 }
 export const tappaDi = id => tappe().find(t => t.esercizi.includes(id)) || null;
@@ -95,4 +104,4 @@ export function adatta(b, id = b.id){
   return b;
 }
 /* L'esercizio della libreria, pronto per chi lo apre da Esercizi o da una tappa. */
-export const esercizio = id => { const z = esercizioZero(id); if (z) return z; const e = libById(id); return e ? adatta(clone(e), id) : null; };
+export const esercizio = id => { const z = esercizioZero(id); if (z) return z; const e = esercizioOspite(id) || libById(id); return e ? adatta(clone(e), id) : null; };

@@ -10,10 +10,11 @@ import { domandeLezione } from "./flusso.js";
 import { gruppiDomande } from "./blocco.js";
 import { rispostaA, tolta } from "./risposte.js";
 import { tastieraCasa, tastieraMini, corona, livelli, figura } from "./figure.js";
-import { nome, compiti, riesce, aMeta, daSuonare, giaFatti, tappaFatta } from "./piano.js";
+import { nome, compiti, riesce, aMeta, daSuonare, giaFatti, tappaFatta, tappaDopo } from "./piano.js";
 import { bilancio } from "./esito.js";
 import { iniziato } from "./prima.js";
 import { PASSI, PIENO, FERMO } from "./regola.js";
+import { figuraUso, comeSiUsa, CHE_COSE } from "./ospite.js";
 import { inZero, modo, inPercorso, conQuaderno, daAccogliere, tappe, tappaN, tappaDiAdesso } from "./percorso.js";
 
 const largo = matchMedia("(min-width:860px)");
@@ -30,9 +31,12 @@ export const aperteDomande = () => domande().flatMap(g => g.voci).filter(v => !v
 /* ---------- La Home ---------- */
 /* L'esercizio da cui parti: quello rimasto a metà, o il primo della fila. */
 export const prossimo = () => { const D = daSuonare(); return D.find(x => iniziato(x.b)) || D[0] || null; };
-function figuraScena(){ const p = prossimo(); return st.S.finita || !p ? corona("f-corona f-corona--casa") : tastieraCasa(p.b, largo.matches); }
+function figuraScena(){ const p = prossimo(); return st.S.finita || !p || daPassare() ? corona("f-corona f-corona--casa") : tastieraCasa(p.b, largo.matches); }
+/* Tappa fatta e niente da finire: la cosa da fare è passare alla dopo, e si fa da qui. */
+const daPassare = () => { const D = tappaDopo(); return D && !aMeta() && (st.S.finita || !prossimo() || (tappaN(D.n - 1) || {}).basta) ? D : null; };
 function paroleScena(){
-  const p = prossimo(), S = st.S;
+  const p = prossimo(), S = st.S, D = daPassare();
+  if (D) return [`Tappa ${D.n - 1} fatta`, `Poi, quando vuoi: ${D.titolo}`];
   if (S.finita) return ["Per oggi hai finito", bilancio()];
   if (!p) return ["Per oggi basta così", oggiGia()];
   return aMeta() ? ["Eri a metà", ["Riparti da: ", h("span", {"data-nome": ""}, nome(p.b))]] : ["Suona", ["Parti da: ", h("span", {"data-nome": ""}, nome(p.b))]];
@@ -40,18 +44,20 @@ function paroleScena(){
 /* Nessun esercizio da proporre: oggi hai già suonato (qui o nell'app in uso) quanto i minuti scelti. */
 const oggiGia = () => { const m = giaFatti(); return m ? `Oggi hai già suonato circa ${minuti(m)}` : "Niente da suonare, per ora"; };
 const qualiTesto = () => { const n = aMeta() ? daSuonare().length : st.FILA.length; return n === 1 ? "1 esercizio: quale e perché" : `${n} esercizi: quali e perché`; };
+/* La prima tappa dura due minuti in tutto: scegliere quanti ne hai non cambierebbe niente. */
+const breve = () => inPercorso() && !inZero() && !!tappaN(tappaDiAdesso())?.basta;
 const MINUTI = extra => scelta("Quanti minuti hai", "min", [10, 20, 30].map(m => [String(m), `${m} min`]), String(st.S.min), extra);
 function scena(){
-  const p = prossimo(), meta = aMeta(), finita = st.S.finita, [t, sotto] = paroleScena();
+  const p = prossimo(), meta = aMeta(), finita = st.S.finita, [t, sotto] = paroleScena(), D = daPassare();
   return h("section", {class: "c-scena", id: "scena", "aria-labelledby": "scena-t"},
     h("div", {id: "scena-figura", class: "scena__figura"}, figuraScena()),
     h("div", {class: "c-scena__riga"}, h("div", null, h("h2", {class: "t-titolo-2", id: "scena-t"}, t), h("p", {class: "t-nota", id: "scena-da"}, sotto)),
-      azione(finita ? "Ancora" : meta ? "Riprendi" : "Inizia", "inizia", finita ? "secondaria" : "primaria", {hidden: !p})),
-    h("div", {class: "c-scena__sotto"}, finita || meta ? null : MINUTI(), azione(qualiTesto(), "seduta", "quieta", {id: "scena-quali", hidden: !p})));
+      D ? azione(`Passa alla tappa ${D.n}`, "vai-tappa", "primaria", {"data-n": D.n}) : azione(finita ? "Ancora" : meta ? "Riprendi" : "Inizia", "inizia", finita ? "secondaria" : "primaria", {hidden: !p})),
+    h("div", {class: "c-scena__sotto"}, finita || meta || D || breve() ? null : MINUTI(), D ? null : azione(qualiTesto(), "seduta", "quieta", {id: "scena-quali", hidden: !p})));
 }
 /* Cambiati i minuti: la scelta scivola da sé (kit), il resto della scena cambia sul posto. */
 export function aggiornaScena(){
-  const f = $("#scena-figura"), p = prossimo(), [t, sotto] = paroleScena(); if (!f) return;
+  const f = $("#scena-figura"), p = prossimo(), [t, sotto] = paroleScena(); if (!f || daPassare()) return;
   metti(f, figuraScena()); $("#scena-t").textContent = t; metti($("#scena-da"), sotto); $("#scena-quali").textContent = qualiTesto();
   $("#scena [data-act=inizia]").hidden = $("#scena-quali").hidden = !p;
 }
@@ -63,7 +69,7 @@ export function suonaScena(){
 
 function portaCompiti(){
   const C = compiti(), via = {"data-act": "parte", "data-parte": "compiti", "data-chiave": "compiti"};
-  if (inPercorso()){ const T = tappaN(tappaDiAdesso()), f = tappaFatta(); return porta(figura("passi", [Math.min(6, Math.ceil(T.n / tappe().length * 6)), 6]), "Tappa", `${T.titolo}: ${f.n === f.di ? "ti riesce tutta" : `${f.n} ${f.di === 1 ? "esercizio" : "esercizi"} su ${f.di} ti ${f.n === 1 ? "riesce" : "riescono"}`}`, via); }
+  if (inPercorso()){ const T = tappaN(tappaDiAdesso()), f = tappaFatta(); return porta(figura("passi", [Math.min(6, Math.ceil(T.n / tappe().length * 6)), 6]), "Tappa", `${T.titolo}: ${f.n === f.di ? (tappaN(T.n + 1) ? `puoi passare alla ${T.n + 1}` : "ti riesce tutta") : f.n ? `${f.n} ${f.di === 1 ? "esercizio" : "esercizi"} su ${f.di} ti ${f.n === 1 ? "riesce" : "riescono"}` : conta(f.di, "esercizio da imparare", "esercizi da imparare")}`, via); }
   const da = C.filter(c => !riesce(c.e)).length, D = aperteDomande().length;
   const stato = [C.length ? (da ? `${da} ancora da finire` : C.length === 1 ? "Finito" : `Finiti tutti e ${C.length}`) : "Nessun compito", D ? conta(D, "domanda per il maestro", "domande per il maestro") : null].filter(Boolean).join(", ");
   return porta(figura("livelli", livelli(C.map(c => c.e.bene / PIENO))), "Compiti", stato, via);
@@ -98,7 +104,7 @@ export function vistaHome(el){
   if (!st.PLAN){ metti(el, testata("Leggio", R.carica ? "Carico gli esercizi" : "Senza rete", {dopo: ingranaggio}), vuota()); return; }
   const T = inPercorso() ? tappaN(tappaDiAdesso()) : null;
   metti(el,
-    testata(T ? T.titolo : st.PLAN.lezione || "Oggi", T ? `Tappa ${T.n} di ${tappe().length}` : maiuscola(String(st.PLAN.quando || "").replace(/^da /i, "ultima lezione: ")), {dopo: ingranaggio}),
+    testata(T ? T.titolo : st.PLAN.lezione || "Oggi", T ? `Tappa ${T.n} di ${tappe().length}${inZero() ? "" : " per suonare il piano"}` : maiuscola(String(st.PLAN.quando || "").replace(/^da /i, "ultima lezione: ")), {dopo: ingranaggio}),
     avvisoSessione(), sceltaModo(), modo() === "percorso" ? null : h("p", {class: "t-nota modo-dice"}, inZero() ? "Una canzone da cantare: ogni tappa ti insegna ciò che le serve." : `La lista della ${lezioneDellaLista()}, nel suo ordine.`),
     h("div", {class: "c-colonne"}, scena(), h("div", {class: "pila"}, portaCompiti(), conQuaderno() ? portaQuaderno() : null, portaEsercizi())));
 }
@@ -161,15 +167,14 @@ export function foglioRegola(){
   d.setAttribute("aria-labelledby", "foglio-t"); Cenno.foglio(d);
 }
 
-/* ---------- Il benvenuto: la prima apertura su un telefono nuovo ---------- */
+/* ---------- Il benvenuto: la prima apertura su un telefono nuovo ----------
+   Chi arriva non sa che cosa guarda: qui trova che cos'è, a che cosa serve e che cosa fare, e «Comincia» lo porta dritto alla
+   prima volta al piano. Chi non ha un piano davanti può guardarsi intorno. */
 function vistaBenvenuto(el){
-  const N = tappe().length;
-  metti(el, testata("Una tappa per volta", "Il pianoforte, anche senza lezioni"),
+  metti(el, testata("Leggio del piano", CHE_COSE),
     h("div", {class: "c-colonne"},
-      h("section", {class: "c-scena", "aria-labelledby": "benv"}, h("div", {class: "scena__figura"}, tastieraCasa(null, largo.matches)),
-        h("div", {class: "c-scena__riga"}, h("div", null, h("h2", {class: "t-titolo-2", id: "benv"}, tappe()[0].titolo), h("p", {class: "t-nota"}, `Tappa 1 di ${N}`)), azione("Comincia", "accogli", "primaria"))),
-      h("section", {class: "c-scheda"}, h("h2", {class: "t-titolo-2"}, "Come funziona"),
-        h("ul", {class: "punti-titolo"}, [[`${N} tappe`, "Gli esercizi che un maestro ha dato, lezione dopo lezione."], ["Ogni giorno una seduta", "Le dita, la tappa e un ripasso, nei minuti che hai."], ["Quando passi", `Alla tappa dopo, quando ogni esercizio ti è andato bene in ${PIENO} giorni.`]]
-          .map(([t, s]) => h("li", null, h("b", null, t), h("span", null, s)))),
-        azione("Faccio lezione con un maestro", "modo", "quieta", {"data-v": "lezioni"}))));
+      h("section", {class: "c-scena", id: "scena", "aria-labelledby": "benv"}, h("div", {class: "scena__figura"}, figuraUso()),
+        h("div", {class: "c-scena__riga"}, h("div", null, h("h2", {class: "t-titolo-2", id: "benv"}, "Suona l’Inno alla gioia"), h("p", {class: "t-nota"}, "Le prime note, anche se non hai mai suonato")), azione("Comincia", "accogli", "primaria"))),
+      h("section", {class: "c-scheda", "aria-labelledby": "uso"}, h("h2", {class: "t-titolo-2", id: "uso"}, "Come si usa"), comeSiUsa(),
+        h("p", {class: "o-senza"}, azione("Non ho un piano qui: do solo un’occhiata", "guarda", "quieta")))));
 }

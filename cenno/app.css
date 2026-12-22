@@ -219,3 +219,16 @@ body:has(.c-pagina-sopra:not([hidden])) #home a[data-quaderno],body:has(.c-pagin
 .c-barra{view-transition-name:barra}.fermo .c-barra{view-transition-name:none} /* il cambio di tema è una dissolvenza sola */
 ::view-transition-group(*){animation-duration:var(--d-ampia);animation-timing-function:var(--molla-ampia)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--m-rapido);animation-timing-function:var(--m-curva)}
+
+/* ---------- la porta di chi non fa lezione (ospite.js): il telefono sul piano ---------- */
+.o-figura{display:block;width:100%;max-width:min(400px,44vh);height:auto;margin-inline:auto;overflow:visible}
+.o-telefono{fill:var(--c-testo)}.o-schermo{fill:var(--c-sfondo)}.o-riga{fill:var(--c-testo)}.o-riga--quieta{fill:var(--c-testo-quieto)}.o-leggio{fill:var(--c-testo-quieto)}
+.o-bianco{fill:var(--k-bianco);stroke:var(--k-filo)}.o-nero{fill:var(--k-nero)}
+.o-acceso{fill:color-mix(in srgb,var(--k-destra) 30%,var(--k-bianco));stroke:var(--k-filo);stroke-width:1.2}
+.o-dito circle{fill:var(--k-destra)}.o-dito text{fill:#fff;font:var(--p-forte) 14px/1 var(--font-testo);text-anchor:middle;dominant-baseline:central}
+.o-acceso,.o-dito{opacity:0}:is(.o-acceso,.o-dito)[style*="--i:0"]{opacity:1}
+@media(prefers-reduced-motion:no-preference){:is(.o-acceso,.o-dito){animation:o-suona 2.5s step-end 2;animation-delay:calc(var(--i)*.5s + .6s)}:is(.o-acceso,.o-dito)[style*="--i:0"]{animation-name:o-suona-primo}}
+@keyframes o-suona{0%{opacity:1}20%,100%{opacity:0}}
+@keyframes o-suona-primo{0%{opacity:1}20%{opacity:0}99.9%{opacity:0}100%{opacity:1}}
+.c-scheda>.o-passi{margin-top:var(--s-4)}.o-passi li::before{background:var(--c-superficie-2)}.o-passi li>p{margin-top:2px}
+.pronti{display:grid;gap:var(--s-1);text-align:center}

@@ -73,7 +73,13 @@ function fasiEl(b){
   return riga("Parti da", nomeFase(F[i], i), null, h("div", {class: "c-filtri", role: "group", "aria-label": "Da quale fase partire"},
     F.map((f, j) => { const N = targetOf(b, f), n = nomeFase(f, j); return h("button", {type: "button", class: "c-filtro", "data-act": "phase", "data-i": j, "aria-pressed": j === i ? "true" : "false", "aria-label": `${n}, ${conta(N, "volta", "volte")}`}, n, N > 1 ? h("span", {class: "filtro__n"}, `× ${N}`) : null); })));
 }
+/* Un esercizio guidato (ospite.js) dice subito che cosa fare, senza scelte: chi lo apre non ha mai suonato. */
+const vistaGuidata = b => [
+  h("section", {class: "c-scheda s-figura", "aria-label": "Da dove parte la mano"}, figura(b, daVicino)),
+  h("section", {class: "c-scheda s-righe", "aria-label": "Come si suona"}, h("p", {class: "t-corpo"}, b.testo)),
+  h("div", {class: "s-piede"}, h("p", {class: "t-corpo pronti"}, h("b", null, `Dopo «${iniziato(b) ? "Riprendi" : "Inizia"}» hai ${ATTESA} secondi`), h("span", null, "per appoggiare il telefono e mettere le dita. Poi quattro clic, e da lì una nota a ogni clic.")), azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia-conto", "primaria"))];
 export function vistaScheda(b, solo){
+  if (b.guidato) return vistaGuidata(b);
   return [
     h("section", {class: "c-scheda s-figura", "aria-label": "Da dove parte la mano"}, figura(b, daVicino)),
     h("section", {class: "c-scheda s-righe", "aria-label": "Come si suona"}, h("div", {class: "c-elenco"},

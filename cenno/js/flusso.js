@@ -65,6 +65,8 @@ export function posizioni(F, h){
       dove[g][k] = Math.max(0, P.length - 1);
     });
   });
+  // la mano ferma: si vede dove sta ogni dito, anche quelli che in questa fase non suonano
+  if (F.spec.ferma) P.forEach(p => F.groups[p.g].per[h].forEach(n => { if (!p.note.has(n.m)) p.note.set(n.m, n); }));
   return (c[h] = {P, dove});
 }
 /* Le note con cui comincia una posizione (il suo primo passo), per mostrarle prima che la mano ci arrivi. */

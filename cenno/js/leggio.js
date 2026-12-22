@@ -135,9 +135,9 @@ export function aggiornaLeggio(){
     $("#accordo-nome").textContent = tiene ? `solo il basso: ${ch.bass[0].nome}` : ch.grado ? `${ch.nome}, ${ch.grado}` : ch.nome;
     const dopo = poi(b); // a fine giro: da capo se resta un'altra volta, altrimenti la fase dopo o la fine
     p.textContent = "Poi " + (nx ? nx.disp : /^ancora/.test(dopo) ? `da capo, ${C[0].disp}` : dopo);
-  } else p.textContent = "Poi " + poi(b);
-  p.toggleAttribute("data-forte", avviso);
-  battiti(b, avviso);
+  } else p.textContent = b.guidato && attaccoN ? "Ascolta il conto, poi suona" : "Poi " + poi(b);
+  p.toggleAttribute("data-forte", avviso || !!(b.guidato && attaccoN));
+  battiti(b, avviso && !b.guidato); // a chi comincia i numeri non si girano mai: sarebbero un altro conto da capire
   const altezza = altoTastiera();
   if (gi) ["r", "l"].forEach(hd => { const box = $(`.kb-box[data-mano="${hd}"]`); if (!box) return;
     const t = giro(b, hd);

@@ -6,7 +6,7 @@ import { h, azione, pallini, elenco, minuti, conta, scelta } from "./dom.js";
 import { corona } from "./figure.js";
 import { nome, saliti, minutiAlPiano, voce } from "./piano.js";
 import { PIENO } from "./regola.js";
-import { inPercorso } from "./percorso.js";
+import { inPercorso, modo } from "./percorso.js";
 
 export const RISPOSTE = [["bene", "Bene"], ["cosi", "Così così"], ["no", "Non ancora"]];
 const DETTA = Object.fromEntries(RISPOSTE);
@@ -39,7 +39,7 @@ export function rigaFine(id){
    altro da consigliare. F: la seduta appena finita. */
 export function vistaFine(F){
   const S = st.S, fatte = F.coda.filter(x => S.done[x.id] && voce(x.id)), restano = F.coda.length - fatte.length;
-  const nota = h("textarea", {id: "nota", rows: "3", placeholder: "Per esempio: nel moto contrario il pollice arriva tardi"}); nota.value = S.nota || "";
+  const nota = h("textarea", {id: "nota", rows: "3", placeholder: modo() === "percorso" ? "Per esempio: il mignolo suona più piano" : "Per esempio: nel moto contrario il pollice arriva tardi"}); nota.value = S.nota || "";
   return [
     h("div", {class: "s-centro s-fine"}, corona("f-corona f-corona--grande"), h("h1", {class: "l-fase", id: "titolo", tabindex: "-1"}, "Per oggi hai finito"),
       h("p", {class: "l-secondo", id: "bilancio"}, bilancio()), azione("Torna alla Home", "chiudi")),

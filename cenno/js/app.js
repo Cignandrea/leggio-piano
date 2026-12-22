@@ -14,7 +14,7 @@ import { $, $$, metti, annuncia } from "./dom.js";
 import { tastoDa } from "./tastiera.js";
 import { playSus, aggiornaTempoDetto } from "./palco.js";
 import { cambiaGuida } from "./flusso.js";
-import { modo as quale, cambiaModo, vaiAllaTappa, accolto, esercizio, tappaN, inPercorso, conQuaderno } from "./percorso.js";
+import { modo as quale, cambiaModo, vaiAllaTappa, accolto, esercizio, tappaN, tappaDiAdesso, inPercorso, conQuaderno, daAccogliere, entraLezioni } from "./percorso.js";
 import { iconaCompiti } from "./figure.js";
 import { componi, daSuonare, finisci, voce, curva } from "./piano.js";
 import { scriviDiario } from "./diario.js";
@@ -23,6 +23,7 @@ import { vistaCompiti, testoDomande, contaDomande } from "./compiti.js";
 import { vistaEsercizi, vistaGruppo, vistaPercorso, vistaTappa, scegliGruppo, scegliTappa } from "./esercizi.js";
 import { vistaImpostazioni, spiegaModo } from "./impostazioni.js";
 import { vista, affiora, apri, chiudi, aperta, inCima, aggiorna, disegna, disegnaSotto, vaiAllaParte } from "./pagine.js";
+import { foglioUso } from "./ospite.js";
 import { bilancio, rigaFine } from "./esito.js";
 import { comandiZero } from "./zero-viste.js";
 import { esercizioIdea } from "./zero.js";
@@ -37,6 +38,7 @@ document.addEventListener("pagina-chiusa", e => { if (e.detail === "suona"){ SU.
 function barra(){
   $("#barra [data-parte=compiti] span").textContent = inPercorso() ? "Tappa" : "Compiti";
   $("#barra [data-quaderno]").hidden = !conQuaderno();
+  $("#barra").hidden = daAccogliere() && !conQuaderno(); // al benvenuto c'è una cosa sola da fare
 }
 
 /* ---------- Gli esercizi dalla rete ----------
@@ -122,9 +124,12 @@ const COMANDI = {
   "copia-domande": () => copia(testoDomande(), "Domande copiate"),
   "copia-messaggio": () => copia(curva(st.PLAN.messaggio), "Messaggio copiato"),
   perclaude: () => { scriviDiario(); const {txt, last} = testoPerClaude(); copia(txt, "Copiato: incollalo a Claude", () => { segnaCopiato(last); aggiorna(); }); },
-  accogli: () => { accolto(); componi(); ridisegna(); $("#home h1").focus({preventScroll: true}); },
+  /* dal benvenuto: dritti al primo esercizio, con la Home già pronta sotto; o soltanto a guardarsi intorno */
+  accogli: () => { accolto(); componi(); barra(); SU.suonaSeduta($("#scena")); },
+  guarda: () => { accolto(); componi(); ridisegna(); affiora("home"); $("#home h1").focus({preventScroll: true}); },
+  uso: () => foglioUso(),
   modo: t => modo(t.dataset.v || t.value),
-  "vai-tappa": t => { const prima = (leggiStato().percorso || {}).tappa || 1, n = +t.dataset.n; if (!vaiAllaTappa(n)) return; nuovaSeduta();
+  "vai-tappa": t => { const prima = tappaDiAdesso(), n = +t.dataset.n; if (!vaiAllaTappa(n)) return; nuovaSeduta();
     if (aperta("tappa")) chiudi("tappa"); Cenno.fatto(`Sei alla tappa ${n}: ${tappaN(n).titolo}`, () => { vaiAllaTappa(prima); nuovaSeduta(); }); },
   tema: t => { // come Cenno.tema, una dissolvenza sola per tutta la pagina; qui le scelte sono quattro e le tiene tema.js
     const d = document.documentElement; d.classList.add("fermo"); const fai = () => { window.LeggioTema.scegli(t.value); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.remove("fermo"))); };
@@ -214,6 +219,7 @@ window.addEventListener("pagehide", salvaSubito);
 window.addEventListener("pageshow", e => { if (e.persisted) rileggi(); }); // tornando dal quaderno col tasto Indietro
 
 /* ---------- Apertura ---------- */
+if (location.hash === "#lezioni") entraLezioni();              // la porta di chi fa lezione, su un telefono nuovo
 caricaStato(); pianoDallaCache(); st.DIARIO = leggiDiario();
 componi();
 if (st.S.coda && !daSuonare().length) finisci();              // chiusa sulla schermata della fine: per oggi hai finito

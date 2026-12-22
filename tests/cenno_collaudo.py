@@ -417,16 +417,29 @@ def parte6(br):
     t.tocca("#barra [data-parte=home]"); ok(t.js("[...document.querySelectorAll('.c-pagina-sopra')].every(x=>x.hidden)") and t.js("history.state?.cenno||0") == 0, "la barra riporta alla Home e la storia è in pari", t.js("history.state"))
     t.pulito("Esercizi")
     # un telefono nuovo: benvenuto, prima tappa, passaggio di tappa
-    t = Tel(br, seme={}); ok(t.testo("#home h1") == "Una tappa per volta", "telefono nuovo: il benvenuto", t.testo("#home h1"))
-    t.tocca("[data-act=accogli]"); ok(t.testo("#home h1") == per["tappe"][0]["titolo"] and "Tappa" in t.testo("#barra"), "si comincia dalla prima tappa", t.testo("#home"))
+    t = Tel(br, seme={}); ok(t.testo("#home h1") == "Leggio del piano", "telefono nuovo: il benvenuto dice che cos'è", t.testo("#home h1"))
+    ok(t.js("document.querySelectorAll('#home [data-peso=primaria]').length") == 1 and t.js("document.querySelectorAll('#home .o-passi li').length") == 3 and not t.g.is_visible("#barra") and "maestro" not in t.testo("#home").lower(), "il benvenuto: una cosa da fare, tre gesti, niente barra né lezioni", t.testo("#home"))
+    t.tocca("[data-act=guarda]"); ok(t.testo("#home h1") == "La prima volta" and "Tappa" in t.testo("#barra"), "chi si guarda intorno arriva alla Home, sulla prima tappa", t.testo("#home"))
     ok("Quaderno" not in (t.testo("#barra") or ""), "senza chiave il quaderno non c'è")
     t.passa(1); t.tocca("#scena [data-act=inizia]"); log = seduta(t, ["bene"]); ok(log[-1][0] == "fine", "la seduta del percorso arriva in fondo", log)
-    t.tocca("[data-act=chiudi]"); t.tocca("#home .c-porta[data-parte=compiti]"); ok("maestro" not in t.testo("#compiti").lower(), "col percorso non si parla di maestro", t.testo("#compiti"))
-    t.tocca("[data-act=vai-tappa]"); ok(t.testo("#home h1") == per["tappe"][1]["titolo"] and "Sei alla tappa 2" in t.testo(".c-fatto"), "si passa alla tappa 2", t.testo(".c-fatto")); t.tocca(".c-fatto button"); ok(t.testo("#home h1") == per["tappe"][0]["titolo"], "e si annulla", t.testo("#home h1"))
-    for n in range(1, 13):
+    t.tocca("[data-act=chiudi]"); ok("Tappa 1 fatta" in t.testo("#scena") and t.testo("#scena [data-peso=primaria]") == "Passa alla tappa 2" and not t.js("document.querySelector('#scena [data-act=inizia]')"), "fatta la prima tappa, la Home porta alla dopo", t.testo("#scena"))
+    t.tocca("#home .c-porta[data-parte=compiti]"); ok("Claude" not in t.testo("#compiti"), "a chi non fa lezione non si parla di Claude", t.testo("#compiti")); ok("maestro" not in t.testo("#compiti").lower(), "col percorso non si parla di maestro", t.testo("#compiti"))
+    t.tocca("[data-act=vai-tappa]"); ok(t.testo("#home h1") == per["tappe"][0]["titolo"] and "Sei alla tappa 2" in t.testo(".c-fatto"), "si passa alla tappa 2", t.testo(".c-fatto")); t.tocca(".c-fatto button"); ok(t.testo("#home h1") == "La prima volta", "e si annulla", t.testo("#home h1"))
+    for n in range(1, 13):                                      # tappe contate com'erano prima della 4.2, senza «prima»: chi c'era resta dov'era
         t.js("n=>{const s=JSON.parse(localStorage.getItem('leggio-cenno-stato'));s.percorso={tappa:n,dal:'2026-12-22'};localStorage.setItem('leggio-cenno-stato',JSON.stringify(s))}", n); t.g.reload(); t.fermo(1000)
         ok(t.testo("#home h1") == per["tappe"][n - 1]["titolo"] and (t.js("!!document.querySelector('#scena [data-act=inizia]:not([hidden])')") or "basta" in t.testo("#scena")), f"tappa {n}: la Home propone una seduta", t.testo("#home"))
     t.pulito("col percorso")
+    # dal benvenuto dritti all'esercizio; le due mani guidate suonano le note giuste; chi non fa lezione non vede le scelte delle lezioni
+    t = Tel(br, seme={}); t.tocca("[data-act=accogli]"); ok(t.modo == "scheda" and "La mano al suo posto" in t.testo(".suona h1") and "10 secondi" in t.testo(".s-piede"), "«Comincia» apre il primo esercizio", t.testo(".suona"))
+    ok(t.js("[...document.querySelectorAll('.suona .kb-dito')].map(x=>x.textContent).sort().join('')") == "12345", "si vede dove sta ogni dito, anche quelli che non suonano ancora")
+    t.tocca("[data-act=inizia-conto]"); t.fino("esito", entro=120); t.tocca("[data-v=bene]"); ok("Ti riesce" in t.testo(".suona") and "giorni" not in t.testo(".suona"), "una volta basta", t.testo(".suona")); t.tocca("[data-act=prossimo]"); ok("Inno alla gioia" in t.testo(".suona h1"), "poi l'Inno", t.testo(".suona h1"))
+    t.js("window.__suoni.length=0"); t.tocca("[data-act=inizia-conto]"); t.fino("esito", entro=160); DO = [261.63, 293.66, 329.63, 349.23, 392.0]; tutti = t.js("window.__suoni"); note = [min(range(5), key=lambda i: abs(DO[i] - f)) for k, f, _ in tutti if any(abs(f - d) < 2 for d in DO)]
+    frase = [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1]; attese = frase[:8] * 2 + frase * 2; ok(note == attese or [note[i] for i in range(0, len(note), max(1, len(note) // len(attese)))] == attese, "mi mi fa sol, sol fa mi re, do do re mi, mi re", note)
+    t.tocca("[data-v=bene]"); t.tocca("[data-act=chiudi]"); t.tocca("[data-act=impostazioni]"); ok(not t.js("!!document.querySelector('#impostazioni [value=lezioni]')") and "maestro" not in t.testo("#impostazioni"), "chi arriva da fuori non trova le lezioni in Impostazioni", t.testo("#impostazioni"))
+    t.tocca("[data-act=uso]"); ok("Come si usa il Leggio" in t.testo("#foglio"), "la spiegazione si rivede"); t.pulito("la porta di chi non fa lezione")
+    # l'altra porta
+    t = Tel(br, seme={}, pagina="cenno/index.html#lezioni"); ok("erso la lezione" in t.testo("#home h1") and t.js("location.hash") == "" and "Compiti" in t.testo("#barra"), "il link #lezioni apre il Leggio di chi fa lezione", t.testo("#home"))
+    t.tocca("[data-act=impostazioni]"); t.tocca("#impostazioni [value=percorso]"); ok(t.js("!!document.querySelector('#impostazioni [value=lezioni]')"), "e provando gli altri modi si torna indietro"); t.pulito("la porta delle lezioni")
     # Impostazioni
     t = Tel(br); t.tocca("[data-act=impostazioni]")
     for v, sfondo in [("chiaro", "rgb(255, 255, 255)"), ("scuro", "rgb(19, 19, 18)"), ("seppia", "rgb(246, 238, 219)"), ("auto", "rgb(19, 19, 18)")]:
@@ -436,7 +449,7 @@ def parte6(br):
     n = t.js("window.__suoni?.length||0"); t.tocca("[data-act=prova]"); ok(t.js("window.__suoni.length") > n, "«Prova il suono» suona")
     with t.g.expect_download() as dl: t.tocca("[data-act=copia-dati]")
     dati = json.loads(Path(dl.value.path()).read_text()); ok("leggio-diario" in dati["dati"] and "leggio-chiave" not in dati["dati"], "la copia dei dati c'è, senza la chiave", list(dati["dati"]))
-    t.tocca("#impostazioni [value=percorso]"); ok("Dodici tappe" in t.testo("#modo-spiega") and "Tappa" in t.testo("#barra"), "si cambia che cosa propone la Home"); t.tocca("#impostazioni [value=lezioni]")
+    t.tocca("#impostazioni [value=percorso]"); ok("senza un maestro" in t.testo("#modo-spiega") and "Tappa" in t.testo("#barra"), "si cambia che cosa propone la Home"); t.tocca("#impostazioni [value=lezioni]")
     t.tocca("[data-act=azzera]"); ok("Seduta ricomposta" in t.testo(".c-fatto"), "la seduta si ricompone")
     t.tocca("#impostazioni [data-act=indietro]"); ok(t.js("document.querySelector('#impostazioni').hidden"), "si torna alla Home")
     t.tocca("#scena [data-act=inizia]"); t.fino("leggio"); t.passa(6); s = t.js("window.__suoni.length"); t.passa(5); r = t.js("n=>window.__suoni.slice(n)", s); ok(r and not [x for x in r if x[0] == "sine" and x[1] in (1760, 1180)], "col clic spento, dopo l'attacco restano solo le note", r[:4]); t.pulito("Impostazioni")
@@ -564,7 +577,7 @@ def parte10(br):
     # il percorso, che ha testi suoi
     t = Tel(br, "chiuso", "dark", seme={})
     if axe: t.js(axe)
-    t.tocca("[data-act=accogli]"); r = t.js(SCHERMI); ok(not r["largo"] and not r["piccoli"], "col percorso, Home", r); t.tocca("#barra [data-parte=compiti]"); r = t.js(SCHERMI); ok(not r["largo"] and not r["piccoli"], "col percorso, Tappa", r); t.pulito("col percorso")
+    r = t.js(SCHERMI); ok(not r["largo"] and not r["piccoli"], "il benvenuto", r); t.tocca("[data-act=guarda]"); r = t.js(SCHERMI); ok(not r["largo"] and not r["piccoli"], "col percorso, Home", r); t.tocca("#barra [data-parte=compiti]"); r = t.js(SCHERMI); ok(not r["largo"] and not r["piccoli"], "col percorso, Tappa", r); t.pulito("col percorso")
 
 
 def parte11(br):
