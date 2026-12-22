@@ -3,7 +3,7 @@
 import { curBlock } from "./blocchi.js";
 import { audio, tone } from "./suono.js";
 import { h, $, $$, azione, scelta, passi, annuncia, dettaglio } from "./dom.js";
-import { giroIn, passaggi, cheFa, posti, RITMI } from "./armonia.js";
+import { giroIn, passaggi, cheFa, posti, RITMI, VUOL_DIRE } from "./armonia.js";
 import { testoEl } from "./blocco.js";
 import { ton, nomeTon, sposta, scegliTon, sigla, bozza, salvaBozza, giroDaIdea, segnaInciampo, tieni, nomeIdea, T } from "./zero.js";
 import * as SU from "./suona.js";
@@ -56,10 +56,10 @@ function aOrecchio(b){
   if (!O || O.id !== b.id) { O = {id: b.id, n: 1, ok: 0}; nuovaDomanda(b); }
   const W = b.widget, fun = W.chiede === "funzione", et = g => fun ? DICE[g][0] : `${g}, ${sigla(g)}`;
   const giusto = O.detta && O.detta === O.giusta;
-  return [h("div", {class: "s-corpo"}, O.n === 1 && !O.detta ? [testoEl(b.testo), h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), b.occhio)] : null),
+  return [h("div", {class: "s-corpo"}, O.n === 1 ? testoEl(b.testo) : null, h("div", {class: "c-elenco"}, dettaglio("Se non sei sicuro", null, h("p", {class: "t-corpo"}, b.occhio)))),
     h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": "A orecchio"}, h("div", {class: "strumento strumento--centro"},
       passi(O.n, W.giri), h("p", {class: "t-titolo-2", id: "or-dico", role: "status"}, !O.detta ? (fun ? "Che cosa fa l’ultimo accordo?" : "Dove si va, partendo da casa?") : giusto ? "Sì" : "No"),
-      O.detta ? h("p", {class: "t-corpo"}, fun ? `${DICE[O.giusta][0]}: ${DICE[O.giusta][1]}. Era ${sigla(O.giusta)}, il ${O.giusta}.` : `Era ${sigla(O.giusta)}, il ${O.giusta}: ${COME[O.giusta]}.`) : null,
+      h("p", {class: "t-corpo or-perche"}, !O.detta ? null : fun ? `${DICE[O.giusta][0]}: ${DICE[O.giusta][1]}. Era ${sigla(O.giusta)}, il ${O.giusta}.` : `Era ${sigla(O.giusta)}, il ${O.giusta}: ${COME[O.giusta]}.`),
       azione(O.sentita ? "Riascolta" : "Ascolta", "or-senti", O.detta || O.sentita ? "secondaria" : "primaria"),
       h("div", {class: "risposte", role: "group", "aria-label": "La tua risposta"}, W.gradi.map(g => azione(et(g), "or-dico", "secondaria", {"data-v": g, disabled: O.detta || !O.sentita || null, "data-esito": O.detta ? (g === O.giusta ? "giusta" : g === O.detta ? "sbagliata" : null) : null}))))),
     h("div", {class: "s-piede"}, O.detta ? azione(O.n >= W.giri ? "Com’è andata" : "Avanti", "or-avanti", "primaria") : azione("Finisci qui", "fatto", "quieta"))];
@@ -73,15 +73,16 @@ function sentiDomanda(b){
 
 /* ---------- Scrivi il tuo giro ---------- */
 let scelto = {id: null, i: 0};
+const ritmoDice = k => `${RITMI[k].nome}: ${RITMI[k].dice}.`;
 function vistaComponi(b){
   const z = bozza(b.bozza), N = z.gradi.length, i = scelto.id === b.id ? Math.min(scelto.i, N - 1) : 0, tav = b.tavolozza || T.find(t => t.id === b.bozza).inventa.tavolozza;
   return [h("div", {class: "s-corpo"}, testoEl(b.testo), b.occhio ? h("div", {class: "c-elenco"}, dettaglio("E la melodia?", null, h("p", {class: "t-corpo"}, b.occhio))) : null),
     h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": "Il tuo giro"}, h("div", {class: "strumento"},
       h("div", {class: "battute", role: "group", "aria-label": "Le battute: tocca quella da cambiare"}, z.gradi.map((g, j) => h("button", {type: "button", class: "battuta", "data-act": "bt", "data-i": j, "aria-pressed": j === i ? "true" : "false", "aria-label": `Battuta ${j + 1}: ${sigla(g)}, ${g}`}, h("b", null, sigla(g)), h("span", null, cheFa(z.gradi, j))))),
-      h("p", {class: "t-nota", id: "bt-dico"}, `Battuta ${i + 1}: ${cheFa(z.gradi, i)}. Tocca un accordo per cambiarla.`),
+      h("p", {class: "t-nota", id: "bt-dico"}, `Battuta ${i + 1}, ${cheFa(z.gradi, i)}: ${VUOL_DIRE[cheFa(z.gradi, i)]}. Tocca un accordo per cambiarla.`),
       h("div", {class: "c-filtri tavolozza", role: "group", "aria-label": `L’accordo della battuta ${i + 1}`}, tav.map(g => h("button", {type: "button", class: "c-filtro", "data-act": "tav", "data-v": g, "aria-pressed": g === z.gradi[i] ? "true" : "false", "aria-label": `${sigla(g)}, ${g}`}, h("b", null, sigla(g)), h("span", {class: "filtro__n"}, g)))),
-      scelta("L’accompagnamento", "ritmo", Object.entries(RITMI).map(([k, r]) => [k, r.nome]), z.ritmo, {class: "c-scelta c-scelta--larga"}))),
-    h("div", {class: "s-piede"}, h("div", {class: "comandi comandi--larghi"}, azione("Ascolta", "senti-idea"), azione("Suonalo tu", "suona-idea", "primaria")), azione("Finisci qui", "fatto", "quieta"))];
+      scelta("L’accompagnamento", "ritmo", Object.entries(RITMI).map(([k, r]) => [k, r.nome]), z.ritmo, {class: "c-scelta c-scelta--larga"}), h("p", {class: "t-nota", id: "ritmo-dice"}, ritmoDice(z.ritmo)))),
+    h("div", {class: "s-piede"}, h("div", {class: "comandi comandi--larghi"}, azione("Finisci qui", "fatto", "quieta"), azione("Ascolta", "senti-idea"), azione("Suonalo tu", "suona-idea", "primaria")))];
 }
 const accendiBattuta = i => $$(".battute .battuta").forEach((x, j) => x.toggleAttribute("data-ora", j === i));
 
@@ -93,6 +94,9 @@ export function vistaInciampo(b){
     h("div", {class: "comandi comandi--larghi"}, azione("Quando canto", "inciampo", "secondaria", {"data-v": "voce"}), azione("Da nessuna parte", "inciampo", "secondaria", {"data-v": "niente"})),
     h("p", {class: "da-sola", id: "da-sola", "aria-hidden": "true"}));
 }
+/* Dopo il passaggio ripetuto: l'app non ti sente, lo dici tu. */
+export const vistaTre = b => h("div", {class: "s-centro"}, h("p", {class: "l-secondo"}, b.titolo), h("h1", {class: "l-fase", id: "titolo", tabindex: "-1"}, "Tre giuste di fila?"),
+  h("div", {class: "comandi comandi--larghi"}, azione("Sì", "tre", "secondaria", {"data-v": "si"}), azione("Non ancora", "tre", "secondaria", {"data-v": "no"})), h("p", {class: "da-sola", id: "da-sola", "aria-hidden": "true"}));
 export function vistaIdea(b){
   const z = bozza(b.bozza);
   return h("div", {class: "s-centro"}, h("p", {class: "l-secondo"}, nomeIdea(z)), h("h1", {class: "l-fase", id: "titolo", tabindex: "-1"}, "La tieni?"),
@@ -121,11 +125,12 @@ export const comandiZero = {
   bt: t => { scelto = {id: curBlock().id, i: +t.dataset.i}; rifai(); $(`[data-act=bt][data-i="${t.dataset.i}"]`)?.focus({preventScroll: true}); },
   tav: t => { const b = curBlock(), z = bozza(b.bozza), i = scelto.id === b.id ? scelto.i : 0, g = t.dataset.v; z.gradi[i] = g; salvaBozza(b.bozza, z);
     scelto = {id: b.id, i: (i + 1) % z.gradi.length}; rifai(); ascolta(giroIn([g + ":2"], ton()), "lungo", 90, () => {}); annuncia(`Battuta ${i + 1}: ${sigla(g)}`); },
-  ritmo: t => { const b = curBlock(), z = bozza(b.bozza); z.ritmo = t.value; salvaBozza(b.bozza, z); fermaAscolto(); },
+  ritmo: t => { const b = curBlock(), z = bozza(b.bozza); z.ritmo = t.value; salvaBozza(b.bozza, z); fermaAscolto(); $("#ritmo-dice").textContent = ritmoDice(t.value); },
   "senti-idea": () => { if (suona && suona.idea){ fermaAscolto(); return; } const z = bozza(curBlock().bozza);
     ascolta(giroIn(z.gradi, ton()), z.ritmo, 84, i => { accendiBattuta(i); if (i < 0) ferma("Ascolta", "senti-idea"); }, true); ferma("Ferma", "senti-idea"); },
   "suona-idea": () => { const b = curBlock(); fermaAscolto(); giroDaIdea(b, bozza(b.bozza), b.ruolo === "nuovo" ? 2 : 3); SU.conto(true); },
   inciampo: t => { segnaInciampo(t.dataset.v); SU.dopoInciampo(t.dataset.v); },
+  tre: t => SU.dopoTre(t.dataset.v === "si"),
   idea: t => { const b = curBlock(); if (t.dataset.v === "tieni") tieni(bozza(b.bozza)); SU.dopoIdea(t.dataset.v === "tieni"); },
 };
 function sentiTon(){ ascolta(giroIn(["I", "vi", "ii", "V7"], tonOra()), "lungo", 72, i => { accendiBattuta(i); if (i < 0) ferma("Senti i quattro accordi", "ton-senti"); }, true); ferma("Ferma", "ton-senti"); }

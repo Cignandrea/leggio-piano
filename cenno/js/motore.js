@@ -72,7 +72,7 @@ export function giroStart(countIn){
         k++; const [idx, bb] = seq[k], ch = C[idx];
         if (st.S.snd.clic) click(next, bb === 0);
         if (st.S.snd.note && g.ritmo){ // «Da zero»: il basso e l'accordo sui colpi dell'accompagnamento
-          const che = RITMI[g.ritmo].colpi[bb % 4], lungo = Math.min(3, beat * ch.beats * 0.9);
+          const sola = phaseNow(b) < fasiOf(b).length ? fasiOf(b)[phaseNow(b)].mano : null, che = RITMI[g.ritmo].colpi[bb % 4].replace(sola === "r" ? "b" : sola === "l" ? "a" : "-", ""), lungo = Math.min(3, beat * ch.beats * 0.9);
           if (che.includes("b")) ch.bass.forEach(n => tone(n.m, next, lungo, 0.17));
           if (che.includes("a")) ch.rh.forEach(n => tone(n.m, next, g.ritmo === "lungo" ? lungo : beat * 0.9, 0.15));
         } else if (st.S.snd.note){

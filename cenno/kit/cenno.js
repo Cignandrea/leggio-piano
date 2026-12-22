@@ -30,7 +30,7 @@
   /* La storia del browser segue la pila: una voce per pagina aperta. Un ritorno in corso si aspetta, così un tocco rapido non fa uscire dall'app. */
   let voci = 0, inCorso = 0; try { voci = history.state?.cenno || 0; } catch { voci = -1; }
   const allinea = () => { if (voci < 0 || inCorso) return; try { while (voci < pila.length) history.pushState({cenno: ++voci}, ""); if (voci > pila.length){ inCorso = setTimeout(() => { inCorso = 0; voci = history.state?.cenno || 0; allinea(); }, 600); history.go(pila.length - voci); } } catch { voci = -1; } };
-  addEventListener("popstate", e => { voci = e.state?.cenno || 0; if (inCorso){ clearTimeout(inCorso); inCorso = 0; return allinea(); } while (pila.length > voci) chiudi(pila.at(-1)); allinea(); });
+  addEventListener("popstate", e => { voci = e.state?.cenno || 0; if (inCorso){ clearTimeout(inCorso); inCorso = 0; return allinea(); } inCorso = -1; while (pila.length > voci) chiudi(pila.at(-1)); inCorso = 0; allinea(); }); // due pagine in un colpo si chiudono tutte e due
   const ritaglio = (el, da) => { const a = da.getBoundingClientRect(), b = el.getBoundingClientRect(), r = getComputedStyle(da).borderTopLeftRadius;
     return `inset(${Math.max(0, a.top - b.top)}px ${Math.max(0, b.right - a.right)}px ${Math.max(0, b.bottom - a.bottom)}px ${Math.max(0, a.left - b.left)}px round ${r})`; };
   const apri = (el, da) => { if (pila.includes(el)) return Promise.resolve(); el.hidden = false; if (!pila.length) document.documentElement.style.overflow = "hidden"; el.scrollTop = 0; el._da = da; pila.push(el);
@@ -61,7 +61,7 @@
       anima(v, verso([{transform: `translate(${p.left - q.left}px,${p.top - q.top}px) scale(${k})`}, {transform: "none"}]), {duration: T0, delay: via, easing: e1}); }
     anima(riga, verso([{opacity: 1}, {opacity: 0}]), apre ? {duration: 90, easing: "linear"} : {duration: 120, delay: via + T0 - 150, easing: "linear"});
     for (const x of (el.querySelector(":scope>.c-pagina") || el).children) if (!tolti.includes(x)) x.contains(h) && pari ? [...x.querySelectorAll("*")].filter(y => !y.contains(h) && !h.contains(y) && !y.parentElement.closest("svg") ).forEach(y => compare(y)) : compare(x);
-    function compare(x){ anima(x, verso([{opacity: 0}, {opacity: 1}]), apre ? {duration: 170, delay: 210, easing: "linear"} : {duration: 60, easing: "linear"}); }
+    function compare(x){ anima(x, verso([{opacity: 0}, {opacity: 1}]), apre ? {duration: 170, delay: pari ? 210 : 110, easing: "linear"} : {duration: 60, easing: "linear"}); }
     anima(el, verso([{backgroundColor: fondo(da)}, {backgroundColor: T("c-sfondo") || "transparent"}]), {duration: apre ? 260 : T0, easing: apre ? "ease-in" : "ease-out"});
     const g = anima(el, apre ? [{clipPath: da0 && da0 !== "none" ? da0 : chiuso}, {clipPath: pieno}] : [{clipPath: da0 && da0 !== "none" ? da0 : pieno}, {clipPath: chiuso}], {duration: T0, delay: via, easing: e1});
     el._volo = () => { el._volo = null; moti.forEach(m => m.cancel()); tolti.forEach(x => x.remove()); nascosti.forEach(x => x.style.opacity = ""); };

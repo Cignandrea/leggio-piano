@@ -40,7 +40,7 @@ function barra(n = aperte.length){
   $$("#barra [data-parte]").forEach(b => b.dataset.parte === ora ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
 }
 /* Il contenuto affiora su un fondo che c'è già: mai due pagine una sull'altra. */
-const affiora = id => { if (!Cenno.ridotto()) dentro(id).animate([{opacity: 0}, {opacity: 1}], {duration: 200, easing: "ease-out"}); };
+export const affiora = id => { if (!Cenno.ridotto()) dentro(id).animate([{opacity: 0}, {opacity: 1}], {duration: 200, easing: "ease-out"}); };
 /* da: ciò che hai toccato (la pagina cresce da lì); senza, il contenuto affiora. disegna: false se l'ha già disegnata chi chiama;
    porta: dove torna chiudendosi, se non è ciò che hai toccato. */
 export function apri(id, da, o = {}){

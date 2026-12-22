@@ -18,10 +18,10 @@ export function vistaImpostazioni(el){
       h("div", {class: "pila"},
         scheda("I tuoi dati", h("p", {class: "t-corpo"}, "La giornata, il diario e le spunte stanno su questo telefono."), h("div", {class: "comandi"}, azione("Salva una copia", "copia-dati"), azione("Ricomponi la seduta di oggi", "azzera", "quieta"))),
         scheda("Mentre suoni", h("p", {class: "t-corpo"}, "Un tocco dove vuoi mette in pausa. Vanno bene anche la barra spaziatrice, le frecce e un pedale: in pausa gli stessi tasti fanno ripartire.")),
-        scheda("Questa è una prova", h("p", {class: "t-corpo"}, "L’app di prima è sempre al suo posto, coi suoi dati. Il diario è in comune: ciò che suoni qui vale anche là."), h("p", null, h("a", {class: "c-azione", href: "../nuova/"}, "Apri l’app di prima")),
+        scheda("Il Leggio di prima", h("p", {class: "t-corpo"}, "È sempre al suo posto, coi suoi dati. Il diario è in comune: ciò che suoni qui vale anche là."), h("p", null, h("a", {class: "c-azione", href: "../nuova/"}, "Apri il Leggio di prima")),
           h("p", {class: "t-nota"}, `Versione ${VERSIONE}${st.PIANO && m === "lezioni" ? `, sessione ${st.PIANO.versione || ""}` : ""}`)))));
 }
 const MODI = [["lezioni", "Col maestro"], ["zero", "Da zero"], ["percorso", "Senza lezioni"]];
-export const spiegaModo = m => ({lezioni: "La lista della lezione, nell’ordine del maestro. L’app non sposta e non aggiunge niente.",
+export const spiegaModo = m => ({lezioni: "La lista della lezione, nel suo ordine. I compiti li ha dati il maestro, il riscaldamento e il ripasso li ha messi Claude.",
   zero: "Sette tappe intorno a una canzone: la suoni e la canti, capisci che cosa fanno gli accordi, inventi.",
   percorso: "Dodici tappe, una per volta: per chi suona senza un maestro."})[m];

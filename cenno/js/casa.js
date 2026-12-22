@@ -80,14 +80,24 @@ export const avvisoSessione = () => st.PLAN_ERR && !inPercorso() ? h("div", {cla
 
 /* Due modi di studiare, sempre a vista: si cambia con un tocco e ognuno ricorda dov'era. Chi suona senza lezioni non li vede. */
 const sceltaModo = () => modo() === "percorso" ? null : scelta("Come studi", "modo", [["lezioni", "Col maestro"], ["zero", "Da zero"]], modo(), {class: "c-scelta c-scelta--larga", id: "modo-casa"});
+/* «Verso la lezione 8» è la lista della lezione 7. */
+const lezioneDellaLista = () => { const m = /(\d+)/.exec((st.PIANO && st.PIANO.lezione) || ""); return m ? `lezione ${m[1] - 1}` : "ultima lezione"; };
+/* Cambiato modo: la scelta scivola da sé (kit), tutto il resto cambia e affiora; niente resta a metà. */
+export function cambiaHome(el){
+  const nuova = document.createElement("div"); vistaHome(nuova); const scelta0 = $("#modo-casa", el), posto = $("#modo-casa", nuova); if (!scelta0 || !posto){ vistaHome(el); return; }
+  const su = [], dopo = [...nuova.children], i = dopo.indexOf(posto);
+  [...el.children].forEach(x => { if (x !== scelta0) x.remove(); });
+  dopo.forEach((x, k) => { if (k === i) return; if (k < i) scelta0.before(x); else el.append(x); su.push(x); });
+  if (!Cenno.ridotto()) su.forEach(x => x.animate([{opacity: 0}, {opacity: 1}], {duration: 200, easing: "ease-out"}));
+}
 export function vistaHome(el){
   if (daAccogliere() && !R.carica && tappe().length){ vistaBenvenuto(el); return; }
   const ingranaggio = h("button", {type: "button", class: "c-azione", "data-peso": "icona", "data-act": "impostazioni", "aria-label": "Impostazioni"}, h("span", {"data-icona": "regola"}));
   if (!st.PLAN){ metti(el, testata("Leggio", R.carica ? "Carico gli esercizi" : "Senza rete", {dopo: ingranaggio}), vuota()); return; }
   const T = inPercorso() ? tappaN(tappaDiAdesso()) : null;
   metti(el,
-    testata(T ? T.titolo : st.PLAN.lezione || "Oggi", T ? `Tappa ${T.n} di ${tappe().length}` : maiuscola(st.PLAN.quando), {dopo: ingranaggio}),
-    avvisoSessione(), sceltaModo(),
+    testata(T ? T.titolo : st.PLAN.lezione || "Oggi", T ? `Tappa ${T.n} di ${tappe().length}` : maiuscola(String(st.PLAN.quando || "").replace(/^da /i, "ultima lezione: ")), {dopo: ingranaggio}),
+    avvisoSessione(), sceltaModo(), modo() === "percorso" ? null : h("p", {class: "t-nota modo-dice"}, inZero() ? "Una canzone da cantare: ogni tappa ti insegna ciò che le serve." : `La lista della ${lezioneDellaLista()}, nel suo ordine.`),
     h("div", {class: "c-colonne"}, scena(), h("div", {class: "pila"}, portaCompiti(), conQuaderno() ? portaQuaderno() : null, portaEsercizi())));
 }
 /* Senza sessione: mentre arriva dalla rete la forma di ciò che arriva; se non arriva, che cosa serve e «Riprova». */
@@ -124,14 +134,14 @@ const link = (t, u) => h("a", {href: u, target: "_blank", rel: "noopener norefer
 const DIECI = `I numeri (${PIENO} giorni, poi ${PASSI.join(", ")}) li ha scelti Claude: nessuno studio dice quali siano giusti. Si cambiano.`;
 /* Per ogni modo: chi decide, come, e quanto è sicura. */
 const REGOLA = {
-  lezioni: () => ({chi: "Il maestro. L’app segue la sua lista e non sposta niente.",
+  lezioni: () => ({chi: "La lista dell’ultima lezione. L’app non la sposta.",
     punti: [["Nell’ordine della lezione", "Gli esercizi arrivano come sono nella lista, dal primo all’ultimo."], ["Riparti da dov’eri", "Finiti i minuti ci si ferma. La volta dopo cominci dal primo che non hai suonato."], ["Finita la lista, da capo", "Quando arriva una lezione nuova, la lista cambia."]],
     note: ["Accanto a ogni esercizio c’è da dove viene: i compiti li ha dati il maestro, riscaldamento e ripasso li ha messi Claude dalle lezioni prima."],
-    sicura: ["È l’ordine del maestro: qui l’app non ha un parere."]}),
+    sicura: ["È l’ordine della lezione: qui l’app non ha un parere."]}),
   zero: () => ({chi: "Il percorso «Da zero»: ogni giorno gli stessi momenti, intorno a una canzone.",
     punti: [["La canzone, come viene", "Alla fine dici dove hai inciampato."], ["Quel passaggio, da solo", "Lento, finché viene giusto tre volte di fila."], ["La cosa nuova della tappa", "Una sola, e serve subito alla canzone."], ["La canzone, suonata e cantata", "Prima le mani, poi anche la voce."], ["Inventa", "Un giro tuo, che non si valuta."]],
     note: ["Con 10 minuti: la canzone, il passaggio e l’invenzione.", `Si passa alla tappa dopo quando la cosa nuova e la canzone sono andate bene in ${PIENO} giorni diversi.`],
-    sicura: [["Conta suonarla giusta, più che a lungo: ", link("17 pianisti, 2009", "https://www.structural-learning.com/research-briefings/practise-the-hard-bit"), ". Piccola, ed è un legame, non una causa."], "L’ordine dei momenti e delle tappe l’ha scelto Claude partendo da ciò che vuoi saper fare. Non è un metodo già provato."]}),
+    sicura: [["Conta suonarla giusta, più che a lungo: ", link("17 pianisti, 2009", "https://www.structural-learning.com/research-briefings/practise-the-hard-bit"), ". È uno studio solo, e mostra un legame, non una causa."], "L’ordine dei momenti e delle tappe l’ha scelto Claude partendo da ciò che vuoi saper fare. Non è un metodo già provato."]}),
   percorso: () => ({chi: "Il percorso decide gli esercizi. Questa regola decide l’ordine.",
     punti: [["Le dita, a turno", "Quello che non fai da più tempo."], ["La scala del giorno", "Dai 20 minuti in su, quando hai passato la tappa delle scale. Ogni volta un’altra tonalità."], ["Gli esercizi della tappa", `Prima ciò che non è andato bene, poi i nuovi, al massimo due, poi il resto. Chi aspetta da ${FERMO} giorni passa davanti.`],
       ["Un ripasso", `Ciò che ti riesce torna dopo ${PASSI.slice(0, -1).join(", ")} e ${PASSI[PASSI.length - 1]} giorni. Serve una seduta da almeno 20 minuti.`], ["Finiti i minuti, basta", "Il resto passa a domani, senza arretrati da recuperare."]],

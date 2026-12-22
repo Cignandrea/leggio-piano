@@ -110,11 +110,13 @@ export function cheFa(gradi, i){
   if (v.grado[0] === "V") return "chiede";
   return v.grado === "IV" && !i ? "riapre" : "passa";
 }
+/* Le stesse parole, spiegate in mezza riga. */
+export const VUOL_DIRE = {casa: "qui la canzone riposa", chiude: "sei tornato a casa", passa: "porta avanti", chiede: "vuole tornare a casa", riapre: "comincia un tratto nuovo"};
 /* Gli accompagnamenti: per ogni battito, «b» il basso e «a» l'accordo. Un accordo di due battiti ne prende i primi due. */
 export const RITMI = {
-  lungo: {nome: "Lungo", colpi: ["ba", "", "", ""]},
-  ballata: {nome: "Ballata", colpi: ["b", "a", "a", "a"]},
-  passo: {nome: "A passo", colpi: ["b", "a", "b", "a"]},
+  lungo: {nome: "Lungo", dice: "un accordo tenuto per tutta la battuta", colpi: ["ba", "", "", ""]},
+  ballata: {nome: "Ballata", dice: "il basso sull’uno, poi tre accordi", colpi: ["b", "a", "a", "a"]},
+  passo: {nome: "A passo", dice: "basso e accordo, a turno", colpi: ["b", "a", "b", "a"]},
 };
 export const nudo = g => String(g).replace(/:\d$/, "");
 export const TONALITA = ["G", "Ab", "A", "Bb", "B", "C", "Db", "D", "Eb", "E", "F", "Gb"];

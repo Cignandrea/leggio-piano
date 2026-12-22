@@ -30,10 +30,10 @@ function figura(b){
   return {disegno, posti: posti.filter(Boolean)};
 }
 function giro(b){
-  const g = giroOf(b), C = chordsOf(g), W = giroWin(C), K = keyInfo(g.ton), ch = C[(st.S.giroPos[b.id] || 0) % C.length];
+  const sola = fasiOf(b)[phaseNow(b)].mano, g = giroOf(b), C = chordsOf(g), W = giroWin(C), K = keyInfo(g.ton), ch = C[(st.S.giroPos[b.id] || 0) % C.length];
   const kb = (hd, ns, lo, et) => h("div", {class: "kb-mano"}, manoEt(hd, et),
     kbPausa(lo, fromWi(wi(lo) + W.n - 1), ns.map(n => ({m: n.m, f: n.f, h: hd, k: "pos", nome: n.nome})), `Mano ${et}: ${ns.map(n => n.nome).join(", ")}.`));
-  return {disegno: [h("p", {class: "accordo-pausa"}, h("b", null, ch.disp), [ch.nome, grado(ch, K)].filter(Boolean).join(", ")), kb("r", ch.rh, W.r, "destra, l'accordo"), kb("l", ch.bass, W.l, "sinistra, il basso")],
+  return {disegno: [h("p", {class: "accordo-pausa"}, h("b", null, ch.disp), [ch.nome, grado(ch, K)].filter(Boolean).join(", ")), sola === "l" ? null : kb("r", ch.rh, W.r, "destra, l'accordo"), sola === "r" ? null : kb("l", ch.bass, W.l, "sinistra, il basso")],
     posti: [giroSeq(b), h("p", {class: "t-nota"}, "Sotto ogni accordo c'è il suo grado; «fuori» vuol dire fuori dalla scala."), h("p", {class: "t-nota"}, giroInfo(b)), gustoEl(b)]};
 }
 const riga = (nome, valore, ...corpo) => dettaglio([h("span", null, nome), h("span", {class: "valore"}, valore)], null, corpo);

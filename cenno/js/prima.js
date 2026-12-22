@@ -45,8 +45,8 @@ export const nelTesto = (f, i) => { const n = nomeFase(f, i); return f.giro ? n 
 function partenza(b){
   const out = [];
   if (isGiro(b)){
-    const C = chordsOf(giroOf(b)), W = giroWin(C), ch = C[(st.S.giroPos[b.id] || 0) % C.length];
-    [["r", ch.rh, W.r, "destra, l'accordo"], ["l", ch.bass, W.l, "sinistra, il basso"]].forEach(([hd, ns, lo, et]) => {
+    const C = chordsOf(giroOf(b)), W = giroWin(C), ch = C[(st.S.giroPos[b.id] || 0) % C.length], sola = fasiOf(b)[phaseNow(b)].mano;
+    [["r", ch.rh, W.r, "destra, l'accordo"], ["l", ch.bass, W.l, "sinistra, il basso"]].filter(x => !sola || x[0] === sola).forEach(([hd, ns, lo, et]) => {
       out.push({hd, et, lo, hi: fromWi(wi(lo) + W.n - 1), segni: ns.map(n => ({m: n.m, f: n.f, h: hd, k: "poi", nome: n.nome})), label: `Mano ${et}: ${ns.map(n => n.nome || nomeDi(n.m)).join(", ")}`});
     });
     return out;
