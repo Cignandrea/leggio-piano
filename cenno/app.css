@@ -1,0 +1,201 @@
+/* app.css — il Leggio sopra Cenno (kit/cenno.css). Colori, carattere, distanze e movimento vengono dal kit; qui c'è solo ciò che il
+   kit non ha: la disposizione delle pagine, la tastiera, le misure al leggio. Nessun colore scritto a mano tranne quelli dei
+   tasti e delle mani, che sono cose del mestiere e non cambiano col tema.
+   I commenti «kit:» segnano una correzione a un difetto del kit, da togliere quando il kit è corretto. */
+
+/* I segni della musica (♯ ♭ ♮ ♩) che Atkinson non ha: vengono da un sottoinsieme di DejaVu (fonts/LICENZA-segni.txt). */
+@font-face{font-family:"Segni";src:url("fonts/b-segni.woff2") format("woff2");font-weight:200 599;unicode-range:U+2190,U+2192,U+2194-2195,U+2669-266A,U+266D-266F;font-display:swap}
+@font-face{font-family:"Segni";src:url("fonts/b-segni-forte.woff2") format("woff2");font-weight:600 900;unicode-range:U+2190,U+2192,U+2194-2195,U+2669-266A,U+266D-266F;font-display:swap}
+:root{--font-testo:"Cenno Atkinson","Segni",system-ui,sans-serif;
+  --k-bianco:light-dark(#ffffff,#eceae4);--k-nero:#17171a;--k-filo:#17171a;
+  --k-destra:#b3261e;                /* mano destra, «in rosso» nel quaderno: 6,4 a 1 sul tasto */
+  --k-sinistra:#0c6e8a;              /* mano sinistra, «in blu»: 5,7 a 1 */
+  --k-acceso:color-mix(in oklab,var(--c-testo-quieto) 45%,var(--k-bianco))} /* i tasti della Home: inchiostro diluito, mai il giallo */
+
+/* ---------- pezzi comuni ---------- */
+.pila{display:grid;gap:var(--s-3);align-content:start}
+.intero{white-space:nowrap}
+.c-testata p:empty,#stato-suono:empty{display:none}
+.etichetta{font-weight:var(--p-forte);display:flex;align-items:center;gap:var(--s-2)}
+.valore{color:var(--c-testo-quieto);font-weight:var(--p-normale);text-align:end}.etichetta>.valore{margin-inline-start:auto;font-size:var(--t-nota)}
+.comandi{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-3)}.comandi--fra{justify-content:space-between;align-items:center}
+.campo-scelta{display:grid;gap:var(--s-2);justify-items:start}
+.c-scelta--larga{display:flex;width:100%}
+/* dentro una scheda ciò che viene dopo il titolo sta a s-3; un comando in fondo si stacca di s-4 */
+.c-scheda>*+*{margin-top:var(--s-3)}.c-scheda>.t-titolo-2+.t-nota{margin-top:var(--s-1)}.c-scheda>.t-nota+.c-elenco{margin-top:var(--s-1)}
+.c-scheda>:is(.c-azione,.comandi,p:has(>.c-azione)):not(:first-child):not([data-peso=quieta]){margin-top:var(--s-4)}
+.c-scheda>.c-dettaglio{margin-top:0;border-top:1px solid var(--c-linea)}.c-scheda>.c-dettaglio:last-child{margin-bottom:calc(-1*var(--s-3))}
+.c-scheda>.c-elenco:first-child{margin-top:calc(-1*var(--s-2))}
+/* un dettaglio aperto: ciò che c'è dentro respira quanto una scheda */
+.dettaglio__corpo{display:grid;gap:var(--s-3);padding-bottom:var(--s-4);justify-items:start}.dettaglio__corpo>*{max-width:100%}.dettaglio__corpo>:is(.c-elenco,.domande,table,.testo,.giro,.posizioni,.c-dettaglio){width:100%}
+.c-dettaglio:last-child>.dettaglio__corpo:has(>.c-elenco:only-child){padding-bottom:0}
+.c-dettaglio summary>.valore{flex:0 1 auto}
+.riga-leva{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-height:56px;font-weight:var(--p-forte)}
+.testo{display:grid;gap:var(--s-3)}
+.punti{display:grid;gap:var(--s-2);padding-inline-start:var(--s-5);list-style:disc}.punti.numerati{list-style:decimal}.punti li::marker{color:var(--c-testo-quieto)}
+.rimando{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-block:calc(-1*var(--s-3));justify-content:center;font-weight:var(--p-medio)}
+.c-voce[data-stato=fatto] .c-voce__titolo{color:var(--c-testo-quieto);font-weight:var(--p-normale)}
+.c-voce__meta .c-dato,.c-voce__meta{white-space:nowrap}.c-voce__meta .i{width:20px;height:20px}
+.c-voce__meta .c-pallini i{width:11px;height:11px}
+.attesa{border-radius:var(--r-3)}
+/* kit: con un percorso a tutto schermo (data-tutto) la barra è coperta ma la tastiera del computer la raggiunge ancora */
+body:has(.c-pagina-sopra[data-tutto]:not([hidden])) .c-barra{visibility:hidden}
+/* kit: la riga sotto la scena si tira su di 12 px pensando a un comando quieto solo; accanto alla scelta dei minuti, che ha un fondo, resterebbe schiacciata in basso */
+.c-scena>.c-scena__sotto:last-child:has(.c-scelta){margin-block:0!important}
+
+/* ---------- la Home ---------- */
+@media(min-width:860px){
+  #home{min-height:calc(100dvh - var(--barra));grid-template-rows:auto 1fr}#home:has(>.c-avviso){grid-template-rows:auto auto 1fr}
+  #home>.c-colonne{align-items:stretch}#home>.c-colonne>.pila{grid-auto-rows:1fr;align-content:stretch}
+  #home>.c-colonne>.c-scena{max-height:none;position:static;align-content:space-between}
+}
+#seduta .c-scena{align-self:start}.una{max-width:640px}
+.scena__figura{display:grid;justify-items:center}
+.f-tastiera{display:block;width:100%;height:auto;overflow:visible}
+.f-bianco{fill:var(--k-bianco);stroke:var(--k-filo)}.f-nero{fill:var(--k-nero);stroke:var(--k-filo)}
+.f-casa [data-ordine].f-bianco{fill:var(--k-acceso)}.f-casa [data-ordine].f-nero{fill:var(--c-testo-quieto)}
+.f-mini{width:58px;flex:none}.f-mini .f-bianco{fill:none;stroke:var(--c-testo-quieto)}.f-mini .f-nero{fill:var(--c-superficie);stroke:var(--c-testo-quieto)}
+.f-mini [data-ordine]{fill:var(--c-testo)!important;stroke:var(--c-testo)}
+.f-corona{width:96px;height:64px;fill:none;stroke:var(--c-testo);stroke-width:9;stroke-linecap:round;overflow:visible}
+.f-corona--casa{width:auto;height:84px;stroke-width:7;margin-block:var(--s-1)}.f-corona--grande{width:168px;height:112px;stroke-width:7}
+
+/* righe con la tastiera piccola davanti */
+.con-figura .c-voce{grid-template-columns:58px 1fr auto;column-gap:var(--s-4)}.con-figura .c-voce>.f-mini{grid-row:1/span 2}
+.con-figura .c-voce>:is(.c-voce__titolo,.c-voce__breve){grid-column:2}.con-figura .c-voce>.c-voce__meta{grid-column:3}
+.tipi summary{min-height:68px;gap:var(--s-4)}.tipi summary>.f-mini{flex:none}.tipi summary small{display:block;font-size:var(--t-nota);line-height:1.3;color:var(--c-testo-quieto);font-weight:var(--p-normale);margin-top:2px}
+@container (max-width:15.5rem){.con-figura .c-voce{grid-template-columns:1fr}.con-figura .c-voce>*{grid-column:1!important;grid-row:auto!important}}
+
+/* ---------- Compiti ---------- */
+.domande{display:grid}.domanda{display:grid;grid-template-columns:auto 1fr;column-gap:var(--s-3);align-items:start;padding-block:var(--s-1) var(--s-3);position:relative}
+.domanda+.domanda{border-top:1px solid var(--c-linea)}
+.domanda label{display:flex;align-items:center;min-height:44px;line-height:1.25;cursor:pointer}.domanda p{grid-column:2;margin-top:calc(-1*var(--s-1));max-width:var(--riga)}
+.domanda input,.q-spunta{appearance:none;-webkit-appearance:none;position:relative;width:24px;height:24px;margin:10px 0;border:2px solid var(--c-bordo);border-radius:var(--r-1);display:grid;place-content:center;cursor:pointer;flex:none}
+.domanda input::after,.q-spunta::after{content:"";position:absolute;inset:-12px} /* il bersaglio per il dito è 48 px, il segno 24 */
+.domanda input::before,.q-spunta::before{content:"";width:14px;height:14px;background:var(--c-sfondo);clip-path:polygon(12% 46%,0 62%,40% 100%,100% 18%,86% 6%,38% 70%);scale:0;transition:scale var(--d-piccola) var(--molla-piccola)}
+:is(.domanda input,.q-spunta):checked{background:var(--c-testo);border-color:var(--c-testo)}:is(.domanda input,.q-spunta):checked::before{scale:1}
+.domanda:has(input:checked) :is(b,p){color:var(--c-testo-quieto);font-weight:var(--p-normale)}
+.copia-testo{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+
+/* ---------- Esercizi, Percorso ---------- */
+.gradini{display:grid;gap:var(--s-3)}.gradino{display:grid;gap:var(--s-1)}
+@media(min-width:860px){.gradini{grid-template-columns:1fr 1fr;column-gap:var(--s-5)}.gradini:has(>:only-child){grid-template-columns:1fr;max-width:640px}
+  .tappe{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;column-gap:calc(var(--s-5)*2)}.tappe>li:nth-child(7){border-top:0}#percorso .c-pagina>.c-scheda{max-width:none}}
+.tappe .c-voce{grid-template-columns:2rem 1fr auto}.tappe .c-voce>:is(.c-voce__titolo,.c-voce__breve){grid-column:2}.tappe .c-voce>.c-voce__meta{grid-column:3}
+.tappa__n{grid-row:1/span 2;font-weight:var(--p-pieno);font-variant-numeric:tabular-nums;font-size:var(--t-titolo-3)}
+.punti-titolo{display:grid;gap:var(--s-4)}.punti-titolo li{display:grid;gap:var(--s-1)}
+
+/* ---------- il foglio «Chi decide la seduta» ---------- */
+.foglio__corpo{display:grid;gap:var(--s-5)}.foglio__corpo>.c-scheda>.t-titolo-3+p{margin-top:var(--s-1)}.foglio__corpo>.c-scheda>p+.t-titolo-3{margin-top:var(--s-4)}
+.regola{display:grid;gap:var(--s-4);counter-reset:p}.regola li{counter-increment:p;display:grid;grid-template-columns:auto 1fr;column-gap:var(--s-3)}.regola li>*{grid-column:2}
+.regola li::before{content:counter(p);grid-column:1;grid-row:1/span 2;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--c-superficie);display:grid;place-items:center;font-weight:var(--p-pieno)}
+.foglio__corpo a{font-weight:var(--p-medio);padding-block:var(--s-2)}
+
+/* ==================== Suona ====================
+   Il telefono sta sul leggio, a circa settanta centimetri, le mani sui tasti. Le misure minime da lì sono quelle provate nell'app in
+   uso: la fase 48 px (65 da aperto), la volta e il «poi» 30, niente sotto i 24 tranne la riga del tocco; il conto enorme.
+   --l-zoom le abbassa tutte insieme quando non ci stanno (leggio.js). */
+.suona{--l-1:calc(2.8rem*var(--l-zoom,1));--l-2:calc(3rem*var(--l-zoom,1));--l-3:calc(1.875rem*var(--l-zoom,1));--l-numero:5.8rem;
+  min-height:100dvh;grid-template-columns:minmax(0,1fr);align-content:stretch;gap:var(--s-4);padding-top:var(--s-3)}
+.s-testa{display:flex;align-items:center;gap:var(--s-4);min-height:var(--tocco)}.s-testa>.c-passi{flex:1}.s-testa>.t-nota{font-variant-numeric:tabular-nums}
+.s-titolo{display:grid;gap:var(--s-1)}
+.l-titolo{font-size:var(--l-1);line-height:1.05;font-weight:var(--p-pieno);letter-spacing:-.02em;text-wrap:balance}
+.l-fase{font-size:var(--l-2);line-height:1.05;font-weight:var(--p-pieno);letter-spacing:-.02em;text-wrap:balance}
+.l-secondo{font-size:var(--l-3);line-height:1.2;color:var(--c-testo-quieto);text-wrap:balance}.l-secondo b{color:var(--c-testo);font-weight:var(--p-forte)}
+.s-figura{display:grid;gap:var(--s-4)}.s-figura:has(>.c-scheda){gap:var(--s-3)}.c-scheda.s-figura>*+*{margin-top:0}
+.s-corpo{display:grid;gap:var(--s-4);align-content:start}
+.s-righe{align-self:start}.s-righe>.c-elenco:first-child{margin-block:calc(-1*var(--s-3))!important}.s-righe>.schemi-esercizio{margin-top:var(--s-3)}
+/* il comando in basso, dove arriva il pollice: resta in vista, col fondo della pagina */
+.s-piede{position:sticky;bottom:0;z-index:2;display:grid;gap:var(--s-3);align-self:end;background:var(--c-sfondo);padding-block:var(--s-3) max(var(--s-4),env(safe-area-inset-bottom));margin-bottom:calc(-1*var(--s-5))}
+.s-piede>.c-azione{width:100%}
+.suona[data-modo=scheda]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=mano]{grid-template-rows:auto auto 1fr}.suona[data-modo=mano]:has(>.s-figura){grid-template-rows:auto auto auto 1fr}
+
+/* le mani */
+.kb-mano{display:grid;gap:var(--s-2)}.kb-box svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.mano-et{display:flex;align-items:center;gap:var(--s-2);font-weight:var(--p-forte)}.mano-et i{width:28px;border-top:4px solid var(--k-destra)}.mano-et.l i{border-top:4px dashed var(--k-sinistra)}
+/* il tempo */
+.tempo{display:grid;gap:var(--s-4);justify-items:start}.passo-tempo{display:flex;align-items:center;gap:var(--s-4)}.passo-tempo .c-azione{font-size:var(--t-titolo-2);padding:0}
+.passo-tempo__v{min-width:5rem;text-align:center;font-size:var(--t-titolo-2);font-weight:var(--p-pieno);font-variant-numeric:tabular-nums}
+.filtro__n{color:var(--c-testo-quieto);font-weight:var(--p-normale)}[aria-pressed=true]>.filtro__n{color:inherit}
+.tonalita{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.2rem,1fr));width:100%}.tonalita .c-filtro{justify-content:center;padding:0 var(--s-1)}
+.posizioni li{display:flex;justify-content:space-between;gap:var(--s-3);padding:var(--s-2) 0;border-top:1px solid var(--c-linea)}.posizioni li:first-child{border-top:0}.posizioni li[aria-current]{font-weight:var(--p-forte)}.posizioni .valore{letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.accordo-pausa{display:flex;align-items:baseline;gap:var(--s-3)}.accordo-pausa b{font-size:var(--t-titolo-2);font-weight:var(--p-pieno)}
+.giro{display:flex;flex-wrap:wrap;gap:var(--s-2)}.giro li{display:grid;justify-items:center;min-width:3.4rem;padding:var(--s-2);border-radius:var(--r-1);line-height:1.25}.giro li[aria-current]{background:var(--c-superficie-2)}.giro span{font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.strumento{display:grid;gap:var(--s-4);justify-items:start}.strumento>:is(.kb-box,table){width:100%}
+.metro{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s-3) var(--s-5)}
+
+/* i battiti: una casella per battito; quella di adesso è inchiostro pieno, quelle passate si spengono */
+.battiti{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--s-2)}
+.battiti i{display:grid;place-items:center;height:calc(4.5rem*var(--l-zoom,1));border-radius:var(--r-2);background:var(--c-superficie-2);font:var(--p-forte) var(--l-3)/1 var(--font-testo);font-variant-numeric:tabular-nums}
+.battiti i[data-fatto]{background:var(--c-superficie);color:var(--c-testo-quieto)}.battiti i[data-ora]{background:var(--c-testo);color:var(--c-sfondo)}
+.battiti--piccoli{width:14rem}.battiti--piccoli i{height:var(--tocco);font-size:var(--t-titolo-3)}
+
+/* il conto */
+.suona[data-modo=conto]{grid-template-rows:auto auto auto 1fr auto}
+.conto__figura{align-content:center;grid-auto-rows:minmax(7rem,1fr)}.conto__figura .kb-mano{grid-template-rows:auto minmax(0,1fr)}.conto__figura .kb-mano:not(:has(.mano-et)){grid-template-rows:minmax(0,1fr)}
+.conto__figura .kb-box{position:relative;min-height:6rem}.conto__figura .kb-box svg{position:absolute;inset:0;height:100%}
+.parte{font-size:var(--l-3);font-weight:var(--p-medio);line-height:1;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.35em}.parte__n{font-size:var(--l-numero);line-height:.9;font-weight:var(--p-pieno);font-variant-numeric:tabular-nums;min-width:2ch}
+.comandi--larghi>*{flex:1 1 9rem}
+
+/* al leggio: sta tutto in una schermata, senza scorrere */
+.suona[data-modo=leggio]{height:100dvh;overflow:hidden;gap:calc(var(--s-5)*var(--l-zoom,1));padding-bottom:var(--s-2);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;cursor:pointer}
+.l-testa{min-height:14px}.l-testa:empty{display:none}
+.suona[data-modo=leggio]:has(>.l-testa:empty){grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.l-parole{display:grid;gap:var(--s-1);min-height:0}
+.l-accordo{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s-4)}.l-accordo b{font-size:var(--l-2);line-height:1.05;font-weight:var(--p-pieno)}.l-accordo span{font-size:var(--l-3);line-height:1.2}
+.l-tastiere{display:grid;gap:var(--s-3);align-content:center;min-height:0;overflow:hidden}.l-tastiere .kb-mano{gap:0}
+.l-poi{text-align:end}.l-poi[data-forte]{color:var(--c-testo);font-weight:var(--p-forte)}
+.l-tocco{justify-self:center;min-height:44px;padding-inline:var(--s-4);font-size:var(--t-nota);color:var(--c-testo-quieto)}
+.l-fase[data-lampo],.l-secondo[data-lampo]{background:var(--c-testo);color:var(--c-sfondo);box-shadow:0 0 0 var(--s-2) var(--c-testo);border-radius:2px;justify-self:start}
+.suona[data-stretto]{gap:var(--s-3)}.suona[data-stretto] .battiti i{height:calc(3.4rem*var(--l-zoom,1))}.suona[data-stretto]{--l-2:calc(2.8rem*var(--l-zoom,1))}
+
+/* com'è andata, che cosa cambia, la fine */
+.suona:is([data-modo=esito],[data-modo=risposta]){grid-template-rows:auto 1fr}
+.s-centro{display:grid;gap:var(--s-3);align-content:center;justify-items:center;text-align:center;width:100%;max-width:36rem;margin-inline:auto;padding-bottom:var(--s-8)}
+.s-centro>.f-corona{margin-bottom:var(--s-3)}.s-centro>.l-secondo{color:var(--c-testo)}
+.s-centro>.c-azione[data-peso=primaria]{margin-top:var(--s-5);min-width:min(100%,20rem);font-size:var(--t-titolo-3);line-height:1.25;padding-block:var(--s-3)}
+.risposte{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);width:100%;margin-block:var(--s-5) var(--s-3)}
+.risposte .c-azione{min-height:6rem;padding-inline:var(--s-2);border-radius:var(--r-3);font-size:var(--t-titolo-2);background:var(--c-superficie);box-shadow:none}
+.conta-bene{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-2);font-size:var(--t-titolo-3)}.conta-bene .c-pallini i{width:18px;height:18px}.conta-bene .c-pallini{gap:7px}
+.s-fine{padding-block:var(--s-5)}.s-lato{display:grid;gap:var(--s-5);align-content:start}
+@media(max-width:479px){.risposte{grid-template-columns:1fr}.risposte .c-azione{min-height:4.5rem}.suona{--l-1:calc(2.2rem*var(--l-zoom,1));--l-2:calc(2.4rem*var(--l-zoom,1));--l-3:calc(1.5rem*var(--l-zoom,1));--l-numero:4.6rem}.passo-tempo{gap:var(--s-2)}}
+
+/* aperto: due metà, la piega nello spazio fra le due. A sinistra le parole e il comando, a destra la figura e il resto. */
+@media(min-width:860px){
+  .suona{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--s-6)*2);padding-top:var(--s-4)}
+  .suona>:is(.s-testa,.l-testa,.s-centro){grid-column:1/-1;grid-row:1}
+  .suona>:is(.s-titolo,.s-corpo,.s-piede,.l-parole,.l-poi,.l-tocco){grid-column:1}.suona>:is(.s-figura,.l-tastiere,.battiti){grid-column:2}
+  .suona>.s-titolo{grid-row:2}.suona>.s-piede{grid-row:-2}
+  .suona[data-modo=scheda]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=scheda]>.s-figura{grid-row:2/-1;align-self:start}.suona[data-modo=scheda]>.s-righe{grid-column:1;grid-row:3}
+  .suona[data-modo=pausa]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=pausa]>.s-figura{grid-row:2/-1;align-self:start}.suona[data-modo=pausa]>.s-corpo{grid-row:3}
+  .suona[data-modo=mano]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=mano]>.s-corpo{grid-row:3}.suona[data-modo=mano]>.s-figura{grid-row:2/5;align-self:start}.suona[data-modo=mano]>.s-righe{grid-column:2;grid-row:5}
+  .suona[data-modo=mano]:not(:has(>:is(.s-figura,.s-righe))){grid-template-columns:minmax(0,640px)}
+  .suona[data-modo=conto]{grid-template-rows:auto auto auto 1fr auto;height:100dvh}.suona[data-modo=conto]>.s-corpo{grid-row:3}.suona[data-modo=conto]>.s-figura{grid-row:2/-1}
+  .suona[data-modo=leggio],.suona[data-modo=leggio]:has(>.l-testa:empty){grid-template-rows:auto minmax(0,1fr) auto auto;--l-2:calc(4rem*var(--l-zoom,1))}
+  .suona[data-modo=leggio]>.l-parole{grid-row:2;align-self:start}.suona[data-modo=leggio]>.l-tastiere{grid-row:2}
+  .suona[data-modo=leggio]>.battiti{grid-row:3/-1;align-self:end;margin-bottom:var(--s-3)}.suona[data-modo=leggio]>.l-poi{grid-row:3;text-align:start}.suona[data-modo=leggio]>.l-tocco{grid-row:4;justify-self:start;padding-inline:0}
+  .l-accordo b{font-size:calc(5.4rem*var(--l-zoom,1))}.l-accordo span{font-size:calc(2.4rem*var(--l-zoom,1))}
+  .suona:is([data-modo=esito],[data-modo=risposta])>.s-centro{grid-row:2}
+  .suona[data-modo=fine]{grid-template-rows:auto 1fr}.suona[data-modo=fine]>.s-fine{grid-column:1;grid-row:2;align-self:center}.suona[data-modo=fine]>.s-lato{grid-column:2;grid-row:2}
+  .f-corona--casa{height:150px}
+}
+
+/* ---------- la tastiera con le dita (tastiera.js) ---------- */
+.kb-tocca{cursor:pointer}
+.kb-b{fill:var(--k-bianco);stroke:var(--k-filo);stroke-width:1.5;rx:6px}.kb-n{fill:var(--k-nero);rx:4px}.kb-dc{fill:var(--k-filo)}
+.kb-nome{fill:var(--c-testo-quieto);font-family:var(--font-testo);text-anchor:middle}
+.kb-tinta{rx:6px}.kb-tinta-n{rx:4px}
+.kb-tinta.r{fill:color-mix(in srgb,var(--k-destra) 22%,var(--k-bianco))}.kb-tinta.l{fill:color-mix(in srgb,var(--k-sinistra) 22%,var(--k-bianco))}
+.kb-tinta-n.r{fill:color-mix(in srgb,var(--k-destra) 55%,var(--k-nero))}.kb-tinta-n.l{fill:color-mix(in srgb,var(--k-sinistra) 55%,var(--k-nero))}
+.kb-segno{fill:var(--k-bianco);stroke-width:2}.kb-segno.r{stroke:var(--k-destra)}.kb-segno.l{stroke:var(--k-sinistra);stroke-dasharray:7 4}.kb-segno.poi{stroke-width:4}
+.kb-segno.ora.r{fill:var(--k-destra)}.kb-segno.ora.l{fill:var(--k-sinistra)}.kb-vicino .kb-segno.l{stroke-dasharray:5 3}
+.kb-alone{fill:none;stroke:var(--k-sinistra);stroke-width:3;stroke-dasharray:7 4}
+.kb-dito{font-family:var(--font-testo);font-weight:var(--p-forte);text-anchor:middle;dominant-baseline:central}.kb-dito.r{fill:var(--k-destra)}.kb-dito.l{fill:var(--k-sinistra)}.kb-dito.pieno{fill:var(--k-bianco)}
+
+/* ---------- dalla Home al quaderno, che è un'altra pagina: la stessa apertura, fatta dal browser ----------
+   La porta diventa la pagina e il nome viaggia fino al titolo; con il movimento ridotto il cambio è immediato. */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+#home a[data-quaderno]{view-transition-name:quaderno}#home a[data-quaderno] b{view-transition-name:quaderno-nome;width:fit-content}
+body:has(.c-pagina-sopra:not([hidden])) #home a[data-quaderno],body:has(.c-pagina-sopra:not([hidden])) #home a[data-quaderno] b{view-transition-name:none}
+.c-barra{view-transition-name:barra}
+::view-transition-group(*){animation-duration:var(--d-ampia);animation-timing-function:var(--molla-ampia)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--m-rapido);animation-timing-function:var(--m-curva)}

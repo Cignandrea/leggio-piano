@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leggio del piano</title>
+<meta name="description" content="Il Leggio del piano: la seduta di oggi, i compiti del maestro, il quaderno e gli esercizi, con tastiera, metronomo e diario.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<!-- il tema scelto va messo prima del primo disegno: per questo sta qui in testa, fuori dai moduli -->
+<script src="tema.js?v=4.0.0-prova.1"></script>
+<link rel="icon" type="image/png" href="icone/favicon-64.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Gli indirizzi con ?v= e la mappa degli import li scrive strumenti/versione.py, mai a mano:
+     così dopo un aggiornamento il codice vecchio della cache non parte con la pagina nuova. -->
+<link rel="stylesheet" href="kit/cenno.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="app.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="schemi.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="tema.css?v=4.0.0-prova.1">
+<script type="importmap">
+{
+ "imports": {
+  "./js/app.js": "./js/app.js?v=4.0.0-prova.1",
+  "./js/blocchi.js": "./js/blocchi.js?v=4.0.0-prova.1",
+  "./js/blocco.js": "./js/blocco.js?v=4.0.0-prova.1",
+  "./js/casa.js": "./js/casa.js?v=4.0.0-prova.1",
+  "./js/compiti.js": "./js/compiti.js?v=4.0.0-prova.1",
+  "./js/dati.js": "./js/dati.js?v=4.0.0-prova.1",
+  "./js/diario.js": "./js/diario.js?v=4.0.0-prova.1",
+  "./js/dom.js": "./js/dom.js?v=4.0.0-prova.1",
+  "./js/esercizi.js": "./js/esercizi.js?v=4.0.0-prova.1",
+  "./js/esito.js": "./js/esito.js?v=4.0.0-prova.1",
+  "./js/figure.js": "./js/figure.js?v=4.0.0-prova.1",
+  "./js/flusso.js": "./js/flusso.js?v=4.0.0-prova.1",
+  "./js/impostazioni.js": "./js/impostazioni.js?v=4.0.0-prova.1",
+  "./js/leggio.js": "./js/leggio.js?v=4.0.0-prova.1",
+  "./js/motore.js": "./js/motore.js?v=4.0.0-prova.1",
+  "./js/pagine.js": "./js/pagine.js?v=4.0.0-prova.1",
+  "./js/palco.js": "./js/palco.js?v=4.0.0-prova.1",
+  "./js/pausa.js": "./js/pausa.js?v=4.0.0-prova.1",
+  "./js/percorso.js": "./js/percorso.js?v=4.0.0-prova.1",
+  "./js/piano.js": "./js/piano.js?v=4.0.0-prova.1",
+  "./js/prima.js": "./js/prima.js?v=4.0.0-prova.1",
+  "./js/q-dati.js": "./js/q-dati.js?v=4.0.0-prova.1",
+  "./js/q-testo.js": "./js/q-testo.js?v=4.0.0-prova.1",
+  "./js/quaderno.js": "./js/quaderno.js?v=4.0.0-prova.1",
+  "./js/regola.js": "./js/regola.js?v=4.0.0-prova.1",
+  "./js/schemi.js": "./js/schemi.js?v=4.0.0-prova.1",
+  "./js/stato.js": "./js/stato.js?v=4.0.0-prova.1",
+  "./js/suona.js": "./js/suona.js?v=4.0.0-prova.1",
+  "./js/suono.js": "./js/suono.js?v=4.0.0-prova.1",
+  "./js/tastiera.js": "./js/tastiera.js?v=4.0.0-prova.1",
+  "./js/teoria.js": "./js/teoria.js?v=4.0.0-prova.1"
+ }
+}
+</script>
+<script src="kit/cenno.js?v=4.0.0-prova.1"></script>
+<script type="module" src="js/app.js?v=4.0.0-prova.1"></script>
+</head>
+<body>
+<main class="c-pagina" id="home"></main>
+
+<!-- Le pagine sopra la Home (js/pagine.js). Ognuna si riempie quando si apre e si svuota quando si chiude. -->
+<section class="c-pagina-sopra" id="compiti" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="esercizi" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="seduta" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="impostazioni" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="percorso" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="tappa" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="gruppo" hidden><div class="c-pagina"></div></section>
+<section class="c-pagina-sopra" id="suona" data-tutto hidden><div class="c-pagina suona"></div></section>
+
+<nav class="c-barra" id="barra" aria-label="Le parti del Leggio">
+  <button type="button" class="c-barra__voce" data-act="parte" data-parte="home" aria-current="page"><span data-icona="casa"></span><span>Home</span></button>
+  <button type="button" class="c-barra__voce" data-act="parte" data-parte="compiti"><svg></svg><span>Compiti</span></button>
+  <a class="c-barra__voce" href="quaderno.html" data-quaderno><span data-icona="libro"></span><span>Quaderno</span></a>
+  <button type="button" class="c-barra__voce" data-act="parte" data-parte="esercizi"><span data-icona="barre"></span><span>Esercizi</span></button>
+</nav>
+<dialog class="c-foglio" id="foglio"></dialog>
+<p class="sr" id="annuncio" role="status" aria-live="polite"></p>
+<noscript><p class="c-avviso" data-tono="errore"><b>Il Leggio non parte: ha bisogno di JavaScript.</b></p></noscript>
+</body>
+</html>

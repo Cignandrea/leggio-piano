@@ -1,0 +1,90 @@
+/* percorso.js — il percorso per chi suona senza lezioni: le 12 tappe e gli 11 esercizi raggruppati di percorso.json.
+   Il modo dice da dove vengono gli esercizi di ogni giorno: «lezioni» (la sessione preparata dopo ogni lezione, piano.json) o
+   «percorso» (la tappa di adesso). La seduta la compone per tutti e due la stessa regola (piano.js).
+   La prima volta il modo si sceglie dal telefono: dove qualcuno ha già suonato col Leggio (il diario non è vuoto) o ha aperto il
+   quaderno (c'è la chiave) vale «lezioni», altrove «percorso»; poi resta scritto e si cambia in Impostazioni o dal benvenuto.
+   Per chi segue il percorso gli esercizi perdono ciò che parla della lezione: le frasi elencate in «adatta» di percorso.json,
+   l'avvertenza (sono note sulle lezioni) e il rimando al quaderno, al cui posto c'è la tappa. */
+import { st } from "./stato.js";
+import { leggiStato, scriviStato, libById } from "./dati.js";
+import { clone } from "./teoria.js";
+
+/* st.PERCORSO c'è solo se è leggibile (dati.js lo controlla quando arriva). */
+export const tappe = () => (st.PERCORSO ? st.PERCORSO.tappe : []);
+export const tipi = () => (st.PERCORSO ? st.PERCORSO.tipi : []);
+
+/* ---------- Il modo ---------- */
+function giaUsato(){
+  try {
+    if (localStorage.getItem("leggio-chiave")) return true;
+    const d = localStorage.getItem("leggio-diario");
+    return d != null && d.trim() !== "" && d.trim() !== "[]";   // un diario che non si legge conta: qualcuno ci ha suonato
+  } catch(e){ return false; }
+}
+export function modo(){
+  const d = leggiStato();
+  if (d.modo === "percorso" || d.modo === "lezioni") return d.modo;
+  const m = giaUsato() ? "lezioni" : "percorso";
+  scriviStato({modo: m});
+  return m;
+}
+export const inPercorso = () => modo() === "percorso";
+/* Scelto a mano (in Impostazioni o dal benvenuto): il benvenuto non torna. */
+export function cambiaModo(m){ if (m === "percorso" || m === "lezioni") scriviStato({modo: m, accolto: leggiStato().accolto || (st.S ? st.S.day : true)}); }
+/* Il quaderno si legge con la chiave: chi segue il percorso senza chiave non lo vede fra le sezioni. */
+export function conQuaderno(){
+  if (!inPercorso()) return true;
+  try { return !!localStorage.getItem("leggio-chiave"); } catch(e){ return false; }
+}
+/* La prima apertura su un telefono nuovo: il benvenuto, una volta. */
+export const daAccogliere = () => inPercorso() && !leggiStato().accolto;
+export const accolto = () => scriviStato({accolto: st.S ? st.S.day : true});
+
+/* ---------- Le tappe ---------- */
+export const tappaN = n => tappe().find(t => t.n === n) || null;
+export function tappaDiAdesso(){
+  const T = tappe(), n = Math.round(+((leggiStato().percorso || {}).tappa) || 1);
+  return T.length ? Math.max(T[0].n, Math.min(T[T.length - 1].n, n)) : 1;
+}
+/* Si passa a una tappa (la dopo, o una qualsiasi per ricominciare da lì): da subito, anche per la seduta di oggi. */
+export function vaiAllaTappa(n){
+  if (!tappaN(n)) return false;
+  scriviStato({percorso: Object.assign({}, leggiStato().percorso, {tappa: n, dal: st.S ? st.S.day : null})});
+  return true;
+}
+export const tappaDi = id => tappe().find(t => t.esercizi.includes(id)) || null;
+export const nelPercorso = id => !!tappaDi(id);
+
+/* ---------- Gli esercizi raggruppati: 11 in 5 tipi, ognuno con i suoi gradini ---------- */
+export const raggruppati = () => tipi().flatMap(t => (t.esercizi || []).map(e => Object.assign({}, e, {tipo: t})));
+export const gruppoDi = id => raggruppati().find(e => e.id === id) || null;
+/* Gli esercizi che si vedono: chi segue il percorso vede solo quelli del percorso (i brani scelti a lezione restano fuori). */
+export const visibile = id => !!libById(id) && (!inPercorso() || nelPercorso(id));
+export function gradiniDi(g){
+  return (g.gradini || []).map((x, i) => ({n: i + 1, testo: x.testo, esercizi: (x.esercizi || []).filter(visibile)})).filter(x => x.esercizi.length);
+}
+/* I tipi con i loro esercizi che si vedono (un esercizio raggruppato si vede se almeno un suo gradino ha esercizi). */
+export const gruppiVisibili = () => tipi().map(t => ({t, es: (t.esercizi || []).map(e => Object.assign({}, e, {tipo: t})).filter(g => gradiniDi(g).length)})).filter(x => x.es.length);
+/* La lezione da cui viene un gradino: la prima delle lezioni dei suoi esercizi. */
+export function lezioneDi(ids){ const L = ids.map(id => (libById(id) || {}).lezione).filter(n => Number.isInteger(n)); return L.length ? Math.min(...L) : null; }
+
+/* ---------- Un esercizio per chi segue il percorso ---------- */
+/* Un adattamento è [campo, testo di prima, testo nuovo]. Il campo può stare dentro l'esercizio, coi punti e «*» per ogni voce di
+   un elenco o di un oggetto («giri.*.artista», «varianti.*.figura.mani.*.incerto»); col testo nuovo null il campo si toglie. */
+function campi(o, parti, fn){
+  if (!o || typeof o !== "object" || !parti.length) return;
+  const [k, ...resto] = parti, chiavi = k === "*" ? Object.keys(o) : [k];
+  chiavi.forEach(c => { if (!(c in o)) return; if (resto.length) campi(o[c], resto, fn); else fn(o, c); });
+}
+export function adatta(b, id = b.id){
+  if (!inPercorso()) return b;
+  const A = (st.PERCORSO && st.PERCORSO.adatta && st.PERCORSO.adatta[id]) || [];
+  A.forEach(([k, da, a]) => { if (typeof k !== "string" || typeof da !== "string") return;
+    campi(b, k.split("."), (o, c) => { if (typeof o[c] !== "string" || !o[c].includes(da)) return; if (a === null) delete o[c]; else o[c] = o[c].split(da).join(a); }); });
+  delete b.avviso;
+  const t = tappaDi(id);
+  if (t) b.rif = `Tappa ${t.n} · ${t.titolo}`; else delete b.rif;
+  return b;
+}
+/* L'esercizio della libreria, pronto per chi lo apre da Esercizi o da una tappa. */
+export const esercizio = id => { const e = libById(id); return e ? adatta(clone(e), id) : null; };

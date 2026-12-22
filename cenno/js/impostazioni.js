@@ -1,0 +1,24 @@
+/* impostazioni.js — ciò che si regola di rado: il tema, il suono, da dove vengono gli esercizi, i tuoi dati. */
+import { st } from "./stato.js";
+import { VERSIONE } from "./dati.js";
+import { h, metti, azione, testata, scheda, scelta, leva } from "./dom.js";
+import { modo } from "./percorso.js";
+
+const TEMI = [["auto", "Automatico"], ["chiaro", "Chiaro"], ["scuro", "Scuro"], ["seppia", "Seppia"]];
+export function vistaImpostazioni(el){
+  const m = modo();
+  metti(el, testata("Impostazioni", "Tema, suono, i tuoi dati", {indietro: true}),
+    h("div", {class: "c-colonne"},
+      h("div", {class: "pila"},
+        scheda("Tema", scelta("Tema", "tema", TEMI, window.LeggioTema.scelto(), {class: "c-scelta c-scelta--larga"})),
+        scheda("Suono", h("div", {class: "c-elenco"}, leva("Note guida", "snd", !!st.S.snd.note, {"data-k": "note"}), leva("Clic del metronomo", "snd", !!st.S.snd.clic, {"data-k": "clic"})),
+          azione("Prova il suono", "prova"), h("p", {class: "t-nota", id: "stato-suono", role: "status"})),
+        scheda("Che cosa propone la Home", scelta("Che cosa propone la Home", "modo", [["lezioni", "Con le lezioni"], ["percorso", "Il percorso"]], m, {class: "c-scelta c-scelta--larga"}),
+          h("p", {class: "t-corpo", id: "modo-spiega"}, spiegaModo(m)))),
+      h("div", {class: "pila"},
+        scheda("I tuoi dati", h("p", {class: "t-corpo"}, "La giornata, il diario e le spunte stanno su questo telefono."), h("div", {class: "comandi"}, azione("Salva una copia", "copia-dati"), azione("Ricomponi la seduta di oggi", "azzera", "quieta"))),
+        scheda("Mentre suoni", h("p", {class: "t-corpo"}, "Un tocco dove vuoi mette in pausa. Vanno bene anche la barra spaziatrice, le frecce e un pedale: in pausa gli stessi tasti fanno ripartire.")),
+        scheda("Questa è una prova", h("p", {class: "t-corpo"}, "L’app di prima è sempre al suo posto, coi suoi dati. Il diario è in comune: ciò che suoni qui vale anche là."), h("p", null, h("a", {class: "c-azione", href: "../nuova/"}, "Apri l’app di prima")),
+          h("p", {class: "t-nota"}, `Versione ${VERSIONE}${st.PIANO && m === "lezioni" ? `, sessione ${st.PIANO.versione || ""}` : ""}`)))));
+}
+export const spiegaModo = m => m === "percorso" ? "Dodici tappe, una per volta: per chi suona senza lezioni." : "Gli esercizi preparati dopo ogni lezione, con le domande per il maestro.";

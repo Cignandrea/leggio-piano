@@ -1,0 +1,10 @@
+/* tema.css — «Seppia»: la quarta scelta del tema, un'aggiunta del Leggio sopra i colori di Cenno (chiaro e scuro sono nel kit).
+   Un fondo di carta giallina. È un tema chiaro: stessi ruoli e stessi passi di chiarezza del chiaro, tutti spostati sulla tinta
+   della carta. Il giallo dell'azione è un po' più carico che nel chiaro, perché su un fondo già giallino non sparisca.
+   I contrasti li misura tests/cenno_collaudo.py: 4,5 a 1 per il testo, 3 a 1 per bordi e segni, su tutti e tre i fondi.
+   Solo sullo schermo: la carta resta nera su bianco. I tasti e i colori delle mani non cambiano col tema. */
+@media screen{
+  :root[data-modo="seppia"]{color-scheme:light;
+    --c-sfondo:#f6eedb;--c-superficie:#ece1c8;--c-superficie-2:#dfd1b2;--c-testo:#1d160e;--c-testo-quieto:#584c3b;--c-linea:#d6c8a8;--c-bordo:#7f725a;
+    --c-accento:#ffbe0f;--c-su-accento:#1d160e;--c-bene:#1c5e33;--c-attenzione:#1d160e;--c-errore:#a01f18;--c-fuoco:#1d160e}
+}

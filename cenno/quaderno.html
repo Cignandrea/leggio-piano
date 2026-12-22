@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quaderno · Leggio del piano</title>
+<meta name="description" content="Il quaderno di pianoforte: un manuale costruito lezione dopo lezione, con figure e Schemi da toccare.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<!-- il tema scelto va messo prima del primo disegno: per questo sta qui in testa, fuori dai moduli -->
+<script src="tema.js?v=4.0.0-prova.1"></script>
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="icone/favicon-64.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Gli indirizzi con ?v= e la mappa degli import li scrive strumenti/versione.py, mai a mano. -->
+<link rel="stylesheet" href="kit/cenno.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="app.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="schemi.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="quaderno.css?v=4.0.0-prova.1">
+<link rel="stylesheet" href="tema.css?v=4.0.0-prova.1">
+<style id="q-pagine"></style>
+<script src="../vendor/marked.min.js?v=4.0.0-prova.1"></script>
+<script src="../vendor/purify.min.js?v=4.0.0-prova.1"></script>
+<script type="importmap">
+{
+ "imports": {
+  "./js/app.js": "./js/app.js?v=4.0.0-prova.1",
+  "./js/blocchi.js": "./js/blocchi.js?v=4.0.0-prova.1",
+  "./js/blocco.js": "./js/blocco.js?v=4.0.0-prova.1",
+  "./js/casa.js": "./js/casa.js?v=4.0.0-prova.1",
+  "./js/compiti.js": "./js/compiti.js?v=4.0.0-prova.1",
+  "./js/dati.js": "./js/dati.js?v=4.0.0-prova.1",
+  "./js/diario.js": "./js/diario.js?v=4.0.0-prova.1",
+  "./js/dom.js": "./js/dom.js?v=4.0.0-prova.1",
+  "./js/esercizi.js": "./js/esercizi.js?v=4.0.0-prova.1",
+  "./js/esito.js": "./js/esito.js?v=4.0.0-prova.1",
+  "./js/figure.js": "./js/figure.js?v=4.0.0-prova.1",
+  "./js/flusso.js": "./js/flusso.js?v=4.0.0-prova.1",
+  "./js/impostazioni.js": "./js/impostazioni.js?v=4.0.0-prova.1",
+  "./js/leggio.js": "./js/leggio.js?v=4.0.0-prova.1",
+  "./js/motore.js": "./js/motore.js?v=4.0.0-prova.1",
+  "./js/pagine.js": "./js/pagine.js?v=4.0.0-prova.1",
+  "./js/palco.js": "./js/palco.js?v=4.0.0-prova.1",
+  "./js/pausa.js": "./js/pausa.js?v=4.0.0-prova.1",
+  "./js/percorso.js": "./js/percorso.js?v=4.0.0-prova.1",
+  "./js/piano.js": "./js/piano.js?v=4.0.0-prova.1",
+  "./js/prima.js": "./js/prima.js?v=4.0.0-prova.1",
+  "./js/q-dati.js": "./js/q-dati.js?v=4.0.0-prova.1",
+  "./js/q-testo.js": "./js/q-testo.js?v=4.0.0-prova.1",
+  "./js/quaderno.js": "./js/quaderno.js?v=4.0.0-prova.1",
+  "./js/regola.js": "./js/regola.js?v=4.0.0-prova.1",
+  "./js/schemi.js": "./js/schemi.js?v=4.0.0-prova.1",
+  "./js/stato.js": "./js/stato.js?v=4.0.0-prova.1",
+  "./js/suona.js": "./js/suona.js?v=4.0.0-prova.1",
+  "./js/suono.js": "./js/suono.js?v=4.0.0-prova.1",
+  "./js/tastiera.js": "./js/tastiera.js?v=4.0.0-prova.1",
+  "./js/teoria.js": "./js/teoria.js?v=4.0.0-prova.1"
+ }
+}
+</script>
+<script src="kit/cenno.js?v=4.0.0-prova.1"></script>
+<script type="module" src="js/quaderno.js?v=4.0.0-prova.1"></script>
+</head>
+<body data-vista="quaderno">
+<main class="c-pagina" id="pagina"></main>
+<nav class="c-barra" id="barra" aria-label="Le parti del Leggio">
+  <a class="c-barra__voce" href="./"><span data-icona="casa"></span><span>Home</span></a>
+  <a class="c-barra__voce" href="./#compiti" data-parte="compiti"><svg></svg><span>Compiti</span></a>
+  <a class="c-barra__voce" href="quaderno.html#sommario" data-act="vai" data-vista="sommario" aria-current="page"><span data-icona="libro"></span><span>Quaderno</span></a>
+  <a class="c-barra__voce" href="./#esercizi"><span data-icona="barre"></span><span>Esercizi</span></a>
+</nav>
+<p class="sr" id="annuncio" role="status" aria-live="polite"></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="q-tratteggio" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="q-tr-fondo"/><line x1="0" y1="0" x2="0" y2="5" class="q-tr-linea"/></pattern><pattern id="q-tratteggio-carta" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="5" stroke="#555555" stroke-width="1.6"/></pattern></defs></svg>
+<noscript><p class="c-avviso" data-tono="errore"><b>Il quaderno non si apre: ha bisogno di JavaScript.</b></p></noscript>
+</body>
+</html>
