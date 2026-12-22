@@ -202,7 +202,7 @@ def parte1(br):
     import subprocess
     r = subprocess.run([sys.executable, "strumenti/versione.py", "--controlla"], cwd=RAD / "cenno", capture_output=True, text=True)
     ok(r.returncode == 0, "versione e elenco dei file allineati", r.stdout + r.stderr)
-    ok(re.search(r'VERSIONE = "4\.0\.0-prova\.\d+"', (RAD / "cenno/js/dati.js").read_text()), "la versione è una prova della 4.0.0")
+    ok(re.search(r'VERSIONE = "4\.\d+\.\d+"', (RAD / "cenno/js/dati.js").read_text()), "la versione è quella nuova")
     t = Tel(br)
     # la regola dell'app e quella approvata (tests/contratti/regola-approvata.js) danno le stesse sedute e le stesse frasi
     t.js("""async t=>{const f=new Function(t.replace(/if \\(typeof module[^\\n]*/,'')+';return {seduta,rispondi}');window.__app=f()}""", (RAD / "tests/contratti/regola-approvata.js").read_text())
@@ -577,6 +577,8 @@ def parte11(br):
     for _ in range(3): t.g.locator("#home .c-porta[data-parte=compiti]").tap(); t.g.go_back()
     t.fermo(700); ok(t.js("[...document.querySelectorAll('.c-pagina-sopra')].every(x=>x.hidden)") and t.js("getComputedStyle(document.documentElement).overflow") != "hidden", "apri e chiudi in fretta: la Home resta usabile", t.js("[...document.querySelectorAll('.c-pagina-sopra:not([hidden])')].map(x=>x.id)"))
     t.tocca("#home .c-porta[data-parte=compiti]"); ok(t.js("!document.querySelector('#compiti').hidden"), "e le porte si aprono ancora"); t.pulito("tocchi nervosi")
+    # due pagine indietro in un colpo solo (tenendo premuto Indietro): si torna alla Home, e il prossimo Indietro esce
+    t = Tel(br); t.tocca("[data-act=seduta]"); t.tocca("#seduta-lista .c-voce", 0); t.js("history.go(-2)"); t.fermo(900); ok(t.js("document.querySelector('#seduta').hidden && document.querySelector('#suona').hidden") and t.js("history.state?.cenno||0") == 0, "due pagine indietro in un colpo", t.js("[document.querySelector('#seduta').hidden,document.querySelector('#suona').hidden,history.state]")); t.tocca("[data-act=seduta]"); t.g.go_back(); t.fermo(700); ok(t.js("document.querySelector('#seduta').hidden"), "e dopo Indietro funziona ancora"); t.pulito("due indietro")
     # la mezzanotte mentre suoni: la giornata cambia alle 4
     t = Tel(br, ora="2026-12-22T23:57:00+01:00"); t.tocca("#scena [value='10']"); t.tocca("#scena [data-act=inizia]"); seduta(t, ["bene"]); ok(t.js("new Date().getDate()") == 23, "è passata la mezzanotte"); t.tocca("[data-act=chiudi]"); d = t.mem("leggio-diario")
     ok(d[0]["giorno"] == "2026-12-22" and d[0]["id"].startswith("2026-12-22") and len(d) == len(DIARIO) + 1, "la seduta resta del giorno in cui è cominciata, una voce sola", [x["id"] for x in d]); ok(t.testo("#scena-t") == "Per oggi hai finito", "e per oggi hai finito", t.testo("#scena-t")); t.pulito("mezzanotte")
@@ -622,7 +624,7 @@ def parte12(br):
                 if t.js("!!document.querySelector('[data-act=or-senti][data-peso=primaria]')"): t.tocca("[data-act=or-senti]")
                 t.passa(7); t.tocca("[data-act=or-dico]"); t.tocca("[data-act=or-avanti]")
             elif m == "mano": t.tocca("[data-act=bt]", 1); t.tocca("[data-act=tav]", 1); t.tocca("[data-act=suona-idea]")
-            elif m == "esito": t.tocca(next(x for x in ("[data-act=inciampo]", "[data-act=idea][data-v=tieni]", "[data-act=esito][data-v=bene]") if t.js("s=>!!document.querySelector(s)", x)))
+            elif m == "esito": t.tocca(next(x for x in ("[data-act=inciampo]", "[data-act=idea][data-v=tieni]", "[data-act=tre][data-v=si]", "[data-act=esito][data-v=bene]") if t.js("s=>!!document.querySelector(s)", x)))
             elif m == "risposta": t.tocca(".s-centro .c-azione")
             else: break
         minuti = (t.js("Date.now()") - a) / 60000; d = t.mem("leggio-diario")[0]; z = t.mem("leggio-cenno-stato")["zero"]

@@ -28,7 +28,7 @@ export function vistaEsercizi(el){
     h("div", {class: "c-colonne"},
       scheda("Per tipo", h("div", {class: "c-elenco tipi"}, T.map(({t, es}) => dettaglio([tastieraMini(conNote(es.flatMap(g => gradiniDi(g).flatMap(x => x.esercizi)).map(esercizio))), h("span", null, h("b", null, t.nome), h("small", null, curva(t.quando).replace(/\.$/, "")))], {class: "con-figura"}, elenco(es.map(rigaGruppo)))))),
       h("div", {class: "pila"},
-        inPercorso() ? null : porta(figura("passi", [Math.round(T0.filter(t => t.esercizi.every(id => !maiFatto(id))).length / N * 6), 6]), "Percorso", `${N} tappe, nell’ordine delle lezioni`, {"data-act": "pagina", "data-id": "percorso"}),
+        inPercorso() ? null : porta(figura("passi", [Math.round(T0.filter(t => t.esercizi.every(id => !maiFatto(id))).length / N * 6), 6]), "Lezione per lezione", `Gli esercizi avuti finora, in ${N} tappe`, {"data-act": "pagina", "data-id": "percorso"}),
         R.length ? scheda("Da ripassare", elenco(R.slice(0, 5).map(x => voce({titolo: nome(x.b), breve: maiuscola(x.quando), meta: durata(x.b)}, {"data-act": "compito", "data-id": x.e.id}))),
           R.length > 5 ? h("p", {class: "t-nota"}, `Altri ${R.length - 5} aspettano: ne arriva uno al giorno nella seduta.`) : null)
           : scheda("Da ripassare", h("p", {class: "t-corpo"}, "Niente, per ora. Ciò che ti riesce torna qui dopo qualche giorno.")))));
@@ -52,7 +52,7 @@ export function vistaGruppo(el){
 /* ---------- Il Percorso: le dodici tappe ---------- */
 export function vistaPercorso(el){
   const T = tappe(), perc = inPercorso(), n0 = tappaDiAdesso();
-  metti(el, testata("Percorso", perc ? `Sei alla tappa ${n0} di ${T.length}` : `${T.length} tappe, nell’ordine delle lezioni`, {indietro: true}),
+  metti(el, testata(perc ? "Percorso" : "Lezione per lezione", perc ? `Sei alla tappa ${n0} di ${T.length}` : `${T.length} tappe, nell’ordine delle lezioni`, {indietro: true}),
     h("section", {class: "c-scheda", "aria-label": "Le tappe"}, h("ol", {class: "c-elenco tappe", role: "list"}, T.map(t => { const adesso = perc && t.n === n0;
       return h("li", null, h("button", {type: "button", class: "c-voce", "data-cede": "poco", "data-act": "pagina", "data-id": "tappa", "data-n": t.n, "aria-current": adesso ? "step" : null},
         h("span", {class: "tappa__n"}, String(t.n)), h("span", {class: "c-voce__titolo"}, t.titolo), h("span", {class: "c-voce__breve"}, t.breve),

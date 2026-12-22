@@ -18,7 +18,7 @@ import { vistaPausa } from "./pausa.js";
 import { vistaMano, durata } from "./blocco.js";
 import { vistaEsito, vistaRisposta, vistaFine } from "./esito.js";
 import { battito, metroLibero } from "./palco.js";
-import { haVista, vistaZero, vistaInciampo, vistaIdea, fermaAscolto, chiudiZero } from "./zero-viste.js";
+import { haVista, vistaZero, vistaInciampo, vistaIdea, vistaTre, fermaAscolto, chiudiZero } from "./zero-viste.js";
 import { sigla } from "./zero.js";
 import { scriviDiario } from "./diario.js";
 import { smontaTutti } from "./schemi.js";
@@ -54,7 +54,7 @@ export function disegna(){
     case "pausa": metti(p, testa(P), titolo(b, "t-titolo", sottoTitolo(b)), vistaPausa(b)); break;
     case "conto": metti(p, testa(P), titolo(b, "l-titolo"), vistaConto(b)); break;
     case "leggio": metti(p, vistaLeggio(b, P)); break;
-    case "esito": metti(p, testa(P), b.chiede === "inciampo" ? vistaInciampo(b) : b.chiede === "idea" ? vistaIdea(b) : vistaEsito(b, solo)); break;
+    case "esito": metti(p, testa(P), b.chiede === "inciampo" ? vistaInciampo(b) : b.chiede === "idea" ? vistaIdea(b) : b.chiede === "tre" ? vistaTre(b) : vistaEsito(b, solo)); break;
     case "risposta": metti(p, testa(P), vistaRisposta(R.risposta, avanti())); break;
     case "fine": metti(p, h("div", {class: "s-testa"}), vistaFine(finita)); break; // si chiude con «Torna alla Home»
   }
@@ -154,20 +154,21 @@ export function salta(){
   prossimo(); return false;
 }
 /* «Da zero»: alcuni momenti non si valutano. La tonalità scelta, il passaggio ripetuto e l'invenzione restano con una frase loro. */
-function senzaVoto(titolo, frase, niente){
-  const b = curBlock(), S = st.S; S.done[b.id] = true; delete S.saltati[b.id]; S.frasi[b.id] = frase;
+function senzaVoto(titolo, frase, niente, resta = frase){
+  const b = curBlock(), S = st.S; S.done[b.id] = true; delete S.saltati[b.id]; S.frasi[b.id] = resta;
   R.risposta = {titolo, frase, e: {bene: 0}, compito: false}; componi(); scriviDiario(); salva(); disegnaSotto();
   if (niente || (!st.SOLO && dopoDi(S.cur) < 0)) prossimo(); else { vai("risposta", {finito: true}); if (!st.SOLO) daSola(LEGGI, prossimo); annuncia(`${titolo}. ${frase}`); }
 }
 export const fattoTon = frase => senzaVoto("Ci sei", frase);
+export const dopoTre = si => senzaVoto(si ? "Preso" : "Per oggi basta così", si ? "Tre giuste di fila." : "Ripetuto da solo: non ancora tre di fila.", !st.SOLO);
 export const dopoIdea = tenuta => senzaVoto(tenuta ? "Tenuta" : "Va bene così", tenuta ? "È fra le tue idee, in Tappa." : "La prossima volta ne provi un’altra.");
 export function dopoInciampo(v){
   const b = curBlock(), S = st.S, niente = v === "niente", dove = v === "voce" ? "la voce insieme alle mani" : v.split(">").map(sigla).join("–");
   segna(b.id, niente ? "bene" : "cosi");
   if (niente && S.coda) S.coda = S.coda.filter(x => x.id !== b.id.replace(/prova$/, "punto"));
-  senzaVoto(niente ? "Tutta intera" : "Trovato", niente ? "Nessun inciampo: passi alla cosa nuova." : `Adesso solo questo, lento: ${dove}.`);
+  senzaVoto(niente ? "Tutta intera" : "Trovato", niente ? "Nessun inciampo: passi alla cosa nuova." : `Adesso solo questo, lento: ${dove}.`, false, niente ? "Nessun inciampo." : `Inciampo: ${dove}.`);
 }
-export const chiediEsito = () => { const b = curBlock(), S = st.S; if (b.ruolo === "punto"){ salva(); senzaVoto("Fatto", "Ripetuto da solo, lento.", !st.SOLO); return; }
+export const chiediEsito = () => { const b = curBlock(), S = st.S; if (b.libero || b.chiede) S.frasi[b.id] ||= {prova: "Suonata e cantata.", punto: "Ripetuto da solo, lento.", inventa: "Un giro tuo."}[b.ruolo] || "Suonato."; // chi non risponde non se lo sente richiedere
   if (blockComplete(b) || !hasBeat(b)) S.done[b.id] = true; salva(); vai("esito", {finito: true});
   if (!st.SOLO && S.done[b.id]) daSola(RISPONDI, salta); };
 /* Il conto: dopo «Inizia» (tocco: il telefono è ancora in mano) o dal pedale. */

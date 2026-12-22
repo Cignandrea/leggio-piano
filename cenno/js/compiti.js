@@ -6,7 +6,7 @@ import { minutiDi, sessioniDaCopiare } from "./dati.js";
 import { durata, frasi } from "./blocco.js";
 import { figura } from "./figure.js";
 import { nome, curva, compiti, ogniGiorno, aChePunto, riesce, punto, voce as voceDi, tappaFatta } from "./piano.js";
-import { inZero, inPercorso, tappe, tappaN, tappaDiAdesso } from "./percorso.js";
+import { inZero, inPercorso, conQuaderno, tappe, tappaN, tappaDiAdesso } from "./percorso.js";
 import { dellaLezioneOggi, mai } from "./piano.js";
 import { T as TAPPE_ZERO, idee, nomeIdea, nomeTon, tonScelta, paroleDi } from "./zero.js";
 import { RITMI } from "./armonia.js";
@@ -31,7 +31,7 @@ function schedaDomande(){
   const G = domande(), n = aperteDomande().length; if (!G.length) return scheda("Da chiedere al maestro", h("p", {class: "t-corpo"}, "Nessuna domanda da questa lezione."));
   const [prime, ...altre] = G;
   return scheda("Da chiedere al maestro",
-    h("p", {class: "t-nota", id: "domande-conto"}, quante(n)),
+    h("p", {class: "t-nota", id: "domande-conto", tabindex: "-1"}, quante(n)),
     h("ul", {class: "domande", role: "list"}, prime.voci.map(domandaEl)),
     altre.map(g => dettaglio([h("span", null, curva(g.titolo || "Altre domande")), h("span", {class: "valore"}, String(g.voci.length))], null, h("ul", {class: "domande", role: "list"}, g.voci.map(domandaEl)))),
     azione("Copia le domande", "copia-domande", "secondaria", {hidden: !n}));
@@ -66,6 +66,7 @@ export function vistaCompiti(el){
   if (inPercorso()){ vistaTappaDiAdesso(el); return; }
   const C = compiti(), da = C.filter(c => !riesce(c.e)).length, G = ogniGiorno();
   metti(el, testata("Compiti", C.length ? (da ? `${da} ancora da finire su ${C.length}` : `Finiti tutti e ${C.length}`) : "Nessun compito da questa lezione"),
+    aperteDomande().length ? h("p", {class: "alle-domande"}, azione(conta(aperteDomande().length, "domanda per il maestro", "domande per il maestro"), "alle-domande", "quieta")) : null,
     h("div", {class: "c-colonne"},
       h("div", {class: "pila"}, C.length ? scheda("Da suonare", h("p", {class: "t-nota"}, `Con ${PIENO} giorni andati bene, ti riesce.`), elenco(C.map(riga))) : null,
         G.length ? scheda("Ogni giorno", elenco(G.map(rigaGiorno))) : null),
@@ -73,11 +74,11 @@ export function vistaCompiti(el){
 }
 /* «Da zero», accanto alla tappa: la tonalità, le parole nuove, le idee tenute, e la lista del maestro. */
 function perZero(n){
-  const I = idee(), L = dellaLezioneOggi(), da = L.filter(mai).length, P = paroleEl({parole: paroleDi(TAPPE_ZERO[n - 1])});
+  const I = idee(), L = dellaLezioneOggi().filter(v => v.tipo === "compito"), da = L.filter(mai).length, D = aperteDomande().length, altre = TAPPE_ZERO.filter(t => t.n !== n && t.parole).flatMap(paroleDi), P = paroleEl({parole: paroleDi(TAPPE_ZERO[n - 1])});
   return [scheda("La tua tonalità", h("p", {class: "t-corpo"}, tonScelta() ? `Canti in ${nomeTon()} maggiore.` : "La scegli la prima volta che suoni."), azione(tonScelta() ? "Cambia" : "Scegli", "compito", "secondaria", {"data-id": "zero-ton"})),
-    P ? scheda("Le parole di questa tappa", P) : null,
-    scheda("Le tue idee", I.length ? elenco(I.slice(0, 6).map((x, k) => voce({titolo: nomeIdea(x), breve: RITMI[x.ritmo].nome}, {"data-act": "idea-apri", "data-i": k, "data-chiave": "idea-" + k}))) : h("p", {class: "t-corpo"}, "Ancora nessuna. Nascono alla fine di ogni seduta, con «Inventa».")),
-    L.length ? scheda("Per la lezione", h("p", {class: "t-corpo"}, da ? `${conta(L.length, "esercizio", "esercizi")} nella lista del maestro, ${da === 1 ? "1 mai suonato" : `${da} mai suonati`}.` : "Hai suonato tutta la lista del maestro."), dettaglio("La lista", null, elenco(L.map(v => voce({titolo: nome(v.b), breve: mai(v) ? "Mai suonato" : maiuscola(aChePunto(punto(v.id)))}, {"data-act": "compito", "data-id": v.id, "data-chiave": v.id}))))) : null];
+    scheda("Le parole", P, altre.length ? dettaglio(P ? "Le parole delle altre tappe" : "Tutte le parole del percorso", null, paroleEl({parole: altre})) : null, conQuaderno() ? h("p", {class: "t-nota"}, "Le altre parole della musica stanno nel ", h("a", {href: "quaderno.html#indice"}, "glossario del Quaderno"), ".") : null),
+    scheda("Le tue idee", I.length ? h("p", {class: "t-nota"}, `Seguono la tua tonalità, adesso ${nomeTon()} maggiore.`) : null, I.length ? elenco(I.slice(0, 6).map((x, k) => voce({titolo: nomeIdea(x), breve: RITMI[x.ritmo].nome}, {"data-act": "idea-apri", "data-i": k, "data-chiave": "idea-" + k}))) : h("p", {class: "t-corpo"}, "Ancora nessuna. Nascono alla fine di ogni seduta, con «Inventa».")),
+    L.length ? scheda("Per la lezione", h("p", {class: "t-corpo"}, da ? `${conta(L.length, "compito", "compiti")} del maestro, ${da === 1 ? "1 mai suonato" : `${da} mai suonati`}.` : "Hai suonato tutti i compiti del maestro."), D ? h("p", {class: "t-corpo"}, `${conta(D, "domanda", "domande")} da fargli: le trovi in «Col maestro», alla voce Compiti.`) : null, dettaglio("La lista", null, elenco(L.map(v => voce({titolo: nome(v.b), breve: mai(v) ? "Mai suonato" : maiuscola(aChePunto(punto(v.id)))}, {"data-act": "compito", "data-id": v.id, "data-chiave": v.id}))))) : null];
 }
 /* Col percorso: gli esercizi della tappa di adesso, quando si passa alla dopo, tutte le tappe. */
 function vistaTappaDiAdesso(el){
@@ -87,7 +88,7 @@ function vistaTappaDiAdesso(el){
       scheda("Da suonare", h("p", {class: "t-nota"}, T.breve), elenco(C.map(riga))),
       h("div", {class: "pila"},
         T.n < N ? scheda(`Poi: ${tappaN(T.n + 1).titolo}`, h("p", {class: "t-corpo"}, pronta ? "La tappa ti riesce tutta: puoi passare." : `Si passa quando ogni esercizio ti è andato bene in ${PIENO} giorni. Adesso ${f.n} su ${f.di}.`),
-          azione(`Passa alla tappa ${T.n + 1}`, "vai-tappa", pronta ? "primaria" : "secondaria", {"data-n": T.n + 1})) : scheda("È l’ultima tappa", h("p", {class: "t-corpo"}, inZero() ? "Da qui le canzoni le scegli tu." : "Ciò che ti riesce resta nei ripassi: uno al giorno entra nella seduta.")),
+          azione(`${pronta ? "Passa" : "Passa lo stesso"} alla tappa ${T.n + 1}`, "vai-tappa", pronta ? "primaria" : "quieta", {"data-n": T.n + 1})) : scheda("È l’ultima tappa", h("p", {class: "t-corpo"}, inZero() ? "Da qui le canzoni le scegli tu." : "Ciò che ti riesce resta nei ripassi: uno al giorno entra nella seduta.")),
         inZero() ? perZero(T.n) : null,
         porta(figura("passi", [Math.min(6, Math.ceil(T.n / N * 6)), 6]), "Percorso", `${N} tappe, sei alla ${T.n}`, {"data-act": "pagina", "data-id": "percorso"}),
         schedaDiario())));

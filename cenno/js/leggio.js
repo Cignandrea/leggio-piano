@@ -20,7 +20,7 @@ let attaccoN = 0;           // il colpo d'attacco in corso (1–4), 0 se non c'�
 /* ---------- Le parole ---------- */
 /* Il conto: le volte se sono più di una, altrimenti le fasi; niente se c'è una volta sola di una fase sola. */
 export function contaTesto(b){
-  const F = fasiOf(b), i = phaseNow(b), N = targetOf(b, F[i]);
+  const F = fasiOf(b), i = phaseNow(b), N = targetOf(b, F[i]); if (b.conta) return b.conta;
   return N > 1 ? `volta ${Math.min(countOf(b, i) + 1, N)} di ${N}` : F.length > 1 ? `fase ${i + 1} di ${F.length}` : "";
 }
 /* Che cosa viene dopo la volta di adesso. */
@@ -73,7 +73,7 @@ function giro(b, hd){
 
 /* ---------- La schermata ---------- */
 export function vistaLeggio(b, posto){
-  const gi = isGiro(b), mani = gi || curFig().hands.length > 1 ? ["r", "l"] : curFig().hands, F = fasiOf(b), i = phaseNow(b);
+  const gi = isGiro(b), F = fasiOf(b), i = phaseNow(b), mani = gi ? (F[i].mano ? [F[i].mano] : ["r", "l"]) : curFig().hands.length > 1 ? ["r", "l"] : curFig().hands;
   const kb = hd => h("div", {class: "kb-mano"}, mani.length > 1 ? h("p", {class: "sr"}, gi ? (hd === "r" ? "destra, l'accordo" : "sinistra, il basso") : MANO[hd]) : null, h("div", {class: "kb-box", "data-mano": hd}));
   return [
     h("div", {class: "l-testa"}, posto ? passi(posto.n, posto.di, posto.fatto) : null),

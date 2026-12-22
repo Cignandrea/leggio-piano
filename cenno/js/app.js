@@ -18,11 +18,11 @@ import { modo as quale, cambiaModo, vaiAllaTappa, accolto, esercizio, tappaN, in
 import { iconaCompiti } from "./figure.js";
 import { componi, daSuonare, finisci, voce, curva } from "./piano.js";
 import { scriviDiario } from "./diario.js";
-import { vistaHome, vistaSeduta, aggiornaScena, aggiornaSeduta, suonaScena, foglioRegola } from "./casa.js";
+import { vistaHome, cambiaHome, vistaSeduta, aggiornaScena, aggiornaSeduta, suonaScena, foglioRegola } from "./casa.js";
 import { vistaCompiti, testoDomande, contaDomande } from "./compiti.js";
 import { vistaEsercizi, vistaGruppo, vistaPercorso, vistaTappa, scegliGruppo, scegliTappa } from "./esercizi.js";
 import { vistaImpostazioni, spiegaModo } from "./impostazioni.js";
-import { vista, apri, chiudi, aperta, inCima, aggiorna, disegna, disegnaSotto, vaiAllaParte } from "./pagine.js";
+import { vista, affiora, apri, chiudi, aperta, inCima, aggiorna, disegna, disegnaSotto, vaiAllaParte } from "./pagine.js";
 import { bilancio, rigaFine } from "./esito.js";
 import { comandiZero } from "./zero-viste.js";
 import { esercizioIdea } from "./zero.js";
@@ -73,6 +73,7 @@ const COMANDI = {
   pagina: (t, da) => { if (t.dataset.id === "gruppo") scegliGruppo(t.dataset.v); if (t.dataset.id === "tappa") scegliTappa(+t.dataset.n); apri(t.dataset.id, da); },
   ...comandiZero,
   "idea-apri": (t, da) => { const b = esercizioIdea(+t.dataset.i); if (b) SU.suonaSolo(b, da); },
+  "alle-domande": () => { const x = $("#domande-conto"), s = x.closest(".c-scheda"); s.scrollIntoView({block: "start", behavior: Cenno.ridotto() ? "auto" : "smooth"}); x.focus({preventScroll: true}); },
   chi: () => foglioRegola(),
   "chiudi-foglio": () => Cenno.chiudiFoglio($("#foglio")),
   riprova,
@@ -133,11 +134,12 @@ const COMANDI = {
   azzera: () => { const era = JSON.stringify(st.S); nuovaSeduta(); Cenno.fatto("Seduta ricomposta", () => { st.S = JSON.parse(era); salvaSubito(); componi(); scriviDiario(); ridisegna(); }); },
 };
 /* La seduta di oggi si compone di nuovo: ciò che hai già suonato resta nel diario e conta. */
-function nuovaSeduta(){ Object.assign(st.S, {coda: null, finita: false, saltati: {}, cur: 0, rep: {}, ph: {}, group: {}, giroPos: {}}); salvaSubito(); componi(); ridisegna(); }
+/* Cambia tutto ciò che c'è nella pagina (un'altra tappa): si ridisegna e affiora, senza far scorrere righe che non c'entrano. */
+function nuovaSeduta(){ Object.assign(st.S, {coda: null, finita: false, saltati: {}, cur: 0, rep: {}, ph: {}, group: {}, giroPos: {}}); salvaSubito(); componi(); barra(); if (inCima() !== "home") disegna("home"); disegna(inCima()); affiora(inCima()); }
 /* Ogni modo tiene la sua seduta: cambiando, quella lasciata a metà resta dov'era. */
 function modo(m){ const S = st.S, era = quale(); if (m === era) return; S.code = Object.assign({}, S.code, {[era]: S.finita ? null : S.coda}); cambiaModo(m);
   S.coda = Array.isArray(S.code[m]) && S.code[m].length ? S.code[m] : null; S.finita = false; S.cur = 0; salva(); componi(); barra();
-  if (inCima() === "impostazioni"){ const s = $("#modo-spiega"); if (s) s.textContent = spiegaModo(m); disegna("home"); } else { ridisegna(); $("#home h1")?.focus({preventScroll: true}); }
+  if (inCima() === "impostazioni"){ const s = $("#modo-spiega"); if (s) s.textContent = spiegaModo(m); disegna("home"); } else if (inCima() === "home") cambiaHome($("#home")); else { ridisegna(); }
   if (!st.PLAN) riprova(); }
 function scala(x){ const S = st.S, b = curBlock(), k = sk(b); if (R.running) pause(); metroStop(); S.scala[k] = Object.assign(scSel(b), x); S.rep[b.id] = []; S.ph[b.id] = 0; S.group[b.id] = 0; R.ended = false; R.phase = 0;
   sulPosto(); const s = scSel(b); annuncia(`${tonNome(s.ton)}, ${s.ott === 1 ? "una ottava" : "due ottave"}`); }
@@ -152,6 +154,7 @@ function tocco(ev){
   const kb = ev.target.closest("svg.kb-tocca");
   if (kb){ const m = tastoDa(kb, ev.clientX, ev.clientY), a = m == null ? null : audio(); if (a) tone(m, a.currentTime + 0.02, 1.3); return; }
   if (!t || t.disabled || t.type === "checkbox") return;
+  if (["parte", "modo", "inizia", "apri", "compito", "lib", "pagina", "seduta", "indietro"].includes(t.dataset.act)) $(".c-fatto")?.remove(); // il messaggio vale per la pagina in cui è nato
   const f = COMANDI[t.dataset.act]; if (f) f(t, t);
 }
 /* Il secondo tocco di un doppio tocco cade nello stesso punto, dove ora può esserci un altro comando (una risposta, l'esercizio

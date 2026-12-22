@@ -1,6 +1,6 @@
 /* blocco.js — i pezzi di un esercizio che si leggono: «Come si fa», il testo con gli elenchi numerati e le domande in colonna,
    il rimando al quaderno; e la schermata degli esercizi da leggere (senza metronomo): il compito, «Occhio», lo strumento, «Fatto». */
-import { isQuiz, isMetro, estMin } from "./blocchi.js";
+import { isQuiz, isMetro, estMin, hasBeat } from "./blocchi.js";
 import { curva } from "./piano.js";
 import { h, azione, dettaglio } from "./dom.js";
 import { palco } from "./palco.js";
@@ -28,13 +28,15 @@ export function rifEl(t){
 }
 const occhioEl = t => h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), curva(t));
 
+/* I segni della tastiera al leggio, detti una volta. */
+const corpoTasti = b => hasBeat(b) ? h("p", {class: "t-nota"}, "Sulla tastiera: il segno pieno si suona adesso, il cerchio vuoto e spesso viene dopo, il puntino è il do centrale.") : null;
 /* Le parole nuove di una tappa, ognuna con che cosa vuol dire. */
 export const paroleEl = b => b.parole && b.parole.length ? h("dl", {class: "parole"}, b.parole.map(([p, s]) => [h("dt", null, p), h("dd", null, s)])) : null;
 
 /* ---------- Come si fa: il testo, «Occhio», l'avvertenza, da dove viene; dietro un tocco ---------- */
 export function comeSiFa(b){
-  const corpo = [b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(b.avviso) : null, b.rif ? rifEl(b.rif) : null, paroleEl(b)].filter(Boolean);
-  return corpo.length ? dettaglio("Come si fa", null, corpo) : null;
+  const corpo = [b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(b.avviso) : null, b.rif ? rifEl(b.rif) : null, corpoTasti(b)].filter(Boolean), P = paroleEl(b);
+  return corpo.length || P ? [corpo.length ? dettaglio("Come si fa", null, corpo) : null, P ? dettaglio("Le parole nuove", null, P) : null] : null;
 }
 
 /* ---------- Un testo con dentro un elenco numerato ----------
