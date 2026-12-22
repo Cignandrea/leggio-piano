@@ -9,7 +9,7 @@
 import { st } from "./stato.js";
 import { clone } from "./teoria.js";
 
-export const VERSIONE = "4.1.1";
+export const VERSIONE = "4.1.2";
 const V2 = "leggio-v2", NUOVA = "leggio-nuova";                       // dell'app in uso: solo lettura
 export const LS = "leggio-cenno-giornata", LS_STATO = "leggio-cenno-stato", LS_LEZIONI = "leggio-cenno-lezioni";
 const LS_PLAN = "leggio-cenno-piano-cache", LS_LIB = "leggio-cenno-esercizi-cache", LS_PERCORSO = "leggio-cenno-percorso-cache";
