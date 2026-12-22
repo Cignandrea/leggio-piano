@@ -371,10 +371,11 @@ def parte5(br):
     ok(t.testo("#barra [aria-current=page]") == "Compiti", "si torna ai Compiti", t.testo("#barra [aria-current=page]"))
     # le domande
     n = lambda: t.js("document.querySelectorAll('.domanda input:checked').length")
-    ok(t.testo("#domande-conto").startswith("9 domande aperte"), "nove domande aperte", t.testo("#domande-conto"))
-    t.tocca(".domanda input"); ok(n() == 1 and t.testo("#domande-conto").startswith("8 domande aperte"), "una spunta: il conto scende", t.testo("#domande-conto"))
-    t.tocca("[data-act=copia-domande]"); ok(t.js("navigator.clipboard.readText()").count("\n") == 8, "«Copia le domande» copia quelle aperte")
-    t.g.reload(); t.fermo(1200); ok("8 domande per il maestro" in t.testo("#home .c-porta[data-parte=compiti]"), "la spunta resta", t.testo("#home .c-porta[data-parte=compiti]"))
+    ok(t.testo("#domande-conto").startswith("2 domande aperte"), "restano le due domande per cui serve lui", t.testo("#domande-conto"))
+    ok(t.js("document.querySelectorAll('.risolte .risolta').length") == 7 and t.js("[...document.querySelectorAll('.risolta')].every(x=>/Fonti: .+/.test(x.textContent))"), "le altre sette hanno la risposta e la fonte"); ok(t.js("document.querySelectorAll('.domanda').length") == 2 and "Intanto" in t.testo(".domanda"), "quelle aperte dicono che cosa fare intanto", t.testo(".domanda"))
+    t.tocca(".domanda input"); ok(n() == 1 and t.testo("#domande-conto").startswith("1 domanda aperta"), "una spunta: il conto scende", t.testo("#domande-conto"))
+    t.tocca("[data-act=copia-domande]"); ok(t.js("navigator.clipboard.readText()").count("\n") == 1, "«Copia le domande» copia quelle aperte")
+    t.g.reload(); t.fermo(1200); ok("1 domanda per il maestro" in t.testo("#home .c-porta[data-parte=compiti]"), "la spunta resta", t.testo("#home .c-porta[data-parte=compiti]"))
     # diario e «Copia per Claude»: stesso testo dell'app in uso, a parità di diario
     t.tocca("#home .c-porta[data-parte=compiti]"); t.tocca("[data-act=perclaude]"); mio = t.js("navigator.clipboard.readText()")
     ok(mio.startswith(f"Leggio del piano, {len(mio.splitlines()) - 1} sessioni da registrare:\n") and all(json.loads(x)["schema"] == 3 for x in mio.splitlines()[1:]), "«Copia per Claude» ha il formato di oggi", mio[:200])
@@ -382,8 +383,8 @@ def parte5(br):
     t.g.reload(); t.fermo(1200); t.tocca("#home .c-porta[data-parte=compiti]"); t.tocca("#compiti [data-act=compito]"); t.tocca("#suona [data-act=chiudi]"); ok("Già tutto copiato" in t.testo("#compiti"), "aprire e chiudere non la fa tornare da copiare")
     t.pulito("Compiti")
     # le domande già spuntate nell'app in uso
-    dom = "«Che coss'è l'amor»: quali sono esattamente gli accordi del passaggio a do maggiore e del II–V–I in re♭?"
-    t = Tel(br, seme={**SEME, "leggio-nuova": json.dumps({"modo": "lezioni", "chiarite": [dom]})}); ok("8 domande" in t.testo("#home .c-porta[data-parte=compiti]"), "le spunte dell'app in uso valgono anche qui", t.testo("#home .c-porta[data-parte=compiti]")); t.pulito("spunte condivise")
+    dom = "Perno e partenza dal medio: le figure ricostruite sono giuste?"
+    t = Tel(br, seme={**SEME, "leggio-nuova": json.dumps({"modo": "lezioni", "chiarite": [dom]})}); ok("1 domanda per" in t.testo("#home .c-porta[data-parte=compiti]"), "le spunte dell'app in uso valgono anche qui", t.testo("#home .c-porta[data-parte=compiti]")); t.pulito("spunte condivise")
 
 
 def parte6(br):
@@ -605,6 +606,13 @@ def parte12(br):
         for(const g of [...x.inventa.base,...x.inventa.tavolozza])if(!A.leggi(g))ko.push(x.id+' inventa: '+g)}
       return ko}""")
     ok(r == [], "le frasi sugli accordi sono vere in dodici tonalità", r); t.pulito("gli accordi")
+    # la canzone si conta in tre: ogni accordo tre battiti, fa♯m sei (Chordify, due registrazioni); Let It Be e ciò che inventi in quattro
+    t = Tel(br)
+    r = t.js("""async()=>{const v=document.documentElement.dataset.versione,imp=n=>import(`./js/${n}.js?v=${v}`),Z=await imp('zero'),B=await imp('blocchi'),out={};
+      for(const [id,k] of [['zero-intera-canzone','amore'],['zero-altra-canzone','let'],['zero-accordi-punto','punto'],['zero-basso-canzone','basso']]){const b=Z.esercizioZero(id),C=B.chordsOf(b.giri[0]);out[k]=[B.tempoDi(b),C.map(c=>c.beats).join('')]}
+      return out}""")
+    ok(r["amore"] == [3, "3" * 23], "«L'amore perduto»: ventitré battute da tre", r["amore"]); ok(r["let"][0] == 4, "Let It Be resta in quattro", r["let"]); ok(r["punto"] == [3, "3333"], "anche il passaggio da solo", r["punto"]); ok(r["basso"][1].startswith("21333"), "il basso che cammina: due e uno", r["basso"])
+    t.pulito("la canzone in tre")
     # 2. la prima volta: si sceglie la tonalità, e resta
     t = Tel(br); t.tocca("#modo-casa [value=zero]"); t.tocca("#scena [data-act=inizia]"); ok(t.testo(".suona h1") == "Dove canti comodo", "si comincia dalla tonalità", t.testo(".suona h1"))
     t.tocca("[data-act=ton][data-d='1']"); ok(t.testo(".ton") == "si♭ maggiore", "«Più alto» sale di un tasto", t.testo(".ton")); n = t.js("window.__suoni.length"); ok(n > 0, "e si sente")

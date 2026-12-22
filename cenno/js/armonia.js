@@ -13,10 +13,11 @@ export const GRADI = Object.keys(G);
 const CHIAVE = {do: "C", re: "D", mi: "E", fa: "F", sol: "G", la: "A", si: "B"};
 const sigla = nome => { const r = /^([a-z]+)([♯♭]*)$/.exec(nome); return CHIAVE[r[1]] + r[2].replace(/♯/g, "#").replace(/♭/g, "b"); };
 
-export function leggi(voce){
+/* Senza «:n» un accordo dura una battuta: quattro battiti, o quanti ne ha la canzone (tempo). */
+export function leggi(voce, tempo = 4){
   const r = /^([iIvV]+7?)(?:\/([35]))?(?::([1-8]))?$/.exec(String(voce).trim());
   if (!r || !G[r[1]] || (r[1] === "V7" && r[2])) return null;
-  return {grado: r[1], basso: r[2] ? +r[2] : 1, battiti: r[3] ? +r[3] : 4};
+  return {grado: r[1], basso: r[2] ? +r[2] : 1, battiti: r[3] ? +r[3] : tempo};
 }
 /* L'accordo di un grado: nome, note per la destra (classi, senza ottava) e nota del basso. */
 export function accordo(voce, ton){
@@ -82,14 +83,14 @@ export function posti(ton){
 
 /* ---------- Il giro, come lo vuole il motore ---------- */
 const MEMO = new Map();
-export function giroIn(gradi, ton){
-  const k = ton + "|" + gradi.join(" "); if (MEMO.has(k)) return MEMO.get(k);
+export function giroIn(gradi, ton, tempo = 4){
+  const k = ton + "|" + tempo + "|" + gradi.join(" "); if (MEMO.has(k)) return MEMO.get(k);
   const ko = gradi.find(g => !leggi(g)); if (ko || !TONALITA.includes(ton)) throw new Error(`accordo o tonalità che non conosco: ${ko || ton}`);
   const P = posti(ton);
   const out = gradi.map(g => {
     const a = accordo(g, ton), v = P.destra.get(chiaveD(a)), s0 = P.basso.get(chiaveS(a)), d = dita(v);
     const rh = v.map((n, j) => ({m: n.m, nome: n.nome, f: d[j], h: "r"})), lh = {m: s0.m, nome: a.sin.nome, f: "", h: "l"};
-    return {...a.base, disp: a.sigla, nome: a.base.nome + (a.basso > 1 ? ", basso " + a.sin.nome : ""), grado: a.grado + (a.basso > 1 ? "/" + a.basso : ""), rh, lh, bass: [lh], slash: false, pcs: [...new Set([...rh.map(n => pc(n.m)), pc(lh.m)])], beats: a.battiti};
+    return {...a.base, disp: a.sigla, nome: a.base.nome + (a.basso > 1 ? ", basso " + a.sin.nome : ""), grado: a.grado + (a.basso > 1 ? "/" + a.basso : ""), rh, lh, bass: [lh], slash: false, pcs: [...new Set([...rh.map(n => pc(n.m)), pc(lh.m)])], beats: leggi(g, tempo).battiti};
   });
   MEMO.set(k, out); return out;
 }
@@ -112,11 +113,13 @@ export function cheFa(gradi, i){
 }
 /* Le stesse parole, spiegate in mezza riga. */
 export const VUOL_DIRE = {casa: "qui la canzone riposa", chiude: "sei tornato a casa", passa: "porta avanti", chiede: "vuole tornare a casa", riapre: "comincia un tratto nuovo"};
-/* Gli accompagnamenti: per ogni battito, «b» il basso e «a» l'accordo. Un accordo di due battiti ne prende i primi due. */
+/* Gli accompagnamenti: per ogni battito, «b» il basso e «a» l'accordo. Un accordo più corto ne prende i primi: due, o tre in una
+   canzone che si conta in tre. Se dura un battito solo, basso e accordo insieme. */
 export const RITMI = {
   lungo: {nome: "Lungo", dice: "un accordo tenuto per tutta la battuta", colpi: ["ba", "", "", ""]},
   ballata: {nome: "Ballata", dice: "il basso sull’uno, poi tre accordi", colpi: ["b", "a", "a", "a"]},
   passo: {nome: "A passo", dice: "basso e accordo, a turno", colpi: ["b", "a", "b", "a"]},
 };
+export const colpo = (ritmo, j, battiti) => battiti === 1 ? "ba" : RITMI[ritmo].colpi[j % 4];
 export const nudo = g => String(g).replace(/:\d$/, "");
 export const TONALITA = ["G", "Ab", "A", "Bb", "B", "C", "Db", "D", "Eb", "E", "F", "Gb"];

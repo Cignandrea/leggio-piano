@@ -5,9 +5,9 @@
    (le caselle al leggio e il preavviso del cambio di fase). Aggiunto con Cenno: il segno a schermo aspetta il tempo che il suono
    impiega a uscire (fra). Suoni e tempi restano quelli di prima. */
 import { st, R } from "./stato.js";
-import { curBlock, curFig, groupOf, bpmOf, valOf, giroOf, chordsOf, sameRh, isFig, isGiro, isMetro, hasBeat,
+import { curBlock, curFig, groupOf, bpmOf, valOf, giroOf, tempoDi, chordsOf, sameRh, isFig, isGiro, isMetro, hasBeat,
   fasiOf, phaseNow, repsOf, targetOf, isScale, sk, scSel, addPlayed } from "./blocchi.js";
-import { RITMI } from "./armonia.js";
+import { colpo as colpoDi } from "./armonia.js";
 import { audio, click, tone, chime, phaseSound } from "./suono.js";
 import { salva, salvaSubito } from "./dati.js";
 
@@ -72,7 +72,7 @@ export function giroStart(countIn){
         k++; const [idx, bb] = seq[k], ch = C[idx];
         if (st.S.snd.clic) click(next, bb === 0);
         if (st.S.snd.note && g.ritmo){ // «Da zero»: il basso e l'accordo sui colpi dell'accompagnamento
-          const sola = phaseNow(b) < fasiOf(b).length ? fasiOf(b)[phaseNow(b)].mano : null, che = RITMI[g.ritmo].colpi[bb % 4].replace(sola === "r" ? "b" : sola === "l" ? "a" : "-", ""), lungo = Math.min(3, beat * ch.beats * 0.9);
+          const sola = phaseNow(b) < fasiOf(b).length ? fasiOf(b)[phaseNow(b)].mano : null, che = colpoDi(g.ritmo, bb, ch.beats).replace(sola === "r" ? "b" : sola === "l" ? "a" : "-", ""), lungo = Math.min(3, beat * ch.beats * 0.9);
           if (che.includes("b")) ch.bass.forEach(n => tone(n.m, next, lungo, 0.17));
           if (che.includes("a")) ch.rh.forEach(n => tone(n.m, next, g.ritmo === "lungo" ? lungo : beat * 0.9, 0.15));
         } else if (st.S.snd.note){
@@ -124,7 +124,7 @@ function runEnded(){
   const F = fasiOf(b), i = phaseNow(b), r = repsOf(b); r[i] = (r[i] || 0) + 1;
   const n = r[i], N = targetOf(b, F[i]);
   st.S.group[b.id] = 0; st.S.giroPos[b.id] = 0; salva(); ui.conta();
-  if (n < N){ renderLive(); ui.barra(); ui.attacco(`Volta ${n} di ${N}`, "volta", 1100); ui.annuncia(`Volta ${n} di ${N}`); R.restartT = setTimeout(() => { if (R.running && !R.metro) beginBeat(4); }, 1100); }
+  if (n < N){ renderLive(); ui.barra(); ui.attacco(`Volta ${n} di ${N}`, "volta", 1100); ui.annuncia(`Volta ${n} di ${N}`); R.restartT = setTimeout(() => { if (R.running && !R.metro) beginBeat(tempoDi(curBlock())); }, 1100); }
   else if (i + 1 < F.length){ st.S.ph[b.id] = i + 1; R.phase = i + 1; onPhaseChange(true); }
   else blockEnded();
 }
@@ -134,12 +134,12 @@ export function onPhaseChange(force){
   const was = !!R.metro || !!force; metroStop();
   ui.palco(); ui.barra();
   if (ph.nome && fasiOf(b).length > 1){ ui.attacco("Ora: " + (ph.giro ? ph.nome : ph.nome.toLowerCase()), "fase", 2200); phaseSound(); ui.annuncia("Ora " + ph.nome); }
-  if (was && R.running) R.restartT = setTimeout(() => { if (R.running && !R.metro) beginBeat(4); }, 1300);
+  if (was && R.running) R.restartT = setTimeout(() => { if (R.running && !R.metro) beginBeat(tempoDi(curBlock())); }, 1300);
 }
 export function start(){
   const b = curBlock(); if (!b || !hasBeat(b)) return; audio();
   if (R.ended){ st.S.rep[b.id] = []; st.S.ph[b.id] = 0; st.S.group[b.id] = 0; st.S.giroPos[b.id] = 0; R.ended = false; R.phase = 0; ui.blocco(); }
-  R.running = true; startTick(); beginBeat(4); wake(); ui.barra(); ui.annuncia("Avviato");
+  R.running = true; startTick(); beginBeat(tempoDi(curBlock())); wake(); ui.barra(); ui.annuncia("Avviato");
 }
 export function pause(){ R.running = false; stopTick(); metroStop(); ui.attacco(null); salva(); if (R.modo){ ui.barra(); renderLive(); } }
 export function blockEnded(){

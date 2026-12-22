@@ -5,11 +5,11 @@
    che è anche il comando per la tastiera del computer e il lettore di schermo.
    Si aggiorna a ogni colpo attraverso i ganci del motore (kb, giro, colpo, attacco, conta). */
 import { st, R } from "./stato.js";
-import { curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, countOf, isGiro, giroOf, chordsOf, giroWin, sameRh } from "./blocchi.js";
+import { curBlock, curFig, groupOf, fasiOf, phaseNow, targetOf, countOf, isGiro, giroOf, tempoDi, chordsOf, giroWin, sameRh } from "./blocchi.js";
 import { posizioni, primeNote, finestraFase, guida } from "./flusso.js";
 import { dipingiGrande } from "./tastiera.js";
 import { wi, fromWi } from "./teoria.js";
-import { RITMI } from "./armonia.js";
+import { colpo as colpoDi } from "./armonia.js";
 import { h, $, $$, passi } from "./dom.js";
 import { battitiEl, accendi } from "./palco.js";
 import { nomeFase, nelTesto } from "./prima.js";
@@ -32,7 +32,7 @@ function poi(b){
 /* Il preavviso: nell'ultima battuta dell'ultima volta di una fase, se ne viene un'altra. */
 function preavviso(b){
   const F = fasiOf(b), i = phaseNow(b);
-  return !!(R.running && R.colpo && R.colpo.resta <= 4 && i + 1 < F.length && countOf(b, i) + 1 >= targetOf(b, F[i]));
+  return !!(R.running && R.colpo && R.colpo.resta <= tempoDi(b) && i + 1 < F.length && countOf(b, i) + 1 >= targetOf(b, F[i]));
 }
 
 /* ---------- I segni sulla tastiera ---------- */
@@ -65,7 +65,7 @@ function giro(b, hd){
   const cur = hd === "r" ? ch.rh : ch.bass, dopo = nx ? (hd === "r" ? nx.rh : nx.bass) : [];
   const out = new Map(), mk = (n, kk) => ({m: n.m, f: n.f, h: hd, k: kk, nome: n.nome});
   if (ultimo && on) dopo.forEach(n => out.set(n.m, mk(n, "poi")));
-  const suona = !g.ritmo || g.ritmo === "lungo" || !running || RITMI[g.ritmo].colpi[R.step % 4].includes(hd === "r" ? "a" : "b"); // col ritmo una mano per volta
+  const suona = !g.ritmo || g.ritmo === "lungo" || !running || colpoDi(g.ritmo, R.step, ch.beats).includes(hd === "r" ? "a" : "b"); // col ritmo una mano per volta
   cur.forEach(n => out.set(n.m, mk(n, !running ? "poi" : on && suona ? "ora" : "pos")));
   const lo = hd === "r" ? W.r : W.l;
   return {lo, hi: fromWi(wi(lo) + W.n - 1), segni: [...out.values()], ch};
@@ -81,7 +81,7 @@ export function vistaLeggio(b, posto){
       h("h1", {class: "l-fase", id: "fase", tabindex: "-1"}, nomeFase(F[i], i)), h("p", {class: "l-secondo", id: "conta"}, contaTesto(b)),
       gi ? h("div", {class: "l-accordo"}, h("b", {id: "sigla"}), h("span", {id: "accordo-nome"})) : null),
     h("div", {class: "l-tastiere"}, mani.map(kb)),
-    battitiEl(4, "battiti"),
+    battitiEl(tempoDi(b), "battiti"),
     h("p", {class: "l-secondo l-poi", id: "poi"}),
     h("button", {type: "button", class: "l-tocco", "data-act": "pausa"}, "Tocca lo schermo per la pausa")];
 }
@@ -147,13 +147,13 @@ export function aggiornaLeggio(){
     dipingiGrande(box, lo, hi, t.segni, {doNomi: true, adatta: true, alto: altezza, Hmax: 320, minPx: 24, label: dettaPosizione(t.segni, hd, t.k, t.P.length)}); });
   if (!adattando && !arreso && !moto.some(x => x.playState === "running") && !ciSta()) adattaLeggio(); // un «poi» più lungo o un accordo col nome lungo: si rifà la misura
 }
-/* I battiti: una casella per battito (nel giro, quanti sono quelli dell'accordo). All'attacco si accendono 1, 2, 3, 4; mentre
+/* I battiti: una casella per battito (nel giro, quanti sono quelli dell'accordo). All'attacco si accendono 1, 2, 3, 4 (o 1, 2, 3 se si conta in tre); mentre
    suoni quello di adesso; nell'ultima battuta prima di una fase nuova i numeri scendono: 4, 3, 2, 1. */
 function battiti(b, avviso){
   const el = $("#battiti");
-  let n = 4, k = -1;
+  const T = tempoDi(b); let n = T, k = -1;
   if (attaccoN) k = attaccoN - 1;
-  else if (avviso) k = Math.min(3, Math.max(0, 4 - R.colpo.resta));
+  else if (avviso) k = Math.min(T - 1, Math.max(0, T - R.colpo.resta));
   else if (R.running && R.colpo){
     if (isGiro(b)){ const C = chordsOf(giroOf(b)); n = C[(st.S.giroPos[b.id] || 0) % C.length].beats; k = R.step; }
     else k = R.colpo.n % 4;
