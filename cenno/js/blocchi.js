@@ -20,7 +20,7 @@ export function estSec(b){
   return fasiOf(b).reduce((a, f) => {
     const N = targetOf(b, f), beat = 60 / bpmOf(b);
     if (isFig(b)){ const F = buildFig(figSpecOf(b, f.variante), f.mano || "r"); return a + N * (F.groups.length * F.groups[0].steps.length * valOf(b, F) + 4) * beat + 3; }
-    if (isGiro(b)){ const g = b.giri.find(x => x.id === f.giro) || b.giri[0]; return a + N * (chordsOf(g).reduce((t, c) => t + c.beats, 0) + 4) * beat + 3; }
+    if (isGiro(b)){ const g = b.giri.find(x => x.id === f.giro) || b.giri[0]; return a + N * (chordsOf(g).reduce((t, c) => t + c.beats, 0) + (g.tempo || 4)) * beat + 3; }
     return a + N * (isQuiz(b) ? 120 : 60);
   }, 0);
 }
@@ -36,6 +36,8 @@ export const isFig = b => !!figSpecOf(b);
 export const isGiro = b => !!(b && b.widget && b.widget.tipo === "giro" && b.giri && b.giri.length);
 export const hasBeat = b => isFig(b) || isGiro(b);
 export const isMetro = b => !!(b && b.bpm && !hasBeat(b) && !(b.widget && b.widget.tipo));
+/* I battiti di una battuta: quattro, o quanti ne ha la canzone. */
+export const tempoDi = b => isGiro(b) ? giroOf(b).tempo || 4 : 4;
 export function giroOf(b){ const ph = fasiOf(b)[phaseNow(b)]; return b.giri.find(g => g.id === ph.giro) || b.giri[0]; }
 export const GIRC = new WeakMap();
 export function giroWin(C){
@@ -45,7 +47,7 @@ export function giroWin(C){
   const n = Math.max(8, hi - lo + 1, hiL - ll + 1);
   return {r: fromWi(lo), l: fromWi(ll), n};
 }
-export function chordsOf(g){ let c = GIRC.get(g); if (!c){ c = g.gradi ? giroIn(g.gradi, g.ton) : (g.accordi || []).map(x => { const m = /^(.*?)(?::(\d+))?$/.exec(String(x).trim()), ch = parseChord(m[1]); if (ch) ch.beats = m[2] ? Math.max(1, +m[2]) : (g.battiti || 4); return ch; }).filter(Boolean); GIRC.set(g, c); } return c; }
+export function chordsOf(g){ let c = GIRC.get(g); if (!c){ c = g.gradi ? giroIn(g.gradi, g.ton, g.tempo) : (g.accordi || []).map(x => { const m = /^(.*?)(?::(\d+))?$/.exec(String(x).trim()), ch = parseChord(m[1]); if (ch) ch.beats = m[2] ? Math.max(1, +m[2]) : (g.battiti || 4); return ch; }).filter(Boolean); GIRC.set(g, c); } return c; }
 export const sameRh = (a, b) => !!(a && b) && a.rh.map(n => n.m).join() === b.rh.map(n => n.m).join();
 export const phaseOf = b => fasiOf(b)[phaseNow(b)];
 export const FIGC = new WeakMap();

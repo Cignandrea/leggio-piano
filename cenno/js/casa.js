@@ -8,6 +8,7 @@ import { durata } from "./blocco.js";
 import { estMin } from "./blocchi.js";
 import { domandeLezione } from "./flusso.js";
 import { gruppiDomande } from "./blocco.js";
+import { rispostaA } from "./risposte.js";
 import { tastieraCasa, tastieraMini, corona, livelli, figura } from "./figure.js";
 import { nome, compiti, riesce, aMeta, daSuonare, giaFatti, tappaFatta } from "./piano.js";
 import { bilancio } from "./esito.js";
@@ -17,13 +18,14 @@ import { inZero, modo, inPercorso, conQuaderno, daAccogliere, tappe, tappaN, tap
 
 const largo = matchMedia("(min-width:860px)");
 
-/* ---------- Le domande per il maestro: aperte finché non le spunti ---------- */
+/* ---------- Le domande per il maestro: aperte finché non le spunti, o finché non hanno una risposta (risposte.js) ---------- */
 export function domande(){
   const L = domandeLezione(), G = L ? gruppiDomande(L.testo) : null, mie = leggiStato(), qui = mie.domande || {};
   const date = new Set([...(Array.isArray(mie.chiarite) ? mie.chiarite : []), ...chiariteNellAppInUso()]);
-  return (G || []).map(g => ({titolo: g.titolo, voci: g.voci.map(v => ({n: v.n, t: v.t, chiarita: typeof qui[v.t] === "boolean" ? qui[v.t] : date.has(v.t)}))}));
+  return (G || []).map(g => ({titolo: g.titolo, voci: g.voci.map(v => ({n: v.n, t: v.t, risposta: rispostaA(v.t), chiarita: typeof qui[v.t] === "boolean" ? qui[v.t] : date.has(v.t)}))}));
 }
-export const aperteDomande = () => domande().flatMap(g => g.voci).filter(v => !v.chiarita);
+export const risolta = v => !!v.risposta && !v.risposta.resta;
+export const aperteDomande = () => domande().flatMap(g => g.voci).filter(v => !v.chiarita && !risolta(v));
 
 /* ---------- La Home ---------- */
 /* L'esercizio da cui parti: quello rimasto a metà, o il primo della fila. */

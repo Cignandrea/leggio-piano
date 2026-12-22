@@ -3,7 +3,7 @@
 import { curBlock } from "./blocchi.js";
 import { audio, tone } from "./suono.js";
 import { h, $, $$, azione, scelta, passi, annuncia, dettaglio } from "./dom.js";
-import { giroIn, passaggi, cheFa, posti, RITMI, VUOL_DIRE } from "./armonia.js";
+import { giroIn, passaggi, cheFa, posti, colpo, RITMI, VUOL_DIRE } from "./armonia.js";
 import { testoEl } from "./blocco.js";
 import { ton, nomeTon, sposta, scegliTon, sigla, bozza, salvaBozza, giroDaIdea, segnaInciampo, tieni, nomeIdea, T } from "./zero.js";
 import * as SU from "./suona.js";
@@ -15,11 +15,11 @@ let suona = null;
 export function fermaAscolto(){ if (!suona) return; clearInterval(suona.t); const s = suona; suona = null; s.fermo(); }
 function ascolta(accordi, ritmo, bpm, battuta, idea){
   fermaAscolto(); const a = audio(); if (!a || !accordi.length) return;
-  const colpi = RITMI[ritmo].colpi, seq = accordi.flatMap((c, i) => Array.from({length: c.beats}, (_, j) => [i, j])), beat = 60 / bpm;
+  const seq = accordi.flatMap((c, i) => Array.from({length: c.beats}, (_, j) => [i, j])), beat = 60 / bpm;
   let k = 0, t = a.currentTime + .12; const me = {idea, fermo: () => battuta(-1)}; suona = me;
   me.t = setInterval(() => {
     while (k < seq.length && t < a.currentTime + .15){
-      const [i, j] = seq[k], c = accordi[i], che = colpi[j % 4], d = ritmo === "lungo" ? beat * c.beats * .95 : beat * .9;
+      const [i, j] = seq[k], c = accordi[i], che = colpo(ritmo, j, c.beats), d = ritmo === "lungo" ? beat * c.beats * .95 : beat * .9;
       if (che.includes("b")) c.bass.forEach(n => tone(n.m, t, Math.min(3, beat * c.beats * .95), .2));
       if (che.includes("a")) c.rh.forEach(n => tone(n.m, t, Math.min(3, d), .15));
       if (j === 0) setTimeout(() => { if (suona === me) battuta(i); }, Math.max(0, (t - a.currentTime) * 1000));
@@ -133,4 +133,4 @@ export const comandiZero = {
   tre: t => SU.dopoTre(t.dataset.v === "si"),
   idea: t => { const b = curBlock(); if (t.dataset.v === "tieni") tieni(bozza(b.bozza)); SU.dopoIdea(t.dataset.v === "tieni"); },
 };
-function sentiTon(){ ascolta(giroIn(["I", "vi", "ii", "V7"], tonOra()), "lungo", 72, i => { accendiBattuta(i); if (i < 0) ferma("Senti i quattro accordi", "ton-senti"); }, true); ferma("Ferma", "ton-senti"); }
+function sentiTon(){ ascolta(giroIn(["I", "vi", "ii", "V7"], tonOra(), 3), "lungo", 84, i => { accendiBattuta(i); if (i < 0) ferma("Senti i quattro accordi", "ton-senti"); }, true); ferma("Ferma", "ton-senti"); }
