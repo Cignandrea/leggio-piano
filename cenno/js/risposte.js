@@ -1,6 +1,6 @@
 /* risposte.js — le domande per il maestro che si sono chiuse senza di lui (22/12/2026), con la risposta e da dove viene.
    La chiave è il testo della domanda com'è in piano.json: con la sessione della lezione dopo cambiano le domande e queste
-   risposte smettono da sole di comparire. TOLTE: domande che Andrea non vuole
+   risposte smettono da sole di comparire. TOLTE: domande che chi suona non vuole
    (22/12/2026): non compaiono da nessuna parte.
    Il dettaglio delle fonti sta in cenno/fonti/2026-12-22-domande-risolte.md. */
 const R = [
