@@ -169,8 +169,18 @@ const DOPPIO_MS = 500, DOPPIO_PX = 40;
 let ultimo = null;
 const schermata = () => `${inCima()}|${R.modo}|${st.S.cur}`;
 const comandoDi = el => { const c = el && el.closest ? el.closest("[data-act], a[href], summary") : null; return c ? `${c.tagName}|${c.getAttribute("href") || ""}|${JSON.stringify(c.dataset)}` : ""; };
+/* Al leggio la pausa scatta quando il dito arriva, non quando si alza: con le mani sui tasti si tocca in fretta, di lato, con due
+   dita o col palmo, e di quei tocchi il browser non fa un clic. Il clic che può seguire lo stesso tocco non fa altro: sotto il dito
+   adesso ci sono i comandi della pausa. */
+let ingoia = false;
+document.addEventListener("pointerdown", ev => {
+  if (!ev.isPrimary) return;
+  ingoia = R.modo === "leggio" && ev.button === 0; if (!ingoia) return;
+  ultimo = {t: performance.now(), x: ev.clientX, y: ev.clientY, schermata: "leggio", cmd: ""}; pause();
+}, true);
 document.addEventListener("click", ev => {
   if (!(ev.detail > 0)){ tocco(ev); return; }
+  if (ingoia){ ingoia = false; ev.preventDefault(); ev.stopPropagation(); ultimo.t = performance.now(); return; }
   const u = ultimo, ora = performance.now(), cmd = comandoDi(ev.target);
   if (u && ora - u.t < DOPPIO_MS && Math.hypot(ev.clientX - u.x, ev.clientY - u.y) < DOPPIO_PX && (u.schermata !== schermata() || u.cmd !== cmd)){ ev.preventDefault(); ev.stopPropagation(); return; }
   const prima = schermata();
