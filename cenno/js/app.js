@@ -221,6 +221,8 @@ function rileggi(){
 const salvaGiorno = () => { if (st.S.day !== oggi() && !cambiataAltrove()) salvaSubito(); };
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden"){ SU.aspetta(); return; }
+  // lasciata in pausa la sera e ripresa un altro giorno: si riparte dalla Home di oggi, o ciò che suoni finirebbe nel diario di ieri
+  if (R.modo && !R.running && st.S.day !== oggi()){ chiudi("suona"); return; }
   rileggi(); if (!st.PLAN) riprova();
 });
 window.addEventListener("online", () => { if (!st.PLAN) riprova(); });
