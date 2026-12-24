@@ -173,8 +173,17 @@ export function blockEnded(){
 }
 
 /* ---------- Schermo acceso mentre suoni; pausa se la pagina va in secondo piano ---------- */
-let wl = null;
-export async function wake(){ try { if ("wakeLock" in navigator && !wl){ wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } catch(e){} }
+/* Lo schermo resta acceso finché la pagina «Suona» è aperta, non solo a metronomo acceso: anche dove canti o cerchi le note in pausa
+   le mani sono sui tasti e nessuno tocca il telefono. Chiusa la pagina, o finita la seduta, torna a spegnersi da solo. */
+let wl = null, serve = false;
+export async function wake(){
+  serve = true; if (wl || !("wakeLock" in navigator)) return;
+  const mio = wl = {}; // chiesto e non ancora arrivato: non se ne chiede un altro
+  try { const x = await navigator.wakeLock.request("screen"); wl = x; x.addEventListener("release", () => { if (wl === x) wl = null; }); if (!serve) riposa(); }
+  catch(e){ if (wl === mio) wl = null; }
+}
+export function riposa(){ serve = false; const x = wl; if (x && x.release){ wl = null; x.release().catch(() => {}); } }
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && R.modo && R.modo !== "fine") wake(); // via dalla pagina il telefono l'aveva lasciato
   if (document.visibilityState === "hidden"){ if (R.running){ pause(); ui.annuncia("In pausa"); } if (R.metro && R.metro.free) freeMetro(false); salvaSubito(); }
 });
