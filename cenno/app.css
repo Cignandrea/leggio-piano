@@ -158,7 +158,7 @@ h1[tabindex="-1"]:focus-visible{outline:0} /* il fuoco sul titolo serve a chi as
 .l-parole{display:grid;gap:var(--s-1);min-height:0}
 .l-accordo{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s-4)}.l-accordo b{font-size:var(--l-2);line-height:1.05;font-weight:var(--p-pieno)}.l-accordo span{font-size:var(--l-3);line-height:1.2}
 .l-tastiere{display:grid;gap:var(--s-3);align-content:center;min-height:0;overflow:hidden}.l-tastiere .kb-mano{gap:0}.suona[data-moto] .l-tastiere{overflow:visible}
-.l-poi{text-align:end}.l-poi[data-forte]{color:var(--c-testo);font-weight:var(--p-forte)}
+.l-poi{text-align:end}.l-poi b{font-size:var(--l-2);line-height:0;font-weight:var(--p-pieno);color:var(--c-testo)}.l-poi[data-forte]{color:var(--c-testo);font-weight:var(--p-forte)}
 .l-tocco{justify-self:center;min-height:44px;padding-inline:var(--s-4);font-size:var(--t-nota);color:var(--c-testo-quieto)}
 .l-fase[data-lampo],.l-secondo[data-lampo]{background:var(--c-testo);color:var(--c-sfondo);box-shadow:0 0 0 var(--s-2) var(--c-testo);border-radius:2px;justify-self:start}
 .suona[data-stretto]{gap:var(--s-3)}.suona[data-stretto] .battiti i{height:calc(3.4rem*var(--l-zoom,1))}.suona[data-stretto]{--l-2:calc(2.8rem*var(--l-zoom,1))}
