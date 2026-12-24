@@ -8,7 +8,7 @@ import { st, R } from "./stato.js";
 import { curBlock, curFig, groupOf, bpmOf, valOf, giroOf, tempoDi, chordsOf, sameRh, isFig, isGiro, isMetro, hasBeat,
   fasiOf, phaseNow, repsOf, targetOf, isScale, sk, scSel, addPlayed } from "./blocchi.js";
 import { colpo as colpoDi } from "./armonia.js";
-import { audio, click, tone, chime, phaseSound } from "./suono.js";
+import { AC, audio, click, tone, chime, phaseSound } from "./suono.js";
 import { salva, salvaSubito } from "./dati.js";
 
 /* Ganci verso la pagina: li riempie suona.js. */
@@ -26,31 +26,49 @@ export const ui = {
 const fra = (a, t) => Math.max(0, (t - a.currentTime + (a.outputLatency || 0)) * 1000);
 
 /* Il primo colpo si programma subito, prima che la pagina si ridisegni: aspettando il primo giro dell'orologio arrivava tardi ogni
-   volta che disegnare il leggio durava più di un decimo di secondo (dopo «Inizia» e «Riprendi»). */
+   volta che disegnare il leggio durava più di un decimo di secondo (dopo «Inizia» e «Riprendi»), e oltre i 60 ms non si sentiva.
+   Se il suono sta ancora tornando (dopo una chiamata) si aspetta che ci sia, così il segno a schermo non parte prima di lui. */
 const PRIMO = 0.3; // il tempo di disegnare il leggio: così anche il primo segno si accende col suo clic
-const orologio = (me, tic) => { me.timer = setInterval(tic, 25); tic(); };
-export function metroStop(){ if (R.metro){ clearInterval(R.metro.timer); R.metro = null; } clearTimeout(R.restartT); R.step = -1; }
+/* Quanto prima si programmano i suoni. Se la pagina resta ferma (il telefono che gira o si apre, un altro lavoro) sono già in fila e
+   non se ne accorgono. Ciò che in pausa non è ancora partito si toglie (zitto): la pausa resta immediata.
+   I segni a schermo invece si decidono all'ultimo, rileggendo l'orologio del suono: se il suono rallenta, il segno lo segue. */
+const ANTICIPO = 4, SEGNO = 0.15;
+const orologio = (a, me, tic) => {
+  me.segni = [];
+  const giro = () => {
+    if (a.state !== "running") return;
+    if (!me.fine) tic();
+    while (me.segni.length && me.segni[0].t < a.currentTime + SEGNO){ const {t, fn} = me.segni.shift(); setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t)); }
+    if (me.fine && !me.segni.length) clearInterval(me.timer);
+  };
+  me.timer = setInterval(giro, 25); giro();
+};
+const inFila = (me, t, suoni) => { me.fila = (me.fila || []).filter(x => x.t > AC.currentTime); me.fila.push({t, suoni}); };
+const zitto = me => (me.fila || []).forEach(x => { if (x.t > AC.currentTime) x.suoni.forEach(o => { try { o.disconnect(); } catch(e){} }); });
+export function metroStop(){ if (R.metro){ clearInterval(R.metro.timer); zitto(R.metro); R.metro = null; } clearTimeout(R.restartT); R.step = -1; }
 export function metroStart(countIn){
   const a = audio(), b = curBlock(); if (!a || !b) return;
   const F = curFig(); metroStop(); if (!F || !F.hands.length) return;
   const L = F.groups[0].steps.length, NG = F.groups.length, g0 = groupOf(b, F), total = (NG - g0) * L;
-  let next = a.currentTime + PRIMO, c = 0, k = -1, sub = 0, g = g0;
+  let next = 0, c = 0, k = -1, sub = 0, g = g0;
   const me = {}; R.metro = me;
-  const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t));
-  orologio(me, () => {
-    if (next < a.currentTime - 0.3) next = a.currentTime + 0.05; // timer rallentato dal sistema: si salta, niente raffica di note
-    while (next < a.currentTime + 0.15){
+  const clic = (t, forte) => inFila(me, t, click(t, forte)), nota = (m, t, dura, forza) => inFila(me, t, tone(m, t, dura, forza));
+  const later = (t, fn) => me.segni.push({t, fn});
+  orologio(a, me, () => {
+    if (!next) next = a.currentTime + PRIMO;
+    else if (next < a.currentTime - 0.3) next = a.currentTime + 0.05; // timer rallentato dal sistema: si salta, niente raffica di note
+    while (next < a.currentTime + ANTICIPO){
       const beat = 60 / bpmOf(b), v = valOf(b, F);
-      if (c < (countIn || 0)){ c++; const cc = c; click(next, cc === 1); later(next, () => ui.attacco(String(cc), "conto")); }
-      else if (sub === 0 && k + 1 >= total){ clearInterval(me.timer); later(next, runEnded); return; } // volta finita all'ultimo gruppo
+      if (c < (countIn || 0)){ c++; const cc = c; clic(next, cc === 1); later(next, () => ui.attacco(String(cc), "conto")); }
+      else if (sub === 0 && k + 1 >= total){ me.fine = true; later(next, runEnded); return; } // volta finita all'ultimo gruppo
       else {
         if (sub === 0){
           k++; const pos = k % L; if (pos === 0 && k > 0) g++;
-          if (st.S.snd.clic) click(next, pos === 0);
-          if (st.S.snd.note) F.groups[g].steps[pos].forEach(n => tone(n.m, next, Math.min(1.8, beat * v * 1.3), 0.3));
+          if (st.S.snd.clic) clic(next, pos === 0);
+          if (st.S.snd.note) F.groups[g].steps[pos].forEach(n => nota(n.m, next, Math.min(1.8, beat * v * 1.3), 0.3));
           const gg = g, first = k === 0;
           later(next, () => { if (first) ui.attacco(null); st.S.group[b.id] = gg; R.step = pos; ui.kb(); });
-        } else if (st.S.snd.clic) click(next, false);
+        } else if (st.S.snd.clic) clic(next, false);
         { const n = k * v + sub, resta = total * v - n; later(next, () => ui.colpo(n, resta)); }
         sub = sub + 1 >= v ? 0 : sub + 1;
       }
@@ -63,29 +81,31 @@ export function giroStart(countIn){
   const g = giroOf(b), C = chordsOf(g); metroStop(); if (!C.length) return;
   const i0 = (st.S.giroPos[b.id] || 0) % C.length, seq = [];
   for (let i = i0; i < C.length; i++) for (let j = 0; j < C[i].beats; j++) seq.push([i, j]);
-  let next = a.currentTime + PRIMO, c = 0, k = -1;
+  let next = 0, c = 0, k = -1;
   const me = {}; R.metro = me;
-  const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t));
-  orologio(me, () => {
-    if (next < a.currentTime - 0.3) next = a.currentTime + 0.05;
-    while (next < a.currentTime + 0.15){
+  const clic = (t, forte) => inFila(me, t, click(t, forte)), nota = (m, t, dura, forza) => inFila(me, t, tone(m, t, dura, forza));
+  const later = (t, fn) => me.segni.push({t, fn});
+  orologio(a, me, () => {
+    if (!next) next = a.currentTime + PRIMO;
+    else if (next < a.currentTime - 0.3) next = a.currentTime + 0.05;
+    while (next < a.currentTime + ANTICIPO){
       const beat = 60 / bpmOf(b);
-      if (c < (countIn || 0)){ c++; const cc = c; click(next, cc === 1); later(next, () => ui.attacco(String(cc), "conto")); }
-      else if (k + 1 >= seq.length){ clearInterval(me.timer); later(next, runEnded); return; }
+      if (c < (countIn || 0)){ c++; const cc = c; clic(next, cc === 1); later(next, () => ui.attacco(String(cc), "conto")); }
+      else if (k + 1 >= seq.length){ me.fine = true; later(next, runEnded); return; }
       else {
         k++; const [idx, bb] = seq[k], ch = C[idx];
-        if (st.S.snd.clic) click(next, bb === 0);
+        if (st.S.snd.clic) clic(next, bb === 0);
         if (st.S.snd.note && g.ritmo){ // «Da zero»: il basso e l'accordo sui colpi dell'accompagnamento
           const sola = phaseNow(b) < fasiOf(b).length ? fasiOf(b)[phaseNow(b)].mano : null, che = colpoDi(g.ritmo, bb, ch.beats).replace(sola === "r" ? "b" : sola === "l" ? "a" : "-", ""), lungo = Math.min(3, beat * ch.beats * 0.9);
-          if (che.includes("b")) ch.bass.forEach(n => tone(n.m, next, lungo, 0.17));
-          if (che.includes("a")) ch.rh.forEach(n => tone(n.m, next, g.ritmo === "lungo" ? lungo : beat * 0.9, 0.15));
+          if (che.includes("b")) ch.bass.forEach(n => nota(n.m, next, lungo, 0.17));
+          if (che.includes("a")) ch.rh.forEach(n => nota(n.m, next, g.ritmo === "lungo" ? lungo : beat * 0.9, 0.15));
         } else if (st.S.snd.note){
           const d = Math.min(3, beat * ch.beats * 0.9), q = beat * 0.9;
           if (bb === 0){
             const hold = ch.slash && idx > 0 && sameRh(C[idx - 1], ch); // sul passaggio del basso la destra tiene
-            if (!hold) ch.rh.forEach(n => tone(n.m, next, d, 0.15));
-            ch.bass.forEach(n => tone(n.m, next, g.quarti ? q : d, 0.17));
-          } else if (g.quarti) ch.bass.forEach(n => tone(n.m, next, q, 0.17));
+            if (!hold) ch.rh.forEach(n => nota(n.m, next, d, 0.15));
+            ch.bass.forEach(n => nota(n.m, next, g.quarti ? q : d, 0.17));
+          } else if (g.quarti) ch.bass.forEach(n => nota(n.m, next, q, 0.17));
         }
         const ii = idx, first = k === 0, n = k, resta = seq.length - k;
         later(next, () => { if (first) ui.attacco(null); st.S.giroPos[b.id] = ii; R.step = bb; ui.giro(); ui.colpo(n, resta); });
