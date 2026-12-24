@@ -191,7 +191,8 @@ document.addEventListener("change", ev => { const t = ev.target; if (t.dataset &
   scriviStato({domande: Object.assign({}, leggiStato().domande, {[t.dataset.k]: t.checked})}); contaDomande(); disegnaSotto(); annuncia(t.checked ? "Chiarita" : "Da chiarire"); } });
 let notaT = null;
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "nota"){ st.S.nota = ev.target.value; salva(); clearTimeout(notaT); notaT = setTimeout(scriviDiario, 900); } });
-suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "no" ? "Questo browser non riproduce suoni." : ""; });
+suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "no" ? "Questo browser non riproduce suoni." : "";
+  if (s === "off" && R.running) pause(); }); // il telefono si è preso il suono (una chiamata): meglio la pausa che ripartire da soli a metà battuta
 
 /* Tastiera e pedali: al leggio ogni tasto del pedale mette in pausa; in pausa, prima di suonare e dopo la risposta fa il comando
    principale. I pedali per girare pagina mandano di solito pagina giù e su, o le frecce. */
