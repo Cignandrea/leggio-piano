@@ -25,15 +25,19 @@ export const ui = {
    che il suono impiega a uscire (su una cassa senza fili anche due decimi di secondo). */
 const fra = (a, t) => Math.max(0, (t - a.currentTime + (a.outputLatency || 0)) * 1000);
 
+/* Il primo colpo si programma subito, prima che la pagina si ridisegni: aspettando il primo giro dell'orologio arrivava tardi ogni
+   volta che disegnare il leggio durava più di un decimo di secondo (dopo «Inizia» e «Riprendi»). */
+const PRIMO = 0.3; // il tempo di disegnare il leggio: così anche il primo segno si accende col suo clic
+const orologio = (me, tic) => { me.timer = setInterval(tic, 25); tic(); };
 export function metroStop(){ if (R.metro){ clearInterval(R.metro.timer); R.metro = null; } clearTimeout(R.restartT); R.step = -1; }
 export function metroStart(countIn){
   const a = audio(), b = curBlock(); if (!a || !b) return;
   const F = curFig(); metroStop(); if (!F || !F.hands.length) return;
   const L = F.groups[0].steps.length, NG = F.groups.length, g0 = groupOf(b, F), total = (NG - g0) * L;
-  let next = a.currentTime + 0.15, c = 0, k = -1, sub = 0, g = g0;
+  let next = a.currentTime + PRIMO, c = 0, k = -1, sub = 0, g = g0;
   const me = {}; R.metro = me;
   const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t));
-  me.timer = setInterval(() => {
+  orologio(me, () => {
     if (next < a.currentTime - 0.3) next = a.currentTime + 0.05; // timer rallentato dal sistema: si salta, niente raffica di note
     while (next < a.currentTime + 0.15){
       const beat = 60 / bpmOf(b), v = valOf(b, F);
@@ -52,17 +56,17 @@ export function metroStart(countIn){
       }
       next += beat;
     }
-  }, 25);
+  });
 }
 export function giroStart(countIn){
   const a = audio(), b = curBlock(); if (!a || !b) return;
   const g = giroOf(b), C = chordsOf(g); metroStop(); if (!C.length) return;
   const i0 = (st.S.giroPos[b.id] || 0) % C.length, seq = [];
   for (let i = i0; i < C.length; i++) for (let j = 0; j < C[i].beats; j++) seq.push([i, j]);
-  let next = a.currentTime + 0.15, c = 0, k = -1;
+  let next = a.currentTime + PRIMO, c = 0, k = -1;
   const me = {}; R.metro = me;
   const later = (t, fn) => setTimeout(() => { if (R.metro === me) fn(); }, fra(a, t));
-  me.timer = setInterval(() => {
+  orologio(me, () => {
     if (next < a.currentTime - 0.3) next = a.currentTime + 0.05;
     while (next < a.currentTime + 0.15){
       const beat = 60 / bpmOf(b);
@@ -88,7 +92,7 @@ export function giroStart(countIn){
       }
       next += beat;
     }
-  }, 25);
+  });
 }
 /* Metronomo libero, per i blocchi di solo testo con «bpm»: nessun conteggio di volte. */
 export function freeMetro(on){
