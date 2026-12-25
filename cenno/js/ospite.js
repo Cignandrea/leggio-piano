@@ -1,7 +1,7 @@
 /* ospite.js — per chi apre il Leggio senza fare lezione: che cos'è, come si usa, e la prima volta al piano.
    La porta delle lezioni resta com'è (telefoni con dati loro, o il link #lezioni); questa è la porta di tutti gli altri, ed è la
    prima tappa del percorso «Senza lezioni». Qui stanno i suoi due esercizi: non vengono da nessuna lezione e non toccano
-   esercizi.json né percorso.json, che sono in comune con l'app in uso.
+   esercizi.json né percorso.json, che sono i dati delle lezioni.
    «Inno alla gioia»: tema di Beethoven (Sinfonia n. 9, op. 125), pubblico dominio; le ultime tre note (croma e minima) qui sono
    due minime, e il testo lo dice. */
 import { h, svg, azione } from "./dom.js";

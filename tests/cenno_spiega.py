@@ -36,7 +36,7 @@ console.log(JSON.stringify({out, breve: S.BREVE, gruppi: S.GRUPPI, senza}));
 def leggi():
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "leggi.mjs"
-        f.write_text(LEGGI % tuple(json.dumps(str(RAD / x)) for x in ("cenno/js/spiega.js", "cenno/js/blocchi.js", "esercizi.json")))
+        f.write_text(LEGGI % tuple(json.dumps(str(RAD / x)) for x in ("cenno/js/spiega.js", "cenno/js/blocchi.js", "cenno/dati/esercizi.json")))
         return json.loads(subprocess.run(["node", str(f)], capture_output=True, text=True, check=True).stdout)
 
 
@@ -66,7 +66,7 @@ def chiama(simbolo):
 
 
 DATI = leggi(); OUT = DATI["out"]
-PER = json.loads((RAD / "percorso.json").read_text()); LIB = {e["id"]: e for e in json.loads((RAD / "esercizi.json").read_text())["esercizi"]}
+PER = json.loads((RAD / "cenno/dati/percorso.json").read_text()); LIB = {e["id"]: e for e in json.loads((RAD / "cenno/dati/esercizi.json").read_text())["esercizi"]}
 TAPPE = [(t["n"] + 1, t["esercizi"]) for t in PER["tappe"]]; TAPPA = {i: n for n, E in TAPPE for i in E}
 ORDINE = [i for _, E in TAPPE for i in E]
 testi = lambda b: [b["titolo"], b["scopo"], *b["testo"], b["occhio"], b.get("avviso") or "", *[f["nome"] for f in b.get("fasi", [])]]

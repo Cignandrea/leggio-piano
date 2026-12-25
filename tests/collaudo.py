@@ -51,6 +51,7 @@ def check(c, msg):
 def parte(t): print(f"-- {t} ({int(time.time() - T0)} s)", flush=True)
 
 # ---------- i dati veri ----------
+os.environ["LEGGIO_DATI"] = str(REPO)   # il Leggio vecchio legge i dati della radice, fermi dal 25/12/2026; quelli vivi sono in cenno/dati/
 sys.path.insert(0, str(REPO / "tools")); sys.path.insert(0, str(ROOT))
 import quaderno as QT
 import pattern_dati as PD
@@ -228,6 +229,10 @@ if CHIAVE:
     check(any("non «F♯»" in x for x in CAP.problemi_griglie({"sezioni": [{"num": "9.1", "blocchi": [CAP.G("X", [CAP.riga(["I A", "VI F♯"])], tonalita="A")]}]})), "spia: in una griglia una sigla che non è l'accordo del suo grado viene fermata")
 r = subprocess.run([sys.executable, str(REPO / "tools" / "quaderno.py"), "cartelle", str(REPO)], capture_output=True, text=True, env=dict(os.environ))
 check(r.returncode != 0 and not (REPO / "lezioni").exists(), "il quaderno in chiaro non si può scrivere nel repository")
+prima_q = (REPO / "quaderno.cifrato.json").read_bytes()
+try: QT.cifra(QUADERNO or {}); fermato = False
+except SystemExit as e: fermato = "Leggio vecchio" in str(e)
+check(fermato and (REPO / "quaderno.cifrato.json").read_bytes() == prima_q, "il quaderno del Leggio vecchio non si può riscrivere")
 
 # ---------- il browser ----------
 srv, URL = servi(REPO)          # la radice del sito, come su GitHub Pages

@@ -2,7 +2,7 @@
 // e (2) con un'espansione indipendente in Python (music21); i fatti della riga di lettura sono confrontati con il riferimento.
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const E = require("../../pattern/motori/esercizi.js").calcola, RIF = require("./esercizi.rif.json");
-const LIB = JSON.parse(fs.readFileSync(path.join(__dirname, "../../esercizi.json"), "utf8"));
+const LIB = JSON.parse(fs.readFileSync(path.join(process.env.LEGGIO_DATI || path.join(__dirname, "../../cenno/dati"), "esercizi.json"), "utf8"));
 
 const buildFigDellApp = async () => (await require("../moduli_app.js")("blocchi")).blocchi;
 const casi = () => E.elenco(LIB).flatMap((es) => es.fasi.map((f, n) => ({ chiave: es.id + "/" + n, es, f })));

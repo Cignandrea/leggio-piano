@@ -79,7 +79,7 @@ def relazione(fig):
     if esatta and a == -1: return {"tipo": "specchio"}
     return {"tipo": "altro"}
 
-lib = json.loads((ROOT / "esercizi.json").read_text(encoding="utf-8"))
+lib = json.loads((ROOT / "cenno" / "dati" / "esercizi.json").read_text(encoding="utf-8"))
 casi = {}
 for e in lib["esercizi"]:
     if e.get("area") != AREA: continue

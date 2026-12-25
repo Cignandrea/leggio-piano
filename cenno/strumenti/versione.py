@@ -23,9 +23,9 @@ from pathlib import Path
 
 QUI = Path(__file__).resolve().parent.parent          # la cartella cenno/
 DATI, SW = QUI / "js" / "dati.js", QUI / "sw.js"
-# file che servono senza rete e non hanno ?v=: i dati della radice (sempre dalla rete, se c'è), il manifest e le icone della prova
+# file che servono senza rete e non hanno ?v=: i dati di dati/ (sempre dalla rete, se c'è), il manifest e le icone della prova
 # (icone/, fatte da strumenti/icone.py)
-FUORI = ["../piano.json", "../esercizi.json", "../percorso.json", "../pattern.json", "../quaderno.cifrato.json",
+FUORI = ["./dati/piano.json", "./dati/esercizi.json", "./dati/percorso.json", "./dati/pattern.json", "./dati/quaderno.cifrato.json",
          "./manifest.webmanifest", "./icone/favicon-64.png", "./icone/apple-touch-icon.png", "./icone/icon-192.png"]
 # codice della radice che la prova usa così com'è, chiesto con ?v= (le pagine o js/schemi.js e js/q-testo.js)
 def esterni():

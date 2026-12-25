@@ -1,7 +1,7 @@
 """Prove del Quaderno nella prova «Cenno» (cenno/quaderno.html), con un quaderno finto: la chiave vera non serve.
 Uso: python3 tests/cenno_quaderno.py [--foto CARTELLA] [--solo 1,4,8]
-Il quaderno finto si costruisce fuori dal repository (di norma /home/claude/quaderno-finto, oppure LEGGIO_FINTO): quaderno.cifrato.json
-e chiave.txt. Playwright lo serve al posto di quello vero, che non si tocca.
+Il quaderno finto lo costruisce tests/cenno_finto.py in una cartella provvisoria, oppure si prende da LEGGIO_FINTO. Playwright lo serve al
+posto di quello vero, che non si tocca. Per la parte 7 serve axe-core (AXE=/percorso/axe.min.js), per la 8 pdftoppm e Pillow.
 Stampa una riga per controllo, alla fine «TUTTO OK» o «CI SONO ERRORI» (ed esce con 1).
 Parti: 1 la chiave · 2 la prima schermata · 3 la ricerca · 4 la lettura · 5 il tasto Indietro e gli indirizzi · 6 lezione, glossario,
 Schemi · 7 ogni schermata a tre misure e tre temi (scorrimento, bersagli, gialli, piega, axe), col testo al 200% e a movimento
@@ -10,11 +10,11 @@ import asyncio, http.server, json, os, pathlib, subprocess, sys, tempfile, threa
 from playwright.async_api import async_playwright
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-FINTO = pathlib.Path(os.environ.get("LEGGIO_FINTO", "/home/claude/quaderno-finto"))
+import cenno_finto
+FINTO = pathlib.Path(os.environ["LEGGIO_FINTO"]) if os.environ.get("LEGGIO_FINTO") else cenno_finto.costruisci(tempfile.mkdtemp(prefix="leggio-finto-"))
 AXE = pathlib.Path(os.environ.get("AXE", "/home/claude/axe/package/axe.min.js"))
 CHROME = "/usr/bin/google-chrome"
 FOTO = pathlib.Path(sys.argv[sys.argv.index("--foto") + 1]) if "--foto" in sys.argv else None
-if not (FINTO / "quaderno.cifrato.json").exists(): sys.exit(f"Manca il quaderno finto in {FINTO}: python3 {FINTO}/costruisci.py")
 CHIAVE, CIFRATO = (FINTO / "chiave.txt").read_text().strip(), (FINTO / "quaderno.cifrato.json").read_text()
 DATI = json.loads((FINTO / "quaderno.json").read_text(encoding="utf-8"))
 PAR = [s for l in DATI["lezioni"] for s in l["sezioni"]]
@@ -222,7 +222,7 @@ async def prova_altre(b):
     await p.click("summary:has-text('I compiti di allora')"); await p.wait_for_timeout(500); await p.click(".domanda input >> nth=0"); ok("1 di 3" in await p.inner_text("summary:has-text('I compiti')"), "le spunte dei compiti si salvano e si contano")
     ok(await p.evaluate("() => JSON.parse(localStorage.getItem('leggio-spunte')).l7[0]") is True, "nella memoria dell'app in uso, come prima")
     await apri(p, "indice"); ok(await p.locator(".q-parola").count() == len(DATI["argomenti"]), "il glossario ha tutte le parole"); await p.click(".q-dove a >> nth=0"); await p.wait_for_timeout(900); ok(await quante(p) == 2, "e porta ai paragrafi")
-    tavole = json.loads((REPO / "pattern.json").read_text(encoding="utf-8"))["tavole"]; await apri(p, "schemi"); ok(await p.locator("[data-vista^=schema-]").count() == len(tavole) and await p.locator(".q-mini svg").count() == len(tavole), "la raccolta ha tutti gli Schemi, con la miniatura"); male = []
+    tavole = json.loads((REPO / "cenno" / "dati" / "pattern.json").read_text(encoding="utf-8"))["tavole"]; await apri(p, "schemi"); ok(await p.locator("[data-vista^=schema-]").count() == len(tavole) and await p.locator(".q-mini svg").count() == len(tavole), "la raccolta ha tutti gli Schemi, con la miniatura"); male = []
     for t in tavole:
         await apri(p, "schema-" + t["id"], 300)
         try: await p.wait_for_selector(".pt-graf svg, .pt-graf button", timeout=6000)

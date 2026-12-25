@@ -1,6 +1,6 @@
 """Quaderno cifrato del Leggio.
 
-Il quaderno vive nel repository solo cifrato (AES-256-GCM), in quaderno.cifrato.json.
+Il quaderno vive nel repository solo cifrato (AES-256-GCM), in cenno/dati/quaderno.cifrato.json.
 La chiave non sta mai nel repository: si passa nella variabile d'ambiente LEGGIO_CHIAVE
 (base64url, 32 byte). Il testo in chiaro va tenuto FUORI dal repository.
 
@@ -19,7 +19,10 @@ import base64, json, os, pathlib, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-CIFRATO = REPO / "quaderno.cifrato.json"
+# Dal 25/12/2026 i dati vivi stanno in cenno/dati/ (il Leggio nuovo); quelli della radice sono del Leggio vecchio, fermo.
+# LEGGIO_DATI serve solo a leggere un'altra cartella (tests/collaudo.py, che prova il vecchio, legge la radice).
+DATI = pathlib.Path(os.environ.get("LEGGIO_DATI") or REPO / "cenno" / "dati").resolve()
+CIFRATO = DATI / "quaderno.cifrato.json"
 
 
 def fuori_dal_repo(percorso):
@@ -149,6 +152,7 @@ def schema(d):
 
 
 def cifra(dati):
+    if DATI == REPO: sys.exit("fermo: il quaderno alla radice è del Leggio vecchio, che non cambia più; si scrive in cenno/dati/ (togli LEGGIO_DATI)")
     for k in ("lezioni", "argomenti", "domande"):
         if not isinstance(dati.get(k), list): sys.exit(f"manca la lista {k}")
     if schema(dati) >= 3:

@@ -1,5 +1,5 @@
 /* schemi.js — gli Schemi dentro il quaderno e gli esercizi (scelta dell'11/12/2026: «Sì, Schemi dentro»).
-   I disegni sono quelli della vecchia sezione, riusati così come sono: ../pattern.json (le 11 tavole), ../pattern/nucleo.js
+   I disegni sono quelli della vecchia sezione, riusati così come sono: ./dati/pattern.json (le 11 tavole), ../pattern/nucleo.js
    (il calcolo), ../pattern/grafico.js (i disegni comuni) e un motore per tavola in ../pattern/motori/.
    Qui si caricano alla prima apertura di un riquadro, si montano dentro e si smontano quando il riquadro (o la sua pagina) si chiude.
    Dove stanno:
@@ -48,7 +48,7 @@ document.addEventListener("leggio-tema", () => { if (document.body) allineaInchi
 export function carica(){
   if (dati) return Promise.resolve(dati);
   return caricando || (caricando = (async () => {
-    const r = await fetch("../pattern.json", {cache: "no-store"});
+    const r = await fetch("./dati/pattern.json", {cache: "no-store"});
     if (!r.ok) throw new Error(String(r.status));
     const d = await r.json();
     if (!d || !Array.isArray(d.tavole)) throw new Error("formato");
@@ -87,10 +87,10 @@ export function schemiDiEsercizio(e, o = {}){
    sopra, quindi si carica prima) e il motore della tavola. */
 export function pronto(motore){
   if (!promessa) promessa = (async () => {
-    // il motore degli esercizi legge «esercizi.json» accanto alla pagina; la nuova app sta un piano sotto
+    // il motore degli esercizi legge «esercizi.json» accanto alla pagina; qui sta in dati/
     if (!window.__leggioFetch){
       const f0 = window.fetch.bind(window); window.__leggioFetch = f0;
-      window.fetch = (u, o) => f0(u === "esercizi.json" ? "../esercizi.json" : u, o);
+      window.fetch = (u, o) => f0(u === "esercizi.json" ? "./dati/esercizi.json" : u, o);
     }
     window.Pattern = window.Pattern || { motori: {}, motore(nome, def){ this.motori[nome] = def; } };
     await carica();

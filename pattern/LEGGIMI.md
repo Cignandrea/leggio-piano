@@ -14,7 +14,7 @@ Pattern (nell'app: **Schemi**) è una raccolta di **schemi da guardare, toccare 
 
 ## File
 - Dove si vedono (dalla 3.0.0): dentro il quaderno della nuova app, nella pagina «Schemi» (`nuova/quaderno.html#schemi`, una tavola: `#schema-<id>`) e nei paragrafi elencati da `par`, e dentro gli esercizi (per area e per forma). Li carica, monta e smonta `nuova/js/schemi.js`. `pattern.html` alla radice resta solo per i vecchi link: porta a `#schemi`, e `#t-<id>` a `#schema-<id>`.
-- `pattern.json` — gruppi e tavole (schema 2).
+- `cenno/dati/pattern.json` — gruppi e tavole (schema 2) del Leggio nuovo. Il `pattern.json` alla radice è del Leggio vecchio, fermo dal 25/12/2026: non si tocca. I motori sono in comune: quelli che il vecchio usa non si modificano.
 - `pattern/nucleo.js` — il calcolo musicale (`PN`): nomi con ♯/♭ giusti per tonalità, scale, armature, triadi, famiglie, tasti MIDI, ABC. Funzioni pure, provate in node.
 - `pattern/grafico.js` — i disegni comuni (`PG`), documentati in testa al file: `tastiera` (con `svg.cx(midi)`, `svg.cy(midi)`, `svg.r(midi)` per disegnare sopra i pallini), `fila`, `scelta`, `circolo`, `rigo` (abcjs, caricato alla prima richiesta), `schedaAccordo` + `griglia`, `legenda`, `ascolta` (`b.ferma()`, `b.etichetta(t)`), `stile`, `largo` + `sposta` (scritte vicine che non si toccano), `pittogramma`, suono (`suonaNote`, `suonaSequenza`, `suona`, `zitto`).
 - Stili: ciò che serve a più tavole sta in `nuova/schemi.css` (tastiera, schede, legende; archi `.k-arco.scuro/.tenue`, scritte `.k-passo.scuro/.tenue`, `.k-basso`, cerchietto `.k-via`, freccia `.k-freccia` con `.k-freccia-alone`, la freccia del giro `.gi-*`, scheda bassa `.acc.corta`). Lo stile proprio di un motore si scrive con `PG.stile("pt-stile-<motore>", css)`, una volta sola per pagina. Mai colori scritti a mano né attributi `style` con colori dentro gli SVG: solo classi e variabili del tema (`--ink`, `--ink-2`, `--c-magg` …), così il tema scuro funziona da solo.
@@ -74,11 +74,11 @@ Pattern (nell'app: **Schemi**) è una raccolta di **schemi da guardare, toccare 
 
 ## Aggiungere una tavola
 1. `pattern/motori/<id>.js` (il contratto sopra);
-2. una voce in `pattern.json` → `tavole`;
+2. una voce in `cenno/dati/pattern.json` → `tavole`;
 3. `tests/pattern/<id>.rif.py` (music21) → `python3 tests/pattern/<id>.rif.py` → `<id>.rif.json`, e `tests/pattern/<id>.test.js`;
-4. alzare la versione dell'app dalla cartella `nuova/`: `python3 strumenti/versione.py <versione nuova>`. Mette anche il motore nuovo fra i file per l'uso senza rete (`nuova/sw.js`).
+4. alzare la versione dell'app dalla cartella `cenno/`: `python3 strumenti/versione.py <versione nuova>`. Mette anche il motore nuovo fra i file per l'uso senza rete (`cenno/sw.js`).
 
-Per provare in locale con dati a parte: una copia del repository con il `pattern.json` di prova, servita su 127.0.0.1.
+Per provare in locale con dati a parte: una copia del repository con il `cenno/dati/pattern.json` di prova, servita su 127.0.0.1.
 
 ## Prove
 - `node --test tests/pattern/*.test.js` — calcoli contro music21;
