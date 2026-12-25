@@ -9,7 +9,7 @@ import { posizioni, finestraSu, nuovo } from "./flusso.js";
 import { kbGrande, dipingiGrande, VICINO } from "./tastiera.js";
 import { wi, fromWi, nomeDi } from "./teoria.js";
 import { h, $, azione, annuncia, dettaglio, svg, conta } from "./dom.js";
-import { comeSiFa } from "./blocco.js";
+import { comeSiFa, daSpiegare, spiegazione } from "./blocco.js";
 import { sceltaScala, scalaDetta, tempoEl, tempoDetto } from "./palco.js";
 import { nelEsercizio } from "./schemi.js";
 
@@ -82,11 +82,12 @@ export function vistaScheda(b, solo){
   if (b.guidato) return vistaGuidata(b);
   return [
     h("section", {class: "c-scheda s-figura", "aria-label": "Da dove parte la mano"}, figura(b, daVicino)),
+    daSpiegare(b) ? spiegazione(b) : null,
     h("section", {class: "c-scheda s-righe", "aria-label": "Come si suona"}, h("div", {class: "c-elenco"},
       isScale(b) ? riga("Scala", scalaDetta(b), null, sceltaScala(b)) : null, fasiEl(b),
       riga("Tempo", tempoDetto(b), "tempo-detto", tempoEl(b, isGiro(b) ? null : curFig())), comeSiFa(b)),
       solo && b._lib ? nelEsercizio({...b, id: b._lib}, {ton: isScale(b) ? scSel(b).ton : null}) : null),
-    h("div", {class: "s-piede"}, nuovo(b) && !iniziato(b) ? h("p", {class: "l-secondo aspetta-te"}, "È nuovo: parte quando vuoi tu") : null, azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia-conto", "primaria"))];
+    h("div", {class: "s-piede"}, nuovo(b) && !iniziato(b) && !b.spiegato ? h("p", {class: "l-secondo aspetta-te"}, "È nuovo: parte quando vuoi tu") : null, azione(R.ended ? "Ancora" : iniziato(b) ? "Riprendi" : "Inizia", "inizia-conto", "primaria"))];
 }
 
 /* ---------- Il conto ----------

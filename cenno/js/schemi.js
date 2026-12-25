@@ -79,7 +79,7 @@ export function schemiDiEsercizio(e, o = {}){
   else if (area === "Scale") metti("scale-dita", o.ton in TON_Q ? {t: TON_Q[o.ton]} : null);
   else if (area === "Basso e giri" || area === "Brani") metti("giri");
   // la forma della mano: per ogni esercizio che ne ha una (il rullo legge esercizi.json)
-  if (e.figura || e.figuraDa || (Array.isArray(e.varianti) && e.varianti.some(v => v && v.figura))) metti("esercizi", {id: e.id, area: e.area});
+  if (!e.figuraMia && (e.figura || e.figuraDa || (Array.isArray(e.varianti) && e.varianti.some(v => v && v.figura)))) metti("esercizi", {id: e.id, area: e.area});
   return out;
 }
 

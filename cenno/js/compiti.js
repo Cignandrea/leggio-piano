@@ -11,6 +11,7 @@ import { dellaLezioneOggi, mai } from "./piano.js";
 import { T as TAPPE_ZERO, idee, nomeIdea, nomeTon, tonScelta, paroleDi } from "./zero.js";
 import { RITMI } from "./armonia.js";
 import { paroleEl } from "./blocco.js";
+import { paroleTappa } from "./spiega.js";
 import { PIENO } from "./regola.js";
 import { domande, aperteDomande, risolta } from "./casa.js";
 
@@ -88,6 +89,11 @@ function perZero(n){
     scheda("Le tue idee", I.length ? h("p", {class: "t-nota"}, `Seguono la tua tonalità, adesso ${nomeTon()} maggiore.`) : null, I.length ? elenco(I.slice(0, 6).map((x, k) => voce({titolo: nomeIdea(x), breve: RITMI[x.ritmo].nome}, {"data-act": "idea-apri", "data-i": k, "data-chiave": "idea-" + k}))) : h("p", {class: "t-corpo"}, "Ancora nessuna. Nascono alla fine di ogni seduta, con «Inventa».")),
     L.length ? scheda("Per la lezione", h("p", {class: "t-corpo"}, da ? `${conta(L.length, "compito", "compiti")} del maestro, ${da === 1 ? "1 mai suonato" : `${da} mai suonati`}.` : "Hai suonato tutti i compiti del maestro."), D ? h("p", {class: "t-corpo"}, `${conta(D, "domanda", "domande")} da fargli: le trovi in «Col maestro», alla voce Compiti.`) : null, dettaglio("La lista", null, elenco(L.map(v => voce({titolo: nome(v.b), breve: mai(v) ? "Mai suonato" : maiuscola(aChePunto(punto(v.id)))}, {"data-act": "compito", "data-id": v.id, "data-chiave": v.id}))))) : null];
 }
+/* Senza lezioni: le parole nuove della tappa, e a richiesta quelle delle tappe prima. */
+function leParole(n){
+  const qui = paroleTappa(tappaN(n)), prima = tappe().filter(t => t.n < n).flatMap(paroleTappa); if (!qui.length && !prima.length) return null;
+  return scheda("Le parole", paroleEl({parole: qui}) || h("p", {class: "t-nota"}, "In questa tappa non ce n’è di nuove."), prima.length ? dettaglio("Le parole delle tappe prima", null, paroleEl({parole: prima})) : null);
+}
 /* Col percorso: gli esercizi della tappa di adesso, quando si passa alla dopo, tutte le tappe. */
 function vistaTappaDiAdesso(el){
   const T = tappaN(tappaDiAdesso()), N = tappe().length, C = compiti(), f = tappaFatta(), pronta = f.n === f.di;
@@ -97,7 +103,7 @@ function vistaTappaDiAdesso(el){
       h("div", {class: "pila"},
         T.n < N ? scheda(`Poi: ${tappaN(T.n + 1).titolo}`, h("p", {class: "t-corpo"}, pronta ? "La tappa ti riesce tutta: puoi passare." : `Si passa quando ogni esercizio ti è andato bene ${T.basta === 1 ? "una volta" : `in ${PIENO} giorni`}. Adesso ${f.n} su ${f.di}.`),
           azione(`${pronta ? "Passa" : "Passa lo stesso"} alla tappa ${T.n + 1}`, "vai-tappa", pronta ? "primaria" : "quieta", {"data-n": T.n + 1})) : scheda("È l’ultima tappa", h("p", {class: "t-corpo"}, inZero() ? "Da qui le canzoni le scegli tu." : "Ciò che ti riesce resta nei ripassi: uno al giorno entra nella seduta.")),
-        inZero() ? perZero(T.n) : null,
+        inZero() ? perZero(T.n) : leParole(T.n),
         porta(figura("passi", [Math.min(6, Math.ceil(T.n / N * 6)), 6]), "Percorso", `${N} tappe, sei alla ${T.n}`, {"data-act": "pagina", "data-id": "percorso"}),
         schedaDiario())));
 }

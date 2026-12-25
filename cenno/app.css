@@ -186,6 +186,8 @@ h1[tabindex="-1"]:focus-visible{outline:0} /* il fuoco sul titolo serve a chi as
   .suona>:is(.s-titolo,.s-corpo,.s-piede,.l-parole,.l-poi,.l-tocco){grid-column:1}.suona>:is(.s-figura,.l-tastiere,.battiti){grid-column:2}
   .suona>.s-titolo{grid-row:2}.suona>.s-piede{grid-row:-2}
   .suona[data-modo=scheda]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=scheda]>.s-figura{grid-row:2/-1;align-self:start}.suona[data-modo=scheda]>.s-righe{grid-column:1;grid-row:3}
+  .suona[data-modo=scheda]>.spiegazione{grid-row:3}.suona[data-modo=scheda]:has(>.spiegazione)>.s-righe{grid-row:4}
+  .suona[data-modo=mano]:has(>.spiegazione)>.s-righe{grid-column:1;grid-row:4}.suona[data-modo=mano]:has(>.spiegazione)>.s-figura{grid-row:2/-1}
   .suona[data-modo=pausa]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=pausa]>.s-figura{grid-row:2/-1;align-self:start}.suona[data-modo=pausa]>.s-corpo{grid-row:3}
   .suona[data-modo=mano]{grid-template-rows:auto auto auto 1fr auto}.suona[data-modo=mano]>.s-corpo{grid-row:3}.suona[data-modo=mano]>.s-figura{grid-row:2/5;align-self:start}.suona[data-modo=mano]>.s-righe{grid-column:2;grid-row:5}.suona[data-modo=mano]:not(:has(>.s-corpo))>.s-righe{grid-column:1;grid-row:3}
   .suona[data-modo=mano]:not(:has(>:is(.s-figura,.s-righe))){grid-template-columns:minmax(0,640px) 1fr}
@@ -232,3 +234,12 @@ body:has(.c-pagina-sopra:not([hidden])) #home a[data-quaderno],body:has(.c-pagin
 @keyframes o-suona-primo{0%{opacity:1}20%{opacity:0}99.9%{opacity:0}100%{opacity:1}}
 .c-scheda>.o-passi{margin-top:var(--s-4)}.o-passi li::before{background:var(--c-superficie-2)}.o-passi li>p{margin-top:2px}
 .pronti{display:grid;gap:var(--s-1);text-align:center}
+
+/* le tappe spiegate a chi è nuovo (spiega.js): i passi in vista, le parole nuove, il rigo e i tasti per controllare */
+@media(max-width:859px){.suona[data-modo=scheda]:has(>.spiegazione){grid-template-rows:auto auto auto auto 1fr auto}}
+.spiegazione .numerati{gap:var(--s-3)}
+.parole-nuove summary>span{flex:0 0 auto}.parole-nuove summary>.valore{flex:1 1 0;min-width:0;text-wrap:balance}
+.controlla>.con-rigo>summary>span{flex:0 0 auto}.controlla>.con-rigo>summary>.rigo{flex:1 1 0;min-width:0;max-width:200px;height:auto;margin-inline:auto}
+.rigo__linea{stroke:var(--c-testo-quieto);stroke-width:1.2;fill:none}.rigo__segno{fill:var(--c-testo)}
+.controlla .dettaglio__corpo>.kb-box{width:100%}
+.tab--facile :is(td,th){vertical-align:middle}.tab--facile td{padding-block:0}

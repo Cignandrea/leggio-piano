@@ -1,6 +1,6 @@
 """Quaderno cifrato del Leggio.
 
-Il quaderno vive nel repository solo cifrato (AES-256-GCM), in quaderno.cifrato.json.
+Il quaderno vive nel repository solo cifrato (AES-256-GCM), in cenno/dati/quaderno.cifrato.json.
 La chiave non sta mai nel repository: si passa nella variabile d'ambiente LEGGIO_CHIAVE
 (base64url, 32 byte). Il testo in chiaro va tenuto FUORI dal repository.
 
@@ -152,6 +152,7 @@ def schema(d):
 
 
 def cifra(dati):
+    if DATI == REPO: sys.exit("fermo: il quaderno alla radice è del Leggio vecchio, che non cambia più; si scrive in cenno/dati/ (togli LEGGIO_DATI)")
     for k in ("lezioni", "argomenti", "domande"):
         if not isinstance(dati.get(k), list): sys.exit(f"manca la lista {k}")
     if schema(dati) >= 3:

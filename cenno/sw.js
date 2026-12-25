@@ -4,35 +4,36 @@
 // quindi una versione nuova non trova mai in cache il codice di quella prima.
 // Vive accanto all'app in uso, sulla stessa origine: il suo scope è solo cenno/ e le sue cache cominciano con «cenno-leggio-».
 // Non legge né cancella quelle degli altri («nuova-leggio-», «leggio-», «prova-leggio-»), e il loro nome non cancella le sue.
-const VERSION = '4.2.1';
+const VERSION = '4.3.1';
 const CACHE = `cenno-leggio-${VERSION}`;
 // versione: inizio (elenco scritto da strumenti/versione.py, mai a mano)
-const ASSETS = ['./', './index.html', './quaderno.html', './app.css?v=4.2.1', './kit/cenno.css?v=4.2.1',
-  './q-carta.css?v=4.2.1', './quaderno.css?v=4.2.1', './schemi.css?v=4.2.1', './tema.css?v=4.2.1',
+const ASSETS = ['./', './index.html', './quaderno.html', './app.css?v=4.3.1', './kit/cenno.css?v=4.3.1',
+  './q-carta.css?v=4.3.1', './quaderno.css?v=4.3.1', './schemi.css?v=4.3.1', './tema.css?v=4.3.1',
   './fonts/atkinson-corsivo.woff2', './fonts/atkinson-tondo.woff2', './fonts/b-literata-carta-corsivo-400.woff2',
   './fonts/b-literata-carta-corsivo-700.woff2', './fonts/b-literata-carta-tondo-400.woff2',
   './fonts/b-literata-carta-tondo-700.woff2', './fonts/b-segni-forte.woff2', './fonts/b-segni.woff2',
-  './tema.js?v=4.2.1', './kit/cenno.js?v=4.2.1', './js/app.js?v=4.2.1', './js/armonia.js?v=4.2.1',
-  './js/blocchi.js?v=4.2.1', './js/blocco.js?v=4.2.1', './js/casa.js?v=4.2.1', './js/compiti.js?v=4.2.1',
-  './js/dati.js?v=4.2.1', './js/diario.js?v=4.2.1', './js/dom.js?v=4.2.1', './js/esercizi.js?v=4.2.1',
-  './js/esito.js?v=4.2.1', './js/figure.js?v=4.2.1', './js/flusso.js?v=4.2.1', './js/impostazioni.js?v=4.2.1',
-  './js/leggio.js?v=4.2.1', './js/motore.js?v=4.2.1', './js/ospite.js?v=4.2.1', './js/pagine.js?v=4.2.1',
-  './js/palco.js?v=4.2.1', './js/pausa.js?v=4.2.1', './js/percorso.js?v=4.2.1', './js/piano.js?v=4.2.1',
-  './js/prima.js?v=4.2.1', './js/q-casa.js?v=4.2.1', './js/q-cerca.js?v=4.2.1', './js/q-dati.js?v=4.2.1',
-  './js/q-figure.js?v=4.2.1', './js/q-lettura.js?v=4.2.1', './js/q-lezione.js?v=4.2.1', './js/q-pagine.js?v=4.2.1',
-  './js/q-schemi.js?v=4.2.1', './js/q-stampa.js?v=4.2.1', './js/q-testo.js?v=4.2.1', './js/q-via.js?v=4.2.1',
-  './js/quaderno.js?v=4.2.1', './js/regola.js?v=4.2.1', './js/risposte.js?v=4.2.1', './js/schemi.js?v=4.2.1',
-  './js/stato.js?v=4.2.1', './js/suona.js?v=4.2.1', './js/suono.js?v=4.2.1', './js/tastiera.js?v=4.2.1',
-  './js/teoria.js?v=4.2.1', './js/zero-dati.js?v=4.2.1', './js/zero-viste.js?v=4.2.1', './js/zero.js?v=4.2.1',
-  '../vendor/marked.min.js?v=4.2.1', '../vendor/purify.min.js?v=4.2.1', '../vendor/abcjs-basic-min.js?v=4.2.1',
-  '../pattern/nucleo.js?v=4.2.1', '../pattern/grafico.js?v=4.2.1', '../pattern/motori/accordi-tonalita.js?v=4.2.1',
-  '../pattern/motori/circolo.js?v=4.2.1', '../pattern/motori/esercizi.js?v=4.2.1',
-  '../pattern/motori/forma-canzone.js?v=4.2.1', '../pattern/motori/giri.js?v=4.2.1',
-  '../pattern/motori/intervalli.js?v=4.2.1', '../pattern/motori/rigo.js?v=4.2.1',
-  '../pattern/motori/rivolto-vicino.js?v=4.2.1', '../pattern/motori/scale-dita.js?v=4.2.1',
-  '../pattern/motori/tempo.js?v=4.2.1', '../pattern/motori/triadi-rivolti.js?v=4.2.1', './dati/piano.json',
-  './dati/esercizi.json', './dati/percorso.json', './dati/pattern.json', './dati/quaderno.cifrato.json',
-  './manifest.webmanifest', './icone/favicon-64.png', './icone/apple-touch-icon.png', './icone/icon-192.png'];
+  './tema.js?v=4.3.1', './kit/cenno.js?v=4.3.1', './js/app.js?v=4.3.1', './js/armonia.js?v=4.3.1',
+  './js/blocchi.js?v=4.3.1', './js/blocco.js?v=4.3.1', './js/casa.js?v=4.3.1', './js/compiti.js?v=4.3.1',
+  './js/dati.js?v=4.3.1', './js/diario.js?v=4.3.1', './js/dom.js?v=4.3.1', './js/esercizi.js?v=4.3.1',
+  './js/esito.js?v=4.3.1', './js/figure.js?v=4.3.1', './js/flusso.js?v=4.3.1', './js/impostazioni.js?v=4.3.1',
+  './js/leggio.js?v=4.3.1', './js/motore.js?v=4.3.1', './js/ospite.js?v=4.3.1', './js/pagine.js?v=4.3.1',
+  './js/palco.js?v=4.3.1', './js/pausa.js?v=4.3.1', './js/percorso.js?v=4.3.1', './js/piano.js?v=4.3.1',
+  './js/prima.js?v=4.3.1', './js/q-casa.js?v=4.3.1', './js/q-cerca.js?v=4.3.1', './js/q-dati.js?v=4.3.1',
+  './js/q-figure.js?v=4.3.1', './js/q-lettura.js?v=4.3.1', './js/q-lezione.js?v=4.3.1', './js/q-pagine.js?v=4.3.1',
+  './js/q-schemi.js?v=4.3.1', './js/q-stampa.js?v=4.3.1', './js/q-testo.js?v=4.3.1', './js/q-via.js?v=4.3.1',
+  './js/quaderno.js?v=4.3.1', './js/regola.js?v=4.3.1', './js/risposte.js?v=4.3.1', './js/schemi.js?v=4.3.1',
+  './js/spiega.js?v=4.3.1', './js/stato.js?v=4.3.1', './js/suona.js?v=4.3.1', './js/suono.js?v=4.3.1',
+  './js/tastiera.js?v=4.3.1', './js/teoria.js?v=4.3.1', './js/zero-dati.js?v=4.3.1', './js/zero-viste.js?v=4.3.1',
+  './js/zero.js?v=4.3.1', '../vendor/marked.min.js?v=4.3.1', '../vendor/purify.min.js?v=4.3.1',
+  '../vendor/abcjs-basic-min.js?v=4.3.1', '../pattern/nucleo.js?v=4.3.1', '../pattern/grafico.js?v=4.3.1',
+  '../pattern/motori/accordi-tonalita.js?v=4.3.1', '../pattern/motori/circolo.js?v=4.3.1',
+  '../pattern/motori/esercizi.js?v=4.3.1', '../pattern/motori/forma-canzone.js?v=4.3.1',
+  '../pattern/motori/giri.js?v=4.3.1', '../pattern/motori/intervalli.js?v=4.3.1',
+  '../pattern/motori/rigo.js?v=4.3.1', '../pattern/motori/rivolto-vicino.js?v=4.3.1',
+  '../pattern/motori/scale-dita.js?v=4.3.1', '../pattern/motori/tempo.js?v=4.3.1',
+  '../pattern/motori/triadi-rivolti.js?v=4.3.1', './dati/piano.json', './dati/esercizi.json', './dati/percorso.json',
+  './dati/pattern.json', './dati/quaderno.cifrato.json', './manifest.webmanifest', './icone/favicon-64.png',
+  './icone/apple-touch-icon.png', './icone/icon-192.png'];
 // versione: fine
 const nuovo = (u) => new Request(u, { cache: 'reload' });   // salta la cache HTTP del browser
 

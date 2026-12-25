@@ -4,7 +4,7 @@ Uso:  python3 tests/cenno_collaudo.py            tutto (qualche minuto)
       python3 tests/cenno_collaudo.py 2 5        solo quelle parti
 Serve Playwright con /usr/bin/google-chrome; per la parte 10 anche axe-core (AXE=/percorso/axe.min.js).
 In fondo «TUTTO OK» (esce con 0), «CI SONO ERRORI» (1) o «NON COMPLETO» (2: qualcosa non si è potuto provare).
-Il quaderno ha le sue prove altrove.
+Il quaderno ha le sue prove altrove. Le spiegazioni delle tappe (note, dita, accordi, parole) le controlla tests/cenno_spiega.py, senza browser.
 
 Il tempo è quello finto di Playwright (page.clock): una seduta di venti minuti dura pochi secondi. Perché il metronomo lo segua, anche
 l'AudioContext è finto: il suo orologio è quello della pagina, e ogni suono programmato si registra (window.__suoni). La parte 8 rifà
@@ -687,7 +687,67 @@ def parte12(br):
                 t.pulito(dove)
 
 
-PARTI = [parte1, parte2, parte3, parte4, parte5, parte6, parte7, parte8, parte9, parte10, parte11, parte12]
+def parte13(br):
+    "chi è nuovo: le tappe 2-13 spiegate, a ogni misura (i testi li controlla cenno_spiega.py)"
+    per = json.loads((RAD / "percorso.json").read_text()); axe = AXE.read_text() if AXE.exists() else None
+    if not axe: saltate.append("axe nelle tappe spiegate")
+    nuovo = lambda n: {"modo": "percorso", "accolto": "2026-12-01", "percorso": {"tappa": n, "prima": True, "dal": "2026-12-01"}}
+    VIOLA = "async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa'],resultTypes:['violations'],rules:{'target-size':{enabled:false}}})).violations.map(v=>v.id+': '+v.nodes[0].target.join(' ')+' '+(v.nodes[0].any[0]?.message||'').slice(0,120))"
+    # 1. ogni esercizio si apre coi suoi tre passi in vista; con tutto aperto niente esce di lato. Una misura per tappa, a turno, chiaro e scuro
+    for k, T in enumerate(per["tappe"]):
+        n, mis, tema = T["n"] + 1, list(MIS)[k % 3], ("light", "dark")[k % 2]; t = Tel(br, mis, tema, seme={}, stato=nuovo(n)); t.tocca("#barra [data-parte=compiti]")
+        if axe: t.js(axe)
+        P = t.testo("#compiti"); ok(f"{n} di 13" in P and "Le parole" in P, f"tappa {n}: la pagina ha le sue parole", P[:200]); ok(not re.search("lezion|maestro", P, re.I), f"tappa {n}: niente lezioni", P[:300])
+        for i in T["esercizi"]:
+            t.tocca(f"#compiti [data-id={i}]"); dove = f"tappa {n}, {i}, {mis}, {tema}"
+            r = t.js("()=>{const L=[...document.querySelectorAll('#suona .spiegazione .numerati>li')];return [L.length,L.every(x=>x.checkVisibility()&&!x.closest('details')&&x.getBoundingClientRect().height>10)]}"); ok(r == [3, True], f"{dove}: tre passi in vista", r)
+            ok(bool(t.js("()=>[...document.querySelectorAll('#suona .s-piede .c-azione')].some(b=>/^(Inizia|Fatto|Finisci qui)$/.test(b.textContent))")), f"{dove}: il comando per cominciare")
+            t.js("document.querySelectorAll('#suona details').forEach(d=>d.open=true)"); t.fermo(500); r = t.js(SCHERMI); ok(not r["largo"], f"{dove}: niente esce di lato", r["largo"]); ok(not r["piccoli"], f"{dove}: bersagli da 44 px", r["piccoli"])
+            if axe: a = t.js(VIOLA); ok(not a, f"{dove}: axe", a)
+            t.tocca("#suona [data-act=chiudi]"); t.fermo(300)
+        t.pulito(f"tappa {n}")
+
+
+def parte14(br):
+    "chi è nuovo: la scala si accende nota per nota, le risposte stanno dietro un tocco, chi fa lezione non vede niente di tutto questo"
+    per = json.loads((RAD / "percorso.json").read_text())
+    nuovo = lambda n: {"modo": "percorso", "accolto": "2026-12-01", "percorso": {"tappa": n, "prima": True, "dal": "2026-12-01"}}
+    # 1. la scala di sol si suona coi tasti accesi, le due mani; il giorno dopo i passi stanno dietro un tocco
+    t = Tel(br, seme={}, stato=nuovo(6)); t.tocca("#barra [data-parte=compiti]"); t.tocca("#compiti [data-id=scala-sol]"); ok("60 clic al minuto" in t.testo("#suona"), "il tempo è detto in clic", t.testo("#suona")[-300:])
+    t.tocca("[data-act=inizia-conto]"); t.fino("leggio", entro=14, passo=.5); viste = []
+    ACCESA = """()=>{const s=document.querySelector('.l-tastiere svg'),c=s&&s.querySelector('.kb-segno.ora');if(!c)return null;const W=52,i=+c.getAttribute('cx')/W,B=['do','re','mi','fa','sol','la','si'],lo=+s.dataset.lo,b=[0,0,1,1,2,3,3,4,4,5,5,6][lo%12]+Math.floor(lo/12)*7,nera=Math.abs(i-Math.round(i))<.01;
+      return [nera?B[(b+Math.round(i)-1)%7]+'♯':B[(b+Math.floor(i))%7],s.querySelector('.kb-dito.pieno').textContent,c.classList.contains('l')?'s':'d']}"""
+    for _ in range(1000):
+        if t.modo != "leggio": break
+        x = t.js(ACCESA)
+        if x and (not viste or viste[-1] != x): viste.append(x)
+        t.passa(.5)
+    su = "sol la si do re mi fa♯ sol".split(); giro = su + su[-2::-1]
+    for m, dita in (("d", "123123454321321"), ("s", "543213212312345")):
+        mie = [x for x in viste if x[2] == m]; note = [x[0] for x in mie]
+        ok(note[:15] == giro and "".join(x[1] for x in mie[:15]) == dita, f"la scala di sol accesa nota per nota, mano {m}", mie[:16])
+    t.fino("esito", entro=60); ok(t.modo == "esito", "la scala di sol arriva in fondo", t.modo); t.tocca("[data-act=esito][data-v=bene]"); t.js("dispatchEvent(new Event('pagehide'))")
+    d = t.mem("leggio-diario"); ok(d and "scala-sol" in json.dumps(d), "e il diario la registra", d); t.pulito("la scala di sol")
+    D = [voce("2026-12-21", ["scala-sol", "gradi-do"], {"scala-sol": "bene", "gradi-do": "bene"}, piano="percorso", prova="cenno")]
+    t = Tel(br, seme={"leggio-diario": json.dumps(D)}, stato=nuovo(6)); t.tocca("#barra [data-parte=compiti]"); t.tocca("#compiti [data-id=scala-sol]"); ok(t.js("!document.querySelector('.spiegazione')&&[...document.querySelectorAll('#suona summary')].some(x=>x.textContent==='Come si fa')"), "il giorno dopo i passi stanno dietro «Come si fa»", t.testo("#suona"))
+    t.js("[...document.querySelectorAll('#suona summary')].find(x=>x.textContent==='Come si fa').click()"); t.fermo(500); ok(t.js("document.querySelectorAll('#suona details[open] .numerati>li').length") == 3, "e un tocco li riapre"); t.tocca("#suona [data-act=chiudi]"); t.pulito("il giorno dopo")
+    # 2. le risposte sono dietro un tocco: i diesis, i righi, gli accordi
+    t = Tel(br, seme={}, stato=nuovo(6)); t.tocca("#barra [data-parte=compiti]"); t.tocca("#compiti [data-id=armature]"); ok("diesis: fa♯" not in t.testo("#palco"), "le risposte non si vedono prima", t.testo("#palco")); t.tocca("#palco summary", 2); ok("2 diesis: fa♯, do♯." in t.testo("#palco"), "la scala di re ha fa♯ e do♯", t.testo("#palco")); t.pulito("i diesis")
+    t = Tel(br, seme={}, stato=nuovo(9)); t.tocca("#barra [data-parte=compiti]"); t.tocca("#compiti [data-id=armature-rigo]"); r = t.js("[...document.querySelectorAll('#palco .rigo')].map(x=>[x.querySelectorAll('.rigo__segno').length-1,x.getAttribute('aria-label'),x.closest('details').querySelector('b').textContent])")
+    ok([x[0] for x in r] == [1, 2, 3, 4] and [x[2].strip() for x in r] == ["Sol maggiore.", "Re maggiore.", "La maggiore.", "Mi maggiore."], "quattro righi, da uno a quattro diesis, con la loro tonalità", r); t.pulito("i righi")
+    t = Tel(br, seme={}, stato=nuovo(4)); t.tocca("#barra [data-parte=compiti]"); t.tocca("#compiti [data-id=gradi-re]"); ok("la do♯ mi" in t.testo("#palco") and "Sopratonica" not in t.testo("#palco"), "gli accordi di re, con le note", t.testo("#palco")); t.tocca("#palco [value=quiz]"); t.tocca("#palco [data-act=mostra]"); ok(re.search(r"(re|mi|fa♯|sol|la|si|do♯) (maggiore|minore|diminuito)", t.testo("#palco")), "il quiz risponde nota e accordo", t.testo("#palco")); t.pulito("gli accordi")
+    # 3. chi fa lezione non vede niente di tutto questo
+    lib = {e["id"]: e for e in json.loads((RAD / "esercizi.json").read_text())["esercizi"]}
+    for modo in ({"modo": "lezioni"}, {"modo": "zero", "conLezioni": True, "zero": {"ton": "A", "tappa": 1}}):
+        t = Tel(br, stato=modo)
+        r = t.js("""async ids=>{const v=document.documentElement.dataset.versione,imp=n=>import(`./js/${n}.js?v=${v}`),P=await imp('percorso'),D=await imp('dati');return ids.filter(id=>{const a=P.esercizio(id),b=D.libById(id);return JSON.stringify(a)!==JSON.stringify(b)})}""", [i for T in per["tappe"] for i in T["esercizi"]])
+        ok(r == [], f"modo {modo['modo']}: gli esercizi sono quelli di esercizi.json, identici", r)
+        if modo["modo"] == "lezioni":
+            t.tocca("#barra [data-parte=esercizi]"); t.js("document.querySelector('#esercizi details:nth-of-type(2)').open=true"); t.fermo(400); t.tocca("#esercizi [data-id=gruppo][data-v=scala-maggiore]"); ok("senza metronomo" in t.testo("#gruppo"), "i gradini sono quelli di percorso.json", t.testo("#gruppo")[:200]); t.tocca("#gruppo [data-id=scala-sol]"); ok(not t.js("!!document.querySelector('.spiegazione')") and "1-2-3 | 1-2-3-4-5" in t.js("document.querySelector('#suona').textContent"), "e la scala si apre com'era", t.testo("#suona")[:200])
+        t.pulito(f"modo {modo['modo']}")
+
+
+PARTI = [parte1, parte2, parte3, parte4, parte5, parte6, parte7, parte8, parte9, parte10, parte11, parte12, parte13, parte14]
 if __name__ == "__main__":
     scelte = [int(x) for x in sys.argv[1:]] or range(1, len(PARTI) + 1)
     with sync_playwright() as p:

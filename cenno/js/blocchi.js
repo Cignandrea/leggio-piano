@@ -84,9 +84,8 @@ export function scSel(b){
 /* Dita salendo su «ott» ottave. mano "r": dopo ogni pollice si conta in su (1-2-3…); mano "l": verso ogni pollice si conta in giù (…3-2-1).
    Le note prima del primo pollice e dopo l'ultimo tengono le dita scritte per un'ottava (l'attacco e l'arrivo). */
 export const SCC = new Map();
-export function scaleSpec(b, varId){
-  const v = ["su","giu","apre","chiude"].includes(varId) ? varId : "su", {ton, ott} = scSel(b), D = b.widget.dita[ton], key = [sk(b), ton, ott, v, D.d, D.s].join("|");
-  let sp = SCC.get(key); if (sp) return sp;
+/* La figura di una scala: D sono le dita di un'ottava ({d, s}), v il verso («apre» e «chiude»: le due mani a specchio). */
+export function figuraScala(D, ton, ott, v = "su", valori = [1]){
   const s = scala(ton), N = 7 * ott + 1, contr = v === "apre" || v === "chiude";
   const note = base => Array.from({length:N}, (_, i) => ({m: base + 12 * Math.floor(i / 7) + s[i % 7].m - s[0].m, nome: s[i % 7].nome}));
   const up = Array.from({length:N}, (_, i) => i), su = up.concat(up.slice(0, -1).reverse()), giu = su.map(i => N - 1 - i);
@@ -94,8 +93,12 @@ export function scaleSpec(b, varId){
   const r = {note: note(s[0].m), dita: scDita(D.d, "r", ott)};
   const l = {note: note(s[0].m - 12 * (contr ? ott + 1 : 1)), dita: scDita(D.s, "l", ott)};
   if (contr) l.seq = v === "apre" ? giu : su;
-  sp = {scala:true, ton, ott, volta:N - 1, gruppi:1, passo:1, valori:[1], seq: v === "giu" || v === "chiude" ? giu : su, mani:{r, l}};
-  SCC.set(key, sp); return sp;
+  return {scala:true, ton, ott, volta:N - 1, gruppi:1, passo:1, valori, seq: v === "giu" || v === "chiude" ? giu : su, mani:{r, l}};
+}
+export function scaleSpec(b, varId){
+  const v = ["su","giu","apre","chiude"].includes(varId) ? varId : "su", {ton, ott} = scSel(b), D = b.widget.dita[ton], key = [sk(b), ton, ott, v, D.d, D.s].join("|");
+  let sp = SCC.get(key); if (!sp) SCC.set(key, sp = figuraScala(D, ton, ott, v));
+  return sp;
 }
 export function newRound(q){ const a = [0,1,2,3,4,5,6]; for (let i = 6; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } a.sort((x, y) => (q.err[y] || 0) - (q.err[x] || 0)); q.queue = a; q.done = []; q.rev = false; }
 export function qz(id){ let q = st.S.quiz[id]; if (!q || !Array.isArray(q.queue)){ q = st.S.quiz[id] = {err: (q && Array.isArray(q.err)) ? q.err : [0,0,0,0,0,0,0], queue:null, done:[], rev:false, last:0}; newRound(q); } return q; }
