@@ -1,0 +1,50 @@
+1. Pollici a mani unite, moto parallelo, due ottave salendo
+  do   destra: ['do', 'fa']  sinistra: ['do', 'sol']  insieme su: ['do'] (posti [8])
+  sol  destra: ['sol', 'do']  sinistra: ['sol', 're']  insieme su: ['sol'] (posti [8])
+  re   destra: ['re', 'sol']  sinistra: ['re', 'la']  insieme su: ['re'] (posti [8])
+  la   destra: ['la', 're']  sinistra: ['la', 'mi']  insieme su: ['la'] (posti [8])
+  mi   destra: ['mi', 'la']  sinistra: ['mi', 'si']  insieme su: ['mi'] (posti [8])
+  fa   destra: ['fa', 'do']  sinistra: ['fa', 'do']  insieme su: ['do', 'fa', 'do'] (posti [5, 8, 12])
+  si   destra: ['si', 'mi']  sinistra: ['si', 'mi']  insieme su: ['mi', 'si', 'mi'] (posti [4, 8, 11])
+  si♭  destra: ['do', 'fa']  sinistra: ['re', 'la']  insieme su: [] (posti [])
+  mi♭  destra: ['fa', 'do']  sinistra: ['sol', 're']  insieme su: [] (posti [])
+  la♭  destra: ['do', 'fa']  sinistra: ['do', 'sol']  insieme su: ['do', 'do'] (posti [3, 10])
+  re♭  destra: ['fa', 'do']  sinistra: ['fa', 'do']  insieme su: ['fa', 'do', 'fa', 'do'] (posti [3, 7, 10, 14])
+  sol♭ destra: ['do♭', 'fa']  sinistra: ['do♭', 'fa']  insieme su: ['do♭', 'fa', 'do♭', 'fa'] (posti [4, 7, 11, 14])
+2. Accordi citati nelle righe nuove
+  E G C      -> C   major triad                      rivolto 1   [do in primo rivolto]
+  C F A-     -> F   minor triad                      rivolto 2   [fa minore, secondo rivolto]
+  G B D F    -> G   dominant seventh chord           rivolto 0   [G7]
+  G B D F#   -> G   major seventh chord              rivolto 0   [Gmaj7]
+  C D G      -> C   quartal trichord                 rivolto 0   [Csus2]
+  C E G D    -> C   major-second major tetrachord    rivolto 0   [Cadd9]
+  C F G      -> F   quartal trichord                 rivolto 2   [Csus4]
+  C E G#     -> C   augmented triad                  rivolto 0   [aumentata]
+  C E- G-    -> C   diminished triad                 rivolto 0   [diminuita]
+  G B D      -> G   major triad                      rivolto 0   [sol, IV di re]
+  G B- D     -> G   minor triad                      rivolto 0   [sol minore]
+  F# A C# E  -> F#  minor seventh chord              rivolto 0   [F#m7]
+  A C E G    -> A   minor seventh chord              rivolto 0   [Am7]
+  C# E G     -> C#  diminished triad                 rivolto 0   [VII di re]
+  B D F#     -> B   minor triad                      rivolto 0   [V minore di mi minore]
+  B D# F#    -> B   major triad                      rivolto 0   [V maggiore di mi minore]
+3. Intervalli citati (semitoni)
+  C4-E-4: 3 Minor Third
+  C4-E4: 4 Major Third
+  C4-F4: 5 Perfect Fourth
+  C4-G4: 7 Perfect Fifth
+  B3-F4: 6 Diminished Fifth
+  B3-F#4: 7 Perfect Fifth
+  F4-B4: 6 Augmented Fourth
+  B4-F5: 6 Diminished Fifth
+  E4-F#4: 2 Major Second
+  B4-F#5: 7 Perfect Fifth
+  A-4-A4: 1 Augmented Unison
+4. Quinte dai tasti: colore diverso da quello della fondamentale
+   si♭ -> fa
+   si -> fa♯
+5. Armature: {'do': [], 'sol': ['fa♯'], 're': ['fa♯', 'do♯'], 'la': ['fa♯', 'do♯', 'sol♯'], 'mi♭': ['si♭', 'mi♭', 'la♭'], 'fa♯': ['fa♯', 'do♯', 'sol♯', 're♯', 'la♯', 'mi♯'], 'sol♭': ['si♭', 'mi♭', 'la♭', 're♭', 'sol♭', 'do♭']} mi minore: ['fa♯'] la minore: []
+6. Posizione a cinque dita, stessa nota, somma delle dita: [6, 6, 6, 6, 6] · 3/2*4/3 = 2.0
+7. Sol-sol sui soli tasti bianchi, semitoni: [2, 2, 1, 2, 2, 1, 2] · re-re: [2, 1, 2, 2, 2, 1, 2]
+8. Triadi sui gradi di sol: ['sol major', 'la minor', 'si minor', 'do major', 're major', 'mi minor', 'fa♯ diminished']
+9. Il re come grado: {'re': 1, 'la': 4, 'sol': 5}
