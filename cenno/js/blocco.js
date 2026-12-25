@@ -3,6 +3,7 @@
 import { avvisoDi } from "./risposte.js";
 import { isQuiz, isMetro, estMin, hasBeat } from "./blocchi.js";
 import { curva } from "./piano.js";
+import { nuovo } from "./flusso.js";
 import { h, azione, dettaglio } from "./dom.js";
 import { palco } from "./palco.js";
 import { nelEsercizio } from "./schemi.js";
@@ -27,6 +28,7 @@ export function rifEl(t){
   out.push(t.slice(i).replace(" · ", ", "));
   return h("p", {class: "t-nota rif"}, out.filter(Boolean));
 }
+const isSus = b => !!(b.widget && b.widget.tipo === "sus");
 const occhioEl = t => h("p", {class: "t-corpo"}, h("strong", null, "Occhio: "), curva(t));
 
 /* I segni della tastiera al leggio, detti una volta. */
@@ -34,8 +36,18 @@ const corpoTasti = b => hasBeat(b) ? h("p", {class: "t-nota"}, "Sulla tastiera: 
 /* Le parole nuove di una tappa, ognuna con che cosa vuol dire. */
 export const paroleEl = b => b.parole && b.parole.length ? h("dl", {class: "parole"}, b.parole.map(([p, s]) => [h("dt", null, p), h("dd", null, s)])) : null;
 
-/* ---------- Come si fa: il testo, «Occhio», l'avvertenza, da dove viene; dietro un tocco ---------- */
+/* ---------- Come si fa: il testo, «Occhio», l'avvertenza, da dove viene; dietro un tocco ----------
+   Un esercizio di spiega.js, finché è nuovo, dice i suoi passi in vista (spiegazione): chi lo apre non l'ha mai visto fare. Dal
+   giorno dopo sta dietro un tocco come gli altri. Le sue parole nuove si leggono già nella riga che le apre. */
+export const daSpiegare = b => !!b.spiegato && nuovo(b);
+export const spiegazione = b => h("section", {class: "s-corpo spiegazione", "aria-label": "Come si fa"}, testoEl(b.testo), occhioEl(b.occhio), b.avviso ? avvisoEl(b.avviso) : null);
+function rigaParole(b){
+  const P = b.parole || []; if (!P.length) return null;
+  const prime = P.slice(0, P.length > 2 ? 2 : P.length).map(([p], i) => i ? p.charAt(0).toLowerCase() + p.slice(1) : p).join(", "), altre = P.length > 2 ? P.length - 2 : 0;
+  return dettaglio([h("span", null, "Parole nuove"), h("span", {class: "valore"}, altre ? `${prime} e ${altre === 1 ? "un’altra" : `altre ${altre}`}` : prime)], {class: "parole-nuove"}, paroleEl(b));
+}
 export function comeSiFa(b){
+  if (b.spiegato) return [daSpiegare(b) ? null : dettaglio("Come si fa", null, testoEl(b.testo), occhioEl(b.occhio), b.avviso ? avvisoEl(b.avviso) : null, rifEl(b.rif), corpoTasti(b)), rigaParole(b)];
   const corpo = [b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(avvisoDi(b)) : null, b.rif ? rifEl(b.rif) : null, corpoTasti(b)].filter(Boolean), P = paroleEl(b);
   return corpo.length || P ? [corpo.length ? dettaglio("Come si fa", null, corpo) : null, P ? dettaglio("Le parole nuove", null, P) : null] : null;
 }
@@ -74,21 +86,24 @@ export function gruppiDomande(t){
   });
   return gruppi.filter(g => g.voci.length);
 }
+/* Un testo già a passi (spiega.js) arriva come elenco. */
 export function testoEl(t0){
+  if (Array.isArray(t0)) return h("div", {class: "testo"}, h("ol", {class: "punti numerati"}, t0.map(x => h("li", null, x))));
   const t = curva(t0), G = gruppiDomande(t); if (!G) return conDomande(t) || h("p", {class: "t-corpo"}, t);
   return h("div", {class: "testo"}, G.map(g => [g.titolo ? h("p", {class: "etichetta"}, g.titolo) : null, h("ol", {class: "punti numerati", start: g.voci[0].n}, g.voci.map(v => h("li", null, v.t)))]));
 }
 
 /* ---------- La schermata di un esercizio da leggere ---------- */
 export function vistaMano(b, fatto, solo){
-  const w = palco(b);
+  const w = palco(b), prima = daSpiegare(b);
   // il quiz: prima la domanda col suo comando, che si tocca sette volte; come si fa sta dietro un tocco
-  if (isQuiz(b)) return [h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": "Il quiz"}, w),
+  if (isQuiz(b)) return [prima ? spiegazione(b) : null, h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": "Il quiz"}, w),
     h("section", {class: "c-scheda s-righe", "aria-label": "Il resto"}, h("div", {class: "c-elenco"}, comeSiFa(b)), solo && b._lib ? nelEsercizio({...b, id: b._lib}) : null),
     h("div", {class: "s-piede"}, azione("Finisci qui", "fatto"))];
   return [
-    h("div", {class: "s-corpo"}, b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(avvisoDi(b)) : null, b.rif ? rifEl(b.rif) : null),
-    w ? h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": isMetro(b) ? "Il metronomo" : "Da ascoltare"}, w) : null,
-    solo && b._lib ? h("div", {class: "s-righe"}, nelEsercizio({...b, id: b._lib})) : null,
+    b.spiegato ? spiegazione(b) : h("div", {class: "s-corpo"}, b.testo ? testoEl(b.testo) : null, b.occhio ? occhioEl(b.occhio) : null, b.avviso ? avvisoEl(avvisoDi(b)) : null, b.rif ? rifEl(b.rif) : null),
+    w ? h("section", {class: "c-scheda s-figura", id: "palco", "aria-label": isMetro(b) ? "Il metronomo" : isSus(b) ? "Da ascoltare" : "Per controllare"}, w) : null,
+    b.spiegato && b.parole ? h("section", {class: "c-scheda s-righe", "aria-label": "Il resto"}, h("div", {class: "c-elenco"}, rigaParole(b)), solo && b._lib ? nelEsercizio({...b, id: b._lib}) : null)
+      : solo && b._lib ? h("div", {class: "s-righe"}, nelEsercizio({...b, id: b._lib})) : null,
     h("div", {class: "s-piede"}, azione(fatto ? "Fatto di nuovo" : "Fatto", "fatto", "primaria"))];
 }
