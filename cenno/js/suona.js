@@ -7,7 +7,7 @@
 import { st, R } from "./stato.js";
 import { blocks, curBlock, blockComplete, phaseNow, fasiOf, countOf, targetOf, hasBeat, repsOf } from "./blocchi.js";
 import { salva } from "./dati.js";
-import { ui, start, pause, metroStop, freeMetro, wake } from "./motore.js";
+import { ui, start, pause, metroStop, freeMetro, wake, riposa } from "./motore.js";
 import { audio } from "./suono.js";
 import { $, $$, h, metti, azione, passi, annuncia, maiuscola, conta } from "./dom.js";
 import { curva, nome, componi, comincia, finisci, daSuonare, segna, voce, punto, aChePunto } from "./piano.js";
@@ -79,6 +79,7 @@ function vai(modo, o = {}){
   const suonava = R.running; R.modo = modo; if (suonava) pause(); metroStop(); freeMetro(false);
   if (typeof o.i === "number") st.S.cur = o.i;
   const b = curBlock(); R.ended = !!o.finito || blockComplete(b); R.phase = b ? phaseNow(b) : -1; R.step = -1; R.colpo = null;
+  if (modo === "fine") riposa(); else wake();
   salva(); disegna();
   $("#suona").scrollTop = 0;
   if (o.apre) return;                                        // l'entrata la fa la pagina che si apre
@@ -178,7 +179,7 @@ export function aspetta(){ fermaDaSola(); if (R.modo !== "conto") return; vai(aM
 
 /* ---------- La pagina si chiude ---------- */
 export function chiusa(){
-  fermaConto(); fermaDaSola(); if (R.running){ R.modo = null; pause(); } metroStop(); freeMetro(false); smontaTutti(); chiudiZero();
+  fermaConto(); fermaDaSola(); if (R.running){ R.modo = null; pause(); } metroStop(); freeMetro(false); smontaTutti(); chiudiZero(); riposa();
   R.modo = null; R.risposta = null; st.SOLO = null; finita = null;
   scriviDiario(); componi(); salva(); pagina().replaceChildren();
 }

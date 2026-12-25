@@ -63,7 +63,8 @@ def problemi(dati, repo=REPO, paragrafi=None):
     for u in sorted(elenco):
         if u != "./" and not (repo / APP / u).exists(): P.append(f"{APP}/sw.js elenca {u}, che non esiste: l'app non si aggiornerebbe più")
     su_disco = {f.stem for f in (repo / "pattern" / "motori").glob("*.js")}
-    if in_sw != su_disco: P.append(f"{APP}/sw.js: i motori in elenco non coincidono con i file in pattern/motori ({sorted(in_sw ^ su_disco)}): si rifà con {APP}/strumenti/versione.py")
+    # il Leggio vecchio è fermo: un motore nuovo, nato per l'altro, può mancare dal suo elenco
+    if (in_sw - su_disco) if APP == "nuova" else (in_sw != su_disco): P.append(f"{APP}/sw.js: i motori in elenco non coincidono con i file in pattern/motori ({sorted(in_sw ^ su_disco)}): si rifà con {APP}/strumenti/versione.py")
     # spia delle parole vietate: testi generali e gruppi
     for x in [dati.get("intro", ""), dati.get("nota", "")] + [g.get("titolo", "") for g in gr or [] if isinstance(g, dict)]:
         for w in parole_vietate(x): P.append(f"testo generale: parola vietata «{w}»")

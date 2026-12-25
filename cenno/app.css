@@ -158,7 +158,7 @@ h1[tabindex="-1"]:focus-visible{outline:0} /* il fuoco sul titolo serve a chi as
 .l-parole{display:grid;gap:var(--s-1);min-height:0}
 .l-accordo{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s-4)}.l-accordo b{font-size:var(--l-2);line-height:1.05;font-weight:var(--p-pieno)}.l-accordo span{font-size:var(--l-3);line-height:1.2}
 .l-tastiere{display:grid;gap:var(--s-3);align-content:center;min-height:0;overflow:hidden}.l-tastiere .kb-mano{gap:0}.suona[data-moto] .l-tastiere{overflow:visible}
-.l-poi{text-align:end}.l-poi[data-forte]{color:var(--c-testo);font-weight:var(--p-forte)}
+.l-poi{text-align:end}.l-poi b{font-size:var(--l-2);line-height:0;font-weight:var(--p-pieno);color:var(--c-testo)}.l-poi[data-forte]{color:var(--c-testo);font-weight:var(--p-forte)}
 .l-tocco{justify-self:center;min-height:44px;padding-inline:var(--s-4);font-size:var(--t-nota);color:var(--c-testo-quieto)}
 .l-fase[data-lampo],.l-secondo[data-lampo]{background:var(--c-testo);color:var(--c-sfondo);box-shadow:0 0 0 var(--s-2) var(--c-testo);border-radius:2px;justify-self:start}
 .suona[data-stretto]{gap:var(--s-3)}.suona[data-stretto] .battiti i{height:calc(3.4rem*var(--l-zoom,1))}.suona[data-stretto]{--l-2:calc(2.8rem*var(--l-zoom,1))}
@@ -172,6 +172,13 @@ h1[tabindex="-1"]:focus-visible{outline:0} /* il fuoco sul titolo serve a chi as
 .risposte .c-azione{min-height:6rem;padding-inline:var(--s-2);border-radius:var(--r-3);font-size:var(--t-titolo-2);background:var(--c-superficie);box-shadow:none}
 .conta-bene{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-2);font-size:var(--t-titolo-3)}.conta-bene .c-pallini i{width:18px;height:18px}.conta-bene .c-pallini{gap:7px}
 .insieme{display:inline-block}
+/* Le tre domande di «Da zero» (dove hai inciampato, tre giuste, la tieni): si risponde dal leggio, quindi comandi grandi come quelli
+   di «Com'è andata?». Le sigle un passo più grandi, perché fra F♯ e F♯m c'è una lettera sola; con molti passaggi si torna più stretti. */
+.s-centro>:is(.passaggi,.comandi){gap:var(--s-3)}
+.s-centro>.passaggi>.c-filtro,.s-centro>.comandi>.c-azione{min-height:6rem;border-radius:var(--r-3);font-size:var(--t-titolo-2);font-weight:var(--p-forte);background:var(--c-superficie);box-shadow:none}
+.s-centro>.passaggi{grid-template-columns:1fr 1fr}.s-centro>.passaggi>.c-filtro{font-size:2.5rem}
+.s-centro>.passaggi:has(>:nth-child(7)){grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr))}.s-centro>.passaggi:has(>:nth-child(7))>.c-filtro{min-height:3.7rem;font-size:var(--t-titolo-2)}
+@media(max-width:479px){.s-centro>.passaggi>.c-filtro{font-size:var(--l-3)}.s-centro>.passaggi>.c-filtro,.s-centro>.comandi>.c-azione{min-height:4.5rem}.s-centro>.passaggi:has(>:nth-child(7)){gap:var(--s-2)}.s-centro>.passaggi:has(>:nth-child(7))>.c-filtro{min-height:3rem}}
 /* «fra 6 secondi»: la riga ha sempre il suo posto, così ciò che sta sopra non si sposta quando compare */
 .da-sola{min-height:1.2em;font-size:var(--l-3);line-height:1.2;color:var(--c-testo-quieto);font-variant-numeric:tabular-nums}
 .aspetta-te{text-align:center;color:var(--c-testo)}
