@@ -169,8 +169,18 @@ const DOPPIO_MS = 500, DOPPIO_PX = 40;
 let ultimo = null;
 const schermata = () => `${inCima()}|${R.modo}|${st.S.cur}`;
 const comandoDi = el => { const c = el && el.closest ? el.closest("[data-act], a[href], summary") : null; return c ? `${c.tagName}|${c.getAttribute("href") || ""}|${JSON.stringify(c.dataset)}` : ""; };
+/* Al leggio la pausa scatta quando il dito arriva, non quando si alza: con le mani sui tasti si tocca in fretta, di lato, con due
+   dita o col palmo, e di quei tocchi il browser non fa un clic. Il clic che può seguire lo stesso tocco non fa altro: sotto il dito
+   adesso ci sono i comandi della pausa. */
+let ingoia = false;
+document.addEventListener("pointerdown", ev => {
+  if (!ev.isPrimary) return;
+  ingoia = R.modo === "leggio" && ev.button === 0; if (!ingoia) return;
+  ultimo = {t: performance.now(), x: ev.clientX, y: ev.clientY, schermata: "leggio", cmd: ""}; pause();
+}, true);
 document.addEventListener("click", ev => {
   if (!(ev.detail > 0)){ tocco(ev); return; }
+  if (ingoia){ ingoia = false; ev.preventDefault(); ev.stopPropagation(); ultimo.t = performance.now(); return; }
   const u = ultimo, ora = performance.now(), cmd = comandoDi(ev.target);
   if (u && ora - u.t < DOPPIO_MS && Math.hypot(ev.clientX - u.x, ev.clientY - u.y) < DOPPIO_PX && (u.schermata !== schermata() || u.cmd !== cmd)){ ev.preventDefault(); ev.stopPropagation(); return; }
   const prima = schermata();
@@ -181,7 +191,8 @@ document.addEventListener("change", ev => { const t = ev.target; if (t.dataset &
   scriviStato({domande: Object.assign({}, leggiStato().domande, {[t.dataset.k]: t.checked})}); contaDomande(); disegnaSotto(); annuncia(t.checked ? "Chiarita" : "Da chiarire"); } });
 let notaT = null;
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "nota"){ st.S.nota = ev.target.value; salva(); clearTimeout(notaT); notaT = setTimeout(scriviDiario, 900); } });
-suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "no" ? "Questo browser non riproduce suoni." : ""; });
+suStatoSuono(s => { const el = $("#stato-suono"); if (el) el.textContent = s === "no" ? "Questo browser non riproduce suoni." : "";
+  if (s === "off" && R.running) pause(); }); // il telefono si è preso il suono (una chiamata): meglio la pausa che ripartire da soli a metà battuta
 
 /* Tastiera e pedali: al leggio ogni tasto del pedale mette in pausa; in pausa, prima di suonare e dopo la risposta fa il comando
    principale. I pedali per girare pagina mandano di solito pagina giù e su, o le frecce. */
@@ -211,6 +222,8 @@ function rileggi(){
 const salvaGiorno = () => { if (st.S.day !== oggi() && !cambiataAltrove()) salvaSubito(); };
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden"){ SU.aspetta(); return; }
+  // lasciata in pausa la sera e ripresa un altro giorno: si riparte dalla Home di oggi, o ciò che suoni finirebbe nel diario di ieri
+  if (R.modo && !R.running && st.S.day !== oggi()){ chiudi("suona"); return; }
   rileggi(); if (!st.PLAN) riprova();
 });
 window.addEventListener("online", () => { if (!st.PLAN) riprova(); });

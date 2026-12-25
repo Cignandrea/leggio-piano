@@ -10,7 +10,7 @@ import { posizioni, primeNote, finestraFase, guida } from "./flusso.js";
 import { dipingiGrande } from "./tastiera.js";
 import { wi, fromWi } from "./teoria.js";
 import { colpo as colpoDi } from "./armonia.js";
-import { h, $, $$, passi } from "./dom.js";
+import { h, $, $$, metti, passi } from "./dom.js";
 import { battitiEl, accendi } from "./palco.js";
 import { nomeFase, nelTesto } from "./prima.js";
 
@@ -134,7 +134,8 @@ export function aggiornaLeggio(){
     $("#sigla").textContent = ch.disp;
     $("#accordo-nome").textContent = tiene ? `solo il basso: ${ch.bass[0].nome}` : ch.grado ? `${ch.nome}, ${ch.grado}` : ch.nome;
     const dopo = poi(b); // a fine giro: da capo se resta un'altra volta, altrimenti la fase dopo o la fine
-    p.textContent = "Poi " + (nx ? nx.disp : /^ancora/.test(dopo) ? `da capo, ${C[0].disp}` : dopo);
+    const viene = nx ? nx.disp : /^ancora/.test(dopo) ? C[0].disp : ""; // la sigla che viene è ciò che si legge suonando: grande quanto quella di adesso
+    metti(p, nx ? "Poi " : viene ? "Poi da capo, " : "Poi " + dopo, viene ? h("b", null, viene) : null);
   } else p.textContent = b.guidato && attaccoN ? "Ascolta il conto, poi suona" : "Poi " + poi(b);
   p.toggleAttribute("data-forte", avviso || !!(b.guidato && attaccoN));
   battiti(b, avviso && !b.guidato); // a chi comincia i numeri non si girano mai: sarebbero un altro conto da capire
