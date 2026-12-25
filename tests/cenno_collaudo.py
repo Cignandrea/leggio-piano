@@ -360,7 +360,7 @@ def parte4(br):
 
 def con_domande(t):
     "Una lezione con due domande che nessuno ha ancora risolto: la sessione vera, coi testi cambiati."
-    p = (RAD / "piano.json").read_text()
+    p = (RAD / "cenno" / "dati" / "piano.json").read_text()
     for a, b in (("Mano sinistra nelle scale: che cosa sale nel passaggio, mano, polso o gomito?", "Prova due: e questa? Con che dita?"), ("Perno e partenza dal medio: le figure ricostruite sono giuste?", "Prova uno: va bene così?")):
         assert a in p; p = p.replace(a, b)
     t.g.route("**/piano.json", lambda r: r.fulfill(body=p, content_type="application/json")); t.g.reload(); t.fermo(1200)
@@ -398,7 +398,7 @@ def parte5(br):
 
 def parte6(br):
     "Esercizi, gradini, Percorso, il modo «col percorso», Impostazioni"
-    lib = json.loads((RAD / "esercizi.json").read_text())["esercizi"]; per = json.loads((RAD / "percorso.json").read_text())
+    lib = json.loads((RAD / "cenno" / "dati" / "esercizi.json").read_text())["esercizi"]; per = json.loads((RAD / "cenno" / "dati" / "percorso.json").read_text())
     t = Tel(br); t.tocca("#home .c-porta[data-parte=esercizi]"); ok(t.js("document.querySelectorAll('#esercizi .tipi>details').length") == 5, "cinque tipi")
     # ogni esercizio della libreria si apre e, se ha un tempo, si suona; al leggio sta tutto nello schermo
     t.js("window.__apri=id=>{const b=document.createElement('button');b.dataset.act='lib';b.dataset.id=id;document.querySelector('#esercizi .c-pagina').append(b);b.click()}")

@@ -9,7 +9,7 @@
 import { st } from "./stato.js";
 import { clone } from "./teoria.js";
 
-export const VERSIONE = "4.2.0";
+export const VERSIONE = "4.2.1";
 const V2 = "leggio-v2", NUOVA = "leggio-nuova";                       // dell'app in uso: solo lettura
 export const LS = "leggio-cenno-giornata", LS_STATO = "leggio-cenno-stato", LS_LEZIONI = "leggio-cenno-lezioni";
 const LS_PLAN = "leggio-cenno-piano-cache", LS_LIB = "leggio-cenno-esercizi-cache", LS_PERCORSO = "leggio-cenno-percorso-cache";
@@ -103,7 +103,7 @@ export function segnaLezione(x){
   try { localStorage.setItem(LS_LEZIONI, JSON.stringify(a.slice(-8))); } catch(e){}
 }
 
-/* ---------- La sessione: piano.json richiama gli esercizi di esercizi.json ---------- */
+/* ---------- La sessione: piano.json richiama gli esercizi di esercizi.json (in cenno/dati/, solo di questa app) ---------- */
 export const vociPlan = d => d ? (d.schema >= 3 ? d.sessione : d.blocchi) : null;
 export const validPlan = d => { const v = vociPlan(d); return !!(d && d.schema >= 2 && Array.isArray(v) && v.length); };
 export const libById = id => (st.LIB && Array.isArray(st.LIB.esercizi) ? st.LIB.esercizi : []).find(e => e.id === id) || null;
@@ -133,7 +133,7 @@ export async function aggiornaPiano(){
   let cambiato = false;
   try {
     // il percorso arriva per conto suo: se manca, la sessione della lezione non ne risente
-    const [lib, d, per] = await Promise.all([fetchJson("../esercizi.json").catch(() => null), fetchJson("../piano.json").catch(() => null), fetchJson("../percorso.json").catch(() => null)]);
+    const [lib, d, per] = await Promise.all([fetchJson("./dati/esercizi.json").catch(() => null), fetchJson("./dati/piano.json").catch(() => null), fetchJson("./dati/percorso.json").catch(() => null)]);
     if (lib && Array.isArray(lib.esercizi)){
       const t = JSON.stringify(lib); let o = null; try { o = localStorage.getItem(LS_LIB); } catch(e){}
       if (t !== o || !st.LIB){ st.LIB = lib; cambiato = true; try { localStorage.setItem(LS_LIB, t); } catch(e){} }

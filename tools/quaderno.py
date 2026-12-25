@@ -19,7 +19,10 @@ import base64, json, os, pathlib, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-CIFRATO = REPO / "quaderno.cifrato.json"
+# Dal 25/12/2026 i dati vivi stanno in cenno/dati/ (il Leggio nuovo); quelli della radice sono del Leggio vecchio, fermo.
+# LEGGIO_DATI serve solo a leggere un'altra cartella (tests/collaudo.py, che prova il vecchio, legge la radice).
+DATI = pathlib.Path(os.environ.get("LEGGIO_DATI") or REPO / "cenno" / "dati").resolve()
+CIFRATO = DATI / "quaderno.cifrato.json"
 
 
 def fuori_dal_repo(percorso):

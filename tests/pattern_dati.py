@@ -8,6 +8,8 @@ Uso: python3 tests/pattern_dati.py   (con LEGGIO_CHIAVE controlla anche che i pa
 import hashlib, json, os, pathlib, re, sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
+DATI = pathlib.Path(os.environ.get("LEGGIO_DATI") or REPO / "cenno" / "dati").resolve()   # i dati vivi; la radice è del Leggio vecchio, fermo
+APP, NEL_SW = ("nuova", "../pattern.json") if DATI == REPO else ("cenno", "./dati/pattern.json")   # l'app che legge quei dati, e come li elenca
 VOCE = re.compile(r"\b(maestro|insegnante|a lezione|il prof)\b", re.I)   # voce impersonale
 # Regola 3: la matematica non si vede. Parole intere (anche al plurale), simboli e scritture da formula.
 VIETATE = re.compile(r"\b(rett[ae]|pendenz[ae]|intercett[ae]|ass[ei]|funzion[ei]|formul[ae]|modulo|logaritm\w*|esponenzial\w*|successioni?|probabilit[àa]|traslazion[ei]|"
@@ -50,18 +52,18 @@ def problemi(dati, repo=REPO, paragrafi=None):
     if not isinstance(gr, list) or not gr or not all(isinstance(g, dict) and g.get("id") and g.get("titolo") for g in gr): P.append("«gruppi» mancante o senza id e titolo")
     gruppi = {g.get("id") for g in gr or [] if isinstance(g, dict)}
     DIS = disegni(repo)
-    # l'elenco per l'uso senza rete: quello della nuova app (gli Schemi stanno nel quaderno e negli esercizi), senza il «?v=…»
-    sw = (repo / "nuova" / "sw.js").read_text(encoding="utf-8")
+    # l'elenco per l'uso senza rete: quello dell'app che legge questi dati (gli Schemi stanno nel quaderno e negli esercizi), senza il «?v=…»
+    sw = (repo / APP / "sw.js").read_text(encoding="utf-8")
     ma = re.search(r"const ASSETS = \[(.*?)\];", sw, re.S)
     elenco = {re.sub(r"\?.*$", "", u) for u in re.findall(r"'(\.\.?/[^']*)'", ma.group(1))} if ma else set()
     in_sw = {m.group(1) for m in (re.fullmatch(r"\.\./pattern/motori/([a-z0-9-]+)\.js", u) for u in elenco) if m}
-    for f in ("pattern.json", "pattern/nucleo.js", "pattern/grafico.js", "vendor/abcjs-basic-min.js"):
-        if f"../{f}" not in elenco: P.append(f"nuova/sw.js: manca ../{f} tra i file per l'uso senza rete")
+    for f in (NEL_SW, "../pattern/nucleo.js", "../pattern/grafico.js", "../vendor/abcjs-basic-min.js"):
+        if f not in elenco: P.append(f"{APP}/sw.js: manca {f} tra i file per l'uso senza rete")
     # il service worker installa tutto o niente: un file elencato che non esiste bloccherebbe ogni aggiornamento dell'app
     for u in sorted(elenco):
-        if u != "./" and not (repo / "nuova" / u).exists(): P.append(f"nuova/sw.js elenca {u}, che non esiste: l'app non si aggiornerebbe più")
+        if u != "./" and not (repo / APP / u).exists(): P.append(f"{APP}/sw.js elenca {u}, che non esiste: l'app non si aggiornerebbe più")
     su_disco = {f.stem for f in (repo / "pattern" / "motori").glob("*.js")}
-    if in_sw != su_disco: P.append(f"nuova/sw.js: i motori in elenco non coincidono con i file in pattern/motori ({sorted(in_sw ^ su_disco)}): si rifà con nuova/strumenti/versione.py")
+    if in_sw != su_disco: P.append(f"{APP}/sw.js: i motori in elenco non coincidono con i file in pattern/motori ({sorted(in_sw ^ su_disco)}): si rifà con {APP}/strumenti/versione.py")
     # spia delle parole vietate: testi generali e gruppi
     for x in [dati.get("intro", ""), dati.get("nota", "")] + [g.get("titolo", "") for g in gr or [] if isinstance(g, dict)]:
         for w in parole_vietate(x): P.append(f"testo generale: parola vietata «{w}»")
@@ -80,7 +82,7 @@ def problemi(dati, repo=REPO, paragrafi=None):
         if "param" in t and not isinstance(t["param"], dict): P.append(f"{i}: «param» deve essere un oggetto")
         m = str(t.get("motore", ""))
         if not re.fullmatch(r"[a-z0-9-]+", m) or not (repo / "pattern" / "motori" / f"{m}.js").exists(): P.append(f"{i}: il motore «{m}» non esiste")
-        elif m not in in_sw: P.append(f"{i}: nuova/sw.js non ha il motore «{m}» in elenco (senza rete lo schema non si aprirebbe)")
+        elif m not in in_sw: P.append(f"{i}: {APP}/sw.js non ha il motore «{m}» in elenco (senza rete lo schema non si aprirebbe)")
         if m and not (repo / "tests" / "pattern" / f"{m}.test.js").exists(): P.append(f"{i}: il motore «{m}» non ha una prova in tests/pattern/")
         for p in t.get("par", []):
             if not re.fullmatch(r"\d+\.\d+", str(p)): P.append(f"{i}: paragrafo «{p}» scritto male")
@@ -110,7 +112,7 @@ def paragrafi_del_quaderno():
 def spie():
     """Le spie devono scattare su errori voluti: se una non scatta, il controllo non vale niente."""
     import copy
-    d0 = json.loads((REPO / "pattern.json").read_text(encoding="utf-8")); out = []
+    d0 = json.loads((DATI / "pattern.json").read_text(encoding="utf-8")); out = []
     def guasta(f):
         d = copy.deepcopy(d0); f(d); return problemi(d)
     casi = [("parola vietata nel «serve»", lambda d: d["tavole"][0].update(serve="La retta della scala"), "parola vietata"),
@@ -128,7 +130,7 @@ def spie():
     return out
 
 if __name__ == "__main__":
-    d = json.loads((REPO / "pattern.json").read_text(encoding="utf-8"))
+    d = json.loads((DATI / "pattern.json").read_text(encoding="utf-8"))
     par = paragrafi_del_quaderno()
     pr = problemi(d, paragrafi=par) + spie()
     print(f"{len(d['tavole'])} tavole in {len(d.get('gruppi', []))} gruppi, paragrafi del quaderno {'controllati' if par is not None else 'NON controllati (manca LEGGIO_CHIAVE)'}")

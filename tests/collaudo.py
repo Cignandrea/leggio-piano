@@ -51,6 +51,7 @@ def check(c, msg):
 def parte(t): print(f"-- {t} ({int(time.time() - T0)} s)", flush=True)
 
 # ---------- i dati veri ----------
+os.environ["LEGGIO_DATI"] = str(REPO)   # il Leggio vecchio legge i dati della radice, fermi dal 25/12/2026; quelli vivi sono in cenno/dati/
 sys.path.insert(0, str(REPO / "tools")); sys.path.insert(0, str(ROOT))
 import quaderno as QT
 import pattern_dati as PD

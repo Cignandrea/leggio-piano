@@ -50,7 +50,7 @@ test("le frecce: un posto per volta, dal do2 al do6, senza buchi né salti", () 
   for (let d = -14; d <= 14; d++) assert.ok(R.tastiera(d).includes(" " + R.nome(d) + " ") || R.tastiera(d) === "è il do centrale", R.tastiera(d));
 });
 test("il gesto «Alla tastiera»: sol e si sulla seconda riga", () => {
-  const g = require("../../pattern.json").tavole.find((t) => t.id === "rigo").tastiera;
+  const g = require(require("node:path").resolve(process.env.LEGGIO_DATI || require("node:path").join(__dirname, "../../cenno/dati"), "pattern.json")).tavole.find((t) => t.id === "rigo").tastiera;
   assert.equal(R.nomeOttava(R.nota("violino", 2)), "sol4", "seconda riga in chiave di violino: il sol sopra il do centrale");
   assert.equal(R.nomeOttava(R.nota("basso", 2)), "si2", "seconda riga in chiave di basso: il si un'ottava sotto quello vicino al do centrale (si3)");
   assert.match(g, /\*\*sol\*\* sopra il do centrale/); assert.match(g, /\*\*si\*\* un'ottava sotto quello vicino al do centrale/);

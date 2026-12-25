@@ -9,7 +9,7 @@ Che cosa confronta, e con che cosa:
   C. le dita su due ottave calcolate dall'app (scDita)            ↔  una tabella scritta a mano qui sotto (RIF2), più le regole della mano
   D. le sequenze suonate (buildFig)                               ↔  la forma attesa: sale e scende, parallelo a un'ottava, contrario a specchio
   E. la riga dell'armatura (scArmatura)                           ↔  music21
-Le funzioni dell'app sono i moduli pubblicati (nuova/js/), caricati da node con tests/moduli_app.js: si prova il codice vero, non una copia."""
+Le funzioni dell'app sono i moduli pubblicati (cenno/js/, o nuova/js/ con LEGGIO_DATI sulla radice), caricati da node con tests/moduli_app.js: si prova il codice vero, non una copia."""
 import copy, json, pathlib, subprocess, sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -49,7 +49,7 @@ const REPO = process.argv[1];
 (async () => {
   const { blocchi: A, teoria: T, stato } = await require(path.join(REPO, "tests", "moduli_app.js"))("blocchi", "teoria", "stato");
   const S = stato.st.S = { scala: {} };
-  const lib = JSON.parse(fs.readFileSync(path.join(REPO, "esercizi.json"), "utf8"));
+  const lib = JSON.parse(fs.readFileSync(path.join(process.env.LEGGIO_DATI || path.join(REPO, "cenno", "dati"), "esercizi.json"), "utf8"));
   const es = lib.esercizi.find((e) => e.id === "scale-tutte");
   const PD = require(path.join(REPO, "pattern/motori/scale-dita.js")).calcola.DITA;
   const out = { es, pattern: PD, ordine: T.SC_TON, tons: A.scTons(es), isScale: A.isScale(es), scale: {} };

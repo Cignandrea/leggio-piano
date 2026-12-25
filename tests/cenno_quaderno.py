@@ -222,7 +222,7 @@ async def prova_altre(b):
     await p.click("summary:has-text('I compiti di allora')"); await p.wait_for_timeout(500); await p.click(".domanda input >> nth=0"); ok("1 di 3" in await p.inner_text("summary:has-text('I compiti')"), "le spunte dei compiti si salvano e si contano")
     ok(await p.evaluate("() => JSON.parse(localStorage.getItem('leggio-spunte')).l7[0]") is True, "nella memoria dell'app in uso, come prima")
     await apri(p, "indice"); ok(await p.locator(".q-parola").count() == len(DATI["argomenti"]), "il glossario ha tutte le parole"); await p.click(".q-dove a >> nth=0"); await p.wait_for_timeout(900); ok(await quante(p) == 2, "e porta ai paragrafi")
-    tavole = json.loads((REPO / "pattern.json").read_text(encoding="utf-8"))["tavole"]; await apri(p, "schemi"); ok(await p.locator("[data-vista^=schema-]").count() == len(tavole) and await p.locator(".q-mini svg").count() == len(tavole), "la raccolta ha tutti gli Schemi, con la miniatura"); male = []
+    tavole = json.loads((REPO / "cenno" / "dati" / "pattern.json").read_text(encoding="utf-8"))["tavole"]; await apri(p, "schemi"); ok(await p.locator("[data-vista^=schema-]").count() == len(tavole) and await p.locator(".q-mini svg").count() == len(tavole), "la raccolta ha tutti gli Schemi, con la miniatura"); male = []
     for t in tavole:
         await apri(p, "schema-" + t["id"], 300)
         try: await p.wait_for_selector(".pt-graf svg, .pt-graf button", timeout=6000)

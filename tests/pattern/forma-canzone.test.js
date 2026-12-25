@@ -2,7 +2,7 @@
 // le note di ogni accordo (E7 = mi sol♯ si re); la struttura dei dati e la riga di lettura.
 const test = require("node:test"), assert = require("node:assert/strict");
 const F = require("../../pattern/motori/forma-canzone.js").calcola, PN = require("../../pattern/nucleo.js"), RIF = require("./forma-canzone.rif.json");
-const P = require("../../pattern.json").tavole.find((t) => t.id === "forma-canzone").param;
+const P = require(require("node:path").resolve(process.env.LEGGIO_DATI || require("node:path").join(__dirname, "../../cenno/dati"), "pattern.json")).tavole.find((t) => t.id === "forma-canzone").param;
 
 test("la struttura dei dati", () => {
   assert.equal(P.t, RIF.t); assert.ok(PN.TONALITA.includes(P.t));
@@ -50,7 +50,7 @@ test("la riga di lettura", () => {
   assert.equal(new Set(blocchi).size, P.forma.length, "ogni blocco della forma ha la sua lettura");
 });
 test("il gesto «Alla tastiera» dice le battute con due accordi", () => {
-  const g = require("../../pattern.json").tavole.find((t) => t.id === "forma-canzone").tastiera, sez = F.sezione(P, "A");
+  const g = require(require("node:path").resolve(process.env.LEGGIO_DATI || require("node:path").join(__dirname, "../../cenno/dati"), "pattern.json")).tavole.find((t) => t.id === "forma-canzone").tastiera, sez = F.sezione(P, "A");
   for (const b of sez.battute.filter((x) => x.accordi.length > 1)) assert.match(g, new RegExp(`battuta ${b.n}\\b`), `il gesto non può dire «quattro battiti l'una» senza la battuta ${b.n}`);
   assert.match(g, /\*\*mi\*\*.*\*\*fa♯\*\*.*\*\*la\*\*/, "battuta 8: dopo mi (V) il fa♯ (VI) invece del la (I)");
 });

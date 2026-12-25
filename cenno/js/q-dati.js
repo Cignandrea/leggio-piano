@@ -1,6 +1,6 @@
 /* q-dati.js — il quaderno: il file cifrato, la chiave e i dati che se ne ricavano.
    Tutto come nella 2.9.3, perché il link del maestro (quaderno.html#chiave=…) continui ad aprirlo:
-   - il file è ../quaderno.cifrato.json, AES-256-GCM ({iv, dati} in base64url), aperto con WebCrypto;
+   - il file è ./dati/quaderno.cifrato.json, AES-256-GCM ({iv, dati} in base64url), aperto con WebCrypto;
    - la chiave arriva dall'indirizzo (#chiave=…, poi tolta), da quella in prova nella scheda (sessionStorage leggio-chiave-in-prova)
      o da quella salvata (localStorage leggio-chiave), che si scrive solo dopo che ha aperto davvero il quaderno;
    - le spunte dei compiti in leggio-spunte ({id della lezione: [vero, falso…]}), l'ordine in leggio-ordine («lezioni» o «argomenti»).
@@ -46,7 +46,7 @@ export async function apri(scritta){
   const prove = [...new Set([scritta, inProvaOra(), Q.chiave, salvata()].filter(Boolean))];
   if (!prove.length){ Q.stato = "chiave"; return Q.stato; }
   let f;
-  try { const r = await fetch("../quaderno.cifrato.json", {cache: "no-store"}); if (!r.ok) throw new Error(String(r.status)); f = await r.json(); }
+  try { const r = await fetch("./dati/quaderno.cifrato.json", {cache: "no-store"}); if (!r.ok) throw new Error(String(r.status)); f = await r.json(); }
   catch(e){ Q.stato = "rete"; return Q.stato; }
   for (const k of prove){
     let d;
