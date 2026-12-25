@@ -5,17 +5,19 @@
    La prima volta il modo si sceglie dal telefono: dove qualcuno ha già suonato col Leggio (il diario non è vuoto) o ha aperto il
    quaderno (c'è la chiave) vale «lezioni», altrove «percorso»; poi resta scritto e si cambia in Impostazioni.
    Per chi segue il percorso gli esercizi perdono ciò che parla della lezione: le frasi elencate in «adatta» di percorso.json,
-   l'avvertenza (sono note sulle lezioni) e il rimando al quaderno, al cui posto c'è la tappa. */
+   l'avvertenza (sono note sulle lezioni) e il rimando al quaderno, al cui posto c'è la tappa. Poi spiega.js li riscrive per chi
+   parte da zero: tre passi, le parole nuove, le scale da seguire sui tasti. */
 import { st } from "./stato.js";
 import { leggiStato, scriviStato, libById } from "./dati.js";
 import { clone } from "./teoria.js";
 import { tappeZero, tappaZero, vaiZero, esercizioZero } from "./zero.js";
 import { TAPPA_OSPITE, esercizioOspite } from "./ospite.js";
+import { spiega, spiegaGruppo, BREVE } from "./spiega.js";
 
 /* st.PERCORSO c'è solo se è leggibile (dati.js lo controlla quando arriva). */
 /* Senza lezioni prima delle dodici ce n'è una per chi non ha mai suonato (ospite.js), e i numeri scalano di uno. */
 let conPrima = null, da = null;
-function tappeOspite(){ if (da !== st.PERCORSO){ da = st.PERCORSO; conPrima = [TAPPA_OSPITE, ...da.tappe.map(t => Object.assign({}, t, {n: t.n + 1}))]; } return conPrima; }
+function tappeOspite(){ if (da !== st.PERCORSO){ da = st.PERCORSO; conPrima = [TAPPA_OSPITE, ...da.tappe.map(t => Object.assign({}, t, {n: t.n + 1}, BREVE[t.n + 1] ? {breve: BREVE[t.n + 1]} : null))]; } return conPrima; }
 export const tappe = () => inZero() ? tappeZero : !st.PERCORSO ? [] : senzaLezioni() ? tappeOspite() : st.PERCORSO.tappe;
 export const tipi = () => (st.PERCORSO ? st.PERCORSO.tipi : []);
 
@@ -73,7 +75,8 @@ export const tappaDi = id => tappe().find(t => t.esercizi.includes(id)) || null;
 export const nelPercorso = id => !!tappaDi(id);
 
 /* ---------- Gli esercizi raggruppati: 11 in 5 tipi, ognuno con i suoi gradini ---------- */
-export const raggruppati = () => tipi().flatMap(t => (t.esercizi || []).map(e => Object.assign({}, e, {tipo: t})));
+const gruppiDi = t => (t.esercizi || []).map(e => Object.assign({}, senzaLezioni() ? spiegaGruppo(e) : e, {tipo: t}));
+export const raggruppati = () => tipi().flatMap(gruppiDi);
 export const gruppoDi = id => raggruppati().find(e => e.id === id) || null;
 /* Gli esercizi che si vedono: chi segue il percorso vede solo quelli del percorso (i brani scelti a lezione restano fuori). */
 export const visibile = id => !!libById(id) && (!senzaLezioni() || nelPercorso(id));
@@ -81,7 +84,7 @@ export function gradiniDi(g){
   return (g.gradini || []).map((x, i) => ({n: i + 1, testo: x.testo, esercizi: (x.esercizi || []).filter(visibile)})).filter(x => x.esercizi.length);
 }
 /* I tipi con i loro esercizi che si vedono (un esercizio raggruppato si vede se almeno un suo gradino ha esercizi). */
-export const gruppiVisibili = () => tipi().map(t => ({t, es: (t.esercizi || []).map(e => Object.assign({}, e, {tipo: t})).filter(g => gradiniDi(g).length)})).filter(x => x.es.length);
+export const gruppiVisibili = () => tipi().map(t => ({t, es: gruppiDi(t).filter(g => gradiniDi(g).length)})).filter(x => x.es.length);
 /* La lezione da cui viene un gradino: la prima delle lezioni dei suoi esercizi. */
 export function lezioneDi(ids){ const L = ids.map(id => (libById(id) || {}).lezione).filter(n => Number.isInteger(n)); return L.length ? Math.min(...L) : null; }
 
@@ -101,7 +104,8 @@ export function adatta(b, id = b.id){
   delete b.avviso;
   const t = tappaDi(id);
   if (t) b.rif = `Tappa ${t.n} · ${t.titolo}`; else delete b.rif;
-  return b;
+  const S = libById("scale-tutte");
+  return spiega(b, id, S && S.widget && S.widget.dita);
 }
 /* L'esercizio della libreria, pronto per chi lo apre da Esercizi o da una tappa. */
 export const esercizio = id => { const z = esercizioZero(id); if (z) return z; const e = esercizioOspite(id) || libById(id); return e ? adatta(clone(e), id) : null; };
